@@ -89,6 +89,7 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<JoustingFeatureInstaller>().RegisterNameplateBrush();
             PoliticalMap.UI.PoliticalMapToolbar.RegisterIcon(_logger);
             ShipThumbnailBrushes.Register();
+            if (CampaignNavigationSelector.IsActive) WaterPartyShips.ApplyPatches();
             InfoPrinter.Display("DADG loaded");
             var currentModule = TaleWorlds.MountAndBlade.Module.CurrentModule;
             _serviceProvider.GetRequiredService<DadgCampaignStartButtonAdder>().AddDadgCampaignStartButton(currentModule);
@@ -97,6 +98,7 @@ namespace DellarteDellaGuerra.Integration
 
         protected override void OnSubModuleLoad()
         {
+            NavalXmlSelector.Apply();
             _serviceProvider = new DadgServiceContainer().Build();
             _serviceProvider.GetRequiredService<IEventPublisher<SubModuleLoadEvent>>()
                 .Publish(new SubModuleLoadEvent());
@@ -107,6 +109,7 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
 
             _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterAndEnable();
+            LandingNameplates.DisableIconsWithNavalDLC(_serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>());
             UI.Loading.DadgLoadingArtworkPatch.Apply();
             _serviceProvider.GetRequiredService<JoustingFeatureInstaller>().InstallOnSubModuleLoad();
         }
