@@ -27,6 +27,7 @@ using DellarteDellaGuerra.Integration.Visor.Mission;
 using DellarteDellaGuerra.Infrastructure.CharacterCreation.Patches;
 using DellarteDellaGuerra.Infrastructure.Configuration.Models;
 using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
+using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Infrastructure.DI;
 using DellarteDellaGuerra.Infrastructure.DisplayCompilingShaders.Providers;
 using DellarteDellaGuerra.Infrastructure.Events;
@@ -110,6 +111,7 @@ public class DadgServiceContainer
         services.AddSingleton<DadgScriptComponentRegistrar>();
         services.AddSingleton<DadgUIExtenderRegistrar>();
         services.AddSingleton<CampaignBehaviourDisabler>();
+        services.AddSingleton<DadgBattleSceneLoader>();
         services.AddSingleton<DadgCampaignTimeModel>();
         services.AddSingleton<DadgCampaignStartButtonAdder>();
         services.AddSingleton<VanillaCampaignButtonsRemover>();

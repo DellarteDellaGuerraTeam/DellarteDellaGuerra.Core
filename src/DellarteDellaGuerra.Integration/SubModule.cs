@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Xml;
 using Bannerlord.ExpandedTemplate.API;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
@@ -14,7 +13,7 @@ using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 using DellarteDellaGuerra.Infrastructure.Campaign;
 using DellarteDellaGuerra.Infrastructure.Events;
 using DellarteDellaGuerra.Infrastructure.SiegeEngines;
-using DellarteDellaGuerra.Infrastructure.Utils;
+using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
 using DellarteDellaGuerra.Integration.Music.Patches;
@@ -213,7 +212,7 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<CampaignBehaviourDisabler>()
                 .Disable(Campaign.Current.CampaignBehaviorManager);
             OrphanedFigureheads.Remove();
-            LoadDadgBattleScenes();
+            _serviceProvider.GetRequiredService<DadgBattleSceneLoader>().Load();
         }
 
         public override void OnBeforeMissionBehaviorInitialize(Mission mission)
@@ -236,23 +235,5 @@ namespace DellarteDellaGuerra.Integration
                 mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CombatBalanceMissionLogic>());
         }
 
-        private void LoadDadgBattleScenes()
-        {
-            var battleScenesFilePath = ResourceLocator.GetBattleScenesFilePath();
-            if (battleScenesFilePath is null)
-            {
-                _logger.Warn($"Could not find DADG battle scenes at {battleScenesFilePath}. Using SandBox's battle scenes instead");
-                return;
-            }
-
-            try
-            {
-                // Overrides sandbox battle scenes
-                GameSceneDataManager.Instance?.LoadSPBattleScenes(battleScenesFilePath);
-            } catch (XmlException e)
-            {
-                _logger.Error($"Failed to load {battleScenesFilePath}: {e}");
-            }
-        }
     }
 }
