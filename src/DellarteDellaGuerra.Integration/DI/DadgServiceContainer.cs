@@ -33,6 +33,7 @@ using DellarteDellaGuerra.Infrastructure.DisplayCompilingShaders.Providers;
 using DellarteDellaGuerra.Infrastructure.Events;
 using DellarteDellaGuerra.Infrastructure.Firearm.Patches;
 using DellarteDellaGuerra.Infrastructure.Heraldry.Patches;
+using DellarteDellaGuerra.Integration.Heraldry;
 using DellarteDellaGuerra.Infrastructure.Logging;
 using DellarteDellaGuerra.Infrastructure.MainMenu.Patches;
 using DellarteDellaGuerra.Infrastructure.Steam.Patches;
@@ -252,8 +253,7 @@ public class DadgServiceContainer
         services.AddSingleton<IPatch, AllowSingleplayerExtendedBannerCodeParsingPatch>();
         services.AddSingleton<IPatch, AllowSingleplayerExtendedBannerAppendLayerPatch>();
         services.AddSingleton<IPatch, AllowSingleplayerExtendedBannerInsertLayerPatch>();
-        services.AddSingleton<IPatch, KeepBannerTabardMeshUntilTextureAppliedPatch>();
-        services.AddSingleton<IPatch, ReleaseBannerTabardMeshAfterTextureAppliedPatch>();
+        services.AddSingleton<IPatch, KeepBannerMeshAliveUntilTextureReadyPatch>();
         // Firearm
         services.AddSingleton<IPatch, UseCrossbowSkillForFirearmsPatch>();
         services.AddSingleton<IPatch, GetHolsterImageForBuIletsInInventoryPatch>();
