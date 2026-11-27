@@ -16,6 +16,7 @@ using DellarteDellaGuerra.Infrastructure.SiegeEngines;
 using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
+using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.PrivateWars;
@@ -124,6 +125,8 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<CombatFeatureInstaller>().InstallModels(starterObject);
 
             if (game.GameType is not Campaign || starterObject is not CampaignGameStarter campaignGameStarter) return;
+
+            campaignGameStarter.AddBehavior(new AddedHideoutVisibilityCampaignBehavior());
 
             campaignGameStarter.AddModel(ActivatorUtilities.CreateInstance<FemaleNonCombatantHeroCreationModel>(
                 _serviceProvider,
