@@ -16,6 +16,7 @@ namespace DellarteDellaGuerra.Tournament.Api
         public DadgFightingTournament(Town town, IGetTournamentRewardUseCase getTournamentRewardUseCase) : base(town)
         {
             _getTournamentRewardUseCase = getTournamentRewardUseCase;
+            UpdateTournamentPrize(includePlayer: false);
         }
 
         protected override ItemObject GetTournamentPrize(
