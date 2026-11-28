@@ -3,6 +3,7 @@ using System.Linq;
 using Bannerlord.ExpandedTemplate.API;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
+using DellarteDellaGuerra.Dialogue.Api.Campaign;
 using DellarteDellaGuerra.MainMenu;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
@@ -127,6 +128,7 @@ namespace DellarteDellaGuerra.Integration
             if (game.GameType is not Campaign || starterObject is not CampaignGameStarter campaignGameStarter) return;
 
             campaignGameStarter.AddBehavior(new AddedHideoutVisibilityCampaignBehavior());
+            campaignGameStarter.AddBehavior(new DadgWandererDialogueBehavior());
 
             campaignGameStarter.AddModel(ActivatorUtilities.CreateInstance<FemaleNonCombatantHeroCreationModel>(
                 _serviceProvider,
