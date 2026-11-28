@@ -144,6 +144,8 @@ public class StopDirectMoveAtShorePatch : IPatch
 {
     private static readonly AccessTools.FieldRef<MobileParty, bool> PathMode =
         AccessTools.FieldRefAccess<MobileParty, bool>("_pathMode");
+    private static readonly AccessTools.FieldRef<MobileParty, bool> PathNotFound =
+        AccessTools.FieldRefAccess<MobileParty, bool>("_aiPathNotFound");
 
     public MethodInfo? TargetMethod => AccessTools.Method(typeof(MobileParty), "DoAiPathMode");
 
@@ -154,6 +156,9 @@ public class StopDirectMoveAtShorePatch : IPatch
     private static void Postfix(MobileParty __instance)
     {
         if (PathMode(__instance) || __instance.IsTransitionInProgress || !__instance.CurrentNavigationFace.IsValid()) return;
+        // A straight move also finishes a found path when one tick's step outruns its last points (fast
+        // forward). The target is reachable then, and clamping that move pins the party at a corner forever.
+        if (!PathNotFound(__instance) && !__instance.ForceAiNoPathMode) return;
         Vec2 from = __instance.Position.ToVec2(), to = __instance.NextTargetPosition.ToVec2();
         if ((to - from).LengthSquared < 1e-6f) return;
         var invalid = Campaign.Current.Models.PartyNavigationModel
@@ -169,6 +174,7 @@ public class StopDirectMoveAtShorePatch : IPatch
         var back = from - edge;
         float length = back.Normalize();
         __instance.NextTargetPosition = new CampaignVec2(edge + back * Math.Min(0.4f, length), true);
+        NavmeshCounters.Clamp(__instance);
     }
 }
 

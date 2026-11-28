@@ -129,6 +129,8 @@ namespace DellarteDellaGuerra.Integration
 
             campaignGameStarter.AddBehavior(new AddedHideoutVisibilityCampaignBehavior());
             campaignGameStarter.AddBehavior(new DadgWandererDialogueBehavior());
+            campaignGameStarter.AddBehavior(new NavmeshDiagnosticsCampaignBehavior(
+                _serviceProvider.GetRequiredService<ILoggerFactory>()));
 
             campaignGameStarter.AddModel(ActivatorUtilities.CreateInstance<FemaleNonCombatantHeroCreationModel>(
                 _serviceProvider,

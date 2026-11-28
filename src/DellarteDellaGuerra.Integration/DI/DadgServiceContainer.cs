@@ -275,6 +275,8 @@ public class DadgServiceContainer
         services.AddSingleton<IPatch, HideBookmarkedMapTrackersPatch>();
         // Visor
         services.AddSingleton<IPatch, MapConversationTableauTickPatch>();
+        // Naval: navmesh diagnostics in the mod log
+        services.AddSingleton<IPatch, CountPathSearchesPatch>();
         // Naval: the generated no-War-Sails campaign map
         if (CampaignNavigationSelector.IsActive)
         {
