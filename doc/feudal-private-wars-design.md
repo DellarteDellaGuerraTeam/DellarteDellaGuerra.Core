@@ -1119,14 +1119,14 @@ An eliminated or leaderless owner clan falls back to the capturer.
 Vanilla post-assault prisoner-taking applies to the lords who fought; a lord who sat out the assault
 inside the town is no longer captured automatically.
 
-**D. No post-capture vote.** `DadgSettlementClaimantCampaignBehavior` replaces vanilla
-`SettlementClaimantCampaignBehavior`. It never flags `Town.IsOwnerUnassigned`, so no
-`SettlementClaimantDecision` is raised after a siege, a clan leaving, or a clan's destruction: the king
-keeps those fiefs (and any title that follows the seat). It keeps the stock duties: finalising a village
-raid that is no longer a war, cancelling pending claimant votes for a settlement that changed hands, and
-returning the player's stash. On load it clears flags and votes left by the vanilla behaviour. Votes
-raised explicitly (a relinquished fief, a passed annexation) stay vanilla.
-*Shortcut:* kings accumulate open fiefs until a planned delegation behaviour grants them to clans.
+**D. No vote on a private-war capture (revised 2026-11-28).** The claimant vote is back because
+players want it; it is an interim choice until a more fleshed-out solution is designed. Vanilla's
+`SettlementClaimantCampaignBehavior` runs unchanged, so a siege, a clan leaving or a clan's destruction
+is voted on. `PrivateWarClaimantVotePatch` prefixes its `OnSettlementOwnerChanged` and clears
+`openToClaim` (and any flag still pending) when a war fief of an active private war changes hands between
+the war's two sides. From 2026-10-26 to 2026-11-28 the vote was removed altogether and kings kept open
+fiefs; fiefs they gathered in that time are not put to a vote retroactively.
+*Shortcut:* a vote already queued when a war is declared on that fief is not withdrawn.
 
 **E. Leaving or destroyed clans keep no claim.** `ByLeaveFaction` and `ByClanDestruction` map to
 `SeatTransferKind.Administrative`, which moves the title without the former holder's conquest claim:

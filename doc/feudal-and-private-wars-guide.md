@@ -112,20 +112,12 @@ is raised — that has to wait for a peace treaty.
 
 ## Part 6 — Who decides who gets a vacant fief
 
-Vanilla decides settlement grants by a kingdom-wide vote with its own rules. Here, no vote is held
-at all when a fief is taken by siege, when its clan leaves the kingdom, or when its clan dies out:
-the king keeps it. A clan that leaves or is destroyed keeps no claim on what it gave up. The votes
-that remain (a relinquished fief, an annexed one) are replaced:
+Vanilla's kingdom-wide vote decides it: a fief taken by siege, or left behind by a clan that quits
+the kingdom or dies out, is put to the claimant vote. A clan that leaves or is destroyed keeps no
+claim on what it gave up.
 
-- **The chooser is the de jure Duke** of the settlement in question — or the King, for counties
-  that sit directly under the crown. Not the ruler by default; the lord whose vassal the new
-  holder will actually be.
-- **Anyone holding a claim on the title is added as a candidate**, whether or not vanilla would
-  have considered them.
-- **Votes are weighted by feudal distance.** The seat's own suzerain speaks with triple weight,
-  a peer under the same suzerain with one and a half, an outsider with a fifth of a voice.
-
-The practical effect: land tends to stay inside the duchy it belongs to, and dukes matter.
+Private wars are the exception. A fief the war is fought over, changing hands between the two sides,
+is never voted on: the war decides who holds it (see Part 9).
 
 ## Part 7 — Rank is worth something
 
