@@ -4,7 +4,7 @@ dependencies:
 - repo_url: alirezarezvani/claude-skills
   name: adversarial-reviewer
   host: github.com
-  resolved_commit: 5909a72e62b5fbb809935fb6a55b58bdbe175074
+  resolved_commit: d3cc4c620288c571a95efc898edc91f522acaa7f
   version: unknown
   virtual_path: engineering-team/skills/adversarial-reviewer
   is_virtual: true
@@ -40,9 +40,9 @@ dependencies:
   materialization_repo_url: JoeFwd/dadg-agent
   name: dadg-agent
   host: github.com
-  resolved_commit: f4718f6ca1c4732a479c5ad1554ae93290bbf8e7
-  resolved_ref: v0.3.3
-  version: 0.3.3
+  resolved_commit: 38c5ee96e8038291b4f999be359dec45b22b0a46
+  resolved_ref: v0.3.4
+  version: 0.3.4
   package_type: apm_package
   deployed_files:
   - .agents/skills/bannerlord-agent-settings
@@ -88,7 +88,7 @@ dependencies:
   - .claude/skills/dadg-project-context/references/war-sails-ships.md
   - .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md
   deployed_file_hashes:
-    .agents/skills/bannerlord-agent-settings/SKILL.md: sha256:f09fa4d4756291aaf852a61fb403afaf142f38fcd5028814fb90bb9ccc976368
+    .agents/skills/bannerlord-agent-settings/SKILL.md: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
     .agents/skills/bannerlord-scotland-settlement-placement/SKILL.md: sha256:be0ba883d87fce6a0c9f9d22531cd133223e738a5c858f12aaa183315692343f
     .agents/skills/bannerlord-scotland-settlement-placement/agents/openai.yaml: sha256:76cd2ad72a4cfebe5aa92231d0a67d3320672178916e6ca0b4b818d048a948be
     .agents/skills/bannerlord-scotland-settlement-placement/assets/crown-of-scotland-locations.kmz: sha256:783f86376a636e8e6e7309548a31761b25827173ccbc1019f218dad0f12e0b49
@@ -104,9 +104,9 @@ dependencies:
     .agents/skills/dadg-project-context/references/dadg-project-overview.md: sha256:84ef35fe89880237ac4b8ce1d5e32c279bd1a9177b6715ac44cef34a2aed3c44
     .agents/skills/dadg-project-context/references/lord-hall-battle-london-example.md: sha256:f1262340272100c00dd7732eccf9e6db8fad5a2ad531ed0909f950bdb5c3ff95
     .agents/skills/dadg-project-context/references/navmesh-setup-and-repair.md: sha256:e400d72264d61c0cb36161ca17070df4927da1cf2152769a3c62f38886c16090
-    .agents/skills/dadg-project-context/references/war-sails-ships.md: sha256:979cfb68d40630ad7b43025185800165fce3f6d4f6534a38c38e770d698f0e4c
+    .agents/skills/dadg-project-context/references/war-sails-ships.md: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
     .claude/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:327909fd66df3f5cb69f8c2e363132fb640835266ea4841e30c043c71694de03
-    .claude/skills/bannerlord-agent-settings/SKILL.md: sha256:f09fa4d4756291aaf852a61fb403afaf142f38fcd5028814fb90bb9ccc976368
+    .claude/skills/bannerlord-agent-settings/SKILL.md: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
     .claude/skills/bannerlord-scotland-settlement-placement/SKILL.md: sha256:be0ba883d87fce6a0c9f9d22531cd133223e738a5c858f12aaa183315692343f
     .claude/skills/bannerlord-scotland-settlement-placement/agents/openai.yaml: sha256:76cd2ad72a4cfebe5aa92231d0a67d3320672178916e6ca0b4b818d048a948be
     .claude/skills/bannerlord-scotland-settlement-placement/assets/crown-of-scotland-locations.kmz: sha256:783f86376a636e8e6e7309548a31761b25827173ccbc1019f218dad0f12e0b49
@@ -122,16 +122,16 @@ dependencies:
     .claude/skills/dadg-project-context/references/dadg-project-overview.md: sha256:84ef35fe89880237ac4b8ce1d5e32c279bd1a9177b6715ac44cef34a2aed3c44
     .claude/skills/dadg-project-context/references/lord-hall-battle-london-example.md: sha256:f1262340272100c00dd7732eccf9e6db8fad5a2ad531ed0909f950bdb5c3ff95
     .claude/skills/dadg-project-context/references/navmesh-setup-and-repair.md: sha256:e400d72264d61c0cb36161ca17070df4927da1cf2152769a3c62f38886c16090
-    .claude/skills/dadg-project-context/references/war-sails-ships.md: sha256:979cfb68d40630ad7b43025185800165fce3f6d4f6534a38c38e770d698f0e4c
+    .claude/skills/dadg-project-context/references/war-sails-ships.md: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
     .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:327909fd66df3f5cb69f8c2e363132fb640835266ea4841e30c043c71694de03
-  content_hash: sha256:85b68e10091d8bbccb2986a7b63116b0d6eda94a5ad32b64119a0ce0581cf080
+  content_hash: sha256:a2b8c67651368ad6d06c78520794efe6a1736ee9781c42805495c5d5108dea9a
 - repo_url: joefwd/bannerlord-agent
   materialization_repo_url: JoeFwd/bannerlord-agent
   name: bannerlord-agent
   host: github.com
-  resolved_commit: 46ba6ddbd6a83379be85b08b23d062ad262806fd
-  resolved_ref: v0.2.2
-  version: 0.2.2
+  resolved_commit: e36476ffe61ecbf90b6e5b68379980dd2e0e5917
+  resolved_ref: v0.2.3
+  version: 0.2.3
   depth: 2
   resolved_by: JoeFwd/dadg-agent
   package_type: apm_package
@@ -234,10 +234,10 @@ dependencies:
     .agents/skills/bannerlord-debug/references/bannerlord-debugging-workflow.md: sha256:01ff7ab3e61abc0fa88a07dc438499ed1b0c1c8504e18b6c9e61cef7705d7905
     .agents/skills/bannerlord-debug/references/gabs-protocol.md: sha256:dbe4a14ddc01c00fcdaa39d6cff29598b843ef14f1e14bbf335b1355b52dee58
     .agents/skills/bannerlord-debug/references/gabs-runtime-workarounds.md: sha256:d66149dd9d006bc5c5f934ca473f28511ec7a0b7f75971f39e74708bc22bb198
-    .agents/skills/bannerlord-debug/references/jetbrains-debugger-tips.md: sha256:99925a81583b5b61ba191b67c904059ae7ff2964da71afed82c919f7018a54a6
+    .agents/skills/bannerlord-debug/references/jetbrains-debugger-tips.md: sha256:2b703baa30747f7ea68c482722a5739fd252ee55fb7f8a9ddcb53cf509344dee
     .agents/skills/bannerlord-gabs-battle-manager/SKILL.md: sha256:a3de17a74a2c5f1f76cbfd5b303a7d34e1a1b5ddc48fe2fd8d184207c5907855
     .agents/skills/bannerlord-gabs-session-reset/SKILL.md: sha256:29d45d120e0e240b0159e2a455d40c195c2ed32c3ae31d71c32fcce8beb87d14
-    .agents/skills/bannerlord-gabs-start/SKILL.md: sha256:41d5379ea49c5649682488a28837def6637961f278fa90b77fef04d680c0feea
+    .agents/skills/bannerlord-gabs-start/SKILL.md: sha256:820eedc6a81b82fb893ab32c34e2318ff8bcc4025ec682f7d5f0c87a977ea4ed
     .agents/skills/bannerlord-lord-hall-battle/SKILL.md: sha256:aa0c81a6be11e8ce5407e22a648ed798c72fb85a1a579db8e034b60070cd732a
     .agents/skills/bannerlord-lord-hall-battle/agents/openai.yaml: sha256:26357ddcbd7753158c304ad41ec7dd7e90470bb66a700d98101eb7aa0c9adc0b
     .agents/skills/bannerlord-lord-hall-battle/references/native-contract.md: sha256:05553333bb00eef6120a86c16758f23074072383154149c45f2e5c01b7583210
@@ -254,7 +254,7 @@ dependencies:
     .agents/skills/bannerlord-sprite-extract/SKILL.md: sha256:b0fa8ec87a865aae45732096662e4d3c3e3733be5aad769e4359f21db67985bf
     .agents/skills/bannerlord-sprite-inject/SKILL.md: sha256:418760d7dd821a1e178602903f65c0bb994b4c16745665214b3183fbd683ea20
     .agents/skills/bannerlord-sprite-list/SKILL.md: sha256:ba0e7b823e25da11a3586f7e3c93a02075d7e33d294efa0a5d73b57123bc441e
-    .claude/agents/bannerlord-debug-playtester.md: sha256:e4633a5c8479276552f7036e0729f80abc15aa0be2c7c20c190500c1d797c3b4
+    .claude/agents/bannerlord-debug-playtester.md: sha256:764b46c29559c26df12693f4075d9ae8163134c88b6f6a7f3be84a4ee0ab1cd3
     .claude/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md: sha256:252933fded3fc9438a530ebc033ed94dee09b2fef1b7ba81594c89c781c67ddb
     .claude/hooks/bannerlord-agent/.apm/hooks/scripts/jb-pause-guard.ps1: sha256:b9b0cd0323fef3f8fad1b1a2b720583772b99f466ae251c259cd3d1358e657c3
     .claude/hooks/bannerlord-agent/.apm/hooks/scripts/session-start.ps1: sha256:6c85e41a38541e92297dfc8dde4485dc375304b7634f83b0ba95e48ebacfdb9c
@@ -265,10 +265,10 @@ dependencies:
     .claude/skills/bannerlord-debug/references/bannerlord-debugging-workflow.md: sha256:01ff7ab3e61abc0fa88a07dc438499ed1b0c1c8504e18b6c9e61cef7705d7905
     .claude/skills/bannerlord-debug/references/gabs-protocol.md: sha256:dbe4a14ddc01c00fcdaa39d6cff29598b843ef14f1e14bbf335b1355b52dee58
     .claude/skills/bannerlord-debug/references/gabs-runtime-workarounds.md: sha256:d66149dd9d006bc5c5f934ca473f28511ec7a0b7f75971f39e74708bc22bb198
-    .claude/skills/bannerlord-debug/references/jetbrains-debugger-tips.md: sha256:99925a81583b5b61ba191b67c904059ae7ff2964da71afed82c919f7018a54a6
+    .claude/skills/bannerlord-debug/references/jetbrains-debugger-tips.md: sha256:2b703baa30747f7ea68c482722a5739fd252ee55fb7f8a9ddcb53cf509344dee
     .claude/skills/bannerlord-gabs-battle-manager/SKILL.md: sha256:a3de17a74a2c5f1f76cbfd5b303a7d34e1a1b5ddc48fe2fd8d184207c5907855
     .claude/skills/bannerlord-gabs-session-reset/SKILL.md: sha256:29d45d120e0e240b0159e2a455d40c195c2ed32c3ae31d71c32fcce8beb87d14
-    .claude/skills/bannerlord-gabs-start/SKILL.md: sha256:41d5379ea49c5649682488a28837def6637961f278fa90b77fef04d680c0feea
+    .claude/skills/bannerlord-gabs-start/SKILL.md: sha256:820eedc6a81b82fb893ab32c34e2318ff8bcc4025ec682f7d5f0c87a977ea4ed
     .claude/skills/bannerlord-lord-hall-battle/SKILL.md: sha256:aa0c81a6be11e8ce5407e22a648ed798c72fb85a1a579db8e034b60070cd732a
     .claude/skills/bannerlord-lord-hall-battle/agents/openai.yaml: sha256:26357ddcbd7753158c304ad41ec7dd7e90470bb66a700d98101eb7aa0c9adc0b
     .claude/skills/bannerlord-lord-hall-battle/references/native-contract.md: sha256:05553333bb00eef6120a86c16758f23074072383154149c45f2e5c01b7583210
@@ -285,11 +285,11 @@ dependencies:
     .claude/skills/bannerlord-sprite-extract/SKILL.md: sha256:b0fa8ec87a865aae45732096662e4d3c3e3733be5aad769e4359f21db67985bf
     .claude/skills/bannerlord-sprite-inject/SKILL.md: sha256:418760d7dd821a1e178602903f65c0bb994b4c16745665214b3183fbd683ea20
     .claude/skills/bannerlord-sprite-list/SKILL.md: sha256:ba0e7b823e25da11a3586f7e3c93a02075d7e33d294efa0a5d73b57123bc441e
-    .codex/agents/bannerlord-debug-playtester.toml: sha256:79d83cd4ae3dfd3c588aa16586bc395bd70b8590cbb059540c0ea70602744ce6
+    .codex/agents/bannerlord-debug-playtester.toml: sha256:3a3ddbcf8f8c42bcb9ba89aa40f1a5fea34980fc3bbc43f9be99a852bc09cd46
     .codex/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md: sha256:252933fded3fc9438a530ebc033ed94dee09b2fef1b7ba81594c89c781c67ddb
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/jb-pause-guard.ps1: sha256:b9b0cd0323fef3f8fad1b1a2b720583772b99f466ae251c259cd3d1358e657c3
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/session-start.ps1: sha256:6c85e41a38541e92297dfc8dde4485dc375304b7634f83b0ba95e48ebacfdb9c
-  content_hash: sha256:218eeba36d3af7f0668f0aa4b5721e91b960706b0752e1ae87197599c2b9dfc6
+  content_hash: sha256:915e0d408f3f2f15292874d62c9758c2b39cad817fc31f49c68136769fb049a7
 deployments:
 - kind: project-relative
   target: claude
@@ -299,7 +299,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:e4633a5c8479276552f7036e0729f80abc15aa0be2c7c20c190500c1d797c3b4
+  content_hash: sha256:764b46c29559c26df12693f4075d9ae8163134c88b6f6a7f3be84a4ee0ab1cd3
 - kind: project-relative
   target: claude
   value: .claude/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md
@@ -371,7 +371,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:f09fa4d4756291aaf852a61fb403afaf142f38fcd5028814fb90bb9ccc976368
+  content_hash: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
 - kind: project-relative
   target: claude
   value: .claude/skills/bannerlord-crafting-offsets
@@ -461,7 +461,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:99925a81583b5b61ba191b67c904059ae7ff2964da71afed82c919f7018a54a6
+  content_hash: sha256:2b703baa30747f7ea68c482722a5739fd252ee55fb7f8a9ddcb53cf509344dee
 - kind: project-relative
   target: claude
   value: .claude/skills/bannerlord-gabs-battle-manager
@@ -515,7 +515,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:41d5379ea49c5649682488a28837def6637961f278fa90b77fef04d680c0feea
+  content_hash: sha256:820eedc6a81b82fb893ab32c34e2318ff8bcc4025ec682f7d5f0c87a977ea4ed
 - kind: project-relative
   target: claude
   value: .claude/skills/bannerlord-lord-hall-battle
@@ -902,7 +902,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:979cfb68d40630ad7b43025185800165fce3f6d4f6534a38c38e770d698f0e4c
+  content_hash: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail
@@ -956,7 +956,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:f09fa4d4756291aaf852a61fb403afaf142f38fcd5028814fb90bb9ccc976368
+  content_hash: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
 - kind: project-relative
   target: codex
   value: .agents/skills/bannerlord-crafting-offsets
@@ -1046,7 +1046,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:99925a81583b5b61ba191b67c904059ae7ff2964da71afed82c919f7018a54a6
+  content_hash: sha256:2b703baa30747f7ea68c482722a5739fd252ee55fb7f8a9ddcb53cf509344dee
 - kind: project-relative
   target: codex
   value: .agents/skills/bannerlord-gabs-battle-manager
@@ -1100,7 +1100,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:41d5379ea49c5649682488a28837def6637961f278fa90b77fef04d680c0feea
+  content_hash: sha256:820eedc6a81b82fb893ab32c34e2318ff8bcc4025ec682f7d5f0c87a977ea4ed
 - kind: project-relative
   target: codex
   value: .agents/skills/bannerlord-lord-hall-battle
@@ -1487,7 +1487,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:979cfb68d40630ad7b43025185800165fce3f6d4f6534a38c38e770d698f0e4c
+  content_hash: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail
@@ -1514,7 +1514,7 @@ deployments:
   owners:
   - joefwd/bannerlord-agent
   active_owner: joefwd/bannerlord-agent
-  content_hash: sha256:79d83cd4ae3dfd3c588aa16586bc395bd70b8590cbb059540c0ea70602744ce6
+  content_hash: sha256:3a3ddbcf8f8c42bcb9ba89aa40f1a5fea34980fc3bbc43f9be99a852bc09cd46
 - kind: project-relative
   target: codex
   value: .codex/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md
