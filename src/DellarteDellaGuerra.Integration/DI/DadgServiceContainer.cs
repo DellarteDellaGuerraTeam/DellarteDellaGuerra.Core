@@ -2,6 +2,7 @@ using System;
 using Bannerlord.PrivateWars.Api;
 using Bannerlord.PrivateWars.Domain;
 using DellarteDellaGuerra.Integration.Naval;
+using DellarteDellaGuerra.Integration.Saving;
 using DellarteDellaGuerra.Integration.PrivateWars;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.MainMenu;
@@ -243,6 +244,8 @@ public class DadgServiceContainer
 
     private static void RegisterPatches(IServiceCollection services)
     {
+        // Saving
+        services.AddSingleton<IPatch, SaveConcurrentDictionaryPatch>();
         // Music
         services.AddSingleton<IPatch, MBMusicManagerInitializePatch>();
         services.AddSingleton<IPatch, CampaignMusicHandlerTickPatch>();
