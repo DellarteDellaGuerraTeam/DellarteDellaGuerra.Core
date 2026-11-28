@@ -108,3 +108,6 @@ src/.claude/
 src/.codex/
 src/doc
 src/runtime-evidence/
+
+# Local authoring tools (root tools/ and src/tools/)
+tools/
