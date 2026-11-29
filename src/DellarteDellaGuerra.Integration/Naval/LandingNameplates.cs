@@ -4,12 +4,12 @@ using System.IO;
 using System.Reflection;
 using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.Prefabs2;
+using DellarteDellaGuerra.Infrastructure.Utils;
 using DellarteDellaGuerra.Integration.Initialisation;
 using Harmony.DependencyInjection.Patches;
 using HarmonyLib;
 using SandBox.ViewModelCollection.Nameplate;
 using TaleWorlds.ModuleManager;
-using Attribute = Bannerlord.UIExtenderEx.Prefabs2.PrefabExtensionSetAttributePatch.Attribute;
 
 namespace DellarteDellaGuerra.Integration.Naval;
 
@@ -52,8 +52,12 @@ public class MarkLandingNameplatesPatch : IPatch
     public MarkLandingNameplatesPatch()
     {
         // Written by Scripts/non_warsails_navigation/install_variant.py beside the generated navmesh.
-        var file = Path.Combine(ModuleHelper.GetModuleFullPath("DellarteDellaGuerraMap"), "ModuleData", "dadg_no_warsails_landings.txt");
-        if (File.Exists(file)) _landings = new HashSet<string>(File.ReadAllLines(file));
+        var file = ResourceLocator.GetNoWarSailsLandingsFilePath();
+
+        if (file != null)
+        {
+            _landings = new HashSet<string>(File.ReadAllLines(file));
+        }
     }
 
     public MethodInfo? TargetMethod =>
