@@ -18,6 +18,7 @@ using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
 using DellarteDellaGuerra.Integration.Hideouts;
+using DellarteDellaGuerra.Integration.HorseNeck;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.PrivateWars;
@@ -91,6 +92,8 @@ namespace DellarteDellaGuerra.Integration
             PoliticalMap.UI.PoliticalMapToolbar.RegisterIcon(_logger);
             ShipThumbnailBrushes.Register();
             if (CampaignNavigationSelector.IsActive) WaterPartyShips.ApplyPatches();
+            // Rounded horse neck: Harmony patches applied here, not in OnSubModuleLoad (see HorseNeckMenuPatches).
+            HorseNeckFeature.ApplyMenuPatches();
             InfoPrinter.Display("DADG loaded");
             var currentModule = TaleWorlds.MountAndBlade.Module.CurrentModule;
             _serviceProvider.GetRequiredService<DadgCampaignStartButtonAdder>().AddDadgCampaignStartButton(currentModule);
@@ -108,6 +111,7 @@ namespace DellarteDellaGuerra.Integration
                 .RegisterLoadedDadgTypes();
 
             _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
+            HorseNeckFeature.LoadConfig();
 
             _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterAndEnable();
             LandingNameplates.DisableIconsWithNavalDLC(_serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>());
@@ -233,6 +237,7 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<VisorToggleMissionLogic>());
+            HorseNeckFeature.AddMissionLogic(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipSwivelGunCrewMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipRudderVisualMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<NavalRaidSailMissionLogic>());

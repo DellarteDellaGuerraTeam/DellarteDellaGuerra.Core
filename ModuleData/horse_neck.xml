@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Rounded horse neck (DellarteDellaGuerra.Integration/HorseNeck).
+  More arched, medieval-looking neck carriage: raised neck base, arched neck,
+  head brought towards the vertical. Angles in degrees, positive = upwards.
+  The file is re-read at the start of each battle (and when it changes outside battles).
+
+  enabled            : switch the whole feature on/off
+  neck_base          : horseneck1 (base of the neck)
+  neck_upper         : horseneck2 (upper neck)
+  head               : horse_head
+  speed_start / speed_full (m/s) and gallop_factor : the effect is reduced at the gallop
+  smoothing          : transition speed (per second)
+  outside_missions   : also on the campaign map, menus and portraits
+  patch_*            : hook points used outside missions (read at game start)
+  debug              : in-battle message and horse_neck_debug.txt in the module folder
+-->
+<horse_neck
+    enabled="true"
+    neck_base="10"
+    neck_upper="-8"
+    head="-20"
+    speed_start="5"
+    speed_full="11"
+    gallop_factor="0.45"
+    smoothing="4"
+    outside_missions="true"
+    patch_agent_visuals_create="true"
+    patch_basic_tableau="true"
+    patch_char_creation="true"
+    debug="false" />
