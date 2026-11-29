@@ -1,0 +1,223 @@
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Tests.Fakes;
+using Xunit;
+
+namespace Bannerlord.Affinities.Tests.PatronageTests;
+
+public class SettlePromisesUseCaseTests
+{
+    private static readonly string[] PatronWins = { "patron" };
+
+    [Fact]
+    public void Execute_KeepsThePromise_WhenThePatronWinsAndIsAGoodLord()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(rig.Promises.GetAll()).Status);
+    }
+
+    [Fact]
+    public void Execute_GrantsTheTitleAndRaisesTheHeroToBaron_WhenThePromiseIsKept()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(("barony-1", "hero", 30f), Assert.Single(rig.World.Grants));
+        Assert.Equal(Dignity.Baron, rig.StandingLadder.RankOf("hero"));
+        Assert.Contains(rig.World.Proclamations, proclamation => proclamation == ("hero", Dignity.Knight, Dignity.Baron));
+        Assert.Empty(rig.World.PromiseClaims);
+    }
+
+    [Fact]
+    public void Execute_RaisesThePatronsGoodLordshipByFive_WhenThePromiseIsKept()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(55, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_KeepsThePromise_WhenThePatronsScoreIsExactlyForty()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 40);
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+    }
+
+    [Fact]
+    public void Execute_BreaksThePromiseAndLeavesAClaim_WhenThePatronsScoreIsThirtyNine()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 39);
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(PromiseStatus.Broken, Assert.Single(settled).Status);
+        Assert.Equal(("barony-1", "clan", "hero"), Assert.Single(rig.World.PromiseClaims));
+        Assert.Empty(rig.World.Grants);
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_LowersThePatronsGoodLordshipByFifteen_WhenThePromiseIsBroken()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 39);
+
+        rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(24, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_BreaksThePromiseAndLeavesAClaim_WhenTheTitleCannotBeGranted()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.UngrantableTitles.Add("barony-1");
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(PromiseStatus.Broken, Assert.Single(settled).Status);
+        Assert.Equal(("barony-1", "clan", "hero"), Assert.Single(rig.World.PromiseClaims));
+        Assert.Empty(rig.World.Grants);
+        Assert.Equal(35, rig.GoodLordship.ScoreOf("patron"));
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromiseWithNoClaimAndNoJudgement_WhenThePatronLoses()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        var settled = rig.SettlePromises.Execute("war-1", new[] { "enemy" }, 30f);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromise_WhenTheWarEndedInAWhitePeace()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        var settled = rig.SettlePromises.Execute("war-1", Array.Empty<string>(), 30f);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+    }
+
+    [Fact]
+    public void Execute_VoidsEvenAPatronWhoWouldBreakHisWord_WhenHeLoses()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 10);
+
+        var settled = rig.SettlePromises.Execute("war-1", new[] { "enemy" }, 30f);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(10, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_SettlesOnlyThePromisesOfThatWar()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.Promises.Save(new Promise("war-2:hero", "patron", "hero", "clan", "barony-2", "war-2", 6f));
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal("war-1:hero", Assert.Single(settled).Id);
+        Assert.Equal(
+            PromiseStatus.Open,
+            rig.Promises.GetAll().Single(promise => promise.WarId == "war-2").Status);
+        Assert.Single(rig.World.Grants);
+    }
+
+    [Theory]
+    [InlineData(PromiseStatus.Kept)]
+    [InlineData(PromiseStatus.Broken)]
+    [InlineData(PromiseStatus.Void)]
+    public void Execute_LeavesAnAlreadySettledPromiseAlone(PromiseStatus status)
+    {
+        var rig = new Rig();
+        rig.Promises.Save(new Promise("war-1:hero", "patron", "hero", "clan", "barony-1", "war-1", 5f, status));
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Empty(settled);
+        Assert.Equal(status, Assert.Single(rig.Promises.GetAll()).Status);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_SettlesEachPromiseOnItsOwnPatronsSide_WhenSeveralPatronsFoughtTheWar()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.Promises.Save(new Promise("war-1:rival", "loser", "rival", "rival-clan", "barony-9", "war-1", 6f));
+        rig.StandingLadder.Place("rival", Dignity.Knight, 0f);
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(2, settled.Count);
+        Assert.Equal(PromiseStatus.Kept, settled.Single(promise => promise.HeroId == "hero").Status);
+        Assert.Equal(PromiseStatus.Void, settled.Single(promise => promise.HeroId == "rival").Status);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNothing_WhenNoPromiseWasMadeOnTheWar()
+    {
+        var rig = new Rig();
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Empty(settled);
+    }
+
+    [Fact]
+    public void Execute_JudgesThePatronOncePerPromise_WhenHeBrokeTwoPromises()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.Promises.Save(new Promise("war-1:second", "patron", "second", "second-clan", "barony-2", "war-1", 6f));
+        rig.World.UngrantableTitles.Add("barony-1");
+        rig.World.UngrantableTitles.Add("barony-2");
+
+        rig.SettlePromises.Execute("war-1", PatronWins, 30f);
+
+        Assert.Equal(20, rig.GoodLordship.ScoreOf("patron"));
+        Assert.Equal(2, rig.World.PromiseClaims.Count);
+    }
+
+    private static void ArrangePromise(Rig rig)
+    {
+        rig.StandingLadder.Place("hero", Dignity.Knight, 0f);
+        rig.Promises.Save(new Promise("war-1:hero", "patron", "hero", "clan", "barony-1", "war-1", 5f));
+    }
+}

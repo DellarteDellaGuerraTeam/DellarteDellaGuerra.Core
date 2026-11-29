@@ -1,0 +1,138 @@
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Domain.Estates.Port;
+using Bannerlord.Affinities.Domain.Inheritance;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+
+namespace Bannerlord.Affinities.Affairs;
+
+/// <summary>The player's manors: buying, selling, calling up tenants, suing out livery.</summary>
+public sealed class EstateAffairs
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly IManorRepository _manorRepository;
+    private readonly PurchaseManorUseCase _purchaseManorUseCase;
+    private readonly SellManorUseCase _sellManorUseCase;
+    private readonly TenantLevyUseCase _tenantLevyUseCase;
+    private readonly SueLiveryUseCase _sueLiveryUseCase;
+    private readonly EstateRules _estateRules;
+
+    public EstateAffairs(
+        CampaignLookup campaignLookup,
+        IManorRepository manorRepository,
+        PurchaseManorUseCase purchaseManorUseCase,
+        SellManorUseCase sellManorUseCase,
+        TenantLevyUseCase tenantLevyUseCase,
+        SueLiveryUseCase sueLiveryUseCase,
+        EstateRules estateRules)
+    {
+        _campaignLookup = campaignLookup;
+        _manorRepository = manorRepository;
+        _purchaseManorUseCase = purchaseManorUseCase;
+        _sellManorUseCase = sellManorUseCase;
+        _tenantLevyUseCase = tenantLevyUseCase;
+        _sueLiveryUseCase = sueLiveryUseCase;
+        _estateRules = estateRules;
+    }
+
+    public int PriceOf(Manor manor) => _purchaseManorUseCase.PriceOf(manor);
+
+    public int ProceedsOf(Manor manor) => _sellManorUseCase.ProceedsOf(manor);
+
+    public int ReliefOf(Manor manor) => _sueLiveryUseCase.ReliefOf(manor);
+
+    public int ServiceOwedFor(Manor manor) =>
+        _sueLiveryUseCase.ServiceOwedFor(_campaignLookup.PlayerHeroId!, manor);
+
+    /// <summary>Why the player cannot buy the manor, or null when he can.</summary>
+    public string? WhyNotBuy(Manor manor)
+    {
+        PurchaseResult? refusal = _purchaseManorUseCase.Refusal(_campaignLookup.PlayerClanId!, manor);
+
+        return refusal is null ? null : Refusal(refusal.Value, manor);
+    }
+
+    public Outcome Buy(string manorId)
+    {
+        Manor? manor = _manorRepository.Find(manorId);
+        PurchaseResult result = _purchaseManorUseCase.Execute(_campaignLookup.PlayerClanId!, manorId);
+
+        return result == PurchaseResult.Bought
+            ? new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.")
+            : new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
+    }
+
+    public Outcome Sell(string manorId)
+    {
+        Manor? manor = _manorRepository.Find(manorId);
+
+        SaleResult result = _sellManorUseCase.Execute(_campaignLookup.PlayerClanId!, manorId);
+
+        return result == SaleResult.Sold
+            ? new Outcome(true, "You sell " + manor!.Name + " back to the lord for " + ProceedsOf(manor) + " denars.")
+            : result == SaleResult.LordCannotPay
+                ? new Outcome(false, "The lord of the village cannot find the money to buy it back.")
+                : new Outcome(false, "That manor is not yours to sell.");
+    }
+
+    public int TenantsAvailable(string villageId) =>
+        _tenantLevyUseCase.Available(_campaignLookup.PlayerClanId!, villageId, _campaignLookup.Today);
+
+    public Outcome CallUpTenants(string villageId)
+    {
+        Settlement? village = _campaignLookup.Settlement(villageId);
+        CharacterObject? tenant = village?.Culture?.BasicTroop;
+
+        if (village is null || tenant is null)
+        {
+            return new Outcome(false, "There is nobody here to call up.");
+        }
+
+        int men = _tenantLevyUseCase.Execute(_campaignLookup.PlayerClanId!, villageId, _campaignLookup.Today);
+
+        if (men <= 0)
+        {
+            return new Outcome(false, "Your tenants here have already answered this season, or owe you nothing.");
+        }
+
+        MobileParty.MainParty.MemberRoster.AddToCounts(tenant, men);
+
+        return new Outcome(true, men + " of your tenants at " + village.Name + " answer your summons.");
+    }
+
+    public Outcome PayRelief(string manorId)
+    {
+        Manor? manor = _manorRepository.Find(manorId);
+        LiveryResult result = _sueLiveryUseCase.PayRelief(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, manorId);
+
+        return result == LiveryResult.Delivered
+            ? new Outcome(true, "You pay the relief and have livery of " + manor!.Name + ".")
+            : result == LiveryResult.CannotAfford
+                ? new Outcome(false, "The relief is " + ReliefOf(manor!) + " denars, which you do not have.")
+                : new Outcome(false, "That manor is not waiting on livery.");
+    }
+
+    public Outcome ClaimLiveryByService(string manorId)
+    {
+        Manor? manor = _manorRepository.Find(manorId);
+        LiveryResult result = _sueLiveryUseCase.ByService(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, manorId);
+
+        return result == LiveryResult.Delivered
+            ? new Outcome(true, "Your service is done. You have livery of " + manor!.Name + ".")
+            : result == LiveryResult.ServiceOwed
+                ? new Outcome(false, "You still owe " + ServiceOwedFor(manor!) + " days in the lord's company.")
+                : new Outcome(false, "That manor is not waiting on livery.");
+    }
+
+    private string Refusal(PurchaseResult result, Manor manor) =>
+        result == PurchaseResult.NotForSale ? "That manor is not for sale." :
+        result == PurchaseResult.AlreadyYours ? "That manor is already yours." :
+        result == PurchaseResult.RankTooLow ? "Land is sold to an " + _estateRules.MinimumRankToBuy.ToString().ToLowerInvariant() + " or better." :
+        result == PurchaseResult.SellerHostile ? "You are at war with its holder." :
+        result == PurchaseResult.CannotAfford ? "It costs " + PriceOf(manor) + " denars, which you do not have." :
+        "There is no such manor.";
+}

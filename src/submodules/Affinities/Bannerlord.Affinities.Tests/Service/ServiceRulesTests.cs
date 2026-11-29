@@ -1,0 +1,63 @@
+using Xunit;
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Service;
+
+namespace Bannerlord.Affinities.Tests.ServiceTests;
+
+public class ServiceRulesTests
+{
+    [Theory]
+    [InlineData(Dignity.Commoner, 15)]
+    [InlineData(Dignity.Gentleman, 30)]
+    [InlineData(Dignity.Esquire, 50)]
+    [InlineData(Dignity.Knight, 90)]
+    public void DailyWageFor_ReturnsTheWageOfTheRank_ForEachGentryRung(Dignity rank, int expected)
+    {
+        var rules = new ServiceRules();
+
+        int wage = rules.DailyWageFor(rank);
+
+        Assert.Equal(expected, wage);
+    }
+
+    [Theory]
+    [InlineData(Dignity.Baron)]
+    [InlineData(Dignity.Earl)]
+    [InlineData(Dignity.Duke)]
+    [InlineData(Dignity.King)]
+    public void DailyWageFor_ReturnsTheKnightsWage_ForEveryPeerageRank(Dignity rank)
+    {
+        var rules = new ServiceRules();
+
+        int wage = rules.DailyWageFor(rank);
+
+        Assert.Equal(90, wage);
+    }
+
+    [Fact]
+    public void DailyWageFor_UsesTheConfiguredWages_WhenTheRulesAreOverridden()
+    {
+        var rules = new ServiceRules(CommonerDailyWage: 1, GentlemanDailyWage: 2, EsquireDailyWage: 3, KnightDailyWage: 4);
+
+        int[] wages =
+        {
+            rules.DailyWageFor(Dignity.Commoner),
+            rules.DailyWageFor(Dignity.Gentleman),
+            rules.DailyWageFor(Dignity.Esquire),
+            rules.DailyWageFor(Dignity.Knight)
+        };
+
+        Assert.Equal(new[] { 1, 2, 3, 4 }, wages);
+    }
+
+    [Fact]
+    public void Defaults_AreTheDocumentedNumbers_WhenNothingIsOverridden()
+    {
+        var rules = new ServiceRules();
+
+        Assert.Equal(5f, rules.DesertionAfterDays);
+        Assert.Equal(21, rules.MinimumTermDays);
+        Assert.Equal(7, rules.DaysPerFavourReward);
+        Assert.Equal(100, rules.MaximumFavour);
+    }
+}

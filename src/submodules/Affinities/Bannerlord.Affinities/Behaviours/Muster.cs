@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Accounts;
+using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Registry;
+using Bannerlord.Affinities.Spi;
+using Microsoft.Extensions.Logging;
+using TaleWorlds.CampaignSystem.Settlements;
+
+namespace Bannerlord.Affinities.Behaviours;
+
+/// <summary>
+/// Sets the world up once the campaign and the host are both ready: surveys the manors and the
+/// offices, enrols the player on the ladder and, the first time only, seeds the affinities and
+/// fills the offices. It does nothing until the shires are known, so it is safe to call early
+/// and often.
+/// </summary>
+public sealed class Muster : ISavedState
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly ShireMap _shireMap;
+    private readonly HostChurchLands _hostChurchLands;
+    private readonly ManorSurvey _manorSurvey;
+    private readonly OfficeSurvey _officeSurvey;
+    private readonly SeedAffinitiesUseCase _seedAffinitiesUseCase;
+    private readonly FillVacanciesUseCase _fillVacanciesUseCase;
+    private readonly CloseDayUseCase _closeDayUseCase;
+    private readonly LadderAffairs _ladderAffairs;
+    private readonly ILogger<Muster> _logger;
+
+    private bool _seeded;
+    private bool _surveyedThisSession;
+
+    public Muster(
+        CampaignLookup campaignLookup,
+        ShireMap shireMap,
+        HostChurchLands hostChurchLands,
+        ManorSurvey manorSurvey,
+        OfficeSurvey officeSurvey,
+        SeedAffinitiesUseCase seedAffinitiesUseCase,
+        FillVacanciesUseCase fillVacanciesUseCase,
+        CloseDayUseCase closeDayUseCase,
+        LadderAffairs ladderAffairs,
+        ILogger<Muster> logger)
+    {
+        _campaignLookup = campaignLookup;
+        _shireMap = shireMap;
+        _hostChurchLands = hostChurchLands;
+        _manorSurvey = manorSurvey;
+        _officeSurvey = officeSurvey;
+        _seedAffinitiesUseCase = seedAffinitiesUseCase;
+        _fillVacanciesUseCase = fillVacanciesUseCase;
+        _closeDayUseCase = closeDayUseCase;
+        _ladderAffairs = ladderAffairs;
+        _logger = logger;
+    }
+
+    public string Key => "AffinitiesMuster";
+
+    public bool IsReady => _surveyedThisSession;
+
+    public void Run()
+    {
+        IReadOnlyList<Shire> shires = _shireMap.All();
+
+        if (_surveyedThisSession || shires.Count == 0)
+        {
+            return;
+        }
+
+        _ladderAffairs.EnrolPlayer();
+        int manors = _manorSurvey.Execute(Villages());
+        int offices = _officeSurvey.Execute(shires);
+        _surveyedThisSession = true;
+
+        if (!_seeded)
+        {
+            int indentures = _seedAffinitiesUseCase.Execute(_campaignLookup.Today);
+            int filled = _fillVacanciesUseCase.Execute(_campaignLookup.Today, _campaignLookup.PlayerClanId).Count;
+            _seeded = true;
+            _logger.LogInformation(
+                "Affinities seeded: {Indentures} indentures sealed, {Filled} offices filled.", indentures, filled);
+        }
+
+        _closeDayUseCase.DrawUp();
+        _logger.LogInformation(
+            "Affinities mustered: {Shires} shires, {Manors} new manors, {Offices} new offices.",
+            shires.Count, manors, offices);
+    }
+
+    public List<string> Write() => new() { _seeded ? "1" : "0" };
+
+    public void Read(List<string> lines)
+    {
+        _seeded = lines.Count > 0 && lines[0] == "1";
+        _surveyedThisSession = false;
+    }
+
+    private List<VillageFacts> Villages() =>
+        Settlement.All
+            .Where(settlement => settlement.IsVillage)
+            .Select(settlement => new VillageFacts(
+                settlement.StringId,
+                settlement.Name.ToString(),
+                (int)settlement.Village.Hearth,
+                _hostChurchLands.IsChurchLand(settlement.StringId)))
+            .ToList();
+}

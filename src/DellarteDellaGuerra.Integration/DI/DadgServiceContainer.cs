@@ -3,6 +3,7 @@ using Bannerlord.PrivateWars.Api;
 using Bannerlord.PrivateWars.Domain;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.Saving;
+using DellarteDellaGuerra.Integration.Affinities;
 using DellarteDellaGuerra.Integration.PrivateWars;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.MainMenu;
@@ -73,7 +74,8 @@ public class DadgServiceContainer
     {
         // The logger's config path is looked up in the module folders, so reading it needs the
         // game running. Nothing else in the composition does, which is what lets it be tested.
-        var provider = Compose(new LoggerConfigPathProvider().Config).BuildServiceProvider();
+        var provider = Compose(new LoggerConfigPathProvider().Config, CampaignNavigationSelector.IsActive)
+            .BuildServiceProvider();
 
         return provider.InitializeDadgInfrastructure();
     }
@@ -81,10 +83,11 @@ public class DadgServiceContainer
     /**
      * <summary>
      *  Every registration DADG makes, and nothing else: no service is built here and nothing
-     *  reads the running game.
+     *  reads the running game. What the caller read from it is handed in: the logger's config
+     *  path, and whether the campaign runs on the land-only map (no War Sails).
      * </summary>
      */
-    public IServiceCollection Compose(string? loggerConfigPath)
+    public IServiceCollection Compose(string? loggerConfigPath, bool landOnlyMap)
     {
         var services = new ServiceCollection();
         services.AddLogging(b => { b.AddNLog(loggerConfigPath); });
@@ -96,7 +99,7 @@ public class DadgServiceContainer
         RegisterDisplayServices(services);
         RegisterMissionServices(services);
         services.AddDadgCombat();
-        RegisterPatches(services);
+        RegisterPatches(services, landOnlyMap);
         services.AddHarmonyPatching();
 
         return services;
@@ -191,6 +194,20 @@ public class DadgServiceContainer
             sp.GetRequiredService<IPrivateWarsApi>(),
             new MainGoalSelector()));
 
+        // Affinities: DADG's shires, peerage, baronies and feuds as the affinities module sees them
+        services.AddSingleton<JurisdictionParser>();
+        services.AddSingleton<JurisdictionConfigReader>();
+        services.AddSingleton(sp => new ShireLayout(
+            sp.GetRequiredService<IFeudalStructure>(),
+            sp.GetRequiredService<ITitleRepository>(),
+            sp.GetRequiredService<JurisdictionConfigReader>().Load()));
+        services.AddSingleton<DadgShireProvider>();
+        services.AddSingleton<DadgPeerage>();
+        services.AddSingleton<PromisableBaronies>();
+        services.AddSingleton<DadgBaronies>();
+        services.AddSingleton<DadgFeuds>();
+        services.AddSingleton<AffinitiesFeatureInstaller>();
+
         // Domain use cases
         services.AddSingleton<IAssignTitleUseCase, AssignTitleUseCase>();
         services.AddSingleton<SuzeraintyPolicy>();
@@ -242,7 +259,7 @@ public class DadgServiceContainer
         services.AddSingleton<PoliticalMapLabelsCampaignBehavior>();
     }
 
-    private static void RegisterPatches(IServiceCollection services)
+    private static void RegisterPatches(IServiceCollection services, bool landOnlyMap)
     {
         // Saving
         services.AddSingleton<IPatch, SaveConcurrentDictionaryPatch>();
@@ -281,7 +298,7 @@ public class DadgServiceContainer
         // Naval: navmesh diagnostics in the mod log
         services.AddSingleton<IPatch, CountPathSearchesPatch>();
         // Naval: the generated no-War-Sails campaign map
-        if (CampaignNavigationSelector.IsActive)
+        if (landOnlyMap)
         {
             services.AddSingleton<IPatch, ReadNoWarSailsMapPatch>();
             services.AddSingleton<IPatch, ReadNoWarSailsCachePatch>();

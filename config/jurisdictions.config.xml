@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  How the shires of the affinities system are governed. A shire is the group of titles directly
+  above a seated county or barony in titles.config.xml (a "shire_*" group, or a "region_*" group
+  when the seat sits straight under it). An entry applies to the named group and everything below it.
+
+  kind   Royal (default): the Crown takes the farm of the shire.
+         Palatine: the house holding the highest dignity seated there takes it, with palatine right.
+         Ecclesiastical: a bishop's see takes it; the land is church land that no layman can buy.
+  march  true where a Warden of the Marches keeps the border.
+-->
+<Jurisdictions>
+  <Jurisdiction titleId="region_durham" kind="Ecclesiastical" seeId="see_durham" seeName="the Bishop of Durham" />
+  <Jurisdiction titleId="region_lancaster" kind="Palatine" />
+  <Jurisdiction titleId="region_chester" kind="Palatine" />
+  <Jurisdiction titleId="region_east_march" march="true" />
+  <Jurisdiction titleId="region_west_march" march="true" />
+</Jurisdictions>

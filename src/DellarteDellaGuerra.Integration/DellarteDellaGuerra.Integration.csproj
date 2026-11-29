@@ -11,6 +11,8 @@
         <BuildForWindowsStore>true</BuildForWindowsStore>
         <ModuleId>DellarteDellaGuerra.Core</ModuleId>
         <ModuleName>Dell'Arte Della Guerra Core</ModuleName>
+        <!-- A worktree build passes -p:PlaytestModuleId=... so it deploys beside the live module, not over it. -->
+        <ModuleId Condition="'$(PlaytestModuleId)' != ''">$(PlaytestModuleId)</ModuleId>
 
         <!-- only for SubModule.xml -->
         <HarmonyVersion>2.4.2</HarmonyVersion>
@@ -52,6 +54,12 @@
         <Copy SourceFiles="$(MSBuildThisFileDirectory)..\technical-config\titles.config.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\config" />
         <Copy SourceFiles="$(MSBuildThisFileDirectory)Titles\UI\TitleArticles.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\config" />
     </Target>
+    <!-- The affinities module's DLL is loaded from this module, so its ledger screen is served from here too. -->
+    <Target Name="CopyAffinitiesContent" AfterTargets="Build" Condition="'$(BuildForWindows)' == 'true'">
+        <Copy SourceFiles="$(MSBuildThisFileDirectory)..\submodules\Affinities\Bannerlord.Affinities\_Module\GUI\Prefabs\Affinities\AffinitiesLedger.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\GUI\Prefabs\Affinities" />
+        <Copy SourceFiles="$(MSBuildThisFileDirectory)..\submodules\Affinities\Bannerlord.Affinities\_Module\GUI\Brushes\Affinities.Ledger.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\GUI\Brushes" />
+        <Copy SourceFiles="$(MSBuildThisFileDirectory)..\technical-config\jurisdictions.config.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\config" />
+    </Target>
     <PropertyGroup>
         <Env Condition="'$(Configuration)'=='Release'">prod</Env>
         <Env Condition="'$(Configuration)'=='Debug'">dev</Env>
@@ -64,6 +72,11 @@
             <LogConfigFile Include="$(MSBuildThisFileDirectory)..\technical-config\nlog.$(Env).config"/>
         </ItemGroup>
         <Copy SourceFiles="@(LogConfigFile)" DestinationFiles="$(MSBuildThisFileDirectory)..\..\config\nlog.config"/>
+        <!-- A worktree build logs into its own module folder, not into the live module's. -->
+        <WriteLinesToFile Condition="'$(PlaytestModuleId)' != ''"
+                          File="$(MSBuildThisFileDirectory)..\..\config\nlog.config"
+                          Lines="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\technical-config\nlog.$(Env).config').Replace('Modules/DellarteDellaGuerra.Core/', 'Modules/$(PlaytestModuleId)/'))"
+                          Overwrite="true"/>
     </Target>
 
     <Target Name="Copy module binaries to wEditor" AfterTargets="CopyBinariesWindows"

@@ -9,13 +9,15 @@ namespace DellarteDellaGuerra.Integration.Tests.DI
     /// </summary>
     public class DadgServiceContainerTests
     {
-        [Fact]
-        public void EveryServiceTheContainerRegistersCanBeBuiltFromWhatElseItRegisters()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void EveryServiceTheContainerRegistersCanBeBuiltFromWhatElseItRegisters(bool landOnlyMap)
         {
             // Composition reads nothing from the running game, so the whole graph can be validated
-            // out of process. The logger's config path is the one exception and is handed in; null
-            // is what the game itself passes when the file is missing.
-            IServiceCollection services = new DadgServiceContainer().Compose(loggerConfigPath: null);
+            // out of process. What the game decides is handed in: the logger's config path (null is
+            // what the game itself passes when the file is missing) and which campaign map is run.
+            IServiceCollection services = new DadgServiceContainer().Compose(loggerConfigPath: null, landOnlyMap);
 
             services.BuildServiceProvider(new ServiceProviderOptions
             {

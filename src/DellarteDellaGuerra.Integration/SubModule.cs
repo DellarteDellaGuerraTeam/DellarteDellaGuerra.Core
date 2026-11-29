@@ -20,6 +20,7 @@ using DellarteDellaGuerra.Integration.DI;
 using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
+using DellarteDellaGuerra.Integration.Affinities;
 using DellarteDellaGuerra.Integration.PrivateWars;
 using HarmonyLib;
 using DellarteDellaGuerra.Integration.ExpandedTemplateApi.Logging;
@@ -145,7 +146,10 @@ namespace DellarteDellaGuerra.Integration
                 _serviceProvider.GetRequiredService<InMemoryTitleRegistry>(),
                 _serviceProvider.GetRequiredService<XmlFeudalStructure>());
             campaignGameStarter.AddBehavior(feudalHierarchy);
-            privateWarsApi.SetSuzerainProvider(feudalHierarchy);
+            // Retained houses follow their lord into his private wars, so the affinities are laid
+            // over the feudal hierarchy before the private wars read it.
+            privateWarsApi.SetSuzerainProvider(
+                _serviceProvider.GetRequiredService<AffinitiesFeatureInstaller>().InstallCampaign(feudalHierarchy));
             var privateWarConfig = _serviceProvider.GetRequiredService<DadgConfigWatcher>().Config?.PrivateWarConfig;
             privateWarsApi.SetNameplateColors(
                 privateWarConfig?.PrivateWarEnemyNameplateColorArgb,

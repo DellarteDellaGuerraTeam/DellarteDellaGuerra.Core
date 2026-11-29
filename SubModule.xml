@@ -48,6 +48,12 @@
       <Tags />
     </SubModule>
     <SubModule>
+      <Name value="Bannerlord.Affinities"/>
+      <DLLName value="Bannerlord.Affinities.dll"/>
+      <SubModuleClassType value="Bannerlord.Affinities.SubModule"/>
+      <Tags />
+    </SubModule>
+    <SubModule>
       <Name value="PocColor"/>
       <DLLName value="PocColor.Integration.dll"/>
       <SubModuleClassType value="PocColor.PocColorSubModule"/>

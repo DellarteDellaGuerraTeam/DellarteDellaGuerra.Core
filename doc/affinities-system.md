@@ -1,0 +1,112 @@
+# Affinities: from nobody to baron
+
+Bastard feudalism for DADG. A man rises by service and patronage, not by conquering towns: he
+soldiers for wages, earns a lord's favour, wears his livery, is knighted, gathers manors and
+offices, and may be promised a barony out of his lord's enemy's lands. Lords do the same among
+themselves, so the map fills with affinities that follow power, not tenure.
+
+It ships as its own module, `Bannerlord.Affinities` (`src/submodules/Affinities/`), which knows
+nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
+
+## The ladder
+
+| Degree | How you reach it | What it opens |
+|---|---|---|
+| Commoner | You start here | Soldiering for a lord's wages |
+| Gentleman | 150 renown, or buy arms from the heralds in a town (5000) | Being retained; the office of bailiff |
+| Esquire | Seal an indenture with a lord (20 favour with him) | Buying manors; steward, constable, justice of the peace |
+| Knight | Dubbed by a lord after a battle won at his side (40 favour), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
+| Baron | Hold a barony: a lord's promise kept after a private war, or any grant | Peerage |
+
+## How to play it
+
+- **The ledger** (key `O` on the bare map, or "Consult your ledger" in any town, castle or
+  village menu, including while waiting there): six pages (Standing, Service, Estates, Offices,
+  Affinity, Shires) showing where you stand and with buttons for what you can do now. The
+  campaign clock stands still while it is open and goes on at the speed it had when it closes.
+  Opening it recognises at once a title or renown
+  won since the last daily round, so the degree it shows is never a day behind. Navy and gold,
+  like the rest of DADG.
+- **Talk to a lord**: "I would speak of service and lordship" lets you enlist, ask for his
+  livery, knighthood, a manor, the promise of a barony, or your release.
+- **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
+  tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
+  office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
+- **Soldiering**: daily wages by degree (15 to 90), a 21-day term, stay within reach of your lord
+  or be struck off as a deserter after 5 days. Without a realm of your own you ride as his hired
+  sword and share his wars. A lord who leads no men in the field keeps no company: nobody can
+  enlist with him, and a soldier already in his service waits. Those days are idle: no wage, no day
+  on the term or the service roll, no favour, and no desertion however long it lasts. When the lord
+  takes the field again the 5 days start from the last idle day. Leaving such a lord before the
+  21 days are served is a release and costs no favour; a served term is still an honourable
+  discharge.
+- **Manors**: each village has one to three. A held manor pays rent every day (it comes out of
+  the village lord's income, so no gold is minted), adds tenants to your party limit, and lets
+  you call up tenants in the village (one man per 600 of a manor's yearly rent, 1 to 12 per
+  manor). Being at odds with the village's lord for 30 days forfeits it.
+- **Offices** pay a yearly fee from their patron and add to your weight in the shire.
+- **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
+  the lord 20 days as a soldier. An heir under 18 is in wardship until he comes of age. The heir
+  of a titled house starts as a baron; any other heir loses a knight's or baron's degree and starts
+  as an esquire.
+
+## Power without ruling towns
+
+Every shire has a government and a balance of power.
+
+- **Government** decides who takes the farm of the shire (15% of its seats' taxes): the Crown in
+  a royal shire, the palatine house in Lancaster and Chester, the Bishop of Durham in his
+  palatinate, whose land no layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
+- **Power** is counted per house from its manors, offices, seats and palatine right, plus half
+  the power of the houses it retains. A house with 35% of a shire and a clear lead dominates it
+  and draws douceurs from the others, whoever holds the castle.
+
+## Lords use it too
+
+Affinities are seeded from feudal allegiance when a campaign starts. Every week lords retain
+willing lesser houses, fill vacant offices with their own men (a lord with no man of his own turns to the gentry of the
+shire, the houses that lord over its seats), and buy manors. A patron never gives an office to a
+house of greater degree than himself, so a king is not made a baron's constable; a house of equal
+or lesser degree can be. The house that rules a realm counts as a king's whatever titles it holds,
+so no ruler is taken into a subject's livery or office. A house that serves nobody takes the fee of the lord of its realm with the
+best name for good lordship. A house already retained leaves its lord for another lord of the same
+realm whose good lordship is at least 10 points above his, if that lord is of greater degree, is
+liked and is not an enemy or a loop; a smaller difference changes nothing. At most 3 houses change
+lords in one week, and the player's house is never moved or chosen as a lord, though a house
+retained by the player's house may leave him. No lord takes more houses into his livery than a man
+of his degree can fee: a king 24, a duke 14, an earl 9, a baron 5, a knight 2, anyone lower 1. A lord
+whose livery is full is passed over, both by a house that serves nobody and by a house that would
+change lords; the house then takes the next best lord with room, or stays as it is when there is
+none. Houses already beyond the limit when the campaign opens are not sent away.
+
+A lord's good lordship rises with battles and wars won and promises kept, and falls with defeats
+and broken words; below 25 his retainers leave him. The lords' own battles move it by 2, a town
+or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner
+costs 5. A lord who gives an office to one of his own retainers is thought a better lord for it
+(3 points), though no more than three such gifts count in one week for any one lord; an office
+given to a house of the shire's gentry who is not his man earns nothing. Each week every name
+fades one step back towards the middle (50), so that a good name must be kept up by new deeds
+and a bad one can be lived down. Retained houses, the player included, follow their lord into his
+private wars.
+
+## Where the code is
+
+- `Bannerlord.Affinities.Domain`: the rules, no game types. One folder per subject (Standing,
+  Service, Retaining, Patronage, Estates, Inheritance, Offices, Jurisdiction, Accounts).
+- `Bannerlord.Affinities`: saved registries, campaign adapters, behaviours, the two game models
+  (clan finance, party size), the ledger pages and screen, console commands.
+- `Bannerlord.Affinities.API`: `IAffinitiesApi` for a host mod.
+- `DellarteDellaGuerra.Integration/Affinities/`: DADG's side. Shires from the title tree,
+  peerage from titles, overlords from allegiance, baronies and claims (`ClaimOrigin.Promise`),
+  feuds from private wars.
+- Rules are pinned by Gherkin in `doc/features/affinities-*.feature`, one scenario per unit test.
+
+## Console commands (testing)
+
+`affinities.status`, `affinities.page <name>`, `affinities.press <page> <row>` read and work the
+ledger exactly as the screen does; `affinities.open_ledger [page]` opens the screen itself.
+`affinities.set_rank`, `set_favour`, `set_good_lordship`, `grant_manor`, `deed`, `victory`,
+`lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
+`affinities.lord attendance` prints what the daily attendance test sees for the lord you
+soldier under (his party, the distance, whether the day would count).
+`affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.

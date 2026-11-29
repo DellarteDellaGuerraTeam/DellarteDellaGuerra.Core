@@ -1,0 +1,121 @@
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Standing.Port;
+
+namespace Bannerlord.Affinities.Affairs;
+
+/// <summary>The player's dealings with the gentry ladder itself: arms, distraint, ennoblement.</summary>
+public sealed class LadderAffairs
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly IStandingRepository _standingRepository;
+    private readonly StandingLadder _standingLadder;
+    private readonly GrantArmsUseCase _grantArmsUseCase;
+    private readonly DistraintUseCase _distraintUseCase;
+    private readonly EnnobleUseCase _ennobleUseCase;
+    private readonly StandingRules _standingRules;
+
+    public LadderAffairs(
+        CampaignLookup campaignLookup,
+        IStandingRepository standingRepository,
+        StandingLadder standingLadder,
+        GrantArmsUseCase grantArmsUseCase,
+        DistraintUseCase distraintUseCase,
+        EnnobleUseCase ennobleUseCase,
+        StandingRules standingRules)
+    {
+        _campaignLookup = campaignLookup;
+        _standingRepository = standingRepository;
+        _standingLadder = standingLadder;
+        _grantArmsUseCase = grantArmsUseCase;
+        _distraintUseCase = distraintUseCase;
+        _ennobleUseCase = ennobleUseCase;
+        _standingRules = standingRules;
+    }
+
+    public Dignity Rank => _standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? "");
+
+    public int ArmsGrantCost => _standingRules.ArmsGrantCost;
+
+    public int RenownForArms => _standingRules.RenownForArms;
+
+    public int KnightingFee => _standingRules.KnightingFee;
+
+    public int DistraintFine => _standingRules.DistraintFine;
+
+    /// <summary>
+    /// Gives the player a place on the ladder. Without one his house would pass for a lord's by
+    /// birth; with one he starts as the commoner he is.
+    /// </summary>
+    public void EnrolPlayer()
+    {
+        string? heroId = _campaignLookup.PlayerHeroId;
+
+        if (heroId is not null && _standingRepository.Find(heroId) is null)
+        {
+            _standingLadder.Place(heroId, Dignity.Commoner, _campaignLookup.Today);
+        }
+    }
+
+    public Outcome BuyArms()
+    {
+        ArmsGrantResult result = _grantArmsUseCase.Purchase(_campaignLookup.PlayerHeroId!, _campaignLookup.Today);
+
+        return result == ArmsGrantResult.Granted
+            ? new Outcome(true, "The heralds grant you arms. You are a gentleman.")
+            : result == ArmsGrantResult.AlreadyGentle
+                ? new Outcome(false, "You already bear arms.")
+                : new Outcome(false, "A grant of arms costs " + ArmsGrantCost + " denars, which you do not have.");
+    }
+
+    /// <summary>
+    /// Raises the player to what his renown or his house's titles already make him. Both proclaim
+    /// themselves through the herald when they raise him.
+    /// </summary>
+    public void RecogniseStanding()
+    {
+        if (_campaignLookup.PlayerHeroId is null)
+        {
+            return;
+        }
+
+        ClaimArmsByRenown();
+        Ennoble();
+    }
+
+    /// <summary>Returns whether the player's renown earned him arms just now.</summary>
+    public bool ClaimArmsByRenown() =>
+        _grantArmsUseCase.EarnByRenown(_campaignLookup.PlayerHeroId!, _campaignLookup.Today) == ArmsGrantResult.Granted;
+
+    /// <summary>Returns whether the player was raised to baron just now.</summary>
+    public bool Ennoble() =>
+        _ennobleUseCase.Execute(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+    public bool IsDistraintDue =>
+        _distraintUseCase.IsDue(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+    public Outcome TakeKnighthood()
+    {
+        DistraintResult result = _distraintUseCase.TakeKnighthood(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+        return result == DistraintResult.Knighted
+            ? new Outcome(true, "You pay the fees and are knighted by distraint.")
+            : result == DistraintResult.CannotAfford
+                ? new Outcome(false, "You cannot pay the " + KnightingFee + " denars knighthood costs.")
+                : new Outcome(false, "Nobody is pressing knighthood on you.");
+    }
+
+    public Outcome PayDistraintFine()
+    {
+        DistraintResult result = _distraintUseCase.PayFine(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+        return result == DistraintResult.Fined
+            ? new Outcome(true, "You pay the fine. The king's officers will not ask again for a year.")
+            : result == DistraintResult.CannotAfford
+                ? new Outcome(false, "You cannot pay the fine of " + DistraintFine + " denars.")
+                : new Outcome(false, "Nobody is pressing knighthood on you.");
+    }
+}

@@ -1,0 +1,118 @@
+using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Service.Port;
+
+namespace Bannerlord.Affinities.Domain.Offices;
+
+public enum PetitionResult
+{
+    Appointed,
+    NoSuchOffice,
+    NoPatron,
+    OwnGift,
+    AlreadyYours,
+    RankTooLow,
+    TooManyOffices,
+    PatronHostile,
+    FavourTooLow
+}
+
+/// <summary>
+/// A hero asks a patron for an office. The patron wants the right degree and enough favour, and
+/// more favour still before he turns a sitting officer out. Part of the favour is spent.
+/// </summary>
+public sealed class PetitionOfficeUseCase
+{
+    private readonly IOfficeRepository _officeRepository;
+    private readonly IFavourLedger _favourLedger;
+    private readonly OfficePatrons _officePatrons;
+    private readonly OfficeRegister _officeRegister;
+    private readonly OfficeCatalogue _officeCatalogue;
+
+    public PetitionOfficeUseCase(
+        IOfficeRepository officeRepository,
+        IFavourLedger favourLedger,
+        OfficePatrons officePatrons,
+        OfficeRegister officeRegister,
+        OfficeCatalogue officeCatalogue)
+    {
+        _officeRepository = officeRepository;
+        _favourLedger = favourLedger;
+        _officePatrons = officePatrons;
+        _officeRegister = officeRegister;
+        _officeCatalogue = officeCatalogue;
+    }
+
+    /// <summary>The favour the patron wants for the office as it stands, vacant or filled.</summary>
+    public int FavourNeededFor(Office office) =>
+        _officeCatalogue.TermsOf(office.Kind).FavourNeeded
+        + (office.HolderClanId is null ? 0 : _officeCatalogue.SupplantingMargin);
+
+    /// <summary>The favour the petitioner spends when the office is given him.</summary>
+    public int FavourSpentOn(Office office) => _officeCatalogue.TermsOf(office.Kind).FavourNeeded / 2;
+
+    public PetitionResult Execute(string heroId, string clanId, string officeId, float day)
+    {
+        Office? office = _officeRepository.Find(officeId);
+
+        if (office is null)
+        {
+            return PetitionResult.NoSuchOffice;
+        }
+
+        string? patronId = _officePatrons.PatronOf(office);
+        PetitionResult? refusal = Refusal(heroId, clanId, office, patronId);
+
+        if (refusal is not null)
+        {
+            return refusal.Value;
+        }
+
+        // Refusal checked that the office has a patron.
+        int favour = _favourLedger.FavourWith(heroId, patronId!);
+        _favourLedger.Set(heroId, patronId!, favour - FavourSpentOn(office));
+        _officeRegister.Appoint(office, clanId, patronId!, day);
+
+        return PetitionResult.Appointed;
+    }
+
+    /// <summary>Why the petition fails, or null when it would succeed.</summary>
+    public PetitionResult? Refusal(string heroId, string clanId, Office office, string? patronId)
+    {
+        if (patronId is null)
+        {
+            return PetitionResult.NoPatron;
+        }
+
+        if (patronId == clanId)
+        {
+            return PetitionResult.OwnGift;
+        }
+
+        if (office.HolderClanId == clanId)
+        {
+            return PetitionResult.AlreadyYours;
+        }
+
+        if (!_officeRegister.IsOfRank(clanId, office.Kind))
+        {
+            return PetitionResult.RankTooLow;
+        }
+
+        if (!_officeRegister.HasRoomFor(clanId))
+        {
+            return PetitionResult.TooManyOffices;
+        }
+
+        if (_officeRegister.IsAtWarWith(clanId, patronId))
+        {
+            return PetitionResult.PatronHostile;
+        }
+
+        if (_favourLedger.FavourWith(heroId, patronId) < FavourNeededFor(office))
+        {
+            return PetitionResult.FavourTooLow;
+        }
+
+        return null;
+    }
+}

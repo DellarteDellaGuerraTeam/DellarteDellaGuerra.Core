@@ -1,0 +1,1517 @@
+# Affinities: shires, offices of profit and power, the shire farm and the daily accounts.
+#
+# These scenarios are pinned by the xUnit tests named in the `# test:` comments in
+# `Bannerlord.Affinities.Tests` (src/submodules/Affinities), and are not run by a Gherkin runner.
+# Every scenario names the test(s) that back it; every test in the Offices, Jurisdiction and
+# Accounts folders appears under exactly one scenario.
+#
+# Vocabulary: a "house" is a clan; a "patron" is the house, or the bishop's see, in whose gift an
+# office lies; "favour" is a hero's standing with a patron; the "farm" is the share of a seat's tax
+# that whoever governs the shire takes; a "see" is a bishop's seat, which is not a house.
+
+Feature: Offices, jurisdiction and the daily accounts
+
+  # ---------------------------------------------------------------------------------------------
+  # Shires and who governs them
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A shire is governed by the Crown, by a palatine lord, or by a bishop's see
+
+    # test: ShireMapTests.GovernorOf_IsTheCrown_ForARoyalShire
+    # test: ShireMapTests.GovernorOf_IsNull_ForARoyalShireWithNoCrown
+    # test: ShireMapTests.GovernorOf_IgnoresThePalatineLordAndTheSee_ForARoyalShire
+    Scenario: The Crown governs a royal shire
+      Given a royal shire in a realm ruled by the house of York
+      When I ask who governs the shire
+      Then the answer is York
+      And a royal shire whose realm has no crown has no governor
+      And a palatine lord or see named on a royal shire is ignored
+
+    # test: ShireMapTests.GovernorOf_IsThePalatineLord_ForACountyPalatine
+    # test: ShireMapTests.GovernorOf_IsTheCrown_ForACountyPalatineWithNoPalatineLord
+    # test: ShireMapTests.GovernorOf_IsNull_ForACountyPalatineWithNeitherLordNorCrown
+    Scenario: A palatine lord governs a county palatine, or the Crown when there is none
+      Given a county palatine whose lay palatine lord is a house
+      When I ask who governs the shire
+      Then the answer is the palatine lord
+      And a palatinate with no palatine lord falls back to the Crown
+      And a palatinate with neither palatine lord nor crown has no governor
+
+    # test: ShireMapTests.GovernorOf_IsTheSee_ForAnEcclesiasticalShire
+    # test: ShireMapTests.GovernorOf_IsTheCrown_ForAnEcclesiasticalShireWithNoSee
+    Scenario: A see governs a palatinate of the Church, or the Crown when there is none
+      Given a palatinate of the Church held by a bishop's see
+      When I ask who governs the shire
+      Then the answer is the see
+      And a church shire with no see falls back to the Crown
+
+    # test: ShireMapTests.IsSee_IsTrue_ForTheSeeOfAnEcclesiasticalShire
+    # test: ShireMapTests.IsSee_IsFalse_ForAHouseOrAnUnknownParty
+    Scenario: Only the holder of a church shire is a see
+      Given a royal shire and a church shire held by the see of Ely
+      Then Ely is a see
+      But the Crown is not, and neither is a party nobody has heard of
+
+    # test: ShireMapTests.SeeNameOf_ReturnsTheNameOfTheSee_WhenItGovernsAShire
+    # test: ShireMapTests.SeeNameOf_ReturnsNull_WhenThePartyIsNoSee
+    Scenario: A see is known by its name
+      Given a church shire held by the see of Ely, named "Bishopric of Ely"
+      Then the name of that see is "Bishopric of Ely"
+      And a party that is no see has no see name
+
+  Rule: The map finds shires and the shire a settlement lies in
+
+    # test: ShireMapTests.All_ReturnsTheShiresOfTheHost_Always
+    # test: ShireMapTests.Find_ReturnsTheShire_WhenItExists
+    # test: ShireMapTests.Find_ReturnsNull_WhenTheShireIsUnknown
+    Scenario: Shires are listed and looked up by id
+      Given the host knows the shires of Essex and Kent
+      Then all the shires are listed
+      And Kent is found by its id
+      And an unknown shire id finds nothing
+
+    # test: ShireMapTests.ShireOf_ReturnsTheShireTheSettlementLiesIn_WhateverItsKind
+    # test: ShireMapTests.ShireOf_ReturnsNull_WhenTheSettlementBelongsToNoShire
+    Scenario: A town, castle or village is found in its shire
+      Given Essex holds a town, a castle and a village and Kent holds another village
+      Then each settlement is found in its own shire
+      And a settlement that belongs to no shire is in none
+
+    # test: ShireMapTests.ShireOf_ReindexesTheSettlements_WhenTheHostReturnsANewList
+    Scenario: The map follows the host when the shires change
+      Given the map has looked up a town in Essex
+      When a crown, a palatine lord or the map itself changes and the host hands over a new list of shires
+      Then the town is found in its new shire and the new settlements are found too
+
+    # test: ShireMapTests.ShireOf_KeepsTheIndex_WhileTheHostReturnsTheSameList
+    Scenario: The map does not re-read shires while the host hands back the same list
+      Given the map has looked up a town in Essex
+      When the very same list of shires gains a shire without the host handing over a new list
+      Then the settlements of the added shire are not yet found
+
+  # ---------------------------------------------------------------------------------------------
+  # Regional power
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: Manors, seats, offices and the palatine right weigh a house in a shire
+
+    # test: RegionalPowerTests.Assess_FindsNoHouses_ForAnEmptyShire
+    Scenario: A shire where nobody holds anything has no houses and no dominant house
+      Given a shire with no manors, no lords and no office holders
+      When the power of the shire is weighed
+      Then no house counts and no house dominates
+
+    # test: RegionalPowerTests.Assess_CountsARentPerThousandAsAPoint_ForAManor
+    Scenario Outline: A manor counts a point for every thousand of its yearly rent
+      Given a house holds a manor in a village of the shire with a yearly rent of <rent>
+      When the power of the shire is weighed
+      Then the house counts <points> points
+
+      Examples:
+        | rent | points |
+        | 3000 | 3      |
+        | 1500 | 1.5    |
+        | 500  | 0.5    |
+
+    # test: RegionalPowerTests.Assess_AddsUpTheManorsOfAHouse_AcrossVillages
+    Scenario: The manors of a house add up across villages
+      Given a house holds a manor of rent 2000 in one village and a manor of rent 3000 in another
+      When the power of the shire is weighed
+      Then the house counts 5 points
+
+    # test: RegionalPowerTests.Assess_CountsNobody_ForAManorWithNoLayHolder
+    Scenario: Church land with no lay holder counts for nobody
+      Given a manor whose holder is no house
+      When the power of the shire is weighed
+      Then no house counts
+
+    # test: RegionalPowerTests.Assess_IgnoresManorsOfVillagesInOtherShires_Always
+    Scenario: A manor in another shire counts for nothing here
+      Given a house holds a manor in a village that lies outside the shire
+      When the power of the shire is weighed
+      Then no house counts
+
+    # test: RegionalPowerTests.Assess_CountsFifteenPoints_ForTheLordOfATown
+    Scenario: Lording over a town counts fifteen points
+      Given a house is the lord of a town of the shire
+      When the power of the shire is weighed
+      Then the house counts 15 points
+
+    # test: RegionalPowerTests.Assess_CountsTenPoints_ForTheLordOfACastle
+    Scenario: Lording over a castle counts ten points
+      Given a house is the lord of a castle of the shire
+      When the power of the shire is weighed
+      Then the house counts 10 points
+
+    # test: RegionalPowerTests.Assess_CountsNothingForTheLordOfAVillage_BeyondHisManors
+    # test: RegionalPowerTests.Assess_CountsNobody_ForATownWithNoLord
+    Scenario: A village lordship or a lordless town adds nothing of its own
+      Given a house is the lord of a village but holds none of its manors
+      And a town of the shire has no lord
+      When the power of the shire is weighed
+      Then no house counts
+
+    # test: RegionalPowerTests.Assess_CountsThePowerOfTheOffice_ForItsHolder
+    Scenario Outline: An office counts its own power for the house that holds it
+      Given a house holds the office of <office> in the shire
+      When the power of the shire is weighed
+      Then the house counts <points> points
+
+      Examples:
+        | office                | points |
+        | bailiff               | 2      |
+        | steward               | 8      |
+        | constable             | 10     |
+        | justice of the peace  | 8      |
+        | sheriff               | 20     |
+        | warden of the marches | 30     |
+
+    # test: RegionalPowerTests.Assess_CountsNobody_ForAVacantOffice
+    # test: RegionalPowerTests.Assess_IgnoresOfficesOfOtherShires_Always
+    Scenario: A vacant office, or an office of another shire, counts for nobody
+      Given the sheriff's office of the shire is vacant
+      And a house holds a sheriff's office in a different shire
+      When the power of the shire is weighed
+      Then no house counts
+
+    # test: RegionalPowerTests.Assess_CountsFortyPoints_ForThePalatineLordOfACountyPalatine
+    # test: RegionalPowerTests.Assess_CountsNobody_ForACountyPalatineWithNoPalatineLord
+    Scenario: The palatine right counts forty points for the palatine lord
+      Given a county palatine held by a palatine lord
+      When the power of the shire is weighed
+      Then the palatine lord counts 40 points
+      And a county palatine with no palatine lord counts nobody
+
+    # test: RegionalPowerTests.Assess_CountsNoPalatineRight_ForARoyalShireOrAnEcclesiasticalOne
+    Scenario: A royal or church shire carries no palatine right
+      Given a royal shire and a church shire that both name a palatine lord
+      When the power of each shire is weighed
+      Then the palatine lord counts nothing in either
+
+  Rule: A lord is credited with half of what each house of his affinity counts for
+
+    # test: RegionalPowerTests.Assess_CreditsALordWithHalfOfWhatARetainerCounts_WhenTheLordOwnsNothing
+    Scenario: A magnate who owns nothing is credited with half of his retainer's power
+      Given a house counts 10 points in the shire and is retained by a lord who holds nothing there
+      When the power of the shire is weighed
+      Then the lord counts 5 points
+
+    # test: RegionalPowerTests.Assess_AddsTheCreditToTheLordsOwnPoints_WhenTheLordOwnsSomething
+    Scenario: The credit is added to what the lord holds himself
+      Given a lord lords over a town and is retained by no one but retains a house of 10 points
+      When the power of the shire is weighed
+      Then the lord counts 20 points
+
+    # test: RegionalPowerTests.Assess_CreditsEveryLordUpTheChainWithHalfOfTheRetainersOwnPoints_Always
+    Scenario: Every lord up a chain of retainers is credited with half of the house's own points
+      Given a house of 10 points retained by a second house which is retained by a third
+      When the power of the shire is weighed
+      Then the second house counts 5 points
+      And the third house counts 5 points as well
+
+    # test: RegionalPowerTests.Assess_StopsAtTheCycle_WhenTheAffinityLoopsBackOnItself
+    Scenario: A cycle in the affinity does not loop forever
+      Given two houses that retain each other, only one of which holds anything
+      When the power of the shire is weighed
+      Then the weighing finishes
+      And the holder keeps its 10 points and the other is credited 5
+
+    # test: RegionalPowerTests.Assess_CreditsEachSideOnce_WhenTwoHousesOwningPointsRetainEachOther
+    Scenario: Two houses that retain each other are each credited once with the other's half
+      Given two houses of 10 and 4 points that retain each other
+      When the power of the shire is weighed
+      Then they count 12 and 9 points
+
+  Rule: Shares sum to one and the strongest house is listed first
+
+    # test: RegionalPowerTests.Assess_GivesSharesThatSumToOne_WhenSeveralHousesCount
+    Scenario: The shares of all the houses add up to the whole
+      Given several houses count in the shire, one of them only through its affinity
+      When the power of the shire is weighed
+      Then the shares of the houses sum to 1
+
+    # test: RegionalPowerTests.Assess_ListsTheStrongestHouseFirst_AndBreaksTiesById
+    Scenario: Houses are listed strongest first, and equal houses by id
+      Given houses holding 9, 5 and 5 points of manors, the two equal ones named clan_a and clan_z
+      When the power of the shire is weighed
+      Then the order is the strongest, then clan_a, then clan_z
+
+    # test: RegionalPowerTests.Assess_OmitsAHouseWithNoPoints_Always
+    Scenario: A house that counts for nothing is not listed
+      Given a house holds a manor with no rent
+      When the power of the shire is weighed
+      Then no house is listed and none dominates
+
+  Rule: A house dominates with at least 35 percent and at least 1.25 times the runner-up
+
+    # test: RegionalPowerTests.Assess_FindsTheSingleHouseDominant_WhateverItsPoints
+    Scenario: A single house dominates the shire
+      Given only one house counts, with just one point
+      When the power of the shire is weighed
+      Then that house dominates with a share of 1
+
+    # test: RegionalPowerTests.Assess_FindsNoDominantHouse_WhenTheStrongestStandsJustUnderThirtyFivePercent
+    Scenario: A house just under 35 percent does not dominate
+      Given the strongest house holds 34 percent of the power and leads comfortably
+      When the power of the shire is weighed
+      Then no house dominates
+
+    # test: RegionalPowerTests.Assess_FindsTheHouseDominant_WhenItHoldsExactlyThirtyFivePercentAndLeadsByAQuarter
+    Scenario: A house at exactly 35 percent with exactly a quarter lead dominates
+      Given the strongest house holds exactly 35 percent and exactly 1.25 times the runner-up
+      When the power of the shire is weighed
+      Then that house dominates
+
+    # test: RegionalPowerTests.Assess_FindsTheHouseDominant_WhenItLeadsTheRunnerUpByExactlyAQuarter
+    Scenario: A lead of exactly a quarter is enough
+      Given the strongest house holds 40 points against the runner-up's 32
+      When the power of the shire is weighed
+      Then that house dominates
+
+    # test: RegionalPowerTests.Assess_FindsNoDominantHouse_WhenItLeadsTheRunnerUpByLessThanAQuarter
+    # test: RegionalPowerTests.Assess_FindsNoDominantHouse_WhenTwoHousesAreEqual
+    Scenario: A lead of less than a quarter, or a tie, means no house dominates
+      Given the strongest house holds 40 points against the runner-up's 32.4
+      And in another shire two houses hold exactly the same
+      When the power of each shire is weighed
+      Then no house dominates in either
+
+    # test: RegionalPowerTests.Assess_FindsAMagnateDominant_WhenHisAffinityLiftsHimAboveTheRest
+    Scenario: A magnate dominates a country he owns little of through his affinity
+      Given a lord holds 10 points and two retainers hold 20 each
+      When the power of the shire is weighed
+      Then the lord dominates with 30 points
+
+  # ---------------------------------------------------------------------------------------------
+  # The shire farm
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: Whoever governs the shire takes a fifteenth of the tax of every lord's town and village
+
+    # test: ShireFarmTests.Draw_TakesAFifteenthOfTheTaxForTheCrown_InARoyalShire
+    Scenario: The Crown farms a royal shire
+      Given a royal shire where a lord's town yields 1000 tax a day
+      When the day's farm is drawn
+      Then the lord pays 150 and the Crown takes 150
+
+    # test: ShireFarmTests.Draw_TakesTheFarmForThePalatineLord_InACountyPalatine
+    # test: ShireFarmTests.Draw_TakesTheFarmForTheCrown_InACountyPalatineWithNoPalatineLord
+    Scenario: The palatine lord farms a county palatine, or the Crown when there is none
+      Given a county palatine where a lord's town yields 1000 tax a day
+      When the day's farm is drawn
+      Then the palatine lord takes 150 and the Crown takes nothing
+      And with no palatine lord the Crown takes the 150
+
+    # test: ShireFarmTests.Draw_TakesTheFarmForTheSee_InAnEcclesiasticalShire
+    Scenario: A see farms a palatinate of the Church
+      Given a church shire where a lord's town yields 1000 tax a day
+      When the day's farm is drawn
+      Then the see takes 150 and the lord pays 150
+
+    # test: ShireFarmTests.Draw_TakesTheFarmOfAVillageToo_Always
+    Scenario: Villages pay the farm like towns
+      Given a lord's village yields 200 tax a day
+      When the day's farm is drawn
+      Then the Crown takes 30
+
+    # test: ShireFarmTests.Draw_RoundsTheFarmDown_WhenTheTaxDoesNotDivideEvenly
+    # test: ShireFarmTests.Draw_TakesNoFarm_WhenTheTaxIsTooSmallForAWholeCoin
+    # test: ShireFarmTests.Draw_TakesAWholeCoin_WhenTheTaxIsJustEnoughForOne
+    Scenario Outline: The farm is rounded down to a whole coin
+      Given a lord's town yields <tax> tax a day in a royal shire
+      When the day's farm is drawn
+      Then the Crown takes <farm>
+
+      Examples:
+        | tax | farm |
+        | 999 | 149  |
+        | 7   | 1    |
+        | 6   | 0    |
+
+    # test: ShireFarmTests.Draw_TakesTheFarmOfEveryShireForItsOwnGovernor_WhenThereAreSeveral
+    Scenario: Each shire is farmed for its own governor
+      Given a royal shire and a county palatine, each with a lord's town
+      When the day's farm is drawn
+      Then the Crown takes the farm of the royal shire and the palatine lord that of the palatinate
+
+  Rule: Nothing is farmed from a governor's own seats, from castles, or from seats that yield nothing
+
+    # test: ShireFarmTests.Draw_TakesNoFarm_WhenTheGovernorIsTheLord
+    Scenario: A governor does not farm himself
+      Given the Crown is itself the lord of the town
+      When the day's farm is drawn
+      Then no line is drawn
+
+    # test: ShireFarmTests.Draw_TakesNoFarm_WhenNobodyGovernsTheShire
+    Scenario: A shire nobody governs pays no farm
+      Given a shire whose realm has no crown
+      When the day's farm is drawn
+      Then no farm is taken
+
+    # test: ShireFarmTests.Draw_SkipsACastle_EvenWhenItReportsTax
+    # test: ShireFarmTests.Draw_TakesNoDouceurs_FromACastle
+    Scenario: Castles yield no tax, so they pay neither farm nor douceurs
+      Given a lord's castle reports 1000 tax a day
+      When the day's farm is drawn
+      Then no line is drawn, even where a dominant house would otherwise take douceurs
+
+    # test: ShireFarmTests.Draw_SkipsASeatThatYieldsNoTax_Always
+    # test: ShireFarmTests.Draw_SkipsASeatWithANegativeTax_Always
+    # test: ShireFarmTests.Draw_SkipsASeatWithNoLord_Always
+    Scenario: A seat with no tax or no lord is skipped
+      Given a town that yields nothing, a town with a negative yield and a town with no lord
+      When the day's farm is drawn
+      Then no line is drawn for any of them
+
+  Rule: The sheriff keeps a third of the farm unless he is the governor
+
+    # test: ShireFarmTests.Draw_GivesTheSheriffAThirdOfTheFarm_WhenHeIsNotTheGovernor
+    Scenario: A sheriff who is not the governor keeps a third of the farm
+      Given a sheriff who is not the Crown and a lord's town yielding 1000 tax a day
+      When the day's farm is drawn
+      Then the lord pays 150, the sheriff keeps 49 and the Crown takes 101
+
+    # test: ShireFarmTests.Draw_GivesTheSheriffNoCut_WhenHeIsTheGovernor
+    Scenario: A sheriff who is the governor keeps no separate cut
+      Given the Crown itself holds the sheriff's office
+      When the day's farm is drawn
+      Then the Crown takes the whole 150 and no sheriff's profit is drawn
+
+    # test: ShireFarmTests.Draw_GivesNoSheriffCut_WhenTheShireHasNoSheriff
+    # test: ShireFarmTests.Draw_GivesNoSheriffCut_WhenTheSheriffsOfficeIsVacant
+    # test: ShireFarmTests.Draw_IgnoresTheOtherOfficers_WhenLookingForTheSheriff
+    Scenario: With no sheriff the governor keeps the whole farm
+      Given a shire with no sheriff's office, or one that is vacant, or only a justice of the peace
+      When the day's farm is drawn
+      Then no sheriff's profit is drawn
+
+    # test: ShireFarmTests.Draw_GivesNoSheriffLine_WhenAThirdOfTheFarmIsLessThanACoin
+    Scenario: A sheriff's cut under a coin is not drawn
+      Given a sheriff and a lord's town yielding 20 tax a day
+      When the day's farm is drawn
+      Then the Crown takes 3 and no sheriff's profit is drawn
+
+  Rule: The dominant house takes five percent douceurs from lords who are neither itself nor the governor
+
+    # test: ShireFarmTests.Draw_TakesDouceursForTheDominantHouse_FromALordOutsideIt
+    Scenario: A dominant house takes douceurs from an outside lord
+      Given a house dominates the shire through a large manor and a lord's town yields 1000 tax a day
+      When the day's farm is drawn
+      Then the lord pays 50 in douceurs and the dominant house takes 50
+
+    # test: ShireFarmTests.Draw_TakesBothTheFarmAndDouceurs_FromTheSameLord
+    Scenario: The lord pays the farm as well as the douceurs
+      Given the same shire with a dominant house
+      When the day's farm is drawn
+      Then the lord also pays 150 of farm to the Crown
+
+    # test: ShireFarmTests.Draw_TakesNoDouceurs_WhenTheLordIsTheDominantHouse
+    Scenario: A dominant house pays no douceurs to itself
+      Given the lord of the town is the dominant house
+      When the day's farm is drawn
+      Then no douceurs are drawn
+
+    # test: ShireFarmTests.Draw_TakesNoDouceurs_WhenTheDominantHouseIsTheGovernor
+    Scenario: The governor takes the farm, not douceurs as well
+      Given the dominant house is the Crown that governs the shire
+      When the day's farm is drawn
+      Then no douceurs are drawn and the Crown takes its 150 of farm
+
+    # test: ShireFarmTests.Draw_TakesNoDouceurs_WhenNoHouseDominates
+    Scenario: No douceurs are taken where no house dominates
+      Given two houses hold exactly the same power in the shire
+      When the day's farm is drawn
+      Then no douceurs are drawn
+
+    # test: ShireFarmTests.Draw_TakesNoDouceurs_WhenAFifthOfTheFarmIsLessThanACoin
+    Scenario: Douceurs under a coin are not drawn
+      Given a dominant house and a lord's town yielding 19 tax a day
+      When the day's farm is drawn
+      Then no douceurs are drawn and the Crown takes 2
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: terms
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: Each office has its own degree, fee, favour and power, and a house may hold two
+
+    # test: OfficeCatalogueTests.MaximumOfficesPerHouse_IsTwo_Always
+    Scenario: A house may hold at most two offices
+      When I ask how many offices one house may hold
+      Then the answer is two
+
+    # test: OfficeCatalogueTests.SupplantingMargin_IsTwenty_Always
+    Scenario: Turning out a sitting officer costs twenty favour more
+      When I ask what extra favour a patron wants before turning out a sitting officer
+      Then the answer is twenty
+
+    # test: OfficeCatalogueTests.TermsOf_GivesRankFeeFavourAndPower_ForEachKind
+    Scenario Outline: The terms of each office
+      When I look up the terms of the <office>
+      Then the least degree is <rank>, the yearly fee <fee>, the favour wanted <favour> and the power <power>
+
+      Examples:
+        | office                | rank      | fee   | favour | power |
+        | bailiff               | Gentleman | 1600  | 15     | 2     |
+        | steward               | Esquire   | 4000  | 30     | 8     |
+        | constable             | Esquire   | 5000  | 40     | 10    |
+        | justice of the peace  | Esquire   | 2500  | 30     | 8     |
+        | sheriff               | Knight    | 6000  | 50     | 20    |
+        | warden of the marches | Knight    | 12000 | 70     | 30    |
+
+    # test: OfficeCatalogueTests.TermsOf_GivesAYearsTerm_ForSheriff
+    Scenario: A sheriff is appointed for one year of 84 days
+      When I look up the terms of the sheriff
+      Then the term is 84 days
+
+    # test: OfficeCatalogueTests.TermsOf_GivesNoTerm_ForOfficesHeldAtPleasure
+    Scenario: Every other office is held at pleasure
+      When I look up the terms of a bailiff, steward, constable, justice or warden
+      Then there is no term
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: the survey
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: The survey sets up the offices of every shire once
+
+    # test: OfficeSurveyTests.Execute_CreatesABailiff_ForEachVillage
+    Scenario: Every village gets a bailiff
+      Given a shire with two villages
+      When the offices are surveyed
+      Then each village has a bailiff
+
+    # test: OfficeSurveyTests.Execute_CreatesAStewardForEachTown_AndAConstableForEachCastle
+    Scenario: Every town gets a steward and every castle a constable
+      Given a shire with a town and a castle
+      When the offices are surveyed
+      Then the town has a steward and the castle a constable
+
+    # test: OfficeSurveyTests.Execute_ServesTheSettlementAndShire_ForASeatOffice
+    Scenario: A seat office serves its settlement in its shire
+      Given a shire with a town
+      When the offices are surveyed
+      Then the steward serves that town, in that shire
+
+    # test: OfficeSurveyTests.Execute_CreatesASheriffAndAJustice_ForEveryShire
+    Scenario: Every shire gets a sheriff and a justice of the peace
+      Given a shire with no settlements
+      When the offices are surveyed
+      Then the shire has a sheriff and a justice of the peace, both serving the shire itself
+
+    # test: OfficeSurveyTests.Execute_CreatesNoWarden_ForAShireThatIsNotAMarch
+    # test: OfficeSurveyTests.Execute_CreatesAWarden_ForAMarch
+    Scenario: Only a march gets a warden
+      Given a shire that is not a march and a shire that is a march
+      When the offices are surveyed
+      Then the march has a warden of the marches and the other shire has none
+
+    # test: OfficeSurveyTests.Execute_CreatesVacantOffices_Always
+    Scenario: New offices are vacant
+      Given a march with a town
+      When the offices are surveyed
+      Then every office is vacant, with no holder and no patron
+
+    # test: OfficeSurveyTests.Execute_ReturnsTheNumberOfOfficesCreated_ForAMarchWithEveryKindOfSeat
+    # test: OfficeSurveyTests.Execute_CreatesTheOfficesOfEveryShire_WhenThereAreSeveral
+    # test: OfficeSurveyTests.Execute_CreatesNothing_WhenThereAreNoShires
+    Scenario: The survey counts the offices it creates
+      Given a march with a town, a castle and a village
+      And two royal shires with a village each
+      When the offices are surveyed
+      Then the march yields six offices and each royal shire three
+      And surveying no shires creates nothing
+
+    # test: OfficeSurveyTests.Execute_CreatesNothing_WhenRunAgain
+    # test: OfficeSurveyTests.Execute_LeavesAnExistingOfficeAlone_WhenItIsAlreadyHeld
+    # test: OfficeSurveyTests.Execute_CreatesOnlyTheMissingOffices_WhenSomeAlreadyExist
+    Scenario: The survey can run on every load
+      Given the offices of a march were surveyed and a sheriff was appointed
+      When the offices are surveyed again
+      Then nothing is created and the sheriff keeps his office
+      And only the missing offices are created when some already exist
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: the patron
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A seat office is in the gift of the settlement's lord
+
+    # test: OfficePatronsTests.PatronOf_IsTheLordOfTheSeat_ForSeatOfficesInARoyalShire
+    # test: OfficePatronsTests.PatronOf_IsTheLordOfTheSeat_ForSeatOfficesInAPalatinate
+    # test: OfficePatronsTests.PatronOf_IsTheLordOfTheSeat_ForSeatOfficesInAnEcclesiasticalShire
+    Scenario Outline: The lord of the seat appoints the bailiff, steward or constable
+      Given a <kind of shire> with a seat whose lord is a house
+      When I ask whose gift a seat office is
+      Then it is the lord of the seat's, not the governor's
+
+      Examples:
+        | kind of shire   |
+        | royal shire     |
+        | county palatine |
+        | church shire    |
+
+    # test: OfficePatronsTests.PatronOf_IsNull_WhenTheSeatHasNoLord
+    Scenario: A seat without a lord has no patron
+      Given a town with no lord
+      When I ask whose gift its steward's office is
+      Then nobody's
+
+  Rule: A shire office is in the gift of whoever governs the shire
+
+    # test: OfficePatronsTests.PatronOf_IsTheCrown_ForShireOfficesInARoyalShire
+    Scenario: The Crown appoints a royal shire's justice, sheriff and warden
+      Given a royal shire
+      When I ask whose gift its justice, sheriff or warden is
+      Then it is the Crown's
+
+    # test: OfficePatronsTests.PatronOf_IsThePalatineLord_ForShireOfficesInAPalatinate
+    # test: OfficePatronsTests.PatronOf_IsTheCrown_WhenThePalatinateHasNoPalatineLord
+    Scenario: The palatine lord appoints in a palatinate, or the Crown when there is none
+      Given a county palatine with a palatine lord
+      When I ask whose gift its justice, sheriff or warden is
+      Then it is the palatine lord's
+      And a palatinate with no palatine lord is in the Crown's gift
+
+    # test: OfficePatronsTests.PatronOf_IsTheSee_ForShireOfficesInAnEcclesiasticalShire
+    Scenario: The see appoints in a church shire
+      Given a church shire held by the see of Ely
+      When I ask whose gift its justice, sheriff or warden is
+      Then it is the see's
+
+    # test: OfficePatronsTests.PatronOf_IsNull_WhenTheShireIsUnknown
+    # test: OfficePatronsTests.PatronOf_IsNull_WhenTheRealmHasNoCrown
+    Scenario: With no such shire or no crown there is no patron
+      Given an office of a shire the host does not know
+      And a royal shire in a realm with no crown
+      When I ask whose gift a sheriff's office is
+      Then nobody's in either case
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: the register
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A house must be of the office's degree
+
+    # test: OfficeRegisterTests.IsOfRank_IsTrue_ForAnyOfficeUpToKnight_WhenTheHouseHasNoLadderRecordAndNoPeerage
+    Scenario: A lord-born house with no record counts as a knight's house
+      Given a house whose head never climbed the ladder and which holds no title
+      When I ask whether it is of rank for a sheriff's office
+      Then it is
+
+    # test: OfficeRegisterTests.IsOfRank_IsTrue_WhenTheHouseStandsExactlyAtTheMinimumRank
+    # test: OfficeRegisterTests.IsOfRank_IsFalse_WhenTheHouseStandsJustBelowTheMinimumRank
+    Scenario: The degree must reach the minimum exactly
+      Given an esquire's house and a gentleman's house
+      When I ask whether each is of rank for a steward's office
+      Then the esquire's is and the gentleman's is not
+
+    # test: OfficeRegisterTests.IsOfRank_IsFalse_ForACommonerHouse_EvenForABailiff
+    Scenario: A commoner's house holds no office
+      Given a house whose head is a commoner
+      When I ask whether it is of rank for a bailiff's office
+      Then it is not
+
+    # test: OfficeRegisterTests.IsOfRank_IsTrue_WhenAPeerageLiftsTheHouseAboveTheMinimumRank
+    Scenario: A peerage lifts a gentleman's house to a warden's rank
+      Given a gentleman's house that holds a barony
+      When I ask whether it is of rank for the warden of the marches
+      Then it is
+
+  Rule: A house may hold two offices, a house at war with the patron is barred, and no house serves a lesser one
+
+    # test: OfficeRegisterTests.HasRoomFor_IsTrueBelowTwoOffices_AndFalseAtTwo
+    # test: OfficeRegisterTests.HasRoomFor_IgnoresOfficesOfOtherHouses_Always
+    Scenario Outline: Room for another office
+      Given a house holds <held> offices
+      When I ask whether it has room for another
+      Then the answer is <room>
+
+      Examples:
+        | held | room  |
+        | 0    | true  |
+        | 1    | true  |
+        | 2    | false |
+
+    # test: OfficeRegisterTests.IsAtWarWith_IsTrue_WhenTheHousesAreAtWar_InEitherDirection
+    # test: OfficeRegisterTests.IsAtWarWith_IsFalse_WhenTheHousesAreAtPeace
+    Scenario: War is felt in both directions
+      Given a house and a patron at war
+      Then each is at war with the other
+      And two houses at peace are not at war
+
+    # test: OfficeRegisterTests.WouldServeUnder_IsTrueUnlessTheHouseIsOfGreaterDegreeThanThePatron
+    # test: OfficeRegisterTests.WouldServeUnder_IsTrue_WhenNeitherHouseHasARecord
+    Scenario Outline: A house serves under a patron of equal or greater degree only
+      Given a house of degree "<house>" and a patron of degree "<patron>"
+      When I ask whether the house would serve under the patron
+      Then the answer is <serves>
+
+      Examples:
+        | house     | patron | serves |
+        | Knight    | Knight | true   |
+        | Knight    | Earl   | true   |
+        | Gentleman | King   | true   |
+        | Earl      | Knight | false  |
+        | King      | Baron  | false  |
+
+  Rule: Appointing and vacating write the office's terms
+
+    # test: OfficeRegisterTests.Appoint_SetsTheHolderThePatronAndTheDayHeldSince_ForAnOfficeWithNoTerm
+    # test: OfficeRegisterTests.Appoint_ReplacesTheSittingHolder_WhenTheOfficeWasFilled
+    Scenario: An appointment records holder, patron and day
+      Given a vacant bailiff's office and a sitting officer in another
+      When a house is appointed on day 12
+      Then it holds the office under the patron since day 12 with no term end
+      And a sitting officer is replaced by the newcomer
+
+    # test: OfficeRegisterTests.Appoint_EndsTheTermAYearLater_ForASheriff
+    Scenario: A sheriff's term ends a year after his appointment
+      Given a sheriff's office
+      When a house is appointed on day 10
+      Then the term ends on day 94
+
+    # test: OfficeRegisterTests.Vacate_EmptiesTheOffice_AndKeepsItsIdentity
+    Scenario: Vacating empties the holder, patron and dates
+      Given a sheriff's office held by a house
+      When the office is vacated
+      Then it is still the same sheriff's office of the same shire, with no holder, no patron and no dates
+
+    # test: OfficeRegisterTests.VacateAllOf_EmptiesEveryOfficeOfTheHouse_AndReturnsHowManyThereWere
+    # test: OfficeRegisterTests.VacateAllOf_LeavesTheOfficesOfOtherHousesAlone_Always
+    # test: OfficeRegisterTests.VacateAllOf_ReturnsZero_WhenTheHouseHoldsNothing
+    Scenario: A house can be stripped of every office
+      Given a house holds two offices and another house holds one
+      When all the offices of the first house are vacated
+      Then two offices are reported emptied and the other house keeps its office
+      And a house holding nothing loses zero offices
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: petitions
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: The patron wants favour, more to turn out a sitting officer
+
+    # test: PetitionOfficeUseCaseTests.FavourNeededFor_IsTheBaseFavour_ForAVacantOffice
+    Scenario Outline: Favour wanted for a vacant office
+      Given a vacant <office>
+      When I ask what favour the patron wants
+      Then it is <favour>
+
+      Examples:
+        | office                | favour |
+        | bailiff               | 15     |
+        | steward               | 30     |
+        | constable             | 40     |
+        | justice of the peace  | 30     |
+        | sheriff               | 50     |
+        | warden of the marches | 70     |
+
+    # test: PetitionOfficeUseCaseTests.FavourNeededFor_IsTwentyMore_ForAFilledOffice
+    Scenario Outline: Favour wanted for a filled office
+      Given a <office> held by another house
+      When I ask what favour the patron wants
+      Then it is <favour>, twenty more than for a vacant one
+
+      Examples:
+        | office                | favour |
+        | bailiff               | 35     |
+        | steward               | 50     |
+        | constable             | 60     |
+        | justice of the peace  | 50     |
+        | sheriff               | 70     |
+        | warden of the marches | 90     |
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithFavourTooLow_WhenAVacantOfficeIsOneFavourShort
+    # test: PetitionOfficeUseCaseTests.Execute_Appoints_WhenFavourIsExactlyWhatAVacantOfficeNeeds
+    Scenario: Favour must reach the base exactly for a vacant office
+      Given a vacant justice's office whose patron wants 30 favour
+      When a hero with 29 favour petitions, and again with exactly 30
+      Then the first is refused for too little favour
+      And the second is appointed
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithFavourTooLow_WhenFavourWouldDoForAVacantOfficeButNotAFilledOne
+    # test: PetitionOfficeUseCaseTests.Execute_TurnsOutTheSittingOfficer_WhenFavourIsExactlyTwentyAboveTheBase
+    Scenario: A sitting officer is turned out only for twenty favour more
+      Given a justice's office held by another house
+      When a hero with 49 favour petitions, and again with exactly 50
+      Then the first is refused for too little favour
+      And the second is appointed and takes the office from the sitting officer
+
+  Rule: Half the base favour is spent
+
+    # test: PetitionOfficeUseCaseTests.FavourSpentOn_IsHalfTheBaseFavour_ForAVacantOffice
+    Scenario Outline: Favour spent on a vacant office
+      Given a vacant <office>
+      When I ask what favour the petitioner would spend
+      Then it is <favour>, half of what the patron wants
+
+      Examples:
+        | office                | favour |
+        | bailiff               | 7      |
+        | steward               | 15     |
+        | constable             | 20     |
+        | justice of the peace  | 15     |
+        | sheriff               | 25     |
+        | warden of the marches | 35     |
+
+    # test: PetitionOfficeUseCaseTests.FavourSpentOn_IgnoresTheSupplantingMargin_ForAHeldOffice
+    Scenario Outline: Favour spent on a held office is the same
+      Given a <office> held by another house
+      When I ask what favour the petitioner would spend
+      Then it is <favour>, with no share of the twenty extra
+
+      Examples:
+        | office                | favour |
+        | bailiff               | 7      |
+        | sheriff               | 25     |
+        | warden of the marches | 35     |
+
+    # test: PetitionOfficeUseCaseTests.Execute_LeavesTheFavourMinusWhatTheOfficeCosts_WhenAppointedToAVacantOffice
+    # test: PetitionOfficeUseCaseTests.Execute_LeavesTheFavourMinusWhatTheOfficeCosts_WhenSupplantingASittingOfficer
+    Scenario: A petition leaves exactly the favour less what the office costs
+      Given a hero with 100 favour petitions for a vacant justice's office, a vacant bailiff's office, and a filled sheriff's office
+      When he is appointed each time
+      Then each time he is left with 100 less the favour the office is said to cost
+
+    # test: PetitionOfficeUseCaseTests.Execute_SpendsHalfTheBaseFavour_WhenAppointed
+    Scenario: Appointment spends half of the base favour
+      Given a hero with 100 favour petitions for a vacant justice's office
+      When he is appointed
+      Then 15 favour is spent and 85 remain
+
+    # test: PetitionOfficeUseCaseTests.Execute_SpendsOnlyHalfTheBaseFavour_WhenSupplantingASittingOfficer
+    Scenario: Supplanting does not spend the extra twenty
+      Given a hero with 100 favour petitions for a filled sheriff's office
+      When he is appointed
+      Then 25 favour is spent and 75 remain
+
+    # test: PetitionOfficeUseCaseTests.Execute_RoundsTheFavourSpentDown_WhenTheBaseFavourIsOdd
+    Scenario: An odd base favour is halved downward
+      Given a hero with 20 favour petitions for a vacant bailiff's office wanting 15
+      When he is appointed
+      Then 7 favour is spent and 13 remain
+
+    # test: PetitionOfficeUseCaseTests.Execute_AppointsTheHouseUnderThePatron_AndStartsTheTerm
+    Scenario: The appointment is made under the patron and starts the term
+      Given a hero petitions for the sheriff's office on day 10
+      When he is appointed
+      Then his house holds it under the Crown since day 10, to day 94
+
+    # test: PetitionOfficeUseCaseTests.Execute_AsksTheLordOfTheSettlement_ForASeatOffice
+    Scenario: A seat office is asked of the lord of the settlement
+      Given a town's lord and a hero with the favour he wants
+      When the hero petitions for the steward's office
+      Then he is appointed under that lord
+
+  Rule: A petition is refused for the first reason that applies, in a fixed order
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithNoSuchOffice_WhenTheOfficeIsUnknown
+    Scenario: No such office
+      When a hero petitions for an office that does not exist
+      Then the petition fails with no such office
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithNoPatron_WhenNobodyGovernsTheShire
+    # test: PetitionOfficeUseCaseTests.Refusal_IsNoPatron_WhenThereIsNoPatron
+    Scenario: No patron
+      Given an office whose shire nobody governs
+      When a hero petitions for it
+      Then the petition fails with no patron
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithOwnGift_WhenThePetitionersHouseIsThePatron
+    Scenario: Own gift
+      Given an office in the gift of the petitioner's own house
+      When the hero petitions for it
+      Then the petition fails because it is his own gift
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithAlreadyYours_WhenThePetitionersHouseHoldsTheOffice
+    Scenario: Already his
+      Given the petitioner's house already holds the office
+      When the hero petitions for it
+      Then the petition fails because it is already his
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithRankTooLow_WhenTheHouseIsBelowTheOfficesDegree
+    Scenario: Rank too low
+      Given the petitioner's house is of commoner degree and the office is a bailiff's
+      When the hero petitions for it
+      Then the petition fails because his degree is too low
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithTooManyOffices_WhenTheHouseAlreadyHoldsTwo
+    # test: PetitionOfficeUseCaseTests.Execute_AppointsTheHouse_WhenItHoldsOnlyOneOffice
+    Scenario: Too many offices
+      Given the petitioner's house holds two offices
+      When the hero petitions for a third
+      Then the petition fails because of the two-office limit
+      But a house holding only one is appointed
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithPatronHostile_WhenTheHouseIsAtWarWithThePatron
+    Scenario: Patron hostile
+      Given the petitioner's house is at war with the patron
+      When the hero petitions
+      Then the petition fails because the patron is hostile
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithOwnGift_BeforeAlreadyYours
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithAlreadyYours_BeforeRankTooLow
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithRankTooLow_BeforeTooManyOffices
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithTooManyOffices_BeforePatronHostile
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithPatronHostile_BeforeFavourTooLow
+    Scenario: Refusals come in order of precedence
+      Given a petition that would fail for two reasons at once
+      When the hero petitions
+      Then the earlier reason in the order own gift, already his, rank, two-office limit, patron hostile, favour is given
+
+    # test: PetitionOfficeUseCaseTests.Execute_ChangesNothing_WhenThePetitionIsRefused
+    Scenario: A refused petition changes nothing
+      Given a hero without enough favour
+      When he petitions and is refused
+      Then his favour is untouched and the office is still vacant
+
+    # test: PetitionOfficeUseCaseTests.Refusal_IsNull_WhenThePetitionWouldSucceed
+    # test: PetitionOfficeUseCaseTests.Refusal_ChangesNothing_WhenItWouldHaveSucceeded
+    Scenario: A hero can ask in advance whether a petition would succeed
+      Given a hero with enough favour for a vacant justice's office
+      When the refusal is looked up without petitioning
+      Then there is none, and neither favour nor office has changed
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: review and vacancies
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: An office falls vacant when the term ends, the gift passes, or holder and patron go to war
+
+    # test: ReviewOfficesUseCaseTests.Execute_ReturnsNothing_WhenEveryOfficeIsInOrder
+    # test: ReviewOfficesUseCaseTests.Execute_SkipsVacantOffices_Always
+    Scenario: Nothing happens to offices in order or already vacant
+      Given an office held by a house in good standing and an office already vacant
+      When the offices are reviewed
+      Then no office falls vacant
+
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithTermEnded_WhenTheTermEndsExactlyToday
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithTermEnded_WhenTheTermEndedBeforeToday
+    Scenario: The term ends on the day itself
+      Given a sheriff appointed on day 10, whose term ends on day 94
+      When the offices are reviewed on day 94, or on a later day
+      Then he leaves office because his term ended
+
+    # test: ReviewOfficesUseCaseTests.Execute_KeepsTheOfficer_WhenTheTermEndsTomorrow
+    Scenario: The officer stays until the day the term ends
+      Given a sheriff whose term ends on day 94
+      When the offices are reviewed on day 93
+      Then he keeps his office
+
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithNewPatron_WhenTheGiftHasPassedToAnotherHouse
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithNewPatron_WhenTheGiftHasNoPatronAnyMore
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithNewPatron_WhenTheLordOfTheSeatChanged
+    Scenario: The officer leaves when the gift passes to a new patron
+      Given an office appointed by one patron whose gift now lies with another, with nobody, or with a new lord of the seat
+      When the offices are reviewed
+      Then the officer leaves because of a new patron
+
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithAtWarWithPatron_WhenTheHolderIsAtWarWithThePatron
+    Scenario: The officer leaves when he goes to war with his patron
+      Given an officer whose house goes to war with the patron
+      When the offices are reviewed
+      Then the officer leaves because he is at war with his patron
+
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithTermEnded_BeforeNewPatron
+    # test: ReviewOfficesUseCaseTests.Execute_VacatesWithNewPatron_BeforeAtWarWithPatron
+    Scenario: Reasons to leave are given in order: term, new patron, war
+      Given an officer whose term ended and whose gift also passed
+      And another whose gift passed and who is also at war with his old patron
+      When the offices are reviewed
+      Then the first leaves because his term ended and the second because of a new patron
+
+    # test: ReviewOfficesUseCaseTests.Execute_ReportsTheOfficeAsItStoodWhileHeld_WhenItFallsVacant
+    # test: ReviewOfficesUseCaseTests.Execute_ReportsEveryOfficeThatFellVacant_AndKeepsTheOthers
+    Scenario: The review reports each office as it stood while held
+      Given three offices, one in order, one expired and one whose gift passed
+      When the offices are reviewed
+      Then two vacancies are reported, each naming the old holder and patron, and the third officer stays
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: filling vacancies
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A patron fills vacant offices from his own retainers, or failing them from the gentry of the shire, but never with a house greater than himself
+
+    # test: FillVacanciesUseCaseTests.Execute_FillsTheOfficeWithARetainerOfThePatron_WhenOneQualifies
+    # test: FillVacanciesUseCaseTests.Execute_ReturnsTheOfficesAsFilled_WithHolderAndPatron
+    Scenario: A retainer is given the vacant office
+      Given a vacant justice's office and a retainer of its patron
+      When vacancies are filled on day 5
+      Then the retainer holds the office under the patron since day 5
+      And the filled office is reported
+
+    # test: FillVacanciesUseCaseTests.Execute_StartsTheTerm_WhenTheOfficeHasOne
+    Scenario: A filled sheriff's office has its term
+      Given a vacant sheriff's office and a retainer of its patron
+      When vacancies are filled on day 5
+      Then the term ends on day 89
+
+    # test: FillVacanciesUseCaseTests.Execute_FillsASeatOfficeFromTheRetainersOfTheLordOfTheSeat_WhenThereIsOne
+    # test: FillVacanciesUseCaseTests.Execute_IgnoresTheRetainersOfOtherLords_WhenThePatronIsTheOnlyLordOfTheShire
+    Scenario: Only the patron's own retainers are chosen
+      Given a vacant bailiff's office in a village whose lord has a retainer
+      And the Crown has a retainer of its own
+      When vacancies are filled
+      Then the lord's retainer is chosen, and the retainers of other lords never are
+
+    # test: FillVacanciesUseCaseTests.Execute_ChoosesTheRetainerWithTheFewestOffices_WhenSeveralQualify
+    Scenario: The retainer with the fewest offices is preferred
+      Given two retainers, one of whom already holds an office
+      When vacancies are filled
+      Then the one with fewer offices is chosen
+
+    # test: FillVacanciesUseCaseTests.Execute_ChoosesTheLowestId_WhenRetainersHoldEquallyManyOffices
+    Scenario: Equal retainers are chosen by id
+      Given three retainers holding the same number of offices
+      When vacancies are filled
+      Then the one with the lowest id is chosen
+
+    # test: FillVacanciesUseCaseTests.Execute_SpreadsTheOfficesAmongRetainers_WhenSeveralAreVacant
+    Scenario: Offices are spread among retainers
+      Given two vacant offices and two retainers
+      When vacancies are filled
+      Then each retainer receives one
+
+    # test: FillVacanciesUseCaseTests.Execute_SkipsTheExemptHouse_EvenWhenItWouldBeTheBestChoice
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenTheOnlyRetainerIsTheExemptHouseAndThePatronIsTheOnlyLordOfTheShire
+    Scenario: The player's house is left out so that he has to ask
+      Given the exempt house is the best-placed retainer
+      When vacancies are filled with that house exempt
+      Then another retainer is chosen
+      And the office stays vacant when the exempt house is the only retainer
+
+    # test: FillVacanciesUseCaseTests.Execute_SkipsARetainerBelowTheOfficesDegree_Always
+    # test: FillVacanciesUseCaseTests.Execute_SkipsARetainerWithTwoOfficesAlready_Always
+    # test: FillVacanciesUseCaseTests.Execute_SkipsARetainerAtWarWithThePatron_Always
+    Scenario: A retainer must meet the same bars as a petitioner
+      Given retainers who are below the degree, already hold two offices, or are at war with the patron
+      When vacancies are filled
+      Then each of them is skipped in favour of a qualified one
+
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenNoRetainerQualifiesAndThePatronIsTheOnlyLordOfTheShire
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenThePatronHasNoRetainersAndIsTheOnlyLordOfTheShire
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenThereIsNoPatron
+    Scenario: The office stays vacant when nobody can fill it
+      Given a shire in which the patron is the only lord of a seat
+      And an office whose only retainer is a commoner, another whose patron has no retainers, and one with no patron
+      When vacancies are filled
+      Then nothing is filled
+
+    # test: FillVacanciesUseCaseTests.Execute_NeverFillsTheOfficeOfASee_EvenWhenTheSeeHasRetainers
+    # test: FillVacanciesUseCaseTests.Execute_NeverFillsTheOfficeOfASee_EvenWhenASeatLordIsFree
+    Scenario: A see's offices are never filled by the AI
+      Given a vacant sheriff's office in a church shire, with a retainer of the see and a lord of a seat of the shire
+      When vacancies are filled
+      Then the office stays vacant to whoever petitions
+
+    # test: FillVacanciesUseCaseTests.Execute_AppointsTheLordOfASeatOfTheShire_WhenThePatronHasNoRetainers
+    Scenario: A patron with no retainers turns to the gentry of the shire
+      Given a vacant justice's office whose patron has no retainers, in a shire with a seat lorded by another house
+      When vacancies are filled
+      Then the lord of that seat holds the office under the patron
+
+    # test: FillVacanciesUseCaseTests.Execute_PrefersARetainer_WhenASeatLordIsAlsoAvailable
+    # test: FillVacanciesUseCaseTests.Execute_PrefersARetainerWithAnOfficeAlready_OverASeatLordWithNone
+    Scenario: A retainer is preferred over the gentry, even one who holds an office already
+      Given a vacant justice's office, a retainer of its patron who holds one office, and a seat lord who holds none
+      When vacancies are filled
+      Then the retainer is chosen
+
+    # test: FillVacanciesUseCaseTests.Execute_TurnsToTheSeatLord_WhenTheOnlyRetainerIsFullyBooked
+    Scenario: The gentry are asked when the retainers have no room
+      Given a vacant justice's office, a retainer who already holds two offices, and a seat lord
+      When vacancies are filled
+      Then the seat lord is chosen
+
+    # test: FillVacanciesUseCaseTests.Execute_DoesNotAppointThePatronToHisOwnOffice_WhenHeLordsOverASeatOfTheShire
+    Scenario: A patron never appoints himself
+      Given a vacant justice's office in a shire whose only seat is lorded by its patron
+      When vacancies are filled
+      Then the office stays vacant
+
+    # test: FillVacanciesUseCaseTests.Execute_PassesOverASeatLordAtWarWithThePatron_WhenAnotherSeatLordIsFree
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenTheOnlySeatLordIsAtWarWithThePatron
+    Scenario: A seat lord at war with the patron is passed over
+      Given two seat lords of the shire, one at war with the patron
+      When vacancies are filled
+      Then the other is chosen, and if he is the only one the office stays vacant
+
+    # test: FillVacanciesUseCaseTests.Execute_PassesOverTheExemptHouse_WhenItIsASeatLord
+    Scenario: The player's house is left out of the gentry too
+      Given the only seat lord of the shire is the exempt house
+      When vacancies are filled with that house exempt
+      Then the office stays vacant
+
+    # test: FillVacanciesUseCaseTests.Execute_PassesOverASeatLordBelowTheOfficesDegree_Always
+    # test: FillVacanciesUseCaseTests.Execute_PassesOverASeatLordWithTwoOfficesAlready_Always
+    Scenario: A seat lord must meet the same bars as a retainer
+      Given seat lords who are below the degree, or already hold two offices
+      When vacancies are filled
+      Then each of them is passed over
+
+    # test: FillVacanciesUseCaseTests.Execute_IgnoresALordOfASeatInAnotherShire_Always
+    Scenario: Only the gentry of the office's own shire are asked
+      Given a vacant office whose patron has no retainers, and a lord of a seat in another shire
+      When vacancies are filled
+      Then nothing is filled
+
+    # test: FillVacanciesUseCaseTests.Execute_ChoosesTheSeatLordWithTheFewestOffices_WhenSeveralLordSeats
+    Scenario: The seat lord with the fewest offices is preferred
+      Given two seat lords of the shire, one of whom already holds an office
+      When vacancies are filled
+      Then the one with fewer offices is chosen
+
+    # test: FillVacanciesUseCaseTests.Execute_LeavesAHeldOfficeAlone_Always
+    Scenario: Held offices are not touched
+      Given an office already held and a retainer of its patron
+      When vacancies are filled
+      Then nothing is filled and the holder stays
+
+    # test: FillVacanciesUseCaseTests.Execute_SkipsARetainerOfGreaterDegreeThanThePatron_AndTakesTheNextOne
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenTheOnlyRetainerIsOfGreaterDegreeThanThePatron
+    Scenario: A king is not made a baron's constable
+      Given a vacant office, a patron of knightly degree, and a retainer who is a king
+      When vacancies are filled
+      Then the king is passed over and another retainer takes the office
+      And with no other retainer the office stays vacant
+
+    # test: FillVacanciesUseCaseTests.Execute_AppointsARetainerOfEqualDegreeToThePatron_WhenHeQualifies
+    # test: FillVacanciesUseCaseTests.Execute_AppointsARetainerOfLesserDegreeThanThePatron_WhenHeQualifies
+    Scenario: A retainer of equal or lesser degree can still be appointed
+      Given a vacant office and a retainer of the same degree as the patron, or of a lesser one
+      When vacancies are filled
+      Then the retainer holds the office
+
+    # test: FillVacanciesUseCaseTests.Execute_PassesOverASeatLordOfGreaterDegreeThanThePatron_Always
+    # test: FillVacanciesUseCaseTests.Execute_TurnsToALesserSeatLord_WhenAnotherSeatLordIsOfGreaterDegreeThanThePatron
+    Scenario: A seat lord greater than the patron is passed over
+      Given a vacant office whose patron has no retainers, and a seat lord who is a king
+      When vacancies are filled
+      Then the king is not appointed and a lesser seat lord takes the office
+
+    # test: FillVacanciesUseCaseTests.Execute_AppointsASeatLordOfLesserDegreeThanThePatron_WhenHeQualifies
+    Scenario: A seat lord lesser than the patron can be appointed
+      Given a vacant office, a patron who is a king, and a knight lording over a seat of the shire
+      When vacancies are filled
+      Then the seat lord holds the office
+
+    # test: FillVacanciesUseCaseTests.Execute_RaisesThePatronsGoodLordshipByTheRewardedChange_WhenHeAppointsAHouseHeRetains
+    Scenario: A patron who gives an office to his own retainer is thought a better lord
+      Given a vacant office and a retainer of the patron
+      When vacancies are filled
+      Then the patron's good lordship rises by 3 to 53
+
+    # test: FillVacanciesUseCaseTests.Execute_RewardsThePatronAtMostThreeTimes_WhenHeAppointsMoreOfHisMenInOneRound
+    Scenario: Only three appointments of his own men count in a round
+      Given five vacant offices and six retainers of the patron
+      When vacancies are filled
+      Then all five are filled and the patron's good lordship is 59, not 65
+
+    # test: FillVacanciesUseCaseTests.Execute_RewardsThePatronOnceForEachOfTheFirstThreeAppointments
+    Scenario: Each of the first appointments counts once
+      Given two vacant offices and two retainers of the patron
+      When vacancies are filled
+      Then the patron's good lordship is 56
+
+    # test: FillVacanciesUseCaseTests.Execute_CountsTheRewardsAfresh_WhenItRunsAgain
+    Scenario: The count starts afresh in the next round
+      Given a patron who appointed four of his men in one round and has four more vacant offices
+      When vacancies are filled again
+      Then his good lordship is 68
+
+    # test: FillVacanciesUseCaseTests.Execute_ChangesNoGoodLordship_WhenTheHouseAppointedIsGentryOfTheShireAndNotHisRetainer
+    Scenario: Appointing a house of the shire's gentry who is not his retainer changes nothing
+      Given a vacant office, a patron with no retainers and a knight lording over a seat of the shire
+      When vacancies are filled
+      Then the seat lord holds the office and the patron's good lordship is unchanged
+
+    # test: FillVacanciesUseCaseTests.Execute_ChangesNoGoodLordship_WhenTheHouseAppointedIsTheRetainerOfAnotherLord
+    Scenario: Appointing another lord's retainer rewards neither lord
+      Given a vacant office and a seat lord who is the retainer of another lord
+      When vacancies are filled
+      Then neither lord's good lordship changes
+
+    # test: FillVacanciesUseCaseTests.Execute_ChangesNoGoodLordship_WhenNothingIsAppointed
+    Scenario: A patron who appoints nobody is not rewarded
+      Given a vacant office and no house to take it
+      When vacancies are filled
+      Then the patron's good lordship is unchanged
+
+    # test: FillVacanciesUseCaseTests.Execute_CountsTwoPatronsSeparately_WhenEachAppointsHisOwnMen
+    Scenario: Two patrons are counted separately
+      Given two shires with two patrons, each with four vacant offices and four retainers
+      When vacancies are filled
+      Then each patron's good lordship is 59
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: fees
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A patron pays his officers a fee, a day's eighty-fourth of the yearly fee
+
+    # test: OfficeAccountsTests.Draw_ReturnsNothing_WhenThereAreNoOffices
+    # test: OfficeAccountsTests.Draw_SkipsVacantOffices_Always
+    # test: OfficeAccountsTests.Draw_SkipsAnOfficeWithNoPatron_Always
+    Scenario: No fee without a holder and a patron
+      Given no offices, or a vacant office, or a held office with no patron
+      When the office fees are drawn
+      Then no line is drawn
+
+    # test: OfficeAccountsTests.Draw_PaysTheHolderTheFeeAndChargesThePatron_ForEachKind
+    Scenario Outline: The daily fee of each office
+      Given a <office> held by a house under a patron
+      When the office fees are drawn
+      Then the holder is paid <fee> and the patron charged the same
+
+      Examples:
+        | office                | fee |
+        | bailiff               | 19  |
+        | steward               | 48  |
+        | constable             | 60  |
+        | justice of the peace  | 30  |
+        | sheriff               | 71  |
+        | warden of the marches | 143 |
+
+    # test: OfficeAccountsTests.Draw_DrawsTwoLinesForEachHeldOffice_WhenSeveralAreHeld
+    Scenario: Two lines for every held office
+      Given two held offices and one vacant
+      When the office fees are drawn
+      Then four lines are drawn and each patron is charged for his own officer
+
+    # test: OfficeAccountsTests.Draw_ChargesASee_WhenTheSeeIsThePatron
+    Scenario: A see pays its officers
+      Given a justice appointed by the see of Ely
+      When the office fees are drawn
+      Then the see is charged 30
+
+  # ---------------------------------------------------------------------------------------------
+  # Offerings to a see
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A hero buys a see's favour with an offering of a thousand gold, which the see notices once a week
+
+    # test: MakeOfferingUseCaseTests.Cost_IsOneThousandGold_Always
+    Scenario: An offering costs a thousand gold
+      When we ask what an offering costs
+      Then it is 1000 gold
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsOffered_WhenTheHeroCanAffordTheCost
+    # test: MakeOfferingUseCaseTests.Execute_TakesTheCostFromTheHero_WhenTheOfferingIsMade
+    Scenario: A hero with the gold makes his offering
+      Given a hero with 1500 gold and a see of York
+      When he makes an offering to the see
+      Then the offering is made
+      And the hero has 500 gold left
+
+    # test: MakeOfferingUseCaseTests.Execute_AddsTheCostToTheSeesTreasury_WhenTheOfferingIsMade
+    # test: MakeOfferingUseCaseTests.Execute_AddsToWhatTheSeeAlreadyHolds_WhenItsTreasuryIsNotEmpty
+    Scenario: The gold goes into the see's treasury
+      Given a see whose treasury already holds 250 gold
+      When a hero makes an offering to it
+      Then the treasury holds 1250 gold
+
+    # test: MakeOfferingUseCaseTests.Execute_RecordsAnOfferingDeed_WhenTheOfferingIsMade
+    # test: MakeOfferingUseCaseTests.Execute_RaisesFavourWithTheSeeByFive_WhenTheOfferingIsMade
+    Scenario: The offering is remembered and earns five favour
+      Given a hero with 20 favour with the see of York
+      When he makes an offering to the see
+      Then an offering is entered among his deeds
+      And his favour with the see is 25
+
+    # test: MakeOfferingUseCaseTests.Execute_ClampsFavourAtOneHundred_WhenTheHeroIsAlmostInTheSeesGoodGraces
+    Scenario: Favour with a see never passes one hundred
+      Given a hero with 98 favour with the see of York
+      When he makes an offering to the see
+      Then his favour with the see is 100
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsOffered_WhenTheHeroHasExactlyTheCost
+    Scenario: A hero with exactly a thousand gold can make the offering
+      Given a hero with exactly 1000 gold
+      When he makes an offering to the see
+      Then the offering is made
+      And the hero has no gold left
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsCannotAfford_WhenTheHeroIsOneGoldShort
+    # test: MakeOfferingUseCaseTests.Execute_ChangesNothing_WhenTheHeroCannotAfford
+    Scenario: A hero one gold short cannot make the offering
+      Given a hero with 999 gold
+      When he makes an offering to the see
+      Then he cannot afford it
+      And his gold, the see's treasury, his deeds and his favour are all unchanged
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsNotASee_WhenNoShireHasThatSee
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsNotASee_WhenThePatronIsAHouse
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsNotASee_WhenThereAreNoShires
+    Scenario: Only a see can be offered to
+      Given a realm whose only see is York
+      When a hero makes an offering to a see nobody has heard of, to a house, or where there are no shires
+      Then it is not a see
+
+    # test: MakeOfferingUseCaseTests.Execute_ChangesNothing_WhenThePatronIsNotASee
+    Scenario: A refused offering to a non-see changes nothing
+      Given a hero with 5000 gold
+      When he makes an offering to a see nobody has heard of
+      Then his gold, any treasury and his deeds are unchanged
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsNotASee_BeforeItChecksTheGold_WhenBothFail
+    Scenario: A see that does not exist is reported before the hero's poverty
+      Given a hero with no gold
+      When he makes an offering to a see nobody has heard of
+      Then it is not a see
+
+    # test: MakeOfferingUseCaseTests.Execute_AcceptsAnOfferingToAnySee_WhenSeveralShiresHaveOne
+    Scenario: Each see has its own treasury
+      Given the sees of York and Durham
+      When a hero makes an offering to Durham
+      Then Durham's treasury holds 1000 gold and York's holds nothing
+
+    # test: MakeOfferingUseCaseTests.IntervalDays_IsSeven_Always
+    Scenario: A see notices one offering a week
+      When we ask how long a see waits between a hero's offerings
+      Then it is 7 days
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsTooSoon_WhenTheHeroOffersAgainTheNextDay
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsTooSoon_WhenTheHeroOffersAgainOnTheSixthDay
+    Scenario: A second offering within a week is refused as too soon
+      Given a hero with 2500 gold who made an offering to the see of York on day 12
+      When he makes another on day 13, and again on day 18
+      Then both are refused as too soon
+
+    # test: MakeOfferingUseCaseTests.Execute_TakesNoGoldAndDepositsNothing_WhenTheOfferingIsTooSoon
+    # test: MakeOfferingUseCaseTests.Execute_RecordsNoSecondDeedAndNoFavour_WhenTheOfferingIsTooSoon
+    Scenario: A refused offering takes no gold, deposits nothing and records no deed
+      Given a hero with 2500 gold who made an offering to the see of York on day 12
+      When he makes another on day 13
+      Then he has 1500 gold, the treasury holds 1000 gold, he has one offering among his deeds and 5 favour with the see
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsOffered_OnTheSeventhDayAfterTheLastOffering
+    Scenario: The see notices him again on the seventh day
+      Given a hero with 2500 gold who made an offering to the see of York on day 12
+      When he makes another on day 19
+      Then the offering is made, the treasury holds 2000 gold and his favour with the see is 10
+
+    # test: MakeOfferingUseCaseTests.Execute_CountsTheWeekFromTheLatestOffering_WhenTheHeroHasOfferedTwice
+    Scenario: The week is counted from his latest offering
+      Given a hero with 5000 gold who made offerings to the see of York on days 12 and 19
+      When he makes another on day 25
+      Then it is too soon
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsTooSoonBeforeCheckingTheGold_WhenBothFail
+    Scenario: Too soon is reported before the hero's poverty
+      Given a hero with exactly 1000 gold who made an offering to the see of York on day 12
+      When he makes another on day 13
+      Then it is too soon
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsCannotAfford_WhenAWeekHasPassedButTheGoldIsGone
+    Scenario: A week later he must still have the gold
+      Given a hero with 1500 gold who made an offering to the see of York on day 12
+      When he makes another on day 19
+      Then he cannot afford it
+
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsOffered_WhenTheHeroOffersToAnotherSeeTheNextDay
+    # test: MakeOfferingUseCaseTests.Execute_ReturnsOffered_WhenAnotherHeroOffersToTheSameSeeTheNextDay
+    Scenario: The week is kept per hero and per see
+      Given the sees of York and Durham and a hero who made an offering to York on day 12
+      When he offers to Durham on day 13, and another hero offers to York on day 13
+      Then both offerings are made
+
+    # test: MakeOfferingUseCaseTests.DaysToWait_IsZero_WhenTheHeroHasNeverOffered
+    Scenario: A hero who never offered has no wait
+      Given a see of York and a hero who has never made an offering
+      When we ask how many days he must wait
+      Then it is 0
+
+    # test: MakeOfferingUseCaseTests.DaysToWait_CountsDown_WhenTheHeroOfferedRecently
+    # test: MakeOfferingUseCaseTests.DaysToWait_RoundsUp_WhenPartOfADayRemains
+    Scenario: The wait counts down by the day, rounded up
+      Given a hero who made an offering to the see of York on day 12
+      When we ask how many days he must wait on day 12, 13, 18 and 18.5
+      Then it is 7, 6, 1 and 1
+
+    # test: MakeOfferingUseCaseTests.DaysToWait_IsZero_OnceAWeekHasPassed
+    # test: MakeOfferingUseCaseTests.DaysToWait_IsZero_ForAnotherSee
+    # test: MakeOfferingUseCaseTests.DaysToWait_IsZero_ForAnotherHero
+    Scenario: The wait is over after a week and never applies to another see or hero
+      Given a hero who made an offering to the see of York on day 12
+      When we ask how many days he must wait on day 19, for another see on day 13, and for another hero on day 13
+      Then it is 0 each time
+
+  # ---------------------------------------------------------------------------------------------
+  # Accounts
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: A yearly sum falls due in daily pieces of an eighty-fourth
+
+    # test: DailyRateTests.Of_DividesTheYearsSumByEightyFourDays_AndRoundsToTheNearestCoin
+    Scenario Outline: A yearly sum per day
+      When a yearly sum of <annual> is turned into a daily one
+      Then <daily> falls due each day
+
+      Examples:
+        | annual | daily |
+        | 0      | 0     |
+        | 84     | 1     |
+        | 8400   | 100   |
+        | 1600   | 19    |
+        | 4000   | 48    |
+        | 12000  | 143   |
+
+    # test: DailyRateTests.Of_RoundsToTheNearestCoin_AroundAHalf
+    Scenario Outline: The daily sum rounds to the nearest coin
+      When a yearly sum of <annual> is turned into a daily one
+      Then <daily> falls due each day
+
+      Examples:
+        | annual | daily |
+        | 41     | 0     |
+        | 43     | 1     |
+
+    # test: DailyRateTests.Of_RoundsAnExactHalfAwayFromZero_WhenTheDayHasHalfACoin
+    Scenario Outline: Half a coin a day rounds away from zero
+      When a yearly sum of <annual> is turned into a daily one
+      Then <daily> falls due each day
+
+      Examples:
+        | annual | daily |
+        | 42     | 1     |
+        | 126    | 2     |
+        | 210    | 3     |
+        | -42    | -1    |
+        | -126   | -2    |
+        | -210   | -3    |
+
+    # test: DailyRateTests.Of_IsNegative_ForAYearlySumOwed
+    Scenario: A sum owed stays owed
+      When a yearly debt of 1600 is turned into a daily one
+      Then 19 is owed each day
+
+  Rule: The account book sums the day's lines per party and kind
+
+    # test: AccountBookTests.LinesOf_ReturnsNothing_WhenTheBookIsEmpty
+    # test: AccountBookTests.NetOf_IsZero_ForAPartyWithNoLines
+    # test: AccountBookTests.Parties_IsEmpty_WhenTheBookIsEmpty
+    Scenario: An empty book has no lines, no parties and no net
+      Given an account book nothing was drawn up in
+      Then a party has no lines and a net of zero and the book lists no parties
+
+    # test: AccountBookTests.Replace_SumsTheLinesOfAKind_ForAParty
+    Scenario: Lines of the same kind are summed
+      Given two manor rent lines of 30 and 12 for one house
+      When the accounts are drawn up
+      Then the house has one manor rents line of 42
+
+    # test: AccountBookTests.Replace_KeepsTheKindsApart_ForAParty
+    Scenario: Lines of different kinds stay apart
+      Given a manor rents line and a manor rents paid line for one house
+      When the accounts are drawn up
+      Then the house has both lines
+
+    # test: AccountBookTests.Replace_KeepsThePartiesApart_WhenTheyShareAKind
+    Scenario: Parties stay apart
+      Given office fee lines for two houses
+      When the accounts are drawn up
+      Then each house has its own sum and both are listed as parties
+
+    # test: AccountBookTests.Replace_DropsZeroLines_Always
+    # test: AccountBookTests.Replace_LeavesOutAPartyWhoseLinesAreAllZero_Always
+    Scenario: Zero lines are dropped
+      Given a zero line beside a real one, and a house with nothing but zero lines
+      When the accounts are drawn up
+      Then only the real line is kept and the idle house is not a party
+
+    # test: AccountBookTests.Replace_LeavesNoLine_WhenTwoLinesOfAKindCancel
+    Scenario: Two lines of a kind that cancel leave nothing
+      Given a manor rents line of 5 and another of minus 5 for one house
+      When the accounts are drawn up
+      Then the house has no line and a net of zero
+
+    # test: AccountBookTests.Replace_KeepsTheOtherKinds_WhenOneKindCancels
+    Scenario: A kind that cancels does not take the others with it
+      Given manor rents lines of 5 and minus 5 and an office fees line of 9 for one house
+      When the accounts are drawn up
+      Then the house has only the office fees line of 9
+
+    # test: AccountBookTests.Replace_LeavesOutAPartyWhoseEveryLineCancels_WhenTheLinesMeetAfterSumming
+    Scenario: A house whose every kind cancels is not a party
+      Given one house whose manor rents and office fees both cancel, and another that takes 3
+      When the accounts are drawn up
+      Then only the second house is listed as a party
+
+    # test: AccountBookTests.Replace_DoesNotCancelAcrossParties_WhenTheyShareAKind
+    Scenario: Houses do not cancel each other's lines
+      Given one house taking 5 in manor rents and another paying 5 in manor rents
+      When the accounts are drawn up
+      Then each house keeps its own sum and both are listed as parties
+
+    # test: AccountBookTests.Replace_DoesNotCancelAcrossKinds_WhenAPartyHasBoth
+    Scenario: Different kinds that net to zero are both kept
+      Given a house taking 5 in manor rents and paying 5 in manor rents paid
+      When the accounts are drawn up
+      Then the house keeps both lines, its net is zero and it is listed as a party
+
+    # test: AccountBookTests.NetOf_SumsIncomeAndOutgoings_ForAParty
+    # test: AccountBookTests.NetOf_IsNegative_WhenAPartyPaysMoreThanItTakes
+    Scenario: The net is income less outgoings
+      Given a house takes 100 and pays 30 and 25, and another only pays 30
+      When the accounts are drawn up
+      Then the first nets 45 and the second nets minus 30
+
+    # test: AccountBookTests.Replace_ForgetsTheOldBook_WhenCalledAgain
+    # test: AccountBookTests.Replace_EmptiesTheBook_WhenGivenNoLines
+    Scenario: Each day's accounts replace the last
+      Given a book already drawn up
+      When it is drawn up again from different lines, or from none
+      Then only the new lines remain
+
+  Rule: Closing the day draws up the accounts, and only a see is paid into a treasury
+
+    # test: CloseDayUseCaseTests.DrawUp_PutsTheLinesOfEverySourceInTheBook_SummedPerPartyAndKind
+    Scenario: Every source feeds the book
+      Given two sources of accounts that both pay one house
+      When the accounts are drawn up
+      Then the book sums both sources for that house
+
+    # test: CloseDayUseCaseTests.DrawUp_DepositsNothing_EvenForASee
+    Scenario: Drawing up after a load pays nobody
+      Given a source that pays the see of Ely 150
+      When the accounts are only drawn up
+      Then the book shows 150 for the see but its treasury is still empty
+
+    # test: CloseDayUseCaseTests.DrawUp_ReplacesYesterdaysBook_WhenRunAgain
+    Scenario: Drawing up twice does not double the book
+      Given a source that pays a house 30
+      When the accounts are drawn up twice
+      Then the house nets 30
+
+    # test: CloseDayUseCaseTests.Execute_DepositsTheNetOfASeeInItsTreasury_Always
+    Scenario: A see's net goes to its treasury
+      Given a source that pays the see 150 and charges it 30
+      When the day is closed
+      Then the see's treasury holds 120
+
+    # test: CloseDayUseCaseTests.Execute_DepositsNothingForAHouse_AndStillBooksIt
+    Scenario: A house is booked but not deposited
+      Given a source that pays a house 30
+      When the day is closed
+      Then the book shows 30 for the house and no treasury received anything
+
+    # test: CloseDayUseCaseTests.Execute_DepositsAgainEachDay_WhenRunOnSeveralDays
+    Scenario: A see is paid each day it is closed
+      Given a source that pays the see 150
+      When the day is closed twice
+      Then the see's treasury holds 300
+
+    # test: CloseDayUseCaseTests.Execute_DepositsNothing_WhenTheSeeHasNoAccounts
+    Scenario: A see with no accounts gets nothing
+      Given a source that draws nothing
+      When the day is closed
+      Then the treasury is empty and the book has no parties
+
+    # test: CloseDayUseCaseTests.Execute_DepositsTheFarmLessOfficeFees_ThroughTheWholeRig
+    Scenario: A see nets the farm of its shire less the fees of its officers
+      Given a church shire where a lord's town yields 1000 tax a day and the see has appointed a justice
+      When the day is closed with every source of accounts
+      Then the see's treasury holds 150 of farm less 30 of fee, which is 120
+      And the justice is booked 30

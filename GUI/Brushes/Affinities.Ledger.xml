@@ -1,0 +1,113 @@
+<Brushes>
+  <!-- The ledger follows DADG's navy and gold: #071C2E ground, #103653 raised surfaces, #D8AB45 gold. -->
+  <Brush Name="Affinities.Ledger.Panel">
+    <Layers>
+      <BrushLayer Name="Frame" Sprite="gold_frame_9" ExtendLeft="7" ExtendTop="7" ExtendRight="7" ExtendBottom="8" />
+      <BrushLayer Name="Background" Sprite="BlankWhiteSquare_9" Color="#071C2EFF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Frame" ColorFactor="1" />
+        <BrushLayer Name="Background" ColorFactor="1" />
+      </Style>
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Row">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#103653FF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" AlphaFactor="0.55" />
+      </Style>
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Button" TransitionDuration="0.08">
+    <Layers>
+      <BrushLayer Name="Frame" Sprite="gold_frame_9" ExtendLeft="5" ExtendTop="5" ExtendRight="5" ExtendBottom="6" />
+      <BrushLayer Name="Background" Sprite="BlankWhiteSquare_9" Color="#103653FF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Frame" ColorFactor="1" />
+        <BrushLayer Name="Background" ColorFactor="1" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Frame" ColorFactor="1.25" />
+        <BrushLayer Name="Background" ColorFactor="1.6" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Frame" ColorFactor="0.85" />
+        <BrushLayer Name="Background" ColorFactor="0.8" />
+      </Style>
+      <Style Name="Selected">
+        <BrushLayer Name="Frame" ColorFactor="1.3" />
+        <BrushLayer Name="Background" ColorFactor="2.2" />
+      </Style>
+      <Style Name="Disabled">
+        <BrushLayer Name="Frame" ColorFactor="0.3" />
+        <BrushLayer Name="Background" ColorFactor="0.6" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <StateSounds />
+      <EventSounds>
+        <EventSound EventName="Click" Audio="default" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Title" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#EFC083FF" FontSize="46" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Subtitle" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#D1C2AFFF" FontSize="26" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Notice" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#EFC083FF" FontSize="22" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Heading" Font="Galahad" TextHorizontalAlignment="Left" TextVerticalAlignment="Bottom">
+    <Styles>
+      <Style Name="Default" FontColor="#D8AB45FF" FontSize="30" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Row.Title" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F2E6D0FF" FontSize="26" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Row.Detail" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Top">
+    <Styles>
+      <Style Name="Default" FontColor="#9DB4C6FF" FontSize="19" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Row.Value" Font="Galahad" TextHorizontalAlignment="Right" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#EFC083FF" FontSize="24" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="Affinities.Ledger.Button.Text" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#EFC083FF" FontSize="22" />
+      <Style Name="Hovered" FontColor="#FFE3A8FF" FontSize="22" />
+      <Style Name="Pressed" FontColor="#D8AB45FF" FontSize="22" />
+      <Style Name="Selected" FontColor="#FFF1CCFF" FontSize="22" />
+      <Style Name="Disabled" FontColor="#7C7466FF" FontSize="22" />
+    </Styles>
+  </Brush>
+</Brushes>

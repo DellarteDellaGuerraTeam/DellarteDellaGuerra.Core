@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Domain.Estates.Port;
+using Bannerlord.Affinities.Domain.Jurisdiction;
+
+namespace Bannerlord.Affinities.Ledger;
+
+/// <summary>The manors the player holds, and those of the shire he is in that he might buy.</summary>
+public sealed class EstatesPage : ILedgerPage
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly Whereabouts _whereabouts;
+    private readonly IManorRepository _manorRepository;
+    private readonly EstateAffairs _estateAffairs;
+    private readonly Names _names;
+
+    public EstatesPage(
+        CampaignLookup campaignLookup,
+        Whereabouts whereabouts,
+        IManorRepository manorRepository,
+        EstateAffairs estateAffairs,
+        Names names)
+    {
+        _campaignLookup = campaignLookup;
+        _whereabouts = whereabouts;
+        _manorRepository = manorRepository;
+        _estateAffairs = estateAffairs;
+        _names = names;
+    }
+
+    public string Name => "Estates";
+
+    public IReadOnlyList<LedgerRow> Rows()
+    {
+        string clanId = _campaignLookup.PlayerClanId!;
+        var rows = new List<LedgerRow> { LedgerRow.Heading("Your manors") };
+        IReadOnlyList<Manor> held = _manorRepository.HeldBy(clanId);
+
+        if (held.Count == 0)
+        {
+            rows.Add(new LedgerRow("You hold no land", "An esquire may buy a manor of its lord, or be granted one by his own."));
+        }
+
+        rows.AddRange(held.SelectMany(Held));
+
+        Shire? shire = _whereabouts.ShireOfPlayer();
+
+        if (shire is not null)
+        {
+            rows.Add(LedgerRow.Heading("Manors of " + shire.Name));
+            rows.AddRange(shire.Seats
+                .SelectMany(seat => _manorRepository.InVillage(seat.SettlementId))
+                .Where(manor => manor.HolderClanId != clanId)
+                .OrderBy(manor => manor.Name, System.StringComparer.Ordinal)
+                .Select(OnTheMarket));
+        }
+
+        return rows;
+    }
+
+    private IEnumerable<LedgerRow> Held(Manor manor)
+    {
+        string where = "At " + _names.Settlement(manor.VillageId) + ". ";
+        string rent = manor.AnnualRent + " a year";
+
+        if (manor.Status == ManorStatus.InWardship)
+        {
+            yield return new LedgerRow(manor.Name, where + "In wardship until you come of age.", rent);
+            yield break;
+        }
+
+        if (manor.Status == ManorStatus.Held)
+        {
+            yield return new LedgerRow(
+                manor.Name, where + "Yours, and paying rent.", rent,
+                "Sell (" + _estateAffairs.ProceedsOf(manor) + ")", () => _estateAffairs.Sell(manor.Id));
+            yield break;
+        }
+
+        yield return new LedgerRow(
+            manor.Name, where + "Awaiting livery: pay the relief to enter on it.", rent,
+            "Pay relief (" + _estateAffairs.ReliefOf(manor) + ")", () => _estateAffairs.PayRelief(manor.Id));
+        yield return new LedgerRow(
+            "Or have it by service", "Serve its lord as a soldier: " + _estateAffairs.ServiceOwedFor(manor) + " days still owed.", "",
+            "Claim by service", () => _estateAffairs.ClaimLiveryByService(manor.Id));
+    }
+
+    private LedgerRow OnTheMarket(Manor manor)
+    {
+        string holder = manor.HolderClanId is null ? "In the lord's hand" : "Held by " + _names.Patron(manor.HolderClanId);
+        string where = "At " + _names.Settlement(manor.VillageId) + ". " + holder + ". ";
+        string rent = manor.AnnualRent + " a year";
+        string? refusal = _estateAffairs.WhyNotBuy(manor);
+
+        return refusal is null
+            ? new LedgerRow(
+                manor.Name, where.TrimEnd(), rent,
+                "Buy (" + _estateAffairs.PriceOf(manor) + ")", () => _estateAffairs.Buy(manor.Id))
+            : new LedgerRow(manor.Name, where + refusal, rent);
+    }
+}

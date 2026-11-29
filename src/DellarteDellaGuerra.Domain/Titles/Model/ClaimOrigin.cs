@@ -5,6 +5,7 @@ namespace DellarteDellaGuerra.Domain.Titles.Model
         Inheritance,
         Conquest,
         Marriage,
-        Purchase
+        Purchase,
+        Promise
     }
 }

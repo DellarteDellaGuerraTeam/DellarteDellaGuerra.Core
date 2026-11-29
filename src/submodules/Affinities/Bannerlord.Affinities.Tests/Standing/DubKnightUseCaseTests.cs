@@ -1,0 +1,221 @@
+using Xunit;
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Service;
+using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Tests.Fakes;
+
+namespace Bannerlord.Affinities.Tests.StandingTests;
+
+public class DubKnightUseCaseTests
+{
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenAnEsquireHasEnoughFavourAndARecentVictory()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Execute_RaisesToKnightAndProclaimsIt_WhenDubbed()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+        Assert.Equal(100f, rig.Standings.Find("hero")!.SinceDay);
+        Assert.Equal(("hero", Dignity.Esquire, Dignity.Knight), Assert.Single(rig.World.Proclamations));
+    }
+
+    [Fact]
+    public void Execute_SpendsTwentyFavour_WhenDubbed()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(40, rig.Favour.FavourWith("hero", "lord"));
+    }
+
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenFavourIsExactlyTheThreshold()
+    {
+        Rig rig = ReadyEsquire(40);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+        Assert.Equal(20, rig.Favour.FavourWith("hero", "lord"));
+    }
+
+    [Fact]
+    public void Execute_ReturnsFavourTooLow_WhenFavourIsOneBelowTheThreshold()
+    {
+        Rig rig = ReadyEsquire(39);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.FavourTooLow, result);
+        Assert.Equal(39, rig.Favour.FavourWith("hero", "lord"));
+        Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
+        Assert.Empty(rig.World.Proclamations);
+    }
+
+    [Fact]
+    public void Execute_ReturnsFavourTooLow_WhenTheFavourIsWithAnotherLord()
+    {
+        Rig rig = ReadyEsquire(60);
+        rig.Favour.Set("hero", "lord", 10);
+        rig.Favour.Set("hero", "other", 90);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.FavourTooLow, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenTheVictoryWasExactlyThirtyDaysAgo()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: 70f);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNoRecentVictory_WhenTheVictoryWasThirtyOneDaysAgo()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: 69f);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, result);
+        Assert.Equal(60, rig.Favour.FavourWith("hero", "lord"));
+        Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
+        Assert.Empty(rig.World.Proclamations);
+    }
+
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenTheVictoryWasWonTheSameDay()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: 100f);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenAnOldVictoryIsFollowedByARecentOne()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: 10f);
+        rig.DeedLog.Record(new Deed("hero", "lord", DeedKind.BattleWon, 95f));
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNoRecentVictory_WhenTheVictoryWasWonAtAnotherLordsSide()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: null);
+        rig.DeedLog.Record(new Deed("hero", "other", DeedKind.BattleWon, 99f));
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, result);
+    }
+
+    [Theory]
+    [InlineData(DeedKind.BattleLost)]
+    [InlineData(DeedKind.TournamentWon)]
+    [InlineData(DeedKind.WeekOfService)]
+    [InlineData(DeedKind.OfficeServed)]
+    public void Execute_ReturnsNoRecentVictory_WhenTheRecentDeedIsNotAVictory(DeedKind kind)
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: null);
+        rig.DeedLog.Record(new Deed("hero", "lord", kind, 99f));
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNoRecentVictory_WhenTheHeroHasNoDeeds()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: null);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNoRecentVictory_WhenAnotherHeroWonTheBattle()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: null);
+        rig.DeedLog.Record(new Deed("rival", "lord", DeedKind.BattleWon, 99f));
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, result);
+    }
+
+    [Theory]
+    [InlineData(Dignity.Commoner)]
+    [InlineData(Dignity.Gentleman)]
+    [InlineData(Dignity.Knight)]
+    [InlineData(Dignity.Baron)]
+    public void Execute_ReturnsNotAnEsquire_WhenTheHeroIsAnyOtherRank(Dignity rank)
+    {
+        Rig rig = ReadyEsquire(60);
+        rig.StandingLadder.Place("hero", rank, 1f);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NotAnEsquire, result);
+        Assert.Equal(rank, rig.StandingLadder.RankOf("hero"));
+        Assert.Equal(60, rig.Favour.FavourWith("hero", "lord"));
+        Assert.Empty(rig.World.Proclamations);
+    }
+
+    [Fact]
+    public void Execute_ReturnsNotAnEsquire_WhenTheHeroIsACommonerWithNoFavourAndNoDeeds()
+    {
+        var rig = new Rig();
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NotAnEsquire, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsFavourTooLow_WhenFavourAndVictoryAreBothMissing()
+    {
+        Rig rig = ReadyEsquire(10, victoryDay: null);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.FavourTooLow, result);
+    }
+
+    private static Rig ReadyEsquire(int favour, float? victoryDay = 90f)
+    {
+        var rig = new Rig();
+        rig.StandingLadder.Place("hero", Dignity.Esquire, 1f);
+        rig.Favour.Set("hero", "lord", favour);
+
+        if (victoryDay is not null)
+        {
+            rig.DeedLog.Record(new Deed("hero", "lord", DeedKind.BattleWon, victoryDay.Value));
+        }
+
+        return rig;
+    }
+}

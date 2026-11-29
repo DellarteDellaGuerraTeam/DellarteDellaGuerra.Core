@@ -1,0 +1,329 @@
+# These scenarios are pinned by the xUnit tests named in the `# test:` comments in
+# `DellarteDellaGuerra.Integration.Tests` (src/DellarteDellaGuerra.Integration.Tests/Affinities),
+# and are not run by a Gherkin runner.
+Feature: How the affinities module reads DADG's feudal world
+  The affinities module needs to know how England is divided into shires, which shires are
+  palatinates or church land, which lords are barons, earls or dukes, which baronies a lord may
+  promise out of an enemy's lands, and whom a lord is waging a private war against. DADG's titles
+  and private wars answer these questions.
+
+  Rule: The jurisdictions file says how each group of titles is governed
+
+    # test: JurisdictionParserTests.Parse_ReadsEveryField_WhenEntryIsComplete
+    Scenario: A fully described entry is read as written
+      Given an entry for the region of Durham, church land, with the see "see_durham" named "the Bishop of Durham", and a march
+      When the file is read
+      Then the entry names that region, church land, that see and that name
+      And it is a march
+
+    # test: JurisdictionParserTests.Parse_DefaultsToRoyalAndNoMarch_WhenKindAndMarchAreOmitted
+    Scenario: An entry that says nothing more is royal land and not a march
+      Given an entry that only names a shire
+      When the file is read
+      Then the shire is royal land
+      And it is not a march
+      And it has no see
+
+    # test: JurisdictionParserTests.Parse_KeepsEntriesInOrder_WhenSeveralAreListed
+    Scenario: Entries come out in the order they are written
+      Given three entries written one after another
+      When the file is read
+      Then the entries come out in that same order
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenTitleIdIsMissing
+    Scenario: An entry that names no group is refused
+      Given an entry with no group named
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenKindIsUnknown
+    Scenario: An entry with an unknown way of being governed is refused
+      Given an entry that says the shire is "Imperial"
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenKindIsANumber
+    Scenario: A number is not a way of being governed
+      Given an entry whose kind is written as the number 7
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenEcclesiasticalHasNoSeeId
+    Scenario: Church land without a bishop's see is refused
+      Given an entry for church land that names no see
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenThereIsNoRootElement
+    Scenario: An empty file is refused
+      Given a file with nothing in it
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenXmlIsMalformed
+    Scenario: A garbled file is refused
+      Given a file whose text is broken
+      When the file is read
+      Then reading fails
+
+    # test: JurisdictionParserTests.Parse_ReadsShippedConfiguration_WhenGivenTheRealFile
+    Scenario: The file shipped with the mod describes the realm as intended
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then Durham is church land under the Bishop of Durham's see "see_durham"
+      And Lancaster and Chester are palatinates
+      And the east march and the west march are marches
+
+  Rule: Every seated title belongs to a shire drawn from the title tree
+
+    # test: ShireLayoutTests.Execute_PutsSeatedTitleInNearestSeatlessGroup_WhenGroupsStackAbove
+    Scenario: A county belongs to the nearest group above it that has no seat
+      Given a region, a shire group below it, and a seated county in that shire group
+      When the shires are drawn
+      Then the county is in the shire group, not in the region
+
+    # test: ShireLayoutTests.Execute_TakesTheRegionAsShire_WhenSeatedTitleSitsDirectlyUnderIt
+    Scenario: A county straight under a region makes the region its shire
+      Given a region with a seated county directly below it and no shire group between
+      When the shires are drawn
+      Then the region is the shire
+
+    # test: ShireLayoutTests.Execute_SkipsSeatedParent_WhenBaronyLiesUnderASeatedCounty
+    Scenario: A barony under a seated county shares the county's shire
+      Given a shire group, a seated county in it and a seated barony under that county
+      When the shires are drawn
+      Then the shire holds both the barony and the county
+      And the seated county is not itself taken for the shire
+
+    # test: ShireLayoutTests.Execute_MakesSeatedRootItsOwnShire_WhenNothingLiesAboveIt
+    Scenario: A seated county with nothing above it is a shire by itself
+      Given a seated county that has no group above it
+      When the shires are drawn
+      Then the county is its own shire
+
+    # test: ShireLayoutTests.Execute_TreatsGroupAsSeatless_WhenItIsAbsentFromTheTitleRepository
+    Scenario: A group that is not a real title counts as having no seat
+      Given a seated county whose parent group is not among the titles
+      When the shires are drawn
+      Then that group is the county's shire
+
+    # test: ShireLayoutTests.Execute_OrdersShiresAndTitlesByOrdinalId_WhenInsertedOutOfOrder
+    Scenario: Shires and the titles in them come out in alphabetical order of their ids
+      Given two shires and several seated titles added in a jumbled order
+      When the shires are drawn
+      Then the shires are listed in order of their ids
+      And the titles within a shire are listed in order of their ids
+
+    # test: ShireLayoutTests.Execute_NamesShireFromFeudalStructure_WhenItKnowsTheName
+    Scenario: A shire is called by its name
+      Given a shire whose name is "Kent"
+      When the shires are drawn
+      Then the shire is called "Kent"
+
+    # test: ShireLayoutTests.Execute_NamesShireByItsId_WhenFeudalStructureHasNoName
+    Scenario: A shire with no known name is called by its id
+      Given a shire with no known name
+      When the shires are drawn
+      Then the shire is called by its id
+
+  Rule: A shire is governed by the nearest configured jurisdiction above it
+
+    # test: ShireLayoutTests.Execute_IsRoyalAndNoMarch_WhenNothingIsConfigured
+    Scenario: A shire nobody configured is royal land and not a march
+      Given a shire with no jurisdiction configured anywhere above it
+      When the shires are drawn
+      Then the shire is royal land
+      And it is not a march
+      And it has no see
+
+    # test: ShireLayoutTests.Execute_UsesJurisdictionOfTheShire_WhenConfiguredOnTheShireItself
+    Scenario: A shire configured as a palatinate is a palatinate
+      Given a shire configured as a palatinate
+      When the shires are drawn
+      Then the shire is a palatinate
+
+    # test: ShireLayoutTests.Execute_InheritsJurisdiction_WhenConfiguredOnARegionTwoLevelsUp
+    Scenario: A shire takes on the jurisdiction of a region two levels above it
+      Given a region configured as a palatinate with two groups between it and a seated county
+      When the shires are drawn
+      Then the shire is a palatinate
+
+    # test: ShireLayoutTests.Execute_PrefersTheNearestNonRoyalJurisdiction_WhenSeveralAreConfigured
+    Scenario: The nearer jurisdiction wins over a farther one
+      Given a region configured as a palatinate and a shire inside it configured as church land under the Bishop of Durham
+      When the shires are drawn
+      Then the shire is church land under the see "see_durham"
+
+    # test: ShireLayoutTests.Execute_InheritsMarchFromAnyAncestor_WhenTheKindComesFromElsewhere
+    Scenario: A shire in a march is a march even when it is governed some other way
+      Given a region that is a march and a shire inside it configured as a palatinate
+      When the shires are drawn
+      Then the shire is a palatinate
+      And the shire is a march
+
+    # test: ShireLayoutTests.Execute_CarriesSeeIdAndName_WhenShireIsEcclesiastical
+    Scenario: Church land keeps its bishop's see and name
+      Given a region configured as church land under the see "see_durham" named "the Bishop of Durham"
+      When the shires are drawn
+      Then the shire carries that see and that name
+
+    # test: ShireLayoutTests.Execute_Terminates_WhenTheParentChainIsCyclic
+    Scenario: A title tree that loops back on itself is still drawn
+      Given two groups that are each other's parent and a seated county below them
+      When the shires are drawn
+      Then drawing finishes
+      And the county has a shire
+
+  Rule: A house's peerage is the rank of the highest title it holds
+
+    # test: DadgPeerageTests.PeerageOf_ReturnsNull_WhenClanHoldsNoTitle
+    Scenario: A house with no title has no peerage
+      Given a house that holds no title
+      When its peerage is asked for
+      Then it has none
+
+    # test: DadgPeerageTests.PeerageOf_MapsTheTitleRank_WhenClanHoldsOneTitle
+    Scenario Outline: A single title gives the matching dignity
+      Given a house whose only title is of the rank <rank>
+      When its peerage is asked for
+      Then its dignity is <dignity>
+
+      Examples:
+        | rank    | dignity |
+        | Baron   | Baron   |
+        | Earl    | Earl    |
+        | Duke    | Duke    |
+        | King    | King    |
+        | Emperor | King    |
+
+    # test: DadgPeerageTests.PeerageOf_UsesTheHighestTitle_WhenClanHoldsSeveral
+    Scenario: The highest of several titles counts
+      Given a house holding a barony, a dukedom and an earldom
+      When its peerage is asked for
+      Then its dignity is that of a duke
+
+  Rule: A lord may promise a lesser barony out of his enemy's lands
+
+    # test: PromisableBaroniesTests.Find_PicksABaronyOfTheEnemy_WhenHeHoldsALesserOne
+    Scenario: A lesser barony of the enemy can be promised
+      Given an enemy who holds an earldom and a barony
+      When a barony is looked for to promise
+      Then the barony is chosen
+
+    # test: PromisableBaroniesTests.Find_NeverPicksThePrimaryTitle_WhenAllHeHoldsAreBaronies
+    Scenario: The title the enemy is known by is never promised
+      Given an enemy who holds two baronies, one held for longer than the other
+      When a barony is looked for to promise
+      Then the one held for longer, which the enemy is known by, is spared
+      And the other is chosen
+
+    # test: PromisableBaroniesTests.Find_SparesTheLowestIdAsPrimary_WhenBaroniesWereTakenTheSameDay
+    Scenario: Of two baronies taken the same day, the first by id is the one he is known by
+      Given an enemy who took two baronies on the same day
+      When a barony is looked for to promise
+      Then the one that comes first by id is spared
+      And the other is chosen
+
+    # test: PromisableBaroniesTests.Find_NeverPicksATitleAboveBaron_WhenOnlyGreaterOnesAreLeft
+    Scenario: Dukedoms and earldoms are never promised
+      Given an enemy who holds only a dukedom and an earldom
+      When a barony is looked for to promise
+      Then nothing is chosen
+
+    # test: PromisableBaroniesTests.Find_NeverPicksASeatlessTitle_WhenABaronyHasNoSeat
+    Scenario: A barony without a seat is never promised
+      Given an enemy who holds an earldom and a barony that has no seat
+      When a barony is looked for to promise
+      Then nothing is chosen
+
+    # test: PromisableBaroniesTests.Find_SkipsABaronyThePatronClaims_WhenAnotherIsAvailable
+    Scenario: A barony the lord claims for himself is not promised away
+      Given an enemy with an earldom and two baronies, and the lord claims the first barony
+      When a barony is looked for to promise
+      Then the barony the lord does not claim is chosen
+
+    # test: PromisableBaroniesTests.Find_PicksTheLowestId_WhenSeveralBaroniesQualify
+    Scenario: Of several suitable baronies the first by id is chosen
+      Given an enemy with an earldom and three suitable baronies
+      When a barony is looked for to promise
+      Then the one that comes first by id is chosen
+
+    # test: PromisableBaroniesTests.Find_ReturnsNull_WhenTheEnemyHasOnlyHisPrimaryTitle
+    Scenario: An enemy with a single barony has nothing to promise
+      Given an enemy whose only title is one barony
+      When a barony is looked for to promise
+      Then nothing is chosen
+
+    # test: PromisableBaroniesTests.Find_ReturnsNull_WhenTheEnemyHoldsNoTitle
+    Scenario: An enemy with no title has nothing to promise
+      Given an enemy who holds no title
+      When a barony is looked for to promise
+      Then nothing is chosen
+
+  Rule: A promised barony is named and a broken promise leaves a claim
+
+    # test: DadgBaroniesTests.NameOf_ReturnsTheTitleName_WhenTheTitleIsKnown
+    Scenario: A known barony is called by its name
+      Given the barony "Barony of Dover"
+      When its name is asked for
+      Then the answer is "Barony of Dover"
+
+    # test: DadgBaroniesTests.NameOf_ReturnsNull_WhenTheTitleIsUnknown
+    Scenario: An unknown barony has no name
+      Given a barony that does not exist
+      When its name is asked for
+      Then there is no answer
+
+    # test: DadgBaroniesTests.FindPromisable_ReturnsTheFindersChoice_WhenAskedForABarony
+    Scenario: Looking for a promisable barony gives the barony chosen from the enemy's lands
+      Given an enemy who holds an earldom and a barony
+      When a barony to promise is looked for on the lord's behalf
+      Then the enemy's barony is offered
+
+    # test: DadgBaroniesTests.GrantPromiseClaim_AddsOneStrongPromiseClaim_WhenAPromiseIsBroken
+    Scenario: A broken promise leaves the follower one strong claim
+      Given a lord who promised a barony to a follower and did not keep the promise
+      When the broken promise is settled
+      Then exactly one claim is added
+      And it is a strong claim on that barony, born of the promise
+      And it belongs to the follower and his house
+
+  Rule: A lord's private war is the active one he leads a side of
+
+    # test: DadgFeudsTests.FeudOf_ReturnsNull_WhenTheClanIsAtPeace
+    Scenario: A house at peace has no private war
+      Given a house with no private war
+      When its private war is asked for
+      Then there is none
+
+    # test: DadgFeudsTests.FeudOf_NamesTheDefenderAsEnemy_WhenTheClanAttacks
+    Scenario: A house that attacks fights the defender
+      Given an active private war the house started against another house
+      When its private war is asked for
+      Then the war is found
+      And the other house is the enemy
+
+    # test: DadgFeudsTests.FeudOf_NamesTheAttackerAsEnemy_WhenTheClanDefends
+    Scenario: A house that is attacked fights the attacker
+      Given an active private war another house started against the house
+      When its private war is asked for
+      Then the attacker is the enemy
+
+    # test: DadgFeudsTests.FeudOf_IgnoresTheWar_WhenItIsConcluded
+    Scenario: A finished private war does not count
+      Given a private war that has concluded
+      When the house's private war is asked for
+      Then there is none
+
+    # test: DadgFeudsTests.FeudOf_IgnoresTheWar_WhenTheClanIsOnlyASupporter
+    Scenario: Helping in someone else's private war does not make it the house's own
+      Given an active private war between two other houses that the house merely supports
+      When its private war is asked for
+      Then there is none
+
+    # test: DadgFeudsTests.FeudOf_ReturnsTheLowestWarId_WhenSeveralWarsAreActive
+    Scenario: With several wars the first by id is the one reported
+      Given a house leading three active private wars
+      When its private war is asked for
+      Then the war that comes first by id is reported
+      And its enemy is the house on the other side of it

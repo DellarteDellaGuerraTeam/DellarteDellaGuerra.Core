@@ -1,0 +1,142 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Retaining.Port;
+using Microsoft.Extensions.Logging;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Core;
+
+namespace Bannerlord.Affinities.Behaviours;
+
+/// <summary>
+/// Lords make and lose their name in the world. A battle between lords counts (beating bandits
+/// proves nothing to the men who follow a lord), so does a town or castle won or lost, and so
+/// does the head of a house being led away a prisoner. Each week every name fades a step back
+/// towards the middle.
+/// </summary>
+public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
+{
+    private readonly Muster _muster;
+    private readonly IOverlords _overlords;
+    private readonly GoodLordship _goodLordship;
+    private readonly FadeGoodLordshipUseCase _fadeGoodLordshipUseCase;
+    private readonly ILogger<GoodLordshipCampaignBehavior> _logger;
+
+    public GoodLordshipCampaignBehavior(
+        Muster muster,
+        IOverlords overlords,
+        GoodLordship goodLordship,
+        FadeGoodLordshipUseCase fadeGoodLordshipUseCase,
+        ILogger<GoodLordshipCampaignBehavior> logger)
+    {
+        _muster = muster;
+        _overlords = overlords;
+        _goodLordship = goodLordship;
+        _fadeGoodLordshipUseCase = fadeGoodLordshipUseCase;
+        _logger = logger;
+    }
+
+    public override void RegisterEvents()
+    {
+        CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
+        CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
+        CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
+        CampaignEvents.WeeklyTickEvent.AddNonSerializedListener(this, OnWeeklyTick);
+    }
+
+    public override void SyncData(IDataStore dataStore)
+    {
+    }
+
+    private void OnMapEventEnded(MapEvent mapEvent)
+    {
+        if (!mapEvent.HasWinner)
+        {
+            return;
+        }
+
+        BattleSideEnum losingSide = mapEvent.WinningSide == BattleSideEnum.Attacker
+            ? BattleSideEnum.Defender
+            : BattleSideEnum.Attacker;
+        List<string> winners = LordHouses(mapEvent, mapEvent.WinningSide);
+        List<string> losers = LordHouses(mapEvent, losingSide);
+
+        if (winners.Count == 0 || losers.Count == 0)
+        {
+            return;
+        }
+
+        foreach (string clanId in winners)
+        {
+            _goodLordship.Judge(clanId, LordshipEvent.BattleWon);
+        }
+
+        foreach (string clanId in losers)
+        {
+            _goodLordship.Judge(clanId, LordshipEvent.BattleLost);
+        }
+    }
+
+    private void OnHeroPrisonerTaken(PartyBase capturer, Hero prisoner)
+    {
+        // Only the head of a house carries its name; a captured cousin costs it nothing.
+        if (_muster.IsReady && prisoner.Clan is not null && prisoner.Clan.Leader == prisoner && !prisoner.Clan.IsBanditFaction)
+        {
+            _goodLordship.Judge(prisoner.Clan.StringId, LordshipEvent.Captured);
+        }
+    }
+
+    private void OnSettlementOwnerChanged(
+        Settlement settlement,
+        bool openToClaim,
+        Hero newOwner,
+        Hero oldOwner,
+        Hero capturerHero,
+        ChangeOwnerOfSettlementAction.ChangeOwnerOfSettlementDetail detail)
+    {
+        Clan? winner = newOwner?.Clan;
+        Clan? loser = oldOwner?.Clan;
+
+        if (!_muster.IsReady || !settlement.IsFortification || winner == loser)
+        {
+            return;
+        }
+
+        if (winner is not null && !winner.IsBanditFaction)
+        {
+            _goodLordship.Judge(winner.StringId, LordshipEvent.SeatWon);
+        }
+
+        if (loser is not null && !loser.IsBanditFaction)
+        {
+            _goodLordship.Judge(loser.StringId, LordshipEvent.SeatLost);
+        }
+    }
+
+    private void OnWeeklyTick()
+    {
+        if (!_muster.IsReady)
+        {
+            return;
+        }
+
+        IReadOnlyList<string> houses = _overlords.GetHouses();
+        int faded = _fadeGoodLordshipUseCase.Execute(houses);
+        List<int> scores = houses.Select(_goodLordship.ScoreOf).ToList();
+        _logger.LogInformation(
+            "Affinities week: {Faded} names for good lordship faded a step; they run from {Lowest} to {Highest}.",
+            faded, scores.Count == 0 ? 0 : scores.Min(), scores.Count == 0 ? 0 : scores.Max());
+    }
+
+    private static List<string> LordHouses(MapEvent mapEvent, BattleSideEnum side) =>
+        mapEvent.PartiesOnSide(side)
+            .Select(party => party.Party.LeaderHero?.Clan)
+            .Where(clan => clan is not null && !clan.IsBanditFaction)
+            .Select(clan => clan!.StringId)
+            .Distinct()
+            .ToList();
+}
