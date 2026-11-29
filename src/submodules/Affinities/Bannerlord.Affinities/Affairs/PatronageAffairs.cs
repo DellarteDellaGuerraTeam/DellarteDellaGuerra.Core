@@ -1,0 +1,166 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Patronage.Port;
+using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Standing;
+
+namespace Bannerlord.Affinities.Affairs;
+
+/// <summary>
+/// What the player asks of a lord: to be retained, to be dubbed, to be given land, to be promised
+/// a barony.
+/// </summary>
+public sealed class PatronageAffairs
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly IFeuds _feuds;
+    private readonly IBaronies _baronies;
+    private readonly IPromiseRepository _promiseRepository;
+    private readonly Affinity _affinity;
+    private readonly SeekIndentureUseCase _seekIndentureUseCase;
+    private readonly BreakIndentureUseCase _breakIndentureUseCase;
+    private readonly DubKnightUseCase _dubKnightUseCase;
+    private readonly PetitionManorUseCase _petitionManorUseCase;
+    private readonly MakePromiseUseCase _makePromiseUseCase;
+    private readonly PatronageRules _patronageRules;
+    private readonly StandingRules _standingRules;
+    private readonly Names _names;
+
+    public PatronageAffairs(
+        CampaignLookup campaignLookup,
+        IFeuds feuds,
+        IBaronies baronies,
+        IPromiseRepository promiseRepository,
+        Affinity affinity,
+        SeekIndentureUseCase seekIndentureUseCase,
+        BreakIndentureUseCase breakIndentureUseCase,
+        DubKnightUseCase dubKnightUseCase,
+        PetitionManorUseCase petitionManorUseCase,
+        MakePromiseUseCase makePromiseUseCase,
+        PatronageRules patronageRules,
+        StandingRules standingRules,
+        Names names)
+    {
+        _campaignLookup = campaignLookup;
+        _feuds = feuds;
+        _baronies = baronies;
+        _promiseRepository = promiseRepository;
+        _affinity = affinity;
+        _seekIndentureUseCase = seekIndentureUseCase;
+        _breakIndentureUseCase = breakIndentureUseCase;
+        _dubKnightUseCase = dubKnightUseCase;
+        _petitionManorUseCase = petitionManorUseCase;
+        _makePromiseUseCase = makePromiseUseCase;
+        _patronageRules = patronageRules;
+        _standingRules = standingRules;
+        _names = names;
+    }
+
+    /// <summary>The house the player is retained by, or null.</summary>
+    public string? LordClanId =>
+        _campaignLookup.PlayerClanId is null ? null : _affinity.LordOf(_campaignLookup.PlayerClanId);
+
+    /// <summary>The baronies lords have promised the player and not yet given, one line each.</summary>
+    public IReadOnlyList<string> OpenPromises() =>
+        _promiseRepository.GetAll()
+            .Where(promise => promise.HeroId == _campaignLookup.PlayerHeroId && promise.Status == PromiseStatus.Open)
+            .Select(promise => _names.Patron(promise.PatronClanId) + " has promised you "
+                               + (_baronies.NameOf(promise.TitleId) ?? "a barony") + " when his private war is won.")
+            .ToList();
+
+    public Outcome SeekIndenture(string lordClanId)
+    {
+        SeekIndentureResult result = _seekIndentureUseCase.Execute(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId, _campaignLookup.Today);
+        string lordName = _names.Patron(lordClanId);
+
+        if (result == SeekIndentureResult.Retained)
+        {
+            return new Outcome(true, "You seal an indenture with " + lordName + " and wear his livery.");
+        }
+
+        return result == SeekIndentureResult.FavourTooLow
+            ? new Outcome(false, lordName + " does not know you well enough yet. He wants favour of "
+                                 + _patronageRules.FavourForIndenture + ".")
+            : new Outcome(false, Refusal(_seekIndentureUseCase.Refusal(_campaignLookup.PlayerClanId!, lordClanId)));
+    }
+
+    public Outcome LeaveLord()
+    {
+        Indenture? indenture = _breakIndentureUseCase.Execute(_campaignLookup.PlayerClanId!, dismissedByLord: false);
+
+        return indenture is null
+            ? new Outcome(false, "You wear nobody's livery.")
+            : new Outcome(true, "You give back " + _names.Patron(indenture.LordClanId) + "'s livery.");
+    }
+
+    public Outcome AskDubbing(string lordClanId)
+    {
+        DubbingResult result = _dubKnightUseCase.Execute(
+            _campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today);
+
+        return result == DubbingResult.Dubbed
+            ? new Outcome(true, _names.Patron(lordClanId) + " dubs you knight. It costs you "
+                                + _standingRules.FavourSpentOnDubbing + " of his favour.")
+            : result == DubbingResult.NotAnEsquire
+                ? new Outcome(false, "Only an esquire is dubbed knight.")
+                : result == DubbingResult.FavourTooLow
+                    ? new Outcome(false, "He wants favour of " + _standingRules.FavourForDubbing + " before he dubs you.")
+                    : new Outcome(false, "He dubs men on the field. Win a battle at his side first.");
+    }
+
+    public Outcome PetitionManor(string lordClanId)
+    {
+        ManorPetitionResult result = _petitionManorUseCase.Execute(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId);
+
+        return result == ManorPetitionResult.Granted
+            ? new Outcome(true, _names.Patron(lordClanId) + " grants you a manor for your service. It costs you "
+                                + _patronageRules.FavourSpentOnManor + " of his favour.")
+            : result == ManorPetitionResult.NotRetained
+                ? new Outcome(false, "A lord gives land to his own men. You are not of his affinity.")
+                : result == ManorPetitionResult.FavourTooLow
+                    ? new Outcome(false, "He wants favour of " + _patronageRules.FavourForManor + " before he parts with land.")
+                    : new Outcome(false, "He has no manor to spare.");
+    }
+
+    public Outcome AskPromise(string lordClanId)
+    {
+        Feud? feud = _feuds.FeudOf(lordClanId);
+
+        if (feud is null)
+        {
+            return new Outcome(false, "He is at private war with nobody, and has no enemy's lands to promise.");
+        }
+
+        PromiseResult result = _makePromiseUseCase.Execute(
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId,
+            feud.Value.EnemyClanId, feud.Value.WarId, _campaignLookup.Today);
+
+        if (result == PromiseResult.Promised)
+        {
+            string? titleId = _baronies.FindPromisable(lordClanId, feud.Value.EnemyClanId);
+            string barony = titleId is null ? "a barony" : _baronies.NameOf(titleId) ?? "a barony";
+
+            return new Outcome(true, _names.Patron(lordClanId) + " promises you " + barony + " when the war is won. It costs you "
+                                     + _patronageRules.FavourSpentOnPromise + " of his favour.");
+        }
+
+        return new Outcome(false,
+            result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
+            result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
+            result == PromiseResult.FavourTooLow ? "He wants favour of " + _patronageRules.FavourForPromise + " before he gives his word." :
+            result == PromiseResult.AlreadyPromised ? "You already hold a lord's promise." :
+            "His enemy holds no barony he could give you.");
+    }
+
+    private static string Refusal(IndentureResult? refusal) =>
+        refusal == IndentureResult.AlreadyRetained ? "You already wear a lord's livery." :
+        refusal == IndentureResult.NotGentle ? "A lord retains gentlemen. Win a grant of arms first." :
+        refusal == IndentureResult.LordNotGreater ? "He is of no higher degree than you." :
+        refusal == IndentureResult.Hostile ? "You are at war with his house." :
+        refusal == IndentureResult.WouldLoop ? "He is of your own affinity." :
+        "He will not retain you.";
+}

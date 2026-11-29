@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Offices.Port;
+
+namespace Bannerlord.Affinities.Ledger;
+
+/// <summary>The offices the player holds, and those of the shire he is in that he might petition for.</summary>
+public sealed class OfficesPage : ILedgerPage
+{
+    private readonly CampaignLookup _campaignLookup;
+    private readonly Whereabouts _whereabouts;
+    private readonly IOfficeRepository _officeRepository;
+    private readonly OfficeCatalogue _officeCatalogue;
+    private readonly OfficeAffairs _officeAffairs;
+    private readonly ServiceAffairs _serviceAffairs;
+    private readonly Names _names;
+
+    public OfficesPage(
+        CampaignLookup campaignLookup,
+        Whereabouts whereabouts,
+        IOfficeRepository officeRepository,
+        OfficeCatalogue officeCatalogue,
+        OfficeAffairs officeAffairs,
+        ServiceAffairs serviceAffairs,
+        Names names)
+    {
+        _campaignLookup = campaignLookup;
+        _whereabouts = whereabouts;
+        _officeRepository = officeRepository;
+        _officeCatalogue = officeCatalogue;
+        _officeAffairs = officeAffairs;
+        _serviceAffairs = serviceAffairs;
+        _names = names;
+    }
+
+    public string Name => "Offices";
+
+    public IReadOnlyList<LedgerRow> Rows()
+    {
+        string clanId = _campaignLookup.PlayerClanId!;
+        var rows = new List<LedgerRow> { LedgerRow.Heading("Your offices") };
+        IReadOnlyList<Office> held = _officeRepository.HeldBy(clanId);
+
+        if (held.Count == 0)
+        {
+            rows.Add(new LedgerRow(
+                "You hold no office",
+                "Offices are in a patron's gift: the lord of the seat, or whoever governs the shire."));
+        }
+
+        rows.AddRange(held.Select(Held));
+
+        Shire? shire = _whereabouts.ShireOfPlayer();
+
+        if (shire is not null)
+        {
+            rows.Add(LedgerRow.Heading("Offices of " + shire.Name));
+            rows.AddRange(_officeRepository.InShire(shire.Id)
+                .Where(office => office.HolderClanId != clanId)
+                .OrderByDescending(office => _officeCatalogue.TermsOf(office.Kind).AnnualFee)
+                .Select(InTheShire));
+        }
+
+        return rows;
+    }
+
+    private LedgerRow Held(Office office)
+    {
+        string term = office.TermEndsDay is null
+            ? "Held at your patron's pleasure."
+            : "Your term ends in " + (int)(office.TermEndsDay.Value - _campaignLookup.Today) + " days.";
+
+        return new LedgerRow(
+            _names.Office(office),
+            "By grant of " + _names.Patron(office.GrantedByPatronId) + ". " + term,
+            Fee(office),
+            "Resign",
+            () => _officeAffairs.Resign(office.Id));
+    }
+
+    private LedgerRow InTheShire(Office office)
+    {
+        string? patronId = _officeAffairs.PatronOf(office);
+        string holder = office.HolderClanId is null ? "Vacant" : "Held by " + _names.Patron(office.HolderClanId);
+        string gift = patronId is null
+            ? "Nobody has it in his gift."
+            : "In the gift of " + _names.Patron(patronId) + ". Your favour: " + _serviceAffairs.FavourWith(patronId) + ".";
+        string? refusal = _officeAffairs.WhyNotPetition(office);
+
+        return refusal is null
+            ? new LedgerRow(
+                _names.Office(office), holder + ". " + gift, Fee(office),
+                "Petition (-" + _officeAffairs.FavourSpentOn(office) + " favour)", () => _officeAffairs.Petition(office.Id))
+            : new LedgerRow(_names.Office(office), holder + ". " + gift + " " + refusal, Fee(office));
+    }
+
+    private string Fee(Office office) => _officeCatalogue.TermsOf(office.Kind).AnnualFee + " a year";
+}

@@ -21,6 +21,7 @@ using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.HorseNeck;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
+using DellarteDellaGuerra.Integration.Affinities;
 using DellarteDellaGuerra.Integration.PrivateWars;
 using HarmonyLib;
 using DellarteDellaGuerra.Integration.ExpandedTemplateApi.Logging;
@@ -137,7 +138,13 @@ namespace DellarteDellaGuerra.Integration
                 _serviceProvider,
                 campaignGameStarter.Models.OfType<HeroCreationModel>().Last()));
             campaignGameStarter.AddModel(_serviceProvider.GetRequiredService<DadgCampaignTimeModel>());
-            _serviceProvider.GetRequiredService<PrivateWarsFeatureInstaller>().InstallCampaign(campaignGameStarter);
+            // The affinities read the feudal hierarchy whether or not private wars are turned on.
+            // Retained houses follow their lord into his private wars, so the affinities are laid
+            // over the hierarchy before the private wars read it.
+            var feudalHierarchy = _serviceProvider.GetRequiredService<FeudalHierarchyAdapter>();
+            campaignGameStarter.AddBehavior(feudalHierarchy);
+            _serviceProvider.GetRequiredService<PrivateWarsFeatureInstaller>().InstallCampaign(
+                _serviceProvider.GetRequiredService<AffinitiesFeatureInstaller>().InstallCampaign(feudalHierarchy));
 
             campaignGameStarter.AddModel(new DadgMapWeatherModel(
                 campaignGameStarter.Models.OfType<MapWeatherModel>().Last()));

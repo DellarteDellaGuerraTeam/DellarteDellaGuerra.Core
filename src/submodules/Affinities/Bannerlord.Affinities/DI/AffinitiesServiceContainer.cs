@@ -1,0 +1,91 @@
+using System;
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Behaviours;
+using Bannerlord.Affinities.Cheats;
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.GameModels;
+using Bannerlord.Affinities.Ledger;
+using Bannerlord.Affinities.Registry;
+using Bannerlord.Affinities.Spi;
+using Bannerlord.Affinities.UI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Bannerlord.Affinities.DI;
+
+/// <summary>
+/// Composition root of the module. The rules of the domain are registered by
+/// <see cref="DomainRegistrations"/>; this class adds everything that touches the game.
+/// </summary>
+public sealed class AffinitiesServiceContainer
+{
+    public IServiceProvider Build()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(AffinitiesRuntimeServices.ExternalLoggerFactory ?? (ILoggerFactory)NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+
+        new DomainRegistrations().AddTo(services);
+        new PortRegistrations().AddTo(services);
+        AddAffairs(services);
+        AddLedger(services);
+        AddBehaviours(services);
+
+        return services.BuildServiceProvider();
+    }
+
+    private void AddAffairs(IServiceCollection services)
+    {
+        services.AddSingleton<Names>();
+        services.AddSingleton<Pronouns>();
+        services.AddSingleton<Notifier>();
+        services.AddSingleton<LadderAffairs>();
+        services.AddSingleton<ServiceAffairs>();
+        services.AddSingleton<PatronageAffairs>();
+        services.AddSingleton<PatronOffers>();
+        services.AddSingleton<EstateAffairs>();
+        services.AddSingleton<OfficeAffairs>();
+    }
+
+    private void AddLedger(IServiceCollection services)
+    {
+        services.AddSingleton<Whereabouts>();
+        services.AddSingleton<ILedgerPage, StandingPage>();
+        services.AddSingleton<ILedgerPage, ServicePage>();
+        services.AddSingleton<ILedgerPage, EstatesPage>();
+        services.AddSingleton<ILedgerPage, OfficesPage>();
+        services.AddSingleton<ILedgerPage, AffinityPage>();
+        services.AddSingleton<ILedgerPage, ShiresPage>();
+        services.AddSingleton<LedgerOpener>();
+        services.AddSingleton<LedgerHotKey>();
+
+        services.AddSingleton<LedgerConsole>();
+        services.AddSingleton<FixtureConsole>();
+        services.AddSingleton<SurveyConsole>();
+        services.AddSingleton<LordConsole>();
+    }
+
+    private void AddBehaviours(IServiceCollection services)
+    {
+        services.AddSingleton<Muster>();
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<Muster>());
+
+        services.AddSingleton<SavedStateCampaignBehavior>();
+        services.AddSingleton<EstateRoundCampaignBehavior>();
+        services.AddSingleton<OfficeRoundCampaignBehavior>();
+        services.AddSingleton<AffinityRoundCampaignBehavior>();
+        services.AddSingleton<LadderCampaignBehavior>();
+        services.AddSingleton<DeedsCampaignBehavior>();
+        services.AddSingleton<GoodLordshipCampaignBehavior>();
+        services.AddSingleton<SuccessionCampaignBehavior>();
+        services.AddSingleton<AccountsCampaignBehavior>();
+        services.AddSingleton<LedgerAccessCampaignBehavior>();
+        services.AddSingleton<SettlementAffairsCampaignBehavior>();
+        services.AddSingleton<LordTalkCampaignBehavior>();
+
+        services.AddSingleton<AffinitiesClanFinanceModel>();
+        services.AddSingleton<AffinitiesPartySizeLimitModel>();
+    }
+}

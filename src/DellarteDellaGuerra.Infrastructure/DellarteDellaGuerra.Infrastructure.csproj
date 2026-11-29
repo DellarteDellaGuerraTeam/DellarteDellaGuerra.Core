@@ -38,6 +38,10 @@
         <ProjectReference Include="..\submodules\PrivateWars\Bannerlord.PrivateWars\Bannerlord.PrivateWars.csproj" />
         <ProjectReference Include="..\submodules\PrivateWars\Bannerlord.PrivateWars.Domain\Bannerlord.PrivateWars.Domain.csproj" />
 
+        <ProjectReference Include="..\submodules\Affinities\Bannerlord.Affinities.API\Bannerlord.Affinities.API.csproj" />
+        <ProjectReference Include="..\submodules\Affinities\Bannerlord.Affinities\Bannerlord.Affinities.csproj" />
+        <ProjectReference Include="..\submodules\Affinities\Bannerlord.Affinities.Domain\Bannerlord.Affinities.Domain.csproj" />
+
         <ProjectReference Include="..\DellarteDellaGuerra.Domain\DellarteDellaGuerra.Domain.csproj" />
         <ProjectReference Include="..\DellarteDellaGuerra\DellarteDellaGuerra.csproj" />
 

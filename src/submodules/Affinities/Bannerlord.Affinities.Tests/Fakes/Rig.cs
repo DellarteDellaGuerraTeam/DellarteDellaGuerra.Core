@@ -1,0 +1,162 @@
+using Bannerlord.Affinities.Domain.Accounts;
+using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Domain.Inheritance;
+using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Service;
+using Bannerlord.Affinities.Domain.Standing;
+
+namespace Bannerlord.Affinities.Tests.Fakes;
+
+/// <summary>
+/// The whole domain wired over the fakes, with the default rules. A test builds one rig, sets up
+/// facts on <see cref="World"/> and the stores, runs a use case, and asserts on what changed.
+/// </summary>
+public sealed class Rig
+{
+    public FakeWorld World { get; } = new();
+    public FakeStandingRepository Standings { get; } = new();
+    public FakeDeedLog DeedLog { get; } = new();
+    public FakeFavourLedger Favour { get; } = new();
+    public FakeEnlistmentRepository Enlistments { get; } = new();
+    public FakeServiceRoll ServiceRoll { get; } = new();
+    public FakeIndentureRepository Indentures { get; } = new();
+    public FakeGoodLordshipLedger GoodLordshipLedger { get; } = new();
+    public FakeManorRepository Manors { get; } = new();
+    public FakeOfficeRepository Offices { get; } = new();
+    public FakeSeeTreasury SeeTreasury { get; } = new();
+    public FakePromiseRepository Promises { get; } = new();
+
+    public StandingRules StandingRules { get; } = new();
+    public ServiceRules ServiceRules { get; } = new();
+    public RetainingRules RetainingRules { get; } = new();
+    public EstateRules EstateRules { get; } = new();
+    public PowerRules PowerRules { get; } = new();
+    public PatronageRules PatronageRules { get; } = new();
+    public InheritanceRules InheritanceRules { get; } = new();
+    public OfficeCatalogue OfficeCatalogue { get; } = new();
+    public DailyRate DailyRate { get; } = new();
+    public AccountBook AccountBook { get; } = new();
+
+    public StandingLadder StandingLadder { get; }
+    public DignityRoll DignityRoll { get; }
+    public GrantArmsUseCase GrantArms { get; }
+    public DubKnightUseCase DubKnight { get; }
+    public DistraintUseCase Distraint { get; }
+    public EnnobleUseCase Ennoble { get; }
+
+    public RecordDeedUseCase RecordDeed { get; }
+    public EnlistUseCase Enlist { get; }
+    public DischargeUseCase Discharge { get; }
+    public TickEnlistmentUseCase TickEnlistment { get; }
+
+    public Affinity Affinity { get; }
+    public GoodLordship GoodLordship { get; }
+    public SealIndentureUseCase SealIndenture { get; }
+    public BreakIndentureUseCase BreakIndenture { get; }
+    public ReviewAffinitiesUseCase ReviewAffinities { get; }
+    public SeedAffinitiesUseCase SeedAffinities { get; }
+    public RetainerWillingness RetainerWillingness { get; }
+    public LordsRetainUseCase LordsRetain { get; }
+    public RetainingAccounts RetainingAccounts { get; }
+    public Retinue Retinue { get; }
+
+    public EstateIncome EstateIncome { get; }
+    public ManorSurvey ManorSurvey { get; }
+    public PurchaseManorUseCase PurchaseManor { get; }
+    public SellManorUseCase SellManor { get; }
+    public ReviewManorsUseCase ReviewManors { get; }
+    public TenantLevyUseCase TenantLevy { get; }
+    public LordsBuyManorsUseCase LordsBuyManors { get; }
+    public EstateAccounts EstateAccounts { get; }
+
+    public ShireMap ShireMap { get; }
+    public RegionalPower RegionalPower { get; }
+    public ShireFarm ShireFarm { get; }
+    public MakeOfferingUseCase MakeOffering { get; }
+
+    public OfficePatrons OfficePatrons { get; }
+    public OfficeRegister OfficeRegister { get; }
+    public OfficeSurvey OfficeSurvey { get; }
+    public PetitionOfficeUseCase PetitionOffice { get; }
+    public ReviewOfficesUseCase ReviewOffices { get; }
+    public FillVacanciesUseCase FillVacancies { get; }
+    public OfficeAccounts OfficeAccounts { get; }
+
+    public CloseDayUseCase CloseDay { get; }
+
+    public SeekIndentureUseCase SeekIndenture { get; }
+    public PetitionManorUseCase PetitionManor { get; }
+    public MakePromiseUseCase MakePromise { get; }
+    public SettlePromisesUseCase SettlePromises { get; }
+
+    public SuccessionUseCase Succession { get; }
+    public SueLiveryUseCase SueLivery { get; }
+    public ComeOfAgeUseCase ComeOfAge { get; }
+
+    public Rig()
+    {
+        StandingLadder = new StandingLadder(Standings, World);
+        DignityRoll = new DignityRoll(Standings, World, World);
+        EstateIncome = new EstateIncome(Manors, World, World, World);
+        GrantArms = new GrantArmsUseCase(StandingLadder, World, World, StandingRules);
+        DubKnight = new DubKnightUseCase(StandingLadder, Favour, DeedLog, StandingRules);
+        Distraint = new DistraintUseCase(StandingLadder, Standings, EstateIncome, World, StandingRules);
+        Ennoble = new EnnobleUseCase(StandingLadder, World);
+
+        RecordDeed = new RecordDeedUseCase(DeedLog, Favour, new DeedTariff(), ServiceRules);
+        Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder);
+        Discharge = new DischargeUseCase(Enlistments, World, RecordDeed, ServiceRules);
+        TickEnlistment = new TickEnlistmentUseCase(
+            Enlistments, World, ServiceRoll, World, StandingLadder, RecordDeed, ServiceRules);
+
+        Affinity = new Affinity(Indentures);
+        GoodLordship = new GoodLordship(GoodLordshipLedger, RetainingRules);
+        SealIndenture = new SealIndentureUseCase(Indentures, World, DignityRoll, Affinity, RetainingRules);
+        BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship);
+        ReviewAffinities = new ReviewAffinitiesUseCase(Indentures, GoodLordship, RetainingRules);
+        SeedAffinities = new SeedAffinitiesUseCase(World, SealIndenture);
+        RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules);
+        LordsRetain = new LordsRetainUseCase(Indentures, World, SealIndenture, RetainerWillingness, GoodLordship, RetainingRules, DignityRoll);
+        RetainingAccounts = new RetainingAccounts(Indentures, DailyRate);
+        Retinue = new Retinue(DignityRoll, Manors, Affinity);
+
+        ManorSurvey = new ManorSurvey(Manors, World, EstateRules);
+        PurchaseManor = new PurchaseManorUseCase(Manors, World, World, World, DignityRoll, EstateRules);
+        SellManor = new SellManorUseCase(Manors, World, World, World, EstateRules);
+        ReviewManors = new ReviewManorsUseCase(Manors, World, EstateIncome, EstateRules);
+        TenantLevy = new TenantLevyUseCase(Manors, EstateIncome, EstateRules);
+        LordsBuyManors = new LordsBuyManorsUseCase(Manors, World, World, PurchaseManor, EstateRules);
+        EstateAccounts = new EstateAccounts(Manors, World, EstateIncome, DailyRate);
+
+        ShireMap = new ShireMap(World);
+        RegionalPower = new RegionalPower(Manors, Offices, World, OfficeCatalogue, Affinity, PowerRules);
+        ShireFarm = new ShireFarm(ShireMap, World, World, Offices, RegionalPower, PowerRules);
+        MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed);
+
+        OfficePatrons = new OfficePatrons(World, ShireMap);
+        OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue);
+        OfficeSurvey = new OfficeSurvey(Offices);
+        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue);
+        ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister);
+        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, Affinity, ShireMap, World, GoodLordship, RetainingRules);
+        OfficeAccounts = new OfficeAccounts(Offices, OfficeCatalogue, DailyRate);
+
+        CloseDay = new CloseDayUseCase(
+            new IAccountSource[] { EstateAccounts, RetainingAccounts, OfficeAccounts, ShireFarm },
+            AccountBook, ShireMap, SeeTreasury);
+
+        SeekIndenture = new SeekIndentureUseCase(Favour, SealIndenture, StandingLadder, PatronageRules);
+        PetitionManor = new PetitionManorUseCase(Manors, Favour, Affinity, GoodLordship, PatronageRules);
+        MakePromise = new MakePromiseUseCase(Promises, World, Favour, StandingLadder, Affinity, PatronageRules);
+        SettlePromises = new SettlePromisesUseCase(Promises, World, GoodLordship, StandingLadder, PatronageRules);
+
+        Succession = new SuccessionUseCase(
+            Standings, Manors, Indentures, Enlistments, Favour, ServiceRoll, World, World,
+            StandingLadder, OfficeRegister, InheritanceRules);
+        SueLivery = new SueLiveryUseCase(Manors, World, World, ServiceRoll, InheritanceRules);
+        ComeOfAge = new ComeOfAgeUseCase(Manors, InheritanceRules);
+    }
+}

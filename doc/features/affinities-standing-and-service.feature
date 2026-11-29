@@ -1,0 +1,1230 @@
+# These scenarios are pinned by the xUnit tests named in the "# test:" comments in
+# Bannerlord.Affinities.Tests (Standing and Service folders), and are not run by a Gherkin runner.
+
+Feature: Standing and service in the bastard feudalism ladder
+  A hero climbs Commoner, Gentleman, Esquire, Knight and Baron. A grant of arms makes a gentleman,
+  a lord dubs a knight after a victory at his side, and a feudal title makes a baron. Meanwhile a
+  hero may soldier in a lord's company: he is paid daily, earns the lord's favour by his deeds, and
+  loses it by deserting or leaving early. Favour with a patron runs from 0 to 100. A day is one
+  campaign day and a year is 84 days.
+
+  Rule: Reading and moving a hero's place on the ladder
+
+    # test: StandingLadderTests.RankOf_ReturnsCommoner_WhenTheHeroHasNoRecord
+    Scenario: A hero with no record is a commoner
+      Given a hero who has never been given a rank
+      When the hero's rank is read
+      Then the hero is a commoner
+
+    # test: StandingLadderTests.RankOf_ReturnsTheSavedRank_WhenTheHeroHasARecord
+    Scenario: A hero stands where the ladder says
+      Given a hero recorded as an esquire
+      When the hero's rank is read
+      Then the hero is an esquire
+
+    # test: StandingLadderTests.Raise_ReturnsTrueAndSavesTheRank_WhenTheRankIsHigher
+    Scenario: Raising a hero to a higher rank
+      Given a commoner
+      When the hero is raised to gentleman on day 12
+      Then the raise succeeds
+      And the hero is a gentleman since day 12
+
+    # test: StandingLadderTests.Raise_ProclaimsThePreviousAndNewRank_WhenTheRankIsHigher
+    Scenario: A raise is proclaimed to the world
+      Given a gentleman
+      When the hero is raised to esquire
+      Then exactly one proclamation is made, from gentleman to esquire
+
+    # test: StandingLadderTests.Raise_SkipsRungs_WhenTheNewRankIsSeveralStepsUp
+    Scenario: A raise may skip rungs
+      Given a commoner
+      When the hero is raised straight to knight
+      Then the raise succeeds
+      And the proclamation says from commoner to knight
+
+    # test: StandingLadderTests.Raise_ReturnsFalseAndChangesNothing_WhenTheRankIsEqual
+    Scenario: A hero is not raised to the rank he already holds
+      Given an esquire since day 1
+      When the hero is raised to esquire on day 9
+      Then the raise is refused
+      And the hero is still an esquire since day 1
+      And nothing is proclaimed
+
+    # test: StandingLadderTests.Raise_ReturnsFalseAndChangesNothing_WhenTheRankIsLower
+    Scenario: A hero is not raised to a lower rank
+      Given a knight
+      When the hero is raised to gentleman
+      Then the raise is refused
+      And the hero is still a knight
+      And nothing is proclaimed
+
+    # test: StandingLadderTests.Raise_ReturnsFalse_WhenRaisingACommonerToCommoner
+    Scenario: A commoner is not raised to commoner
+      Given a hero with no record
+      When the hero is raised to commoner
+      Then the raise is refused
+      And no record is created
+
+    # test: StandingLadderTests.Place_CreatesARecordWithoutProclaiming_WhenTheHeroHadNone
+    Scenario: Placing a hero with no record
+      Given a hero with no record
+      When the hero is placed as an esquire on day 4
+      Then the hero is an esquire since day 4
+      And nothing is proclaimed
+
+    # test: StandingLadderTests.Place_LowersTheRankWithoutProclaiming_WhenTheNewRankIsLower
+    Scenario: Placing a hero lower, as for an heir
+      Given a knight
+      When the hero is placed as a gentleman on day 8
+      Then the hero is a gentleman since day 8
+      And nothing is proclaimed
+
+    # test: StandingLadderTests.Place_RaisesTheRankWithoutProclaiming_WhenTheNewRankIsHigher
+    Scenario: Placing a hero higher is also silent
+      Given a gentleman
+      When the hero is placed as a baron
+      Then the hero is a baron
+      And nothing is proclaimed
+
+  Rule: A commoner becomes a gentleman by a grant of arms, earned by renown at 150 or bought for 5000 gold
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_ReturnsGranted_WhenRenownIsExactlyTheThreshold
+    Scenario: Renown of exactly 150 earns arms
+      Given a commoner with renown 150
+      When the hero asks for arms by renown
+      Then arms are granted
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_ReturnsGranted_WhenRenownIsAboveTheThreshold
+    Scenario: Renown of 151 earns arms
+      Given a commoner with renown 151
+      When the hero asks for arms by renown
+      Then arms are granted
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_ReturnsNotEnoughRenown_WhenRenownIsOneBelowTheThreshold
+    Scenario: Renown of 149 is not enough
+      Given a commoner with renown 149
+      When the hero asks for arms by renown
+      Then the heralds say the renown is not enough
+      And the hero is still a commoner
+      And nothing is proclaimed
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_MakesAGentlemanAndProclaimsIt_WhenGranted
+    Scenario: Arms by renown make a proclaimed gentleman
+      Given a commoner with renown 200
+      When the hero asks for arms by renown on day 10
+      Then the hero is a gentleman since day 10
+      And the proclamation says from commoner to gentleman
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_CostsNoGold_WhenGranted
+    Scenario: Arms by renown cost no gold
+      Given a commoner with renown 200 and 100 gold
+      When the hero asks for arms by renown
+      Then the hero still has 100 gold
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_ReturnsAlreadyGentle_WhenTheHeroIsAlreadyGentleOrHigher
+    Scenario Outline: A hero who is already gentle needs no arms by renown
+      Given a hero who is a <rank> with renown 500
+      When the hero asks for arms by renown
+      Then the heralds say the hero is already gentle
+      And the hero is still a <rank>
+      And nothing is proclaimed
+
+      Examples:
+        | rank     |
+        | gentleman |
+        | esquire  |
+        | knight   |
+
+    # test: GrantArmsUseCaseTests.Purchase_ReturnsGrantedAndTakesTheCost_WhenGoldIsExactlyTheCost
+    Scenario: Exactly 5000 gold buys arms
+      Given a commoner with 5000 gold
+      When the hero buys a grant of arms
+      Then arms are granted
+      And the hero has 0 gold
+      And the hero is a gentleman
+
+    # test: GrantArmsUseCaseTests.Purchase_TakesOnlyTheCost_WhenGoldIsAboveTheCost
+    Scenario: Buying arms takes only the price
+      Given a commoner with 5001 gold
+      When the hero buys a grant of arms
+      Then the hero has 1 gold
+
+    # test: GrantArmsUseCaseTests.Purchase_ReturnsCannotAfford_WhenGoldIsBelowTheCost
+    Scenario: 4999 gold does not buy arms
+      Given a commoner with 4999 gold
+      When the hero buys a grant of arms
+      Then the heralds say the hero cannot afford it
+      And the hero still has 4999 gold
+      And the hero is still a commoner
+      And nothing is proclaimed
+
+    # test: GrantArmsUseCaseTests.Purchase_ProclaimsTheNewRank_WhenGranted
+    Scenario: Bought arms are proclaimed
+      Given a commoner with 6000 gold
+      When the hero buys a grant of arms on day 10
+      Then the proclamation says from commoner to gentleman
+      And the hero is a gentleman since day 10
+
+    # test: GrantArmsUseCaseTests.Purchase_ReturnsAlreadyGentleAndKeepsTheGold_WhenTheHeroIsAlreadyGentleOrHigher
+    Scenario Outline: A hero who is already gentle keeps his gold
+      Given a hero who is a <rank> with 9000 gold
+      When the hero buys a grant of arms
+      Then the heralds say the hero is already gentle
+      And the hero still has 9000 gold
+      And the hero is still a <rank>
+
+      Examples:
+        | rank      |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+  Rule: A lord dubs an esquire with 40 favour who won a battle at his side within 30 days, at the price of 20 favour
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenAnEsquireHasEnoughFavourAndARecentVictory
+    Scenario: A deserving esquire is dubbed
+      Given an esquire with 60 favour with a lord who lately won a battle at his side
+      When the lord dubs him
+      Then the hero is dubbed
+
+    # test: DubKnightUseCaseTests.Execute_RaisesToKnightAndProclaimsIt_WhenDubbed
+    Scenario: Dubbing makes a proclaimed knight
+      Given an esquire with 60 favour with a lord who lately won a battle at his side
+      When the lord dubs him on day 100
+      Then the hero is a knight since day 100
+      And the proclamation says from esquire to knight
+
+    # test: DubKnightUseCaseTests.Execute_SpendsTwentyFavour_WhenDubbed
+    Scenario: Dubbing costs 20 favour
+      Given an esquire with 60 favour with a lord who lately won a battle at his side
+      When the lord dubs him
+      Then the hero has 40 favour with the lord
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenFavourIsExactlyTheThreshold
+    Scenario: Exactly 40 favour is enough
+      Given an esquire with 40 favour with a lord who lately won a battle at his side
+      When the lord dubs him
+      Then the hero is dubbed
+      And the hero has 20 favour with the lord
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsFavourTooLow_WhenFavourIsOneBelowTheThreshold
+    Scenario: 39 favour is not enough
+      Given an esquire with 39 favour with a lord who lately won a battle at his side
+      When the lord dubs him
+      Then the lord says the favour is too low
+      And the hero still has 39 favour with the lord
+      And the hero is still an esquire
+      And nothing is proclaimed
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsFavourTooLow_WhenTheFavourIsWithAnotherLord
+    Scenario: Favour with another lord does not count
+      Given an esquire with 10 favour with the lord and 90 favour with another lord
+      When the lord dubs him
+      Then the lord says the favour is too low
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenTheVictoryWasExactlyThirtyDaysAgo
+    Scenario: A victory exactly 30 days ago still counts
+      Given an esquire with 60 favour who won a battle at the lord's side 30 days ago
+      When the lord dubs him
+      Then the hero is dubbed
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenTheVictoryWasThirtyOneDaysAgo
+    Scenario: A victory 31 days ago is too old
+      Given an esquire with 60 favour who won a battle at the lord's side 31 days ago
+      When the lord dubs him
+      Then the lord says there is no recent victory
+      And the hero still has 60 favour with the lord
+      And the hero is still an esquire
+      And nothing is proclaimed
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenTheVictoryWasWonTheSameDay
+    Scenario: A victory won today counts
+      Given an esquire with 60 favour who won a battle at the lord's side today
+      When the lord dubs him
+      Then the hero is dubbed
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenAnOldVictoryIsFollowedByARecentOne
+    Scenario: One recent victory is enough though an older one is stale
+      Given an esquire with 60 favour who won a battle at the lord's side 90 days ago and again 5 days ago
+      When the lord dubs him
+      Then the hero is dubbed
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenTheVictoryWasWonAtAnotherLordsSide
+    Scenario: A victory at another lord's side does not count
+      Given an esquire with 60 favour who won a battle only at another lord's side
+      When the lord dubs him
+      Then the lord says there is no recent victory
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenTheRecentDeedIsNotAVictory
+    Scenario Outline: Only a battle won counts as a victory
+      Given an esquire with 60 favour whose only recent deed at the lord's side is <deed>
+      When the lord dubs him
+      Then the lord says there is no recent victory
+
+      Examples:
+        | deed                  |
+        | a battle lost         |
+        | a tournament won      |
+        | a week of service     |
+        | an office served      |
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenTheHeroHasNoDeeds
+    Scenario: An esquire with no deeds has won nothing
+      Given an esquire with 60 favour and no deeds
+      When the lord dubs him
+      Then the lord says there is no recent victory
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenAnotherHeroWonTheBattle
+    Scenario: Another hero's victory does not count
+      Given an esquire with 60 favour whose rival won a battle at the lord's side
+      When the lord dubs him
+      Then the lord says there is no recent victory
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNotAnEsquire_WhenTheHeroIsAnyOtherRank
+    Scenario Outline: Only an esquire can be dubbed
+      Given a hero who is a <rank> with 60 favour and a recent victory
+      When the lord dubs him
+      Then the lord says the hero is not an esquire
+      And the hero is still a <rank>
+      And the hero still has 60 favour with the lord
+      And nothing is proclaimed
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+        | knight    |
+        | baron     |
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsNotAnEsquire_WhenTheHeroIsACommonerWithNoFavourAndNoDeeds
+    Scenario: The rank is checked before anything else
+      Given a commoner with no favour and no deeds
+      When the lord dubs him
+      Then the lord says the hero is not an esquire
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsFavourTooLow_WhenFavourAndVictoryAreBothMissing
+    Scenario: Favour is checked before the victory
+      Given an esquire with 10 favour and no victory
+      When the lord dubs him
+      Then the lord says the favour is too low
+
+  Rule: A gentleman or esquire whose manors bring in 12000 a year must take knighthood for 3000 or pay a 1500 fine that buys a year of peace
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsTrue_WhenAGentlemanOrEsquireHasEnoughIncome
+    Scenario Outline: Distraint falls due on a landed gentleman or esquire
+      Given a <rank> whose house draws 12000 a year from its manors
+      When the heralds ask whether distraint is due
+      Then it is due
+
+      Examples:
+        | rank      |
+        | gentleman |
+        | esquire   |
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsFalse_WhenIncomeIsOneBelowTheThreshold
+    Scenario: 11999 a year is not enough
+      Given an esquire whose house draws 11999 a year from its manors
+      When the heralds ask whether distraint is due
+      Then it is not due
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsTrue_WhenIncomeIsOneAboveTheThreshold
+    Scenario: 12001 a year is enough
+      Given an esquire whose house draws 12001 a year from its manors
+      When the heralds ask whether distraint is due
+      Then it is due
+
+    # test: DistraintUseCaseTests.IsDue_AddsUpTheRentOfAllManorsHeld_WhenTheHouseHoldsSeveral
+    Scenario: The rents of all manors held are added up
+      Given an esquire whose house holds two manors of 6000 a year each
+      When the heralds ask whether distraint is due
+      Then it is due
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsFalse_WhenTheRichManorIsHeldByAnotherHouse
+    Scenario: A manor held by another house does not count
+      Given an esquire whose house holds no land and another house holds a manor of 20000 a year
+      When the heralds ask whether distraint is due
+      Then it is not due
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsFalse_WhenTheRichManorIsInWardship
+    Scenario: A manor in wardship does not count
+      Given an esquire whose house's only rich manor is in wardship
+      When the heralds ask whether distraint is due
+      Then it is not due
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsFalse_WhenTheHeroIsNeitherGentlemanNorEsquire
+    Scenario Outline: Only gentlemen and esquires are distrained
+      Given a <rank> whose house draws 50000 a year from its manors
+      When the heralds ask whether distraint is due
+      Then it is not due
+
+      Examples:
+        | rank     |
+        | commoner |
+        | knight   |
+        | baron    |
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsFalse_WhenTheFineStillHoldsOneDayBeforeItEnds
+    Scenario: A fine silences the question until its last day
+      Given a rich esquire whose fine runs until day 94
+      When the heralds ask on day 93 whether distraint is due
+      Then it is not due
+
+    # test: DistraintUseCaseTests.IsDue_ReturnsTrue_WhenTheFineEndsToday
+    Scenario: The question returns the day the fine ends
+      Given a rich esquire whose fine runs until day 94
+      When the heralds ask on day 94 whether distraint is due
+      Then it is due
+
+    # test: DistraintUseCaseTests.TakeKnighthood_ReturnsKnightedAndTakesTheFee_WhenGoldIsExactlyTheFee
+    Scenario: Exactly 3000 gold pays for knighthood
+      Given a rich esquire with 3000 gold
+      When the hero takes knighthood
+      Then the hero is knighted
+      And the hero has 0 gold
+
+    # test: DistraintUseCaseTests.TakeKnighthood_RaisesToKnightAndProclaimsIt_WhenKnighted
+    Scenario: Taking knighthood makes a proclaimed knight
+      Given a rich gentleman with 4000 gold
+      When the hero takes knighthood
+      Then the hero is a knight
+      And the hero has 1000 gold
+      And the proclamation says from gentleman to knight
+
+    # test: DistraintUseCaseTests.TakeKnighthood_ReturnsCannotAfford_WhenGoldIsOneBelowTheFee
+    Scenario: 2999 gold does not pay for knighthood
+      Given a rich esquire with 2999 gold
+      When the hero takes knighthood
+      Then the hero cannot afford it
+      And the hero still has 2999 gold
+      And the hero is still an esquire
+      And nothing is proclaimed
+
+    # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenIncomeIsBelowTheThreshold
+    Scenario: Knighthood is not forced on a poorer esquire
+      Given an esquire whose house draws 11999 a year and who has 9000 gold
+      When the hero takes knighthood
+      Then distraint is not due
+      And the hero still has 9000 gold
+      And the hero is still an esquire
+
+    # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenTheHeroIsAlreadyAKnight
+    Scenario: A knight is not distrained again
+      Given a knight whose house draws 50000 a year and who has 9000 gold
+      When the hero takes knighthood
+      Then distraint is not due
+      And the hero still has 9000 gold
+
+    # test: DistraintUseCaseTests.PayFine_ReturnsFinedAndTakesTheFine_WhenGoldIsExactlyTheFine
+    Scenario: Exactly 1500 gold pays the fine
+      Given a rich esquire with 1500 gold
+      When the hero pays the fine
+      Then the hero is fined
+      And the hero has 0 gold
+
+    # test: DistraintUseCaseTests.PayFine_KeepsTheRankAndSilencesTheQuestionUntilAYearLater_WhenFined
+    Scenario: The fine buys a year without losing rank
+      Given a rich esquire with 2000 gold
+      When the hero pays the fine on day 10
+      Then the fine runs until day 94
+      And the hero is still an esquire
+      And the hero has 500 gold
+      And nothing is proclaimed
+
+    # test: DistraintUseCaseTests.PayFine_MakesTheQuestionDueAgainExactlyOneYearLater_WhenFined
+    Scenario: A fine lasts exactly one year of 84 days
+      Given a rich esquire who paid the fine on day 10
+      When the heralds ask on day 93 and again on day 94
+      Then distraint is not due on day 93
+      And distraint is due again on day 94
+
+    # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenTheFineAlreadyHolds
+    Scenario: A second fine is refused while the first holds
+      Given a rich esquire with 3000 gold who paid the fine on day 10
+      When the hero tries to pay the fine on day 50
+      Then distraint is not due
+      And the hero has 1500 gold
+
+    # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenTheFineAlreadyHolds
+    Scenario: Knighthood cannot be forced while a fine holds
+      Given a rich esquire with 5000 gold who paid the fine on day 10
+      When the hero takes knighthood on day 50
+      Then distraint is not due
+      And the hero is still an esquire
+      And the hero has 3500 gold
+
+    # test: DistraintUseCaseTests.PayFine_ReturnsCannotAfford_WhenGoldIsOneBelowTheFine
+    Scenario: 1499 gold does not pay the fine
+      Given a rich esquire with 1499 gold
+      When the hero pays the fine
+      Then the hero cannot afford it
+      And the hero still has 1499 gold
+      And no fine is recorded
+
+    # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenIncomeIsBelowTheThreshold
+    Scenario: No fine is owed by a poorer gentleman
+      Given a gentleman whose house draws 11999 a year and who has 9000 gold
+      When the hero pays the fine
+      Then distraint is not due
+      And the hero still has 9000 gold
+
+    # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenTheHeroIsACommoner
+    Scenario: A commoner owes no fine however rich his house
+      Given a commoner with 9000 gold whose house draws 20000 a year
+      When the hero pays the fine
+      Then distraint is not due
+      And the hero still has 9000 gold
+
+  Rule: A house counts as the higher of its head's gentry rank and its feudal title, and a lord born counts as a knight
+
+    # test: DignityRollTests.Of_ReturnsKnight_WhenTheHouseHasNoHead
+    Scenario: A house with no head counts as a knight's house
+      Given a house with no head
+      When the degree of the house is asked
+      Then the house is a knight's house
+
+    # test: DignityRollTests.Of_ReturnsKnight_WhenTheHeadNeverClimbedTheLadderAndTheHouseHoldsNoTitle
+    Scenario: A lord born without a record counts as a knight
+      Given a house whose head has no place on the ladder and which holds no title
+      When the degree of the house is asked
+      Then the house is a knight's house
+
+    # test: DignityRollTests.Of_ReturnsTheHeadsRank_WhenTheHeadHasAPlaceOnTheLadderAndTheHouseHoldsNoTitle
+    Scenario Outline: A house with no title takes its head's rank
+      Given a house whose head is a <rank> and which holds no title
+      When the degree of the house is asked
+      Then the house is a <rank>'s house
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+    # test: DignityRollTests.Of_ReturnsThePeerage_WhenTheHouseHoldsATitleAboveTheHeadsRank
+    Scenario: A title above the head's rank lifts the house
+      Given a house whose head is a gentleman and which holds a barony
+      When the degree of the house is asked
+      Then the house is a baron's house
+
+    # test: DignityRollTests.Of_ReturnsTheLordBornKnightFloor_WhenTheHouseHoldsALowerPeerageThanThatFloor
+    Scenario: A peerage below knight does not lower a lord born
+      Given a house whose head has no record and which holds a peerage of esquire
+      When the degree of the house is asked
+      Then the house is a knight's house
+
+    # test: DignityRollTests.Of_ReturnsThePeerage_WhenTheHeadHasNoRecordAndTheHouseHoldsATitle
+    Scenario: A lord born in a house with an earldom is an earl
+      Given a house whose head has no record and which holds an earldom
+      When the degree of the house is asked
+      Then the house is an earl's house
+
+    # test: DignityRollTests.Of_ReturnsThePeerage_WhenTheHeadIsACommonerAndTheHouseHoldsATitle
+    Scenario: A commoner head of a titled house is a baron
+      Given a house whose head is a commoner and which holds a barony
+      When the degree of the house is asked
+      Then the house is a baron's house
+
+    # test: DignityRollTests.Of_ReturnsTheHeadsRank_WhenTheHeadStandsHigherThanThePeerage
+    Scenario: A head above the title keeps his own rank
+      Given a house whose head is an earl and which holds a barony
+      When the degree of the house is asked
+      Then the house is an earl's house
+
+    # test: DignityRollTests.Of_ReturnsThatRank_WhenTheHeadAndThePeerageAreEqual
+    Scenario: A head level with the title gives that rank
+      Given a house whose head is a baron and which holds a barony
+      When the degree of the house is asked
+      Then the house is a baron's house
+
+    # test: DignityRollTests.Of_IgnoresStandingsOfOtherHeroes_WhenTheHeadIsAnotherHero
+    Scenario: Only the head's own rank counts
+      Given a house whose head is a gentleman and whose cousin is an esquire
+      When the degree of the house is asked
+      Then the house is a gentleman's house
+
+  Rule: A house that rules a realm is a king's whatever titles it holds
+
+    # test: SovereignPeerageTests.PeerageOf_IsKing_WhenTheHouseRulesARealmWithoutAnyTitle
+    Scenario: A ruling house without a title has the peerage of a king
+      Given a house that rules a realm and holds no title
+      When its peerage is asked
+      Then it is a king's
+
+    # test: SovereignPeerageTests.PeerageOf_IsKing_WhenTheHouseRulesARealmWhateverTitleItHolds
+    Scenario Outline: A ruling house has the peerage of a king whatever title it holds
+      Given a house that rules a realm and holds the title of "<title>"
+      When its peerage is asked
+      Then it is a king's
+
+      Examples:
+        | title |
+        | Baron |
+        | Earl  |
+        | Duke  |
+
+    # test: SovereignPeerageTests.PeerageOf_IsWhatTheTitlesGive_WhenTheHouseRulesNoRealm
+    Scenario Outline: A house that rules no realm has the peerage its titles give
+      Given a house that rules no realm and holds the title of "<title>"
+      When its peerage is asked
+      Then it is "<title>"
+
+      Examples:
+        | title |
+        | Baron |
+        | Earl  |
+        | Duke  |
+        | King  |
+
+    # test: SovereignPeerageTests.PeerageOf_IsNull_WhenTheHouseRulesNoRealmAndHoldsNoTitle
+    Scenario: A house that rules no realm and holds no title has no peerage
+      Given a house that rules no realm and holds no title
+      When its peerage is asked
+      Then it has none
+
+    # test: SovereignPeerageTests.PeerageOf_LeavesOtherHousesAlone_WhenOneHouseRulesARealm
+    Scenario: A ruling house does not change another house's peerage
+      Given one house that rules a realm and a duke that does not
+      When the duke's peerage is asked
+      Then it is a duke's
+
+    # test: SovereignPeerageTests.DignityRoll_ReadsAKing_WhenTheRulingHouseHoldsOnlyAnEarlsTitle
+    Scenario: The house roll reads a ruler with an earl's title as a king
+      Given a house that rules a realm and holds only an earl's title
+      When the degree of the house is asked
+      Then the house is a king's house
+
+    # test: SovereignPeerageTests.DignityRoll_ReadsAKing_WhenTheRulingHouseHoldsNoTitleAtAll
+    Scenario: The house roll reads a ruler without a title as a king
+      Given a gentleman's house that rules a realm
+      When the degree of the house is asked
+      Then the house is a king's house
+
+    # test: SovereignPeerageTests.DignityRoll_ReadsTheEarl_WhenTheHouseRulesNoRealm
+    Scenario: The house roll reads an earl who rules nothing as an earl
+      Given an earl's house that rules no realm
+      When the degree of the house is asked
+      Then the house is an earl's house
+
+    # test: SovereignPeerageTests.Seal_RefusesALordNotGreater_WhenTheRetainerRulesARealmAndTheLordIsADuke
+    Scenario: A duke cannot retain a ruler
+      Given a house that rules a realm with only an earl's title, and a duke
+      When the duke seals an indenture with it
+      Then the indenture is refused because the lord is not greater
+
+    # test: SovereignPeerageTests.Seal_AllowsTheDuke_WhenTheRetainerRulesNoRealm
+    Scenario: A duke can retain an earl who rules nothing
+      Given an earl's house that rules no realm, and a duke
+      When the duke seals an indenture with it
+      Then the indenture is sealed
+
+    # test: SovereignPeerageTests.Execute_NeverRetainsTheRuler_WhenADukeOfBetterNameIsInTheRealm
+    Scenario: The lords never retain a ruler, even for a duke of better name
+      Given a ruling house with an earl's title and a duke at 100 in the same realm
+      When the lords retain
+      Then the ruler serves nobody and the duke is retained by the ruler
+
+    # test: SovereignPeerageTests.Execute_RetainsTheEarl_WhenADukeIsInTheRealmAndNoHouseRulesIt
+    Scenario: The lords retain an earl for a duke when nobody rules the realm
+      Given an earl and a duke in one realm that no house rules
+      When the lords retain
+      Then the earl is retained by the duke
+
+  Rule: A hero whose house holds a feudal title becomes a baron
+
+    # test: EnnobleUseCaseTests.Execute_ReturnsTrueAndMakesABaron_WhenTheHouseHoldsATitle
+    Scenario: A knight of a titled house is made a baron
+      Given a knight whose house holds a feudal title
+      When he is ennobled on day 20
+      Then he is raised
+      And he is a baron since day 20
+
+    # test: EnnobleUseCaseTests.Execute_ProclaimsTheRise_WhenTheHeroBecomesABaron
+    Scenario: The ennobling is proclaimed
+      Given a knight whose house holds a feudal title
+      When he is ennobled
+      Then the proclamation says from knight to baron
+
+    # test: EnnobleUseCaseTests.Execute_RaisesACommonerStraightToBaron_WhenTheHouseHoldsATitle
+    Scenario: A commoner of a titled house skips the ladder
+      Given a commoner whose house holds an earldom
+      When he is ennobled
+      Then he is raised
+      And the proclamation says from commoner to baron
+
+    # test: EnnobleUseCaseTests.Execute_ReturnsFalseAndChangesNothing_WhenTheHouseHoldsNoTitle
+    Scenario: A house without a title makes no baron
+      Given a knight whose house holds no feudal title
+      When he is ennobled
+      Then he is not raised
+      And he is still a knight
+      And nothing is proclaimed
+
+    # test: EnnobleUseCaseTests.Execute_ReturnsFalse_WhenTheHeroIsAlreadyABaron
+    Scenario: A baron is not ennobled twice
+      Given a baron since day 1 whose house holds a feudal title
+      When he is ennobled on day 20
+      Then he is not raised
+      And he is still a baron since day 1
+      And nothing is proclaimed
+
+    # test: EnnobleUseCaseTests.Execute_ReturnsFalseAndKeepsTheRank_WhenTheHeroStandsHigherThanBaron
+    Scenario: An earl is not lowered to baron
+      Given an earl whose house holds a feudal title
+      When he is ennobled
+      Then he is not raised
+      And he is still an earl
+      And nothing is proclaimed
+
+  Rule: Each kind of deed is worth a fixed amount of favour
+
+    # test: DeedTariffTests.FavourFor_ReturnsTheTariffedAmount_ForEachKindOfDeed
+    Scenario Outline: The tariff of deeds
+      When a hero does <deed>
+      Then the patron's favour changes by <favour>
+
+      Examples:
+        | deed                    | favour |
+        | a battle won            | 8      |
+        | a battle lost           | 3      |
+        | a tournament won        | 6      |
+        | a week of service       | 4      |
+        | an office served        | 6      |
+        | desertion               | -25    |
+        | an early discharge      | -10    |
+        | peace kept              | 3      |
+        | an offering to a see    | 5      |
+
+    # test: DeedTariffTests.FavourFor_ReturnsZero_ForAKindOfDeedTheTariffDoesNotKnow
+    Scenario: An unknown deed is worth nothing
+      When a hero does a deed the tariff does not know
+      Then the patron's favour does not change
+
+    # test: DeedTariffTests.FavourFor_CoversEveryKindOfDeed_WithANonZeroAmount
+    Scenario: Every kind of deed matters to a patron
+      When the tariff is read for every kind of deed
+      Then none of them is worth zero
+
+  Rule: A soldier's wage depends on his rank, and the service rules carry their documented numbers
+
+    # test: ServiceRulesTests.DailyWageFor_ReturnsTheWageOfTheRank_ForEachGentryRung
+    Scenario Outline: Wage per gentry rank
+      When the daily wage of a <rank> is asked
+      Then it is <wage> gold
+
+      Examples:
+        | rank      | wage |
+        | commoner  | 15   |
+        | gentleman | 30   |
+        | esquire   | 50   |
+        | knight    | 90   |
+
+    # test: ServiceRulesTests.DailyWageFor_ReturnsTheKnightsWage_ForEveryPeerageRank
+    Scenario Outline: A peer is paid as a knight
+      When the daily wage of a <rank> is asked
+      Then it is 90 gold
+
+      Examples:
+        | rank  |
+        | baron |
+        | earl  |
+        | duke  |
+        | king  |
+
+    # test: ServiceRulesTests.DailyWageFor_UsesTheConfiguredWages_WhenTheRulesAreOverridden
+    Scenario: The wages can be reconfigured
+      Given service rules with wages of 1, 2, 3 and 4 gold for commoner to knight
+      When each daily wage is asked
+      Then the wages are 1, 2, 3 and 4
+
+    # test: ServiceRulesTests.Defaults_AreTheDocumentedNumbers_WhenNothingIsOverridden
+    Scenario: The default numbers of service
+      Given the default service rules
+      Then a soldier deserts after 5 days away
+      And the minimum term is 21 days
+      And a favour reward comes every 7 days
+      And favour is capped at 100
+
+  Rule: A deed is logged and moves the hero's favour with the patron, kept between 0 and 100
+
+    # test: RecordDeedUseCaseTests.Execute_WritesTheDeedIntoTheLog_WhenADeedIsRecorded
+    Scenario: The deed is written into the log
+      When a hero wins a battle at a lord's side on day 12
+      Then the log holds that deed, with its day
+
+    # test: RecordDeedUseCaseTests.Execute_ReturnsTheNewFavourAndStoresIt_WhenTheHeroHadNone
+    Scenario: A first deed earns favour
+      Given a hero with no favour with a lord
+      When the hero wins a battle at his side
+      Then the hero has 8 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_AddsToTheFavourAlreadyHeld_WhenTheHeroHadSome
+    Scenario: Favour accumulates
+      Given a hero with 30 favour with a lord
+      When the hero wins a tournament for him
+      Then the hero has 36 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_SubtractsFavour_WhenTheDeedIsADesertion
+    Scenario: Desertion costs favour
+      Given a hero with 60 favour with a lord
+      When the hero deserts him
+      Then the hero has 35 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_ClampsFavourAtZero_WhenThePenaltyIsLargerThanTheFavourHeld
+    Scenario: Favour never goes below zero
+      Given a hero with 10 favour with a lord
+      When the hero deserts him
+      Then the hero has 0 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_LeavesFavourAtZero_WhenThePenaltyEqualsTheFavourHeld
+    Scenario: A penalty equal to the favour held leaves zero
+      Given a hero with 25 favour with a lord
+      When the hero deserts him
+      Then the hero has 0 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_ClampsFavourAtZero_WhenTheHeroHadNoneAndEarnsAPenalty
+    Scenario: A penalty on a hero with no favour leaves zero
+      Given a hero with no favour with a lord
+      When the hero is discharged early by him
+      Then the hero has 0 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_ClampsFavourAtOneHundred_WhenTheRewardWouldExceedIt
+    Scenario: Favour never goes above 100
+      Given a hero with 95 favour with a lord
+      When the hero wins a battle at his side
+      Then the hero has 100 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_ReachesExactlyOneHundred_WhenTheRewardFillsTheLastPoints
+    Scenario: A reward that exactly fills the credit reaches 100
+      Given a hero with 92 favour with a lord
+      When the hero wins a battle at his side
+      Then the hero has 100 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_StaysAtOneHundred_WhenFavourIsAlreadyFull
+    Scenario: Full favour stays full
+      Given a hero with 100 favour with a lord
+      When the hero serves a week for him
+      Then the hero has 100 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_OnlyMovesFavourWithThePatronWhoSawTheDeed_WhenTheHeroHasSeveralPatrons
+    Scenario: Only the patron who saw the deed is affected
+      Given a hero with 20 favour with a lord and 20 favour with a bishop
+      When the hero wins a battle at the lord's side
+      Then the hero has 28 favour with the lord
+      And the hero has 20 favour with the bishop
+
+    # test: RecordDeedUseCaseTests.Execute_AcceptsASeeAsPatron_WhenTheChurchSawTheDeed
+    Scenario: A see can be a patron
+      Given a hero with no favour with the see of York
+      When the hero serves an office under the see
+      Then the hero has 6 favour with the see
+
+    # test: RecordDeedUseCaseTests.Execute_RaisesFavourByThree_WhenThePeaceWasKept
+    Scenario: Keeping the peace earns three favour
+      Given a hero with 10 favour with a lord
+      When the hero keeps the peace under the lord
+      Then the hero has 13 favour with the lord
+
+    # test: RecordDeedUseCaseTests.Execute_RaisesFavourByFive_WhenAnOfferingIsMade
+    # test: RecordDeedUseCaseTests.Execute_WritesAnOfferingIntoTheLog_WhenAnOfferingIsRecorded
+    Scenario: An offering to a see earns five favour and is logged
+      Given a hero with 10 favour with the see of York
+      When the hero makes an offering to the see
+      Then the hero has 15 favour with the see
+      And the offering is in his log of deeds
+
+    # test: RecordDeedUseCaseTests.Execute_ClampsFavourAtOneHundred_WhenAnOfferingWouldExceedIt
+    Scenario: An offering cannot lift favour past one hundred
+      Given a hero with 98 favour with the see of York
+      When the hero makes an offering to the see
+      Then the hero has 100 favour with the see
+
+    # test: RecordDeedUseCaseTests.Execute_LogsDeedsOldestFirst_WhenSeveralAreRecorded
+    Scenario: Deeds are logged oldest first
+      When a hero wins a battle and then loses one
+      Then the log lists the victory before the defeat
+
+  Rule: A hero may enlist in a lord's company unless he is of the lord's house, at war with it, a baron, already serving, or the lord keeps no company
+
+    # test: EnlistUseCaseTests.Execute_ReturnsEnlistedAndSavesTheEnlistment_WhenTheHeroJoinsALordsCompany
+    Scenario: A hero joins a lord's company
+      Given a hero of one house and a lord of another house at peace
+      When the hero enlists with the lord on day 15
+      Then the hero is enlisted
+      And the enlistment starts on day 15 with 0 days served and last attendance on day 15
+
+    # test: EnlistUseCaseTests.Execute_ReturnsEnlisted_WhenTheHeroBelongsToNoHouse
+    Scenario: A hero with no house may enlist
+      Given a wanderer who belongs to no house
+      When he enlists with a lord
+      Then he is enlisted
+
+    # test: EnlistUseCaseTests.Execute_ReturnsEnlisted_WhenTheTwoHousesAreAtPeace
+    Scenario: Houses that made peace may serve each other
+      Given a hero whose house made peace with the lord's house after a war
+      When the hero enlists with the lord
+      Then the hero is enlisted
+
+    # test: EnlistUseCaseTests.Execute_ReturnsEnlisted_WhenTheHeroIsBelowBaron
+    Scenario Outline: Any hero below baron may enlist
+      Given a hero who is a <rank>
+      When the hero enlists with a lord
+      Then the hero is enlisted
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+    # test: EnlistUseCaseTests.Execute_ReturnsTooGreatAndSavesNothing_WhenTheHeroIsABaronOrHigher
+    Scenario Outline: A baron or higher leads men of his own
+      Given a hero who is a <rank>
+      When the hero enlists with a lord
+      Then the hero is too great to enlist
+      And no enlistment is saved
+
+      Examples:
+        | rank  |
+        | baron |
+        | earl  |
+        | duke  |
+        | king  |
+
+    # test: EnlistUseCaseTests.Execute_ReturnsAlreadyEnlistedAndKeepsTheFirstEnlistment_WhenTheHeroServesAnotherLord
+    Scenario: A soldier cannot serve two lords
+      Given a hero enlisted with a lord on day 15
+      When the hero enlists with another lord on day 40
+      Then the hero is already enlisted
+      And the hero still serves the first lord since day 15
+
+    # test: EnlistUseCaseTests.Execute_ReturnsOwnHouseAndSavesNothing_WhenTheLordIsOfTheHerosOwnHouse
+    Scenario: A hero does not enlist in his own house
+      Given a hero and a lord of the same house
+      When the hero enlists with the lord
+      Then the lord is of the hero's own house
+      And no enlistment is saved
+
+    # test: EnlistUseCaseTests.Execute_ReturnsHostileAndSavesNothing_WhenTheHousesAreAtWarEitherWay
+    Scenario Outline: A hero does not enlist with an enemy
+      Given the house of the hero and the house of the lord are at war, declared by <declarer>
+      When the hero enlists with the lord
+      Then the lord is hostile
+      And no enlistment is saved
+
+      Examples:
+        | declarer      |
+        | the hero's house |
+        | the lord's house |
+
+    # test: EnlistUseCaseTests.Execute_ReturnsAlreadyEnlisted_BeforeAnyOtherCheck_WhenTheHeroIsEnlistedAndAlsoTooGreat
+    Scenario: Being already enlisted is reported first
+      Given an enlisted hero who has since become a baron
+      When the hero enlists again with the same lord
+      Then the hero is already enlisted
+
+    # test: EnlistUseCaseTests.Execute_ReturnsOwnHouse_BeforeTooGreat_WhenABaronOffersToServeHisOwnHouse
+    Scenario: A baron offering to serve his own house is told it is his house
+      Given a baron who offers to serve a lord of his own house
+      When the hero enlists
+      Then the lord is of the hero's own house
+
+    # test: EnlistUseCaseTests.Execute_ReturnsHostile_BeforeTooGreat_WhenABaronOffersToServeAnEnemy
+    Scenario: A baron offering to serve an enemy is told the lord is hostile
+      Given a baron whose house is at war with the lord's house
+      When the hero enlists
+      Then the lord is hostile
+
+    # test: EnlistUseCaseTests.Execute_ReturnsNoCompanyAndSavesNothing_WhenTheLordKeepsNoCompany
+    Scenario: Nobody enlists with a lord who keeps no company
+      Given a hero and a lord of another house at peace, and the lord leads no men in the field
+      When the hero enlists with the lord
+      Then the lord keeps no company
+      And no enlistment is saved
+
+    # test: EnlistUseCaseTests.Execute_ReturnsEnlisted_WhenAnotherLordKeepsNoCompany
+    Scenario: A lord without company does not close other lords' companies
+      Given a lord who keeps no company and another lord who keeps one
+      When the hero enlists with the lord who keeps one
+      Then the hero is enlisted
+
+    # test: EnlistUseCaseTests.Execute_ReturnsAlreadyEnlisted_BeforeNoCompany_WhenTheHeroServesAnotherLord
+    # test: EnlistUseCaseTests.Execute_ReturnsOwnHouse_BeforeNoCompany_WhenTheLordIsOfTheHerosOwnHouse
+    # test: EnlistUseCaseTests.Execute_ReturnsHostile_BeforeNoCompany_WhenTheHousesAreAtWar
+    # test: EnlistUseCaseTests.Execute_ReturnsTooGreat_BeforeNoCompany_WhenABaronOffersToServeALordWithoutCompany
+    Scenario: A missing company is the last reason to refuse
+      Given a lord who keeps no company and a hero who is already enlisted, of the lord's house, at war with it, or a baron
+      When the hero enlists with the lord
+      Then the refusal is already enlisted, own house, hostile or too great, never no company
+
+  Rule: A soldier leaves the company, and leaving before 21 days costs 10 favour
+
+    # test: DischargeUseCaseTests.Execute_ReturnsNotEnlisted_WhenTheHeroServesNobody
+    Scenario: A hero who serves nobody cannot be discharged
+      Given a hero who serves nobody
+      When the hero is discharged
+      Then the hero is not enlisted
+      And no deed is recorded
+
+    # test: DischargeUseCaseTests.Execute_ReturnsHonourableAndRemovesTheEnlistment_WhenTheMinimumTermIsServedExactly
+    Scenario: 21 days is a full term
+      Given a soldier who has served 21 days
+      When the soldier is discharged
+      Then the discharge is honourable
+      And the soldier is no longer enlisted
+
+    # test: DischargeUseCaseTests.Execute_CostsNoFavour_WhenTheDischargeIsHonourable
+    Scenario: An honourable discharge costs no favour
+      Given a soldier who has served 21 days and has 30 favour with his lord
+      When the soldier is discharged
+      Then the soldier still has 30 favour with his lord
+      And no deed is recorded
+
+    # test: DischargeUseCaseTests.Execute_ReturnsHonourable_WhenTheTermIsServedOneDayOver
+    Scenario: 22 days is also honourable
+      Given a soldier who has served 22 days
+      When the soldier is discharged
+      Then the discharge is honourable
+
+    # test: DischargeUseCaseTests.Execute_ReturnsEarlyAndRemovesTheEnlistment_WhenTheTermIsOneDayShort
+    Scenario: 20 days is an early discharge
+      Given a soldier who has served 20 days
+      When the soldier is discharged
+      Then the discharge is early
+      And the soldier is no longer enlisted
+
+    # test: DischargeUseCaseTests.Execute_RecordsAnEarlyDischargeDeedWithTheLordsHouse_WhenTheDischargeIsEarly
+    Scenario: An early discharge is recorded against the lord's house
+      Given a soldier who has served 5 days
+      When the soldier is discharged on day 50
+      Then an early discharge deed is recorded with the lord's house on day 50
+
+    # test: DischargeUseCaseTests.Execute_CostsTenFavour_WhenTheDischargeIsEarly
+    Scenario: An early discharge costs 10 favour
+      Given a soldier who has served 5 days and has 30 favour with his lord
+      When the soldier is discharged
+      Then the soldier has 20 favour with his lord
+
+    # test: DischargeUseCaseTests.Execute_LeavesFavourAtZero_WhenAnEarlyDischargeComesWithLittleFavour
+    Scenario: An early discharge cannot take favour below zero
+      Given a soldier who has served 5 days and has 4 favour with his lord
+      When the soldier is discharged
+      Then the soldier has 0 favour with his lord
+
+    # test: DischargeUseCaseTests.Execute_ReturnsEarly_WhenTheHeroHasServedNoDaysAtAll
+    Scenario: Leaving at once is early
+      Given a soldier who has served 0 days
+      When the soldier is discharged
+      Then the discharge is early
+
+    # test: DischargeUseCaseTests.Execute_ReturnsNotEnlisted_WhenTheHeroIsDischargedTwice
+    Scenario: A second discharge changes nothing
+      Given a soldier who was discharged early on day 50
+      When the soldier is discharged again on day 51
+      Then the hero is not enlisted
+      And only one deed is recorded
+
+    # test: DischargeUseCaseTests.Execute_ReturnsReleasedAndRemovesTheEnlistment_WhenTheTermIsShortAndTheLordKeepsNoCompany
+    Scenario: A soldier is released when the lord keeps no company
+      Given a soldier who has served 5 days whose lord keeps no company
+      When the soldier is discharged
+      Then the soldier is released
+      And the soldier is no longer enlisted
+
+    # test: DischargeUseCaseTests.Execute_CostsNoFavourAndRecordsNoDeed_WhenTheSoldierIsReleased
+    Scenario: A released soldier loses no favour
+      Given a soldier who has served 5 days and has 30 favour with his lord, who keeps no company
+      When the soldier is discharged
+      Then the soldier still has 30 favour with his lord
+      And no deed is recorded
+
+    # test: DischargeUseCaseTests.Execute_ReturnsHonourable_WhenTheTermIsServedAndTheLordKeepsNoCompany
+    Scenario: A served term is honourable even when the lord keeps no company
+      Given a soldier who has served 21 days whose lord keeps no company
+      When the soldier is discharged
+      Then the discharge is honourable
+      And no deed is recorded
+
+    # test: DischargeUseCaseTests.Execute_ReturnsEarlyAndRecordsTheDeed_WhenAnotherLordKeepsNoCompanyButTheSoldiersLordDoes
+    Scenario: Leaving a lord who keeps company is still early
+      Given a soldier who has served 5 days whose lord keeps company while another lord does not
+      When the soldier is discharged
+      Then the discharge is early
+      And an early discharge deed is recorded
+
+  Rule: A soldier with the lord is paid and counted each day, rewarded every 7th day, and struck off as a deserter after more than 5 days away, unless the lord keeps no company
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsNotEnlisted_WhenTheHeroServesNobody
+    Scenario: A day passes for a hero who serves nobody
+      Given a hero who serves nobody but stands beside a lord
+      When a day of service passes
+      Then the hero is not enlisted
+      And the hero is paid nothing
+      And no service is counted
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsServed_WhenTheSoldierIsWithTheLord
+    Scenario: A soldier with the lord serves the day
+      Given a soldier who is with his lord
+      When a day of service passes
+      Then the day is served
+
+    # test: TickEnlistmentUseCaseTests.Execute_CountsTheDayAndRecordsTheAttendance_WhenTheSoldierIsServed
+    Scenario: A served day is counted and his attendance recorded
+      Given a soldier with 3 days served who is with his lord
+      When a day of service passes on day 9
+      Then he has 4 days served
+      And he was last with the lord on day 9
+      And his enlistment still began on day 1
+
+    # test: TickEnlistmentUseCaseTests.Execute_AddsADayToTheServiceRollOfTheLordsHouse_WhenTheSoldierIsServed
+    Scenario: A served day is added to the lifetime roll of the lord's house
+      Given a soldier with 40 lifetime days served to his lord's house who is with his lord
+      When a day of service passes
+      Then he has 41 lifetime days served to that house
+
+    # test: TickEnlistmentUseCaseTests.Execute_PaysTheDailyWageOfTheRank_WhenTheSoldierIsServed
+    Scenario Outline: A served day is paid by rank
+      Given a <rank> soldier with 100 gold who is with his lord
+      When a day of service passes
+      Then he has <gold> gold
+
+      Examples:
+        | rank      | gold |
+        | commoner  | 115  |
+        | gentleman | 130  |
+        | esquire   | 150  |
+        | knight    | 190  |
+        | baron     | 190  |
+
+    # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageAndCountsNoDay_WhenTheSoldierIsAbsent
+    Scenario: An absent soldier is not paid and nothing is counted
+      Given a soldier with 3 days served who is away from his lord
+      When a day of service passes within the grace period
+      Then he is paid nothing
+      And no lifetime service is counted
+      And his enlistment is unchanged
+
+    # test: TickEnlistmentUseCaseTests.Execute_RewardsNothing_WhenTheSixthDayIsServed
+    Scenario: No reward on the 6th day
+      Given a soldier with 5 days served who is with his lord
+      When a day of service passes
+      Then no deed is recorded
+      And he has 0 favour with his lord
+
+    # test: TickEnlistmentUseCaseTests.Execute_RewardsAWeekOfService_WhenTheSeventhDayIsServed
+    Scenario: A week of service is rewarded on the 7th day
+      Given a soldier with 6 days served who is with his lord
+      When a day of service passes on day 8
+      Then a week of service deed is recorded with his lord's house on day 8
+      And he has 4 favour with his lord
+
+    # test: TickEnlistmentUseCaseTests.Execute_RewardsNothing_WhenTheEighthDayIsServed
+    Scenario: No reward on the 8th day
+      Given a soldier with 7 days served who is with his lord
+      When a day of service passes
+      Then no deed is recorded
+
+    # test: TickEnlistmentUseCaseTests.Execute_RewardsAWeekOfService_WhenTheFourteenthDayIsServed
+    Scenario: The reward comes again on the 14th day
+      Given a soldier with 13 days served and 10 favour with his lord who is with his lord
+      When a day of service passes
+      Then a week of service deed is recorded
+      And he has 14 favour with his lord
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsAbsentAndKeepsTheEnlistment_WhenTheSoldierHasBeenAwayExactlyFiveDays
+    Scenario: Five days away is still only absence
+      Given a soldier last seen with his lord on day 10 who is away
+      When a day of service passes on day 15
+      Then the soldier is absent
+      And he is still enlisted
+      And no deed is recorded
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsDesertedAndStrikesTheSoldierOff_WhenTheSoldierHasBeenAwaySixDays
+    Scenario: Six days away is desertion
+      Given a soldier last seen with his lord on day 10 who is away
+      When a day of service passes on day 16
+      Then the soldier deserts
+      And he is no longer enlisted
+
+    # test: TickEnlistmentUseCaseTests.Execute_RecordsADesertionDeedAndLosesTwentyFiveFavour_WhenTheSoldierDeserts
+    Scenario: Desertion costs 25 favour
+      Given a soldier with 60 favour with his lord last seen on day 10 who is away
+      When a day of service passes on day 16
+      Then a desertion deed is recorded with his lord's house on day 16
+      And he has 35 favour with his lord
+
+    # test: TickEnlistmentUseCaseTests.Execute_ClampsFavourAtZero_WhenTheSoldierDesertsWithLittleFavour
+    Scenario: Desertion cannot take favour below zero
+      Given a soldier with 10 favour with his lord last seen on day 10 who is away
+      When a day of service passes on day 16
+      Then he has 0 favour with his lord
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsNotEnlisted_WhenTheDeserterIsTickedAgain
+    Scenario: A deserter is not struck off twice
+      Given a soldier who deserted on day 16
+      When a day of service passes on day 17
+      Then the hero is not enlisted
+      And only one deed is recorded
+
+    # test: TickEnlistmentUseCaseTests.Execute_StartsTheAbsenceCountAgain_WhenTheSoldierReturnsToTheLord
+    Scenario: Returning to the lord clears the absence
+      Given a soldier who was away until day 15, returned on day 16, and is away again
+      When a day of service passes on day 21
+      Then the soldier is absent and not a deserter
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsAbsent_WhenTheSoldierWasJustEnlistedAndIsNotYetWithTheLord
+    Scenario: A soldier just enlisted is not yet a deserter
+      Given a soldier enlisted today who is not yet with his lord
+      When a day of service passes
+      Then the soldier is absent
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsIdle_WhenTheLordKeepsNoCompany
+    Scenario: A day passes idle while the lord keeps no company
+      Given a soldier whose lord keeps no company
+      When a day of service passes
+      Then the day is idle
+
+    # test: TickEnlistmentUseCaseTests.Execute_MovesTheLastAttendedDayToToday_WhenTheDayIsIdle
+    Scenario: An idle day moves the last attendance to today
+      Given a soldier with 3 days served last seen with his lord on day 1, whose lord keeps no company
+      When a day of service passes on day 9
+      Then he was last with the lord on day 9
+      And he still has 3 days served
+
+    # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageAndPutsNoDayOnTheRoll_WhenTheDayIsIdle
+    Scenario: An idle day is not paid and not counted
+      Given a soldier with 100 gold and 40 lifetime days served to his lord's house, whose lord keeps no company
+      When a day of service passes
+      Then he still has 100 gold
+      And he still has 40 lifetime days served to that house
+
+    # test: TickEnlistmentUseCaseTests.Execute_RecordsNoDeed_WhenTheSeventhDayFallsIdle
+    Scenario: An idle day earns no week of service
+      Given a soldier with 6 days served whose lord keeps no company
+      When a day of service passes
+      Then no deed is recorded
+      And he still has 6 days served
+
+    # test: TickEnlistmentUseCaseTests.Execute_NeverStrikesTheSoldierOff_WhenTheLordKeepsNoCompanyForMonths
+    Scenario: A soldier never deserts while the lord keeps no company
+      Given a soldier who is away from his lord, whose lord keeps no company for 120 days
+      When a day of service passes each day
+      Then every day is idle
+      And he is still enlisted
+      And no deed is recorded
+
+    # test: TickEnlistmentUseCaseTests.Execute_StartsTheAbsenceCountFromTheLastIdleDay_WhenTheLordKeepsCompanyAgain
+    Scenario: The desertion clock starts from the last idle day
+      Given a soldier who is away, whose lord kept no company until day 50 and keeps it again
+      When a day of service passes on day 55
+      Then the soldier is absent
+      When a day of service passes on day 56
+      Then the soldier deserts
+
+    # test: TickEnlistmentUseCaseTests.Execute_ServesTheDay_WhenTheLordKeepsCompanyAgainAndTheSoldierIsWithHim
+    Scenario: Service resumes when the lord keeps company again
+      Given a soldier with 3 days served who is with his lord, whose lord kept no company a day ago
+      When a day of service passes
+      Then the day is served
+      And he has 4 days served

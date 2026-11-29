@@ -3,6 +3,7 @@ using Bannerlord.PrivateWars.Api;
 using Bannerlord.PrivateWars.Domain;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.Saving;
+using DellarteDellaGuerra.Integration.Affinities;
 using DellarteDellaGuerra.Integration.PrivateWars;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.MainMenu;
@@ -192,7 +193,22 @@ public class DadgServiceContainer
         services.AddSingleton<IPrivateWarDeclaration>(sp => new PrivateWarDeclarationAdapter(
             sp.GetRequiredService<IPrivateWarsApi>(),
             new MainGoalSelector()));
+        services.AddSingleton<FeudalHierarchyAdapter>();
         services.AddSingleton<PrivateWarsFeatureInstaller>();
+
+        // Affinities: DADG's shires, peerage, baronies and feuds as the affinities module sees them
+        services.AddSingleton<JurisdictionParser>();
+        services.AddSingleton<JurisdictionConfigReader>();
+        services.AddSingleton(sp => new ShireLayout(
+            sp.GetRequiredService<IFeudalStructure>(),
+            sp.GetRequiredService<ITitleRepository>(),
+            sp.GetRequiredService<JurisdictionConfigReader>().Load()));
+        services.AddSingleton<DadgShireProvider>();
+        services.AddSingleton<DadgPeerage>();
+        services.AddSingleton<PromisableBaronies>();
+        services.AddSingleton<DadgBaronies>();
+        services.AddSingleton<DadgFeuds>();
+        services.AddSingleton<AffinitiesFeatureInstaller>();
 
         // Domain use cases
         services.AddSingleton<IAssignTitleUseCase, AssignTitleUseCase>();
