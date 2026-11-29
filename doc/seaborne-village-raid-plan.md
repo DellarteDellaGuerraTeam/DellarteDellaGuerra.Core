@@ -113,3 +113,7 @@ sea-accessible villages are assigned one of those two variants; Thorne remains
 unchanged by request. Offline XML and Navmesh Studio checks do not establish
 that ships dock or agents fight correctly in a Bannerlord mission; that
 requires a runtime raid playtest.
+
+## Consolidation (2026-11-29)
+
+The original `dadg_village_coastal_a` and `dadg_village_southwark` scenes were deleted and their `_navalraid` variants renamed to the original names (SceneObj, SceneEditData, `<scene name>`, and every `scene_name` in `settlements.xml`, in both DellarteDellaGuerraScenes and DellarteDellaGuerra2). All villages on those layouts, including the 55 without sea access, now load the raid-ready scene. Land raids always pass the `land_raid` level (`PlayerEncounter`), which keeps the ordinary `sp_battle_set`. Older `_navalraid` names in docs and notes are historical.
