@@ -237,7 +237,8 @@ namespace DellarteDellaGuerra.Tournament.Jousting.Api.Missions.MissionLogic
                     }
 
                     var target = GetSpawnPointForTeam(agent.Team.TeamIndex, false);
-                    if (agent.Position.DistanceSquared(target.GlobalPosition) < 5 && !agent.HasMount) num++;
+                    if (!agent.HasMount) num++;
+                    //Add the following line back if you need the agents to only fight when within a certain distance: agent.Position.DistanceSquared(target.GlobalPosition) < 5
                 }
 
                 if (num == 2)
