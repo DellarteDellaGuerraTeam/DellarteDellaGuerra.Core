@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
 
@@ -13,7 +14,8 @@ public record RetainingRound(IReadOnlyList<Indenture> Sealed, IReadOnlyList<Inde
 /// The lords build their affinities. Every house that serves nobody looks among the houses of its
 /// realm for a greater lord it thinks well of, and takes the fee of the one with the best name
 /// for good lordship. A house already retained leaves its lord for one with a clearly better
-/// name, though only a few houses change livery in one round. No lord takes more houses than a
+/// name, though only a few houses change livery in one round, and gives back the offices the old
+/// lord gave it. No lord takes more houses than a
 /// man of his degree can fee. One house can be left out, so that the player chooses his own lord.
 /// </summary>
 public sealed class LordsRetainUseCase
@@ -25,6 +27,7 @@ public sealed class LordsRetainUseCase
     private readonly GoodLordship _goodLordship;
     private readonly RetainingRules _retainingRules;
     private readonly DignityRoll _dignityRoll;
+    private readonly OfficeRegister _officeRegister;
 
     public LordsRetainUseCase(
         IIndentureRepository indentureRepository,
@@ -33,7 +36,8 @@ public sealed class LordsRetainUseCase
         RetainerWillingness retainerWillingness,
         GoodLordship goodLordship,
         RetainingRules retainingRules,
-        DignityRoll dignityRoll)
+        DignityRoll dignityRoll,
+        OfficeRegister officeRegister)
     {
         _indentureRepository = indentureRepository;
         _realms = realms;
@@ -42,6 +46,7 @@ public sealed class LordsRetainUseCase
         _goodLordship = goodLordship;
         _retainingRules = retainingRules;
         _dignityRoll = dignityRoll;
+        _officeRegister = officeRegister;
     }
 
     public RetainingRound Execute(IReadOnlyList<string> clanIds, string? exemptClanId, float day)
@@ -69,6 +74,7 @@ public sealed class LordsRetainUseCase
             if (current is not null)
             {
                 _indentureRepository.Remove(clanId);
+                _officeRegister.VacateGiftsOf(clanId, current.LordClanId);
                 left.Add(current);
             }
 

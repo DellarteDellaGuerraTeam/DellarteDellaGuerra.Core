@@ -220,4 +220,39 @@ public class OfficeRegisterTests
 
         Assert.Equal(0, vacated);
     }
+
+    [Fact]
+    public void VacateGiftsOf_EmptiesTheOfficesThatPatronGave_AndReturnsHowManyThereWere()
+    {
+        _rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "clan_a", "old-lord"));
+        _rig.Offices.Save(new Office("b", OfficeKind.Steward, "t1", "essex", "clan_a", "old-lord"));
+
+        int vacated = _rig.OfficeRegister.VacateGiftsOf("clan_a", "old-lord");
+
+        Assert.Equal(2, vacated);
+        Assert.Empty(_rig.Offices.HeldBy("clan_a"));
+    }
+
+    [Fact]
+    public void VacateGiftsOf_LeavesWhatTheHouseHoldsOfAnotherPatron_Always()
+    {
+        _rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "clan_a", "old-lord"));
+        _rig.Offices.Save(new Office("s", OfficeKind.Sheriff, "essex", "essex", "clan_a", "crown"));
+
+        int vacated = _rig.OfficeRegister.VacateGiftsOf("clan_a", "old-lord");
+
+        Assert.Equal(1, vacated);
+        Assert.Equal("s", Assert.Single(_rig.Offices.HeldBy("clan_a")).Id);
+    }
+
+    [Fact]
+    public void VacateGiftsOf_LeavesTheOfficesThatPatronGaveToOtherHouses_Always()
+    {
+        _rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "clan_a", "old-lord"));
+        _rig.Offices.Save(new Office("b", OfficeKind.Steward, "t1", "essex", "clan_b", "old-lord"));
+
+        _rig.OfficeRegister.VacateGiftsOf("clan_a", "old-lord");
+
+        Assert.Equal("b", Assert.Single(_rig.Offices.HeldBy("clan_b")).Id);
+    }
 }

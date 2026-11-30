@@ -93,7 +93,8 @@ public sealed class PatronageAffairs
 
         return indenture is null
             ? new Outcome(false, "You wear nobody's livery.")
-            : new Outcome(true, "You give back " + _names.Patron(indenture.LordClanId) + "'s livery.");
+            : new Outcome(true, "You give back " + _names.Patron(indenture.LordClanId)
+                                + "'s livery, and with it any office he gave you and the favour you had with him.");
     }
 
     public Outcome AskDubbing(string lordClanId)

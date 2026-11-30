@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
@@ -72,5 +73,80 @@ public class BreakIndentureUseCaseTests
         rig.BreakIndenture.Execute("one", dismissedByLord: true);
 
         Assert.Equal("lord", rig.Affinity.LordOf("two"));
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesTheLordGave_WhenTheRetainerWalksAway()
+    {
+        var rig = new Rig();
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: false);
+
+        Assert.Empty(rig.Offices.HeldBy("retainer"));
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesTheLordGave_WhenTheLordDismissesTheRetainer()
+    {
+        var rig = new Rig();
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: true);
+
+        Assert.Empty(rig.Offices.HeldBy("retainer"));
+    }
+
+    [Fact]
+    public void Execute_KeepsTheOfficesHeldOfAnotherPatron_WhenTheIndentureEnds()
+    {
+        var rig = new Rig();
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Offices.Save(new Office("s", OfficeKind.Sheriff, "essex", "essex", "retainer", "crown"));
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: false);
+
+        Assert.Equal("s", Assert.Single(rig.Offices.HeldBy("retainer")).Id);
+    }
+
+    [Fact]
+    public void Execute_TakesAwayTheLordsFavour_WhenTheRetainerWalksAway()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("retainer", "retainer-head");
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Favour.Set("retainer-head", "lord", 60);
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: false);
+
+        Assert.Equal(0, rig.Favour.FavourWith("retainer-head", "lord"));
+    }
+
+    [Fact]
+    public void Execute_KeepsTheFavourOfOtherPatrons_WhenTheRetainerWalksAway()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("retainer", "retainer-head");
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Favour.Set("retainer-head", "crown", 40);
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: false);
+
+        Assert.Equal(40, rig.Favour.FavourWith("retainer-head", "crown"));
+    }
+
+    [Fact]
+    public void Execute_KeepsTheLordsFavour_WhenTheLordDismissesTheRetainer()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("retainer", "retainer-head");
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Favour.Set("retainer-head", "lord", 60);
+
+        rig.BreakIndenture.Execute("retainer", dismissedByLord: true);
+
+        Assert.Equal(60, rig.Favour.FavourWith("retainer-head", "lord"));
     }
 }

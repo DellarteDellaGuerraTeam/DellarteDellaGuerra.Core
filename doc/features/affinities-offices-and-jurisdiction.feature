@@ -677,6 +677,32 @@ Feature: Offices, jurisdiction and the daily accounts
       When the office is vacated
       Then it is still the same sheriff's office of the same shire, with no holder, no patron and no dates
 
+    # test: OfficeRegisterTests.VacateGiftsOf_EmptiesTheOfficesThatPatronGave_AndReturnsHowManyThereWere
+    # test: OfficeRegisterTests.VacateGiftsOf_LeavesWhatTheHouseHoldsOfAnotherPatron_Always
+    # test: OfficeRegisterTests.VacateGiftsOf_LeavesTheOfficesThatPatronGaveToOtherHouses_Always
+    Scenario: A house gives back the gifts of one patron only
+      Given a house holds two offices of its old lord and one of the Crown, and another house holds one of that lord
+      When the gifts of the old lord are taken back from the first house
+      Then its two offices of the old lord are vacant
+      And it keeps the Crown's office, and the other house keeps its own
+
+    # test: PlaceNamesTests.Of_KeepsTheNameAsItIs_ForAProperNameOrAPairOfPlaces
+    # test: PlaceNamesTests.Of_ReturnsWhatFollowsTheLastOf_WhenTheNameHasOne
+    # test: PlaceNamesTests.Of_AddsTheArticle_WhenTheNameEndsInACommonNoun
+    Scenario: A shire office is named for its place
+      Given the shires "Kent", "Lordship of Gower" and "Cinque Ports"
+      When their sheriffs are named
+      Then they are the Sheriff of Kent, the Sheriff of Gower and the Sheriff of the Cinque Ports
+
+    # test: PlaceNamesTests.Of_WritesTheArticleSmall_WhenTheNameCarriesItsOwn
+    # test: PlaceNamesTests.MarchOf_IsThePlaceItself_WhenThePlaceIsCalledAMarch
+    # test: PlaceNamesTests.MarchOf_IsTheMarchesOfThePlace_WhenThePlaceIsNotCalledAMarch
+    Scenario: A warden is named for his march
+      Given the border shires "East March", "Cumberland" and "The Long Island"
+      When their officers are named
+      Then they are the Warden of the East March and the Warden of the Marches of Cumberland
+      And the Sheriff of the Long Island
+
     # test: OfficeRegisterTests.VacateAllOf_EmptiesEveryOfficeOfTheHouse_AndReturnsHowManyThereWere
     # test: OfficeRegisterTests.VacateAllOf_LeavesTheOfficesOfOtherHousesAlone_Always
     # test: OfficeRegisterTests.VacateAllOf_ReturnsZero_WhenTheHouseHoldsNothing

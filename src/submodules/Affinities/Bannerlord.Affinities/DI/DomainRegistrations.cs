@@ -94,6 +94,7 @@ public sealed class DomainRegistrations
 
         services.AddSingleton(new PowerRules());
         services.AddSingleton<ShireMap>();
+        services.AddSingleton<PlaceNames>();
         services.AddSingleton<RegionalPower>();
         services.AddSingleton<MakeOfferingUseCase>();
     }

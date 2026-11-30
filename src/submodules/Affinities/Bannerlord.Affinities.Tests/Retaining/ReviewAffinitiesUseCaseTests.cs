@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
 
@@ -93,5 +94,32 @@ public class ReviewAffinitiesUseCaseTests
         rig.ReviewAffinities.Execute(null);
 
         Assert.Equal(10, rig.GoodLordship.ScoreOf("lord"));
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesTheLordGave_WhenARetainerLeavesHim()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.GoodLordshipLedger.Set("lord", 24);
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+        rig.Offices.Save(new Office("s", OfficeKind.Sheriff, "essex", "essex", "retainer", "crown"));
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("s", Assert.Single(rig.Offices.HeldBy("retainer")).Id);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheOfficesAlone_WhenTheRetainerStays()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.GoodLordshipLedger.Set("lord", 25);
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("a", Assert.Single(rig.Offices.HeldBy("retainer")).Id);
     }
 }

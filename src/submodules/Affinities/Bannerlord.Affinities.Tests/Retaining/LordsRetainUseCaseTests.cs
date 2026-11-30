@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Offices;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Retaining;
@@ -629,6 +630,38 @@ public class LordsRetainUseCaseTests
         {
             new HouseBuilder(rig).Retain($"{lordClanId}-man-{index}", lordClanId);
         }
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesTheOldLordGave_WhenAHouseChangesLords()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "gentleman", Dignity.Gentleman);
+        ArrangeRealm(rig, "old-lord", Dignity.Knight);
+        ArrangeRealm(rig, "better-lord", Dignity.Knight);
+        new HouseBuilder(rig).Retain("gentleman", "old-lord");
+        rig.GoodLordshipLedger.Set("better-lord", 100);
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "gentleman", "old-lord"));
+        rig.Offices.Save(new Office("s", OfficeKind.Bailiff, "v2", "essex", "gentleman", "crown"));
+
+        rig.LordsRetain.Execute(new[] { "gentleman", "old-lord", "better-lord" }, null, 0f);
+
+        Assert.Equal("better-lord", rig.Affinity.LordOf("gentleman"));
+        Assert.Equal("s", Assert.Single(rig.Offices.HeldBy("gentleman")).Id);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheOfficesAlone_WhenTheHouseStaysWithItsLord()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "gentleman", Dignity.Gentleman);
+        ArrangeRealm(rig, "old-lord", Dignity.Knight);
+        new HouseBuilder(rig).Retain("gentleman", "old-lord");
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "gentleman", "old-lord"));
+
+        rig.LordsRetain.Execute(new[] { "gentleman", "old-lord" }, null, 0f);
+
+        Assert.Equal("a", Assert.Single(rig.Offices.HeldBy("gentleman")).Id);
     }
 
     private static void ArrangeRealm(Rig rig, string clanId, Dignity dignity, string realmId = "realm")
