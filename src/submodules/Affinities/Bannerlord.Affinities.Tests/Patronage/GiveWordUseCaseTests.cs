@@ -218,6 +218,68 @@ public class GiveWordUseCaseTests
         Assert.Equal("barony-1", titleId);
     }
 
+    [Fact]
+    public void Execute_RefusesAsWordBroken_WhenTheLordTookBackHisWordToTheHouseOnThisWar()
+    {
+        _rig.GiveWord.Execute("patron", "knight", 12f);
+        _rig.BreakWord.Execute("patron", "knight");
+
+        GiveWordResult result = _rig.GiveWord.Execute("patron", "knight", 13f);
+
+        Assert.Equal(GiveWordResult.WordBroken, result);
+        Assert.Equal(PromiseStatus.Broken, Assert.Single(_rig.Promises.GetAll()).Status);
+    }
+
+    [Fact]
+    public void Execute_GivesTheWord_WhenTheLordBrokeHisWordToTheHeadOnAnEarlierWar()
+    {
+        _rig.Promises.Save(new Promise(
+            "war-0:knight-head", "patron", "knight-head", "knight", "barony-0", "war-0", 1f, PromiseStatus.Broken));
+
+        GiveWordResult result = _rig.GiveWord.Execute("patron", "knight", 12f);
+
+        Assert.Equal(GiveWordResult.Given, result);
+    }
+
+    [Fact]
+    public void HasPromisedHisBarony_IsTrue_WhenHisWordForTheEnemysBaronyStands()
+    {
+        _rig.GiveWord.Execute("patron", "knight", 12f);
+
+        bool promised = _rig.GiveWord.HasPromisedHisBarony("patron");
+
+        Assert.True(promised);
+    }
+
+    [Fact]
+    public void HasPromisedHisBarony_IsFalse_WhenTheEnemyHoldsNoBaronyHeCouldAward()
+    {
+        _rig.World.PromisableBaronies.Clear();
+
+        bool promised = _rig.GiveWord.HasPromisedHisBarony("patron");
+
+        Assert.False(promised);
+    }
+
+    [Fact]
+    public void HasPromisedHisBarony_IsFalse_WhenTheBaronyIsStillHisToPromise()
+    {
+        bool promised = _rig.GiveWord.HasPromisedHisBarony("patron");
+
+        Assert.False(promised);
+    }
+
+    [Fact]
+    public void HasPromisedHisBarony_IsFalse_WhenTheLordLeadsNoPrivateWar()
+    {
+        _rig.GiveWord.Execute("patron", "knight", 12f);
+        _rig.World.Feuds.Clear();
+
+        bool promised = _rig.GiveWord.HasPromisedHisBarony("patron");
+
+        Assert.False(promised);
+    }
+
     private void ArrangeSecondKnight()
     {
         var houses = new HouseBuilder(_rig);

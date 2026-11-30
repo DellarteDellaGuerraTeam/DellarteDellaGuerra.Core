@@ -52,6 +52,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<SealIndentureUseCase>();
         services.AddSingleton<BreakIndentureUseCase>();
         services.AddSingleton<ReviewAffinitiesUseCase>();
+        services.AddSingleton<ReRateFeesUseCase>();
         services.AddSingleton<SeedAffinitiesUseCase>();
         services.AddSingleton<Suitors>();
         services.AddSingleton<LordsRetainUseCase>();

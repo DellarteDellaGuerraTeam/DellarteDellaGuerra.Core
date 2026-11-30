@@ -291,6 +291,85 @@ public class SuitorsTests
         Assert.Equal(new[] { "gentleman" }, suitors);
     }
 
+    [Fact]
+    public void Of_LeavesOutAHouseWhoseLordsNameIsFarWorse_WhenTheLordsOwnNameIsBelowTwentyFive()
+    {
+        ArrangeRealm("old-lord", Dignity.Earl);
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        new HouseBuilder(_rig).Retain("gentleman", "old-lord");
+        _rig.GoodLordshipLedger.Set("old-lord", 10);
+        _rig.GoodLordshipLedger.Set("lord", 24);
+
+        var suitors = _rig.Suitors.Of("lord");
+
+        Assert.Empty(suitors);
+    }
+
+    [Fact]
+    public void KeptAwayByIllWill_ListsAHouseThatOnlyItsIllWillKeepsFromTheLordsFee()
+    {
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        ArrangeRealm("friend", Dignity.Gentleman);
+        _rig.World.Relations[("gentleman", "lord")] = -1;
+
+        var keptAway = _rig.Suitors.KeptAwayByIllWill("lord");
+
+        Assert.Equal(new[] { "gentleman" }, keptAway);
+    }
+
+    [Fact]
+    public void KeptAwayByIllWill_LeavesOutAHouseThatWouldNotComeOverEvenIfItLikedTheLord()
+    {
+        ArrangeRealm("old-lord", Dignity.Earl);
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        new HouseBuilder(_rig).Retain("gentleman", "old-lord");
+        _rig.World.Relations[("gentleman", "lord")] = -50;
+
+        var keptAway = _rig.Suitors.KeptAwayByIllWill("lord");
+
+        Assert.Empty(keptAway);
+    }
+
+    [Fact]
+    public void KeptAwayByIllWill_LeavesOutHousesTheLordCouldNotRetainAnyway()
+    {
+        ArrangeRealm("stranger", Dignity.Gentleman, "other-realm");
+        ArrangeRealm("equal", Dignity.Earl);
+        ArrangeRealm("commoner", Dignity.Commoner);
+        _rig.World.Relations[("stranger", "lord")] = -50;
+        _rig.World.Relations[("equal", "lord")] = -50;
+        _rig.World.Relations[("commoner", "lord")] = -50;
+
+        var keptAway = _rig.Suitors.KeptAwayByIllWill("lord");
+
+        Assert.Empty(keptAway);
+    }
+
+    [Fact]
+    public void KeptAwayByIllWill_IsEmpty_WhenTheLordsNameIsBelowTwentyFive()
+    {
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        _rig.World.Relations[("gentleman", "lord")] = -1;
+        _rig.GoodLordshipLedger.Set("lord", 24);
+
+        var keptAway = _rig.Suitors.KeptAwayByIllWill("lord");
+
+        Assert.Empty(keptAway);
+    }
+
+    [Fact]
+    public void KeptAwayByIllWill_IsEmpty_WhenTheLordsLiveryIsFull()
+    {
+        ArrangeRealm("knight", Dignity.Knight);
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        FillLivery("knight", 2);
+        _rig.World.Relations[("gentleman", "knight")] = -1;
+
+        var keptAway = _rig.Suitors.KeptAwayByIllWill("knight");
+
+        Assert.Empty(keptAway);
+    }
+
     private void ArrangeRealm(string clanId, Dignity dignity, string realmId = "realm")
     {
         new HouseBuilder(_rig).House(clanId, dignity);

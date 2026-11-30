@@ -1,4 +1,5 @@
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
@@ -148,5 +149,56 @@ public class BreakIndentureUseCaseTests
         rig.BreakIndenture.Execute("retainer", dismissedByLord: true);
 
         Assert.Equal(60, rig.Favour.FavourWith("retainer-head", "lord"));
+    }
+
+    [Fact]
+    public void Execute_EndsNothing_WhenTheLordCastsOffAHouseHisOpenWordHolds()
+    {
+        var rig = new Rig();
+        ArrangePromisedRetainer(rig, PromiseStatus.Open);
+        rig.Offices.Save(new Office("gift", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+
+        var ended = rig.BreakIndenture.Execute("retainer", dismissedByLord: true);
+
+        Assert.Null(ended);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+        Assert.Equal("retainer", rig.Offices.Find("gift")!.HolderClanId);
+        Assert.Null(rig.GoodLordshipLedger.Find("lord"));
+    }
+
+    [Fact]
+    public void Execute_LetsTheRetainerWalkAway_ThoughHisLordsWordStands()
+    {
+        var rig = new Rig();
+        ArrangePromisedRetainer(rig, PromiseStatus.Open);
+
+        var ended = rig.BreakIndenture.Execute("retainer", dismissedByLord: false);
+
+        Assert.NotNull(ended);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+    }
+
+    [Theory]
+    [InlineData(PromiseStatus.Broken)]
+    [InlineData(PromiseStatus.Kept)]
+    [InlineData(PromiseStatus.Void)]
+    public void Execute_CastsTheHouseOff_WhenTheLordsWordToItIsSettled(PromiseStatus status)
+    {
+        var rig = new Rig();
+        ArrangePromisedRetainer(rig, status);
+
+        var ended = rig.BreakIndenture.Execute("retainer", dismissedByLord: true);
+
+        Assert.NotNull(ended);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+        Assert.Equal(45, rig.GoodLordship.ScoreOf("lord"));
+    }
+
+    private static void ArrangePromisedRetainer(Rig rig, PromiseStatus status)
+    {
+        rig.World.AddHouse("retainer", "retainer-head");
+        rig.Indentures.Save(new Indenture("retainer", "lord", 3500, 4f));
+        rig.Promises.Save(
+            new Promise("war-1:retainer-head", "lord", "retainer-head", "retainer", "barony-1", "war-1", 5f, status));
     }
 }

@@ -15,6 +15,7 @@ public enum GiveWordResult
     NotAKnightsHouse,
     NoHead,
     AlreadyPromised,
+    WordBroken,
     NothingToPromise
 }
 
@@ -22,7 +23,8 @@ public enum GiveWordResult
 /// A lord at private war gives a knight's house of his own livery his word: a barony of his
 /// enemy's when the war is won. No favour is asked or spent, because here the lord is the one who
 /// gives. The promise is made to the head of the house. A barony is promised once: while his word
-/// for it stands, the lord has nothing left to promise on that war.
+/// for it stands, the lord has nothing left to promise on that war. A head whose promise the lord
+/// broke on this war does not take his word a second time.
 /// </summary>
 public sealed class GiveWordUseCase
 {
@@ -82,13 +84,26 @@ public sealed class GiveWordUseCase
         }
 
         string? titleId = _baronies.FindPromisable(patronClanId, feud.Value.EnemyClanId);
-        bool promisedAlready = _promiseRepository.GetAll().Any(promise =>
-            promise.Status == PromiseStatus.Open
-            && promise.PatronClanId == patronClanId
-            && promise.WarId == feud.Value.WarId
-            && promise.TitleId == titleId);
 
-        return promisedAlready ? null : titleId;
+        return IsPromised(titleId, patronClanId, feud.Value.WarId) ? null : titleId;
+    }
+
+    /// <summary>
+    /// Whether the lord has a barony of his enemy's to award and has given his word for it. It
+    /// tells a lord whose one barony is promised from a lord whose enemy holds none to give away.
+    /// </summary>
+    public bool HasPromisedHisBarony(string patronClanId)
+    {
+        Feud? feud = _feuds.FeudOf(patronClanId);
+
+        if (feud is null)
+        {
+            return false;
+        }
+
+        string? titleId = _baronies.FindPromisable(patronClanId, feud.Value.EnemyClanId);
+
+        return titleId is not null && IsPromised(titleId, patronClanId, feud.Value.WarId);
     }
 
     /// <summary>Why the lord cannot give the house his word, or null when he can.</summary>
@@ -122,6 +137,25 @@ public sealed class GiveWordUseCase
             return GiveWordResult.AlreadyPromised;
         }
 
+        // Refused above when he is at no war.
+        string warId = _feuds.FeudOf(patronClanId)!.Value.WarId;
+
+        if (_promiseRepository.GetAll().Any(promise =>
+                promise.HeroId == headId
+                && promise.PatronClanId == patronClanId
+                && promise.WarId == warId
+                && promise.Status == PromiseStatus.Broken))
+        {
+            return GiveWordResult.WordBroken;
+        }
+
         return BaronyToPromise(patronClanId) is null ? GiveWordResult.NothingToPromise : null;
     }
+
+    private bool IsPromised(string? titleId, string patronClanId, string warId) =>
+        _promiseRepository.GetAll().Any(promise =>
+            promise.Status == PromiseStatus.Open
+            && promise.PatronClanId == patronClanId
+            && promise.WarId == warId
+            && promise.TitleId == titleId);
 }

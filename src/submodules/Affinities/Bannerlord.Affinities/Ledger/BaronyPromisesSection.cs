@@ -28,14 +28,21 @@ public sealed class BaronyPromisesSection
         _names = names;
     }
 
-    /// <summary>One row for each retainer the player could promise a barony today; none when he has none to promise.</summary>
+    /// <summary>
+    /// One row for each retainer the player could promise a barony today. When he has a house to
+    /// promise but no barony, one row says why; otherwise nothing.
+    /// </summary>
     public IReadOnlyList<LedgerRow> Offers()
     {
         string? barony = _promiseAffairs.BaronyOnOffer();
 
         if (barony is null)
         {
-            return new List<LedgerRow>();
+            string? whyNone = _promiseAffairs.WhyNoBarony();
+
+            return whyNone is null
+                ? new List<LedgerRow>()
+                : new List<LedgerRow> { new("No barony to promise", whyNone) };
         }
 
         return _affinity.RetainersOf(_campaignLookup.PlayerClanId!)

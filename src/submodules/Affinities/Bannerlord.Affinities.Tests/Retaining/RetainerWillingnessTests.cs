@@ -166,6 +166,21 @@ public class RetainerWillingnessTests
         Assert.False(wouldServe);
     }
 
+    [Theory]
+    [InlineData(24, false)]
+    [InlineData(25, true)]
+    public void WouldServe_AsksTheSameNameOfANewLord_WhenTheHouseServesALordWithAFarWorseName(int name, bool expected)
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "current");
+        rig.GoodLordshipLedger.Set("current", 10);
+        rig.GoodLordshipLedger.Set("new", name);
+
+        bool wouldServe = rig.RetainerWillingness.WouldServe("retainer", "new", 80);
+
+        Assert.Equal(expected, wouldServe);
+    }
+
     private static void ArrangePromisedRetainer(Rig rig, PromiseStatus status)
     {
         var houses = new HouseBuilder(rig);

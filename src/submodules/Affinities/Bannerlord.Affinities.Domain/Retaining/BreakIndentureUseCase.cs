@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Service.Port;
 
@@ -8,7 +9,9 @@ namespace Bannerlord.Affinities.Domain.Retaining;
 /// <summary>
 /// Ends an indenture. A lord who casts a retainer off is thought the worse of; a retainer who
 /// walks away costs the lord nothing, but loses the credit he had with him. Either way the
-/// retainer gives back the offices that lord gave him.
+/// retainer gives back the offices that lord gave him. A lord cannot cast off a house while his
+/// word of a barony to it stands: he takes his word back first. The retainer's own walking away
+/// is not barred.
 /// </summary>
 public sealed class BreakIndentureUseCase
 {
@@ -17,27 +20,33 @@ public sealed class BreakIndentureUseCase
     private readonly OfficeRegister _officeRegister;
     private readonly IHouseholds _households;
     private readonly IFavourLedger _favourLedger;
+    private readonly PromiseBond _promiseBond;
 
     public BreakIndentureUseCase(
         IIndentureRepository indentureRepository,
         GoodLordship goodLordship,
         OfficeRegister officeRegister,
         IHouseholds households,
-        IFavourLedger favourLedger)
+        IFavourLedger favourLedger,
+        PromiseBond promiseBond)
     {
         _indentureRepository = indentureRepository;
         _goodLordship = goodLordship;
         _officeRegister = officeRegister;
         _households = households;
         _favourLedger = favourLedger;
+        _promiseBond = promiseBond;
     }
 
-    /// <summary>Returns the indenture that ended, or null when the house served nobody.</summary>
+    /// <summary>
+    /// Returns the indenture that ended, or null when nothing ended: the house served nobody, or
+    /// its lord tried to cast it off while his word to it stands.
+    /// </summary>
     public Indenture? Execute(string retainerClanId, bool dismissedByLord)
     {
         Indenture? indenture = _indentureRepository.FindByRetainer(retainerClanId);
 
-        if (indenture is null)
+        if (indenture is null || (dismissedByLord && _promiseBond.Holds(retainerClanId)))
         {
             return null;
         }

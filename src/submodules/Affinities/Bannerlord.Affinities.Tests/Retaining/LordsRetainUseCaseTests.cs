@@ -715,6 +715,23 @@ public class LordsRetainUseCaseTests
     }
 
     [Fact]
+    public void Execute_LeavesTheHouseWithItsLord_WhenTheClearlyBetterLordsNameIsBelowTwentyFive()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "gentleman", Dignity.Gentleman);
+        ArrangeRealm(rig, "old-lord", Dignity.Knight);
+        ArrangeRealm(rig, "better-lord", Dignity.Knight);
+        new HouseBuilder(rig).Retain("gentleman", "old-lord");
+        rig.GoodLordshipLedger.Set("old-lord", 10);
+        rig.GoodLordshipLedger.Set("better-lord", 24);
+
+        RetainingRound round = rig.LordsRetain.Execute(new[] { "gentleman", "old-lord", "better-lord" }, null, 0f);
+
+        Assert.Equal("old-lord", rig.Affinity.LordOf("gentleman"));
+        Assert.Empty(round.Left);
+    }
+
+    [Fact]
     public void Execute_RetainsAHouse_ThoughTheLordHoldsNoGold()
     {
         var rig = new Rig();

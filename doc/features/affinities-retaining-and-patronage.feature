@@ -662,7 +662,31 @@ Feature: Retaining and patronage in the affinities
       When he dismisses one
       Then the other still serves him
 
-  Rule: Retainers leave a lord with a poor name, or one who is no longer of their realm (review)
+    # test: BreakIndentureUseCaseTests.Execute_EndsNothing_WhenTheLordCastsOffAHouseHisOpenWordHolds
+    Scenario: A lord cannot cast off a house while his word to it stands
+      Given a house whose head holds its lord's open promise of a barony, and which is his bailiff
+      When the lord casts the house off
+      Then nothing ends: the house still serves him and keeps his office, and he is not judged
+
+    # test: BreakIndentureUseCaseTests.Execute_LetsTheRetainerWalkAway_ThoughHisLordsWordStands
+    Scenario: A promised retainer may still walk away
+      Given a house whose head holds its lord's open promise of a barony
+      When the retainer walks away
+      Then the indenture ends
+
+    # test: BreakIndentureUseCaseTests.Execute_CastsTheHouseOff_WhenTheLordsWordToItIsSettled
+    Scenario Outline: A lord whose word is settled may cast the house off
+      Given a house whose head holds its lord's promise, now "<status>"
+      When the lord casts the house off
+      Then the indenture ends and his good lordship is 45
+
+      Examples:
+        | status |
+        | Broken |
+        | Kept   |
+        | Void   |
+
+  Rule: Retainers leave a lord with a poor name, one who is no longer of their realm, or one they have outgrown (review)
 
     # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheLordsScoreIsTwentyFour
     Scenario: A retainer leaves a lord at twenty-four
@@ -760,6 +784,81 @@ Feature: Retaining and patronage in the affinities
       Given a retainer of York bound to a lord of Lancaster who stands at 0
       When the retainers judge their lords
       Then the indenture is reported once, as ended for the realm
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheRetainerStandsAboveHisLord
+    Scenario: A retainer who stands above his lord leaves him
+      Given a baron's house bound to a knight
+      When the retainers judge their lords
+      Then the indenture ends, reported as outgrown and not for the lord's name or the realm
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenTheRetainerIsOfHisLordsOwnDegree
+    Scenario: A man his lord raised to his own degree stays his man
+      Given a baron's house bound to a baron
+      When the retainers judge their lords
+      Then nothing ends and the house still serves him
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_JudgesNobody_WhenARetainerOutgrowsHisLord
+    Scenario: Outgrowing a lord costs nobody his name
+      Given a baron's house bound to a knight, neither of them judged
+      When the retainers judge their lords
+      Then both are still unjudged
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_GivesBackTheOfficesTheLordGave_WhenARetainerOutgrowsHisLord
+    Scenario: A retainer who outgrows his lord gives back his offices
+      Given a baron's house bound to a knight, bailiff by his gift and sheriff by gift of the Crown
+      When the retainers judge their lords
+      Then the house keeps only the office it holds of the Crown
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheExemptHouseBound_WhenItStandsAboveItsLord
+    Scenario: The player's own indenture stands though he has outgrown his lord
+      Given the player's baron's house bound to a knight
+      When the retainers judge their lords, leaving the player's house out
+      Then nothing ends and the player still serves his lord
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfARetainerAboveHisLord_ThoughTheLordsWordOfABaronyStands
+    Scenario: An open promise does not hold a house that stands above its lord
+      Given a baron's house bound to a knight, whose head holds that knight's open promise
+      When the retainers judge their lords
+      Then the indenture ends as outgrown
+      And the promise stays open
+
+  Rule: A retainer's fee follows his degree
+
+    # test: ReRateFeesUseCaseTests.Execute_RaisesTheFeeToABarons_WhenAKnightsHouseHasBecomeABaronsHouse
+    Scenario: A knight's house that became a baron's draws a baron's fee
+      Given a house retained as a knight's for 3500 a year on day 6, which is now a baron's house
+      When the fees are re-rated
+      Then its indenture stands at 5000 a year, with the same lord and still dated day 6
+
+    # test: ReRateFeesUseCaseTests.Execute_LowersTheFee_WhenTheHouseHasFallenInDegree
+    Scenario: A house that fell in degree draws the lesser fee
+      Given a house retained as a knight's for 3500 a year, which is now an esquire's house
+      When the fees are re-rated
+      Then its indenture stands at 2000 a year
+
+    # test: ReRateFeesUseCaseTests.Execute_LeavesTheIndentureAlone_WhenItsFeeIsTheFeeOfTheHousesDegree
+    Scenario: A fee that fits the degree is left alone
+      Given a knight's house retained for 3500 a year
+      When the fees are re-rated
+      Then nothing is re-rated
+
+    # test: ReRateFeesUseCaseTests.Execute_ReRatesTheRetainersOfEveryLord
+    Scenario: Every lord's retainers are re-rated
+      Given one lord's knight who became a baron, and another lord's gentleman retained for 3500 a year
+      When the fees are re-rated
+      Then the first draws 5000 a year and the second 1000
+
+    # test: ReRateFeesUseCaseTests.Execute_ReRatesAHouseOnce_AndFindsNothingToDoTheWeekAfter
+    Scenario: A house is re-rated once
+      Given a house whose fee was re-rated to its new degree
+      When the fees are re-rated again
+      Then nothing is re-rated
+
+    # test: ReRateFeesUseCaseTests.Execute_GivesAKnightABaronsFee_WhenHisLordsKeptPromiseMadeHimABaron
+    Scenario: A knight made baron by his lord's kept word draws a baron's fee at the next review
+      Given a knight's house retained for 3500 a year whose lord wins his war and keeps his promise of a barony
+      When the fees are re-rated
+      Then the house draws 5000 a year of the same lord
 
   Rule: A campaign opens with the affinities already standing (seeding)
 
@@ -876,6 +975,17 @@ Feature: Retaining and patronage in the affinities
       Given the rules let retainers leave a lord below 60, and a lord nobody has judged
       When the lord asks a house that serves nobody to serve him
       Then it would not
+
+    # test: RetainerWillingnessTests.WouldServe_AsksTheSameNameOfANewLord_WhenTheHouseServesALordWithAFarWorseName
+    Scenario Outline: No house comes over to a lord with a bad name, however much worse its own lord's is
+      Given a house bound to a lord at 10, and another lord it likes who stands at <name>
+      When the other lord asks the house to serve him
+      Then it "<answer>"
+
+      Examples:
+        | name | answer    |
+        | 24   | would not |
+        | 25   | would     |
 
   Rule: The lords build their affinities among themselves, and a house leaves its lord only for one with a clearly better name
 
@@ -1126,6 +1236,12 @@ Feature: Retaining and patronage in the affinities
       When the lords retain
       Then the gentleman serves the knight
 
+    # test: LordsRetainUseCaseTests.Execute_LeavesTheHouseWithItsLord_WhenTheClearlyBetterLordsNameIsBelowTwentyFive
+    Scenario: The weekly round moves no house to a lord with a bad name
+      Given a gentleman retained by a knight at 10, and another knight of the realm at 24
+      When the lords retain
+      Then the gentleman still serves his lord and no house changes lords
+
   Rule: The houses that would take a lord's fee are his suitors, judged as the weekly round judges
 
     # test: SuitorsTests.Of_ListsAFreeLesserHouseOfTheLordsRealm
@@ -1217,6 +1333,42 @@ Feature: Retaining and patronage in the affinities
       Given an earl whose head holds no gold, and a free gentleman of his realm
       When I ask which houses would take the earl's fee
       Then the gentleman is listed
+
+    # test: SuitorsTests.Of_LeavesOutAHouseWhoseLordsNameIsFarWorse_WhenTheLordsOwnNameIsBelowTwentyFive
+    Scenario: A lord with a bad name has no suitors among the houses that serve a worse lord
+      Given an earl at 24, and a gentleman retained by an earl at 10
+      When I ask which houses would take the earl's fee
+      Then the gentleman is not listed
+
+    # test: SuitorsTests.KeptAwayByIllWill_ListsAHouseThatOnlyItsIllWillKeepsFromTheLordsFee
+    Scenario: A house that only ill will keeps away is named as such
+      Given an earl, a free gentleman of his realm who dislikes him and another who does not
+      When I ask which houses only ill will keeps from the earl's fee
+      Then the gentleman who dislikes him is listed, alone
+
+    # test: SuitorsTests.KeptAwayByIllWill_LeavesOutAHouseThatWouldNotComeOverEvenIfItLikedTheLord
+    Scenario: A house with another reason to stay is not counted as kept away by ill will
+      Given an earl, and a gentleman who dislikes him and serves a lord whose name is no worse
+      When I ask which houses only ill will keeps from the earl's fee
+      Then none is listed
+
+    # test: SuitorsTests.KeptAwayByIllWill_LeavesOutHousesTheLordCouldNotRetainAnyway
+    Scenario: Houses he could never retain are not counted as kept away by ill will
+      Given an earl disliked by a house of another realm, by an earl and by a commoner
+      When I ask which houses only ill will keeps from the earl's fee
+      Then none is listed
+
+    # test: SuitorsTests.KeptAwayByIllWill_IsEmpty_WhenTheLordsNameIsBelowTwentyFive
+    Scenario: A lord with a bad name is not kept from houses by ill will alone
+      Given an earl at 24 and a free gentleman of his realm who dislikes him
+      When I ask which houses only ill will keeps from the earl's fee
+      Then none is listed
+
+    # test: SuitorsTests.KeptAwayByIllWill_IsEmpty_WhenTheLordsLiveryIsFull
+    Scenario: A lord whose livery is full is not kept from houses by ill will
+      Given a knight who retains two houses and a free gentleman of his realm who dislikes him
+      When I ask which houses only ill will keeps from the knight's fee
+      Then none is listed
 
   Rule: A lord retains a suitor by his own hand, and the player decides who wears his livery
 
@@ -1910,6 +2062,38 @@ Feature: Retaining and patronage in the affinities
       When I ask which barony he could promise
       Then it is "barony-1"
 
+    # test: GiveWordUseCaseTests.Execute_RefusesAsWordBroken_WhenTheLordTookBackHisWordToTheHouseOnThisWar
+    Scenario: A word broken is not given twice in one war
+      Given a lord at private war who gave a knight's house his word and took it back
+      When he gives the same house his word again
+      Then he is refused as word broken, and the broken promise stays as it is
+
+    # test: GiveWordUseCaseTests.Execute_GivesTheWord_WhenTheLordBrokeHisWordToTheHeadOnAnEarlierWar
+    Scenario: A word broken on an earlier war does not bar a word on this one
+      Given a knight's house whose head holds the lord's broken promise of war "war-0"
+      When the lord, now at private war "war-1", gives the house his word
+      Then the word is given
+
+    # test: GiveWordUseCaseTests.HasPromisedHisBarony_IsTrue_WhenHisWordForTheEnemysBaronyStands
+    Scenario: A lord whose one barony is promised has promised his barony
+      Given a lord at private war who has given his word for his enemy's barony
+      When I ask whether he has promised his barony
+      Then he has
+
+    # test: GiveWordUseCaseTests.HasPromisedHisBarony_IsFalse_WhenTheEnemyHoldsNoBaronyHeCouldAward
+    # test: GiveWordUseCaseTests.HasPromisedHisBarony_IsFalse_WhenTheBaronyIsStillHisToPromise
+    # test: GiveWordUseCaseTests.HasPromisedHisBarony_IsFalse_WhenTheLordLeadsNoPrivateWar
+    Scenario Outline: A lord with no word given for a barony has not promised his barony
+      Given a lord who "<state>"
+      When I ask whether he has promised his barony
+      Then he has not
+
+      Examples:
+        | state                                                          |
+        | is at private war with an enemy who holds no barony to award   |
+        | is at private war and has not yet promised his enemy's barony  |
+        | gave his word for a barony and leads a private war no longer   |
+
   Rule: A lord's open word of a barony holds the house to him
 
     # test: PromiseBondTests.Holds_IsTrue_WhenTheHeadHoldsAnOpenPromiseOfTheLordTheHouseServes
@@ -2186,7 +2370,7 @@ Feature: Retaining and patronage in the affinities
       Given a baron who retains a knight's house for 1000 a year and wins the war on which he promised it a barony
       When the war's promises are settled
       Then the house is a baron's house
-      And its indenture with the baron stands as it was, at 1000 a year
+      And its indenture with the baron stands as it was, at 1000 a year, until the weekly round re-rates the fee
 
   Rule: The numbers of patronage
 

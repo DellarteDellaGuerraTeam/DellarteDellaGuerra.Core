@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Standing;
 using Microsoft.Extensions.Logging;
 using TaleWorlds.CampaignSystem;
 
@@ -11,10 +12,11 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// The round of the affinities: each week lords who cannot show a week of their fees are thought
-/// the worse of, retainers leave lords who lost their name for good lordship or their realm, houses
-/// that serve nobody look for a lord, and a few change livery for a lord with a clearly better
-/// name. The player is told when his fees go unpaid, when a house leaves his own service or enters
-/// it, and when more houses than the week before would take his fee.
+/// the worse of, retainers leave lords who lost their name for good lordship or their realm or whom
+/// they have outgrown, fees are re-rated to each retainer's degree, houses that serve nobody look
+/// for a lord, and a few change livery for a lord with a clearly better name. The player is told
+/// when his fees go unpaid, when a house leaves his own service or enters it or draws a new fee,
+/// and when more houses than the week before would take his fee.
 /// </summary>
 public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
 {
@@ -23,9 +25,11 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly IOverlords _overlords;
     private readonly JudgeUnpaidFeesUseCase _judgeUnpaidFeesUseCase;
     private readonly ReviewAffinitiesUseCase _reviewAffinitiesUseCase;
+    private readonly ReRateFeesUseCase _reRateFeesUseCase;
     private readonly LordsRetainUseCase _lordsRetainUseCase;
     private readonly Suitors _suitors;
     private readonly GoodLordship _goodLordship;
+    private readonly DignityRoll _dignityRoll;
     private readonly Notifier _notifier;
     private readonly Names _names;
     private readonly ILogger<AffinityRoundCampaignBehavior> _logger;
@@ -37,9 +41,11 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         IOverlords overlords,
         JudgeUnpaidFeesUseCase judgeUnpaidFeesUseCase,
         ReviewAffinitiesUseCase reviewAffinitiesUseCase,
+        ReRateFeesUseCase reRateFeesUseCase,
         LordsRetainUseCase lordsRetainUseCase,
         Suitors suitors,
         GoodLordship goodLordship,
+        DignityRoll dignityRoll,
         Notifier notifier,
         Names names,
         ILogger<AffinityRoundCampaignBehavior> logger)
@@ -49,9 +55,11 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _overlords = overlords;
         _judgeUnpaidFeesUseCase = judgeUnpaidFeesUseCase;
         _reviewAffinitiesUseCase = reviewAffinitiesUseCase;
+        _reRateFeesUseCase = reRateFeesUseCase;
         _lordsRetainUseCase = lordsRetainUseCase;
         _suitors = suitors;
         _goodLordship = goodLordship;
+        _dignityRoll = dignityRoll;
         _notifier = notifier;
         _names = names;
         _logger = logger;
@@ -76,12 +84,15 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         string? playerClanId = _campaignLookup.PlayerClanId;
         IReadOnlyList<string> unpaid = _judgeUnpaidFeesUseCase.Execute();
         AffinityReview review = _reviewAffinitiesUseCase.Execute(playerClanId);
+        IReadOnlyList<Indenture> reRated = _reRateFeesUseCase.Execute();
         RetainingRound round = _lordsRetainUseCase.Execute(_overlords.GetHouses(), playerClanId, _campaignLookup.Today);
-        _logger.LogInformation("Affinities week: {Unpaid} lords judged for fees unpaid.", unpaid.Count);
         _logger.LogInformation(
-            "Affinities week: {Ended} indentures ended for a poor name and {Parted} for a lord of another realm, "
-            + "{Sealed} sealed, {Changed} of them by houses changing lords.",
-            review.NameSunk.Count, review.RealmParted.Count, round.Sealed.Count, round.Left.Count);
+            "Affinities week: {Unpaid} lords judged for fees unpaid, {ReRated} fees re-rated to the retainer's degree.",
+            unpaid.Count, reRated.Count);
+        _logger.LogInformation(
+            "Affinities week: {Ended} indentures ended for a poor name, {Parted} for a lord of another realm and "
+            + "{Outgrown} for a retainer above his lord, {Sealed} sealed, {Changed} of them by houses changing lords.",
+            review.NameSunk.Count, review.RealmParted.Count, review.Outgrown.Count, round.Sealed.Count, round.Left.Count);
 
         if (playerClanId is not null && unpaid.Contains(playerClanId))
         {
@@ -90,6 +101,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         }
 
         TellOfHousesLost(review, playerClanId);
+        TellOfFeesReRated(reRated, playerClanId);
 
         foreach (Indenture indenture in round.Left.Where(left => left.LordClanId == playerClanId))
         {
@@ -118,10 +130,25 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
                                + " leave your service: you are no longer of their realm.");
         }
 
+        foreach (Indenture indenture in review.Outgrown.Where(ended => ended.LordClanId == playerClanId))
+        {
+            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leave your service: they stand above you now.");
+        }
+
         foreach (Indenture indenture in review.NameSunk.Where(ended => ended.LordClanId == playerClanId))
         {
             _notifier.Announce(_names.Patron(indenture.RetainerClanId)
                                + " leave your service: your name for good lordship has sunk too low.");
+        }
+    }
+
+    private void TellOfFeesReRated(IReadOnlyList<Indenture> reRated, string? playerClanId)
+    {
+        foreach (Indenture indenture in reRated.Where(each => each.LordClanId == playerClanId))
+        {
+            string degree = _names.ADegree(_dignityRoll.Of(indenture.RetainerClanId));
+            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " are " + degree + "'s house now and draw "
+                               + degree + "'s fee of " + indenture.AnnualFee + " a year.");
         }
     }
 
