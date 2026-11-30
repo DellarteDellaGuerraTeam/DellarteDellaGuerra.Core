@@ -1,13 +1,5 @@
 # Developer Setup
 
-Clone the repository at a short path outside the game. The build deploys the module into the
-game install you point it at, so the clone does not need to live in, or be linked into, the
-game's `Modules` folder. A short path also keeps every file path under Windows' 260-character
-limit, so you do not need to turn on long-path support or use `subst`.
-
-Cloning inside the game, at `<game>\Modules\DellarteDellaGuerra.Core`, still works, but on most
-machines the game path is long enough to push the deepest files past the limit.
-
 ## 1. Clone at a short path
 
 ```powershell
@@ -30,20 +22,28 @@ Restart Rider, Visual Studio and any open terminals so they pick up the variable
 If the variable is missing, the build prints a `Bannerlord install not found` warning. It still
 compiles, but the game never sees the result.
 
-## 3. Build
+Every build copies the whole module into `<game>\Modules\DellarteDellaGuerra.Core`: the DLLs in
+`bin`, `SubModule.xml`, `ModuleData` and `config`.
 
-```powershell
-dotnet build C:\dev\dadg\src\DellarteDellaGuerra.sln
-```
+## 3. Debug through the launcher
 
-The build writes the whole module to `<game>\Modules\DellarteDellaGuerra.Core`: the DLLs in
-`bin`, `SubModule.xml`, `ModuleData` and `config`. Close the game first, since a running game
-locks the DLLs and the copy fails.
+The `DellarteDellaGuerra.Integration` project ships launch profiles in
+`Properties/launchSettings.json`, which Rider and Visual Studio both read. The `Launcher` profile
+builds, deploys the module into the game, and starts `TaleWorlds.MountAndBlade.Launcher.exe`.
+In the launcher, enable the DADG modules and press Play.
 
-The tests that read the live map module locate it through `BANNERLORD_GAME_DIR` as well.
-`DADG_MODULES_ROOT`, if set, still takes precedence.
+### Rider
 
-## Overriding the game folder
+1. Pick the `DellarteDellaGuerra.Integration: Launcher` run configuration in the toolbar.
+2. Click the Debug icon. The debugger is attached from the start.
 
-`-p:GameFolder=<path>` on the command line overrides both the variable and the enclosing-install
-check. CI uses it, and so do worktrees that deploy into a private game root.
+### Visual Studio
+
+1. Set `DellarteDellaGuerra.Integration` as the startup project and pick the `Launcher` profile.
+2. Start it with **Debug > Start Without Debugging** (Ctrl+F5).
+3. Once the game is running, use **Debug > Attach to Process** (Ctrl+Alt+P) and attach to the
+   Bannerlord process.
+
+The profile finds the game through `$(GameFolder)`, which the build takes from
+`BANNERLORD_GAME_DIR`. Close the game before you build again, since a running game locks the
+DLLs and the deploy fails.

@@ -33,15 +33,11 @@ If you already cloned without them, initialise them before building:
 git submodule update --init --recursive
 ```
 
-Then build the solution:
-
-```sh
-dotnet build src/DellarteDellaGuerra.sln
-```
+Then open `src/DellarteDellaGuerra.sln` in Rider or Visual Studio and build it.
 
 A build failing with `MSB3202: The project file ... was not found` means the submodules are not checked out.
 
-To clone outside the game folder and point the build at your install with `BANNERLORD_GAME_DIR`, see [doc/developer-setup.md](doc/developer-setup.md).
+To point the build at your game install and debug the mod through the launcher, see [doc/developer-setup.md](doc/developer-setup.md).
 
 ## Contributing
 
