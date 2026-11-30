@@ -148,6 +148,20 @@ namespace DellarteDellaGuerra.Infrastructure.Utils
 
         /**
          * <summary>
+         * Gets the path to the dadg_no_warsails_landings.txt file in the ModuleData folder.
+         * Its existence is checked.
+         * </summary>
+         * <returns>
+         * The first found among all of the mod's modules or null if not found.
+         * </returns>
+         */
+        public static string? GetNoWarSailsLandingsFilePath()
+        {
+            return GetModuleDataFile("dadg_no_warsails_landings.txt");
+        }
+
+        /**
+         * <summary>
          * Gets the path to a file in the ModuleSounds folder.
          * Its existence is checked.
          * </summary>

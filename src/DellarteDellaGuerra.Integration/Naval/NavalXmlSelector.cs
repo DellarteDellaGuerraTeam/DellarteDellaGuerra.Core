@@ -1,4 +1,5 @@
 using System.Linq;
+using DellarteDellaGuerra.Infrastructure.Utils;
 using TaleWorlds.ModuleManager;
 using TaleWorlds.ObjectSystem;
 
@@ -6,8 +7,6 @@ namespace DellarteDellaGuerra.Integration.Naval;
 
 internal static class NavalXmlSelector
 {
-    private const string MapModuleId = "DellarteDellaGuerraMap";
-
     // Naval content that references NavalDLC objects. Loaded only with War Sails.
     private static readonly string[] NavalOnlyXmls =
     {
@@ -32,10 +31,11 @@ internal static class NavalXmlSelector
 
     // Module.LoadSubModules reads every module's <Xmls> into XmlResource before loading any
     // submodule DLL, and nothing is merged until a game starts, so the list can still be edited here.
+    // Matched by prefix: the map ships as DellarteDellaGuerraMap, or inside a merged DADG module.
     internal static void Apply()
     {
         var dropped = ModuleHelper.IsModuleActive("NavalDLC") ? NoNavalXmls : NavalOnlyXmls;
         XmlResource.XmlInformationList.RemoveAll(xml =>
-            xml.ModuleName == MapModuleId && dropped.Contains(xml.Name));
+            xml.ModuleName.StartsWith(ModuleIdHelper.GetModuleIdPrefix()) && dropped.Contains(xml.Name));
     }
 }

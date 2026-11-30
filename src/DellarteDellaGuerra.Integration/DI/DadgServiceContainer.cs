@@ -71,9 +71,10 @@ public class DadgServiceContainer
 {
     public IServiceProvider Build()
     {
-        // The logger's config path is looked up in the module folders, so reading it needs the
-        // game running. Nothing else in the composition does, which is what lets it be tested.
-        var provider = Compose(new LoggerConfigPathProvider().Config).BuildServiceProvider();
+        // The logger's config path and the War Sails check both read the loaded modules, so they
+        // need the game running. Nothing else in the composition does, which is what lets it be tested.
+        var provider = Compose(new LoggerConfigPathProvider().Config, !CampaignNavigationSelector.IsActive)
+            .BuildServiceProvider();
 
         return provider.InitializeDadgInfrastructure();
     }
@@ -84,7 +85,7 @@ public class DadgServiceContainer
      *  reads the running game.
      * </summary>
      */
-    public IServiceCollection Compose(string? loggerConfigPath)
+    public IServiceCollection Compose(string? loggerConfigPath, bool warSailsActive)
     {
         var services = new ServiceCollection();
         services.AddLogging(b => { b.AddNLog(loggerConfigPath); });
@@ -96,7 +97,7 @@ public class DadgServiceContainer
         RegisterDisplayServices(services);
         RegisterMissionServices(services);
         services.AddDadgCombat();
-        RegisterPatches(services);
+        RegisterPatches(services, warSailsActive);
         services.AddHarmonyPatching();
 
         return services;
@@ -242,7 +243,7 @@ public class DadgServiceContainer
         services.AddSingleton<PoliticalMapLabelsCampaignBehavior>();
     }
 
-    private static void RegisterPatches(IServiceCollection services)
+    private static void RegisterPatches(IServiceCollection services, bool warSailsActive)
     {
         // Saving
         services.AddSingleton<IPatch, SaveConcurrentDictionaryPatch>();
@@ -281,7 +282,7 @@ public class DadgServiceContainer
         // Naval: navmesh diagnostics in the mod log
         services.AddSingleton<IPatch, CountPathSearchesPatch>();
         // Naval: the generated no-War-Sails campaign map
-        if (CampaignNavigationSelector.IsActive)
+        if (!warSailsActive)
         {
             services.AddSingleton<IPatch, ReadNoWarSailsMapPatch>();
             services.AddSingleton<IPatch, ReadNoWarSailsCachePatch>();

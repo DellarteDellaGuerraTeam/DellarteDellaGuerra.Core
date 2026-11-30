@@ -47,8 +47,6 @@
 
     <!-- Project properties -->
     <Target Name="CopyTitleEncyclopediaContent" AfterTargets="Build" Condition="'$(BuildForWindows)' == 'true'">
-        <MakeDir Directories="$(GameFolder)\Modules\DellarteDellaGuerraMap\GUI\Prefabs\FeudalTitles" />
-        <Copy SourceFiles="$(MSBuildThisFileDirectory)Titles\UI\DadgTitleEncyclopediaPage.xml" DestinationFolder="$(GameFolder)\Modules\DellarteDellaGuerraMap\GUI\Prefabs\FeudalTitles" />
         <Copy SourceFiles="$(MSBuildThisFileDirectory)..\technical-config\titles.config.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\config" />
         <Copy SourceFiles="$(MSBuildThisFileDirectory)Titles\UI\TitleArticles.xml" DestinationFolder="$(MSBuildThisFileDirectory)..\..\config" />
     </Target>
@@ -64,6 +62,21 @@
             <LogConfigFile Include="$(MSBuildThisFileDirectory)..\technical-config\nlog.$(Env).config"/>
         </ItemGroup>
         <Copy SourceFiles="@(LogConfigFile)" DestinationFiles="$(MSBuildThisFileDirectory)..\..\config\nlog.config"/>
+    </Target>
+
+    <!--
+    The game reads config/ from the module folder in GameFolder, which is not this checkout when it is
+    cloned outside the game. Unchanged files are skipped, so a checkout that is the module folder
+    (cloned inside the game, or linked into it) copies nothing onto itself.
+    -->
+    <Target Name="DeployModuleConfig" AfterTargets="CopyTitleEncyclopediaContent"
+            Condition="'$(BuildForWindows)' == 'true' AND '$(ModuleId)' != '' AND Exists('$(GameFolder)')">
+        <ItemGroup>
+            <ModuleConfigFile Include="$(MSBuildThisFileDirectory)..\..\config\**\*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(ModuleConfigFile)"
+              DestinationFiles="@(ModuleConfigFile->'$(GameFolder)\Modules\$(ModuleId)\config\%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
     </Target>
 
     <Target Name="Copy module binaries to wEditor" AfterTargets="CopyBinariesWindows"

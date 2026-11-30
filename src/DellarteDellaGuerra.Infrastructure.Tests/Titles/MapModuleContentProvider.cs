@@ -16,14 +16,13 @@ internal sealed class MapModuleContentProvider : IDadgContentProvider
 {
     public const string ModulesRootVariable = "DADG_MODULES_ROOT";
 
+    private const string GameFolderVariable = "BANNERLORD_GAME_DIR";
+
     private readonly EmbeddedContentProvider _titles = new();
 
     public MapModuleContentProvider()
     {
-        string? configuredModulesRoot = Environment.GetEnvironmentVariable(ModulesRootVariable);
-        DirectoryInfo modulesRoot = string.IsNullOrWhiteSpace(configuredModulesRoot)
-            ? FindAncestorNamed(new DirectoryInfo(AppContext.BaseDirectory), "Modules")
-            : new DirectoryInfo(configuredModulesRoot);
+        DirectoryInfo modulesRoot = FindModulesRoot();
 
         MapDataRoot = Path.Combine(modulesRoot.FullName, "DellarteDellaGuerraMap", "ModuleData");
     }
@@ -53,15 +52,46 @@ internal sealed class MapModuleContentProvider : IDadgContentProvider
                 path);
     }
 
-    private static DirectoryInfo FindAncestorNamed(DirectoryInfo start, string name)
+    /// <summary>
+    /// <see cref="ModulesRootVariable"/> first, then the install the checkout sits in, then the
+    /// install named by <see cref="GameFolderVariable"/> for a checkout cloned outside the game.
+    /// </summary>
+    private static DirectoryInfo FindModulesRoot()
     {
-        for (DirectoryInfo? directory = start; directory is not null; directory = directory.Parent)
+        string? configuredModulesRoot = Environment.GetEnvironmentVariable(ModulesRootVariable);
+        if (!string.IsNullOrWhiteSpace(configuredModulesRoot))
         {
-            if (string.Equals(directory.Name, name, StringComparison.OrdinalIgnoreCase)) return directory;
+            return new DirectoryInfo(configuredModulesRoot);
+        }
+
+        DirectoryInfo start = new(AppContext.BaseDirectory);
+        DirectoryInfo? enclosingModules = FindAncestorNamed(start, "Modules");
+        if (enclosingModules is not null)
+        {
+            return enclosingModules;
+        }
+
+        string? gameFolder = Environment.GetEnvironmentVariable(GameFolderVariable);
+        if (!string.IsNullOrWhiteSpace(gameFolder))
+        {
+            return new DirectoryInfo(Path.Combine(gameFolder, "Modules"));
         }
 
         throw new DirectoryNotFoundException(
-            $"Could not locate a '{name}' directory above '{start.FullName}'. "
-            + $"Set {ModulesRootVariable} to the Bannerlord Modules directory instead.");
+            $"Could not locate a 'Modules' directory above '{start.FullName}'. "
+            + $"Set {GameFolderVariable} to the Bannerlord install, or {ModulesRootVariable} to its Modules directory.");
+    }
+
+    private static DirectoryInfo? FindAncestorNamed(DirectoryInfo start, string name)
+    {
+        for (DirectoryInfo? directory = start; directory is not null; directory = directory.Parent)
+        {
+            if (string.Equals(directory.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return directory;
+            }
+        }
+
+        return null;
     }
 }

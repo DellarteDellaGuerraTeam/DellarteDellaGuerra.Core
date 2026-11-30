@@ -41,9 +41,23 @@
     <DefineConstants>$(DefineConstants);$(GameVersionConstant)</DefineConstants>
   </PropertyGroup>
 
-  <!-- Game Folder: resolved relative to this props file (src/build/ → game root) -->
+  <!--
+  Game Folder, first match wins:
+    1. -p:GameFolder=... on the command line (CI, worktrees with a private game root);
+    2. the install this checkout sits in, when it is cloned at <game>\Modules\DellarteDellaGuerra.Core;
+    3. the BANNERLORD_GAME_DIR environment variable, so the checkout can live at a short path anywhere
+       (the submodules read the same variable).
+  -->
   <PropertyGroup>
-    <GameFolder>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../..'))</GameFolder>
+    <DadgEnclosingGameFolder>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../..'))</DadgEnclosingGameFolder>
+    <GameFolder Condition="'$(GameFolder)' == '' and Exists('$(DadgEnclosingGameFolder)\bin\Win64_Shipping_Client\Bannerlord.exe')">$(DadgEnclosingGameFolder)</GameFolder>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(BANNERLORD_GAME_DIR)</GameFolder>
+    <DadgGameFolderUnresolved Condition="'$(GameFolder)' == ''">true</DadgGameFolderUnresolved>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(DadgEnclosingGameFolder)</GameFolder>
   </PropertyGroup>
+
+  <Target Name="DadgWarnUnresolvedGameFolder" BeforeTargets="Build" Condition="'$(DadgGameFolderUnresolved)' == 'true'">
+    <Warning Text="Bannerlord install not found: set the BANNERLORD_GAME_DIR environment variable to the game folder (see doc/developer-setup.md). The build compiles but deploys nowhere the game can see." />
+  </Target>
 
 </Project>

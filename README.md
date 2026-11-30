@@ -19,6 +19,26 @@ See our [open issues](https://github.com/DellarteDellaGuerraTeam/DellarteDellaGu
 - **Bannerlord.ExpandedTemplate**: Utilised for implementing siege templates and managing equipment pools effectively.
 - **BUTR Bannerlord Template**: Used for development purposes.
 
+## Building
+
+The solution depends on projects pulled in as git submodules (Cannons, ExpandedTemplate, PocColor, PrivateWars, and the agent tooling). Clone with them included:
+
+```sh
+git clone --recurse-submodules https://github.com/DellarteDellaGuerraTeam/DellarteDellaGuerra.Core.git
+```
+
+If you already cloned without them, initialise them before building:
+
+```sh
+git submodule update --init --recursive
+```
+
+Then open `src/DellarteDellaGuerra.sln` in Rider or Visual Studio and build it.
+
+A build failing with `MSB3202: The project file ... was not found` means the submodules are not checked out.
+
+To point the build at your game install and debug the mod through the launcher, see [doc/developer-setup.md](doc/developer-setup.md).
+
 ## Contributing
 
 We welcome contributions! If you would like to help improve DADG, feel free to join our [Discord](https://discord.gg/ZVye6tDqyC).

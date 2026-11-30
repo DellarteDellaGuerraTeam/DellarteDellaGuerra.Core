@@ -40,9 +40,9 @@ dependencies:
   materialization_repo_url: JoeFwd/dadg-agent
   name: dadg-agent
   host: github.com
-  resolved_commit: b4b807faff66f716e7fc71c4b97d477ab343c6a5
-  resolved_ref: v0.3.5
-  version: 0.3.5
+  resolved_commit: 30d95d2929f2b4b0a5e4d793879e00e94a16e504
+  resolved_ref: v0.3.6
+  version: 0.3.6
   package_type: apm_package
   deployed_files:
   - .agents/skills/bannerlord-agent-settings
@@ -144,14 +144,14 @@ dependencies:
     .claude/skills/dadg-project-context/references/war-sails-ships.md: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
     .claude/skills/dadg-tools-refactor/SKILL.md: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
     .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
-  content_hash: sha256:c4ac8d2ebbdc9230ede8990c09a51e2a798e2ab9a18e224b7d4609433585ec09
+  content_hash: sha256:562b54a595a9a3d78bd4a6dbce2237a00e292b604a6174937c8bf19a0fc17fbd
 - repo_url: joefwd/bannerlord-agent
   materialization_repo_url: JoeFwd/bannerlord-agent
   name: bannerlord-agent
   host: github.com
-  resolved_commit: e36476ffe61ecbf90b6e5b68379980dd2e0e5917
-  resolved_ref: v0.2.3
-  version: 0.2.3
+  resolved_commit: 09cddd4ac7c95cd5c0a27825809e4afc9c82ca58
+  resolved_ref: v0.2.4
+  version: 0.2.4
   depth: 2
   resolved_by: JoeFwd/dadg-agent
   package_type: apm_package
@@ -309,7 +309,7 @@ dependencies:
     .codex/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md: sha256:252933fded3fc9438a530ebc033ed94dee09b2fef1b7ba81594c89c781c67ddb
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/jb-pause-guard.ps1: sha256:b9b0cd0323fef3f8fad1b1a2b720583772b99f466ae251c259cd3d1358e657c3
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/session-start.ps1: sha256:6c85e41a38541e92297dfc8dde4485dc375304b7634f83b0ba95e48ebacfdb9c
-  content_hash: sha256:915e0d408f3f2f15292874d62c9758c2b39cad817fc31f49c68136769fb049a7
+  content_hash: sha256:ea42ed869a56261b0b536c53701b480bb06fa9d5422b00f6e9a136d1c7bfda8c
 deployments:
 - kind: project-relative
   target: claude
@@ -1679,6 +1679,132 @@ deployments:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
   content_hash: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
+- kind: uri
+  target: mcp
+  value: bannerlord-game-controller
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_2_12
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_3_15
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_4_8
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_5_7
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: jetbrains-debugger
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: music-analysis
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-game-controller
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_2_12
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_3_15
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_4_8
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: bannerlord-search-1_5_7
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: jetbrains-debugger
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: music-analysis
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
 mcp_servers:
 - bannerlord-game-controller
 - bannerlord-search-1_2_12
@@ -1769,7 +1895,23 @@ mcp_configs:
     - mcp_local_music_analysis@0.1.0
     registry: false
     command: uvx
-mcp_target_servers: {}
+mcp_target_servers:
+  claude:
+  - bannerlord-game-controller
+  - bannerlord-search-1_2_12
+  - bannerlord-search-1_3_15
+  - bannerlord-search-1_4_8
+  - bannerlord-search-1_5_7
+  - jetbrains-debugger
+  - music-analysis
+  codex:
+  - bannerlord-game-controller
+  - bannerlord-search-1_2_12
+  - bannerlord-search-1_3_15
+  - bannerlord-search-1_4_8
+  - bannerlord-search-1_5_7
+  - jetbrains-debugger
+  - music-analysis
 mcp_config_provenance:
   bannerlord-game-controller: dadg-agent
   bannerlord-search-1_2_12: dadg-agent
