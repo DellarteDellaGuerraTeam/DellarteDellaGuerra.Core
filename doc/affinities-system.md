@@ -126,3 +126,47 @@ clan finances. Over 48 game days a king's house netted about 8,500 to 10,000 a d
 (the farm of his shires), an earl paid out about 1,300 to 1,600 a day in fees to his affinity, a
 baron about 100 to 350, and a knight took in 60 to 100; the player, an esquire with one
 bailiwick, took 19. A great affinity is a cost that land and office must carry.
+
+## How long the climb takes, as measured in play
+
+A game year is 84 days (four seasons of 21 days) and a week is 7.
+
+### Measured (run 20, 2026-11-30)
+
+A commoner with 1,000 denars, 20 renown and a party of one soldiered for lords for 67 game days
+(Spring 14 to Winter 18, 1472) with no cheats. He followed his lord, and every battle was left to
+the others: he fought none in person, entered no tournament and did no trade.
+
+| What | Measured |
+|---|---|
+| Degree after 67 days | Still a commoner |
+| Favour with the lord served | 0 to 35 in 38 days with one lord (about 6.4 a week): 16 from four weeks of service, 16 from two battles won, 3 from one lost |
+| Favour for an indenture (20) | Reached after 26 days served with that lord |
+| Favour with the other lords of his side | 19 each with seven houses, from the same three battles |
+| Renown | 20 to 20. A party of one earned none from battles it left to the others |
+| Money | 1,000 to 1,563 (about 59 a week net): wage of 15 a day on 43 days served, about 400 of loot, less a ransom of 397 |
+| Days lost | 24 of the 67 were not served: two lords were taken prisoner within days, and he was struck off twice as a deserter when a lord's army rode away from him |
+
+Battle favour goes to every house with a party on the player's side, so a soldier in a great
+army is known to many lords at once. The week of service counts only with the lord he serves.
+
+What held him back was the first rung. Favour ran well ahead of degree: he had the favour for an
+indenture after 26 days, but a lord retains only gentlemen, and the grant of arms wants 150 renown
+or 5,000 denars. He had neither and was not moving towards the renown at all.
+
+### Projected, not measured
+
+These follow from the rules and the rates above. No run has played them through.
+
+| Rung | By this road | About |
+|---|---|---|
+| Gentleman | Wages alone, from 1,000 denars, at the full commoner wage (105 a week, no losses) | 38 weeks, a little over 3 game years |
+| Gentleman | Wages as the run earned them (59 a week net) | 68 weeks, over 5 game years |
+| Gentleman | Renown (150) from battles fought in person, tournaments, or money from trade and loot | Not measured. This is the road a player is meant to take; the run did not try it |
+| Esquire | Ask the lord once a gentleman | The same day, when favour with him is already 20 (26 days of service in the run) |
+| Knight | 40 favour with the lord, then a battle won at his side within 30 days | About 6 weeks of service with one lord at 6.4 a week, counted from no favour. Favour earned as a commoner counts |
+| Baron | A lord's promise (knight, his man, 50 favour) kept after his private war is won | Depends on a private war being fought and won. Not measured |
+
+So the pace is set almost wholly by how fast the player makes his name or his purse before he
+bears arms. A man who only draws his wage waits years; after the grant of arms the next two rungs
+are a matter of weeks.
