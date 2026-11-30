@@ -59,7 +59,11 @@ public sealed class Rig
     public ReviewAffinitiesUseCase ReviewAffinities { get; }
     public SeedAffinitiesUseCase SeedAffinities { get; }
     public RetainerWillingness RetainerWillingness { get; }
+    public Suitors Suitors { get; }
     public LordsRetainUseCase LordsRetain { get; }
+    public FeesDue FeesDue { get; }
+    public RetainSuitorUseCase RetainSuitor { get; }
+    public JudgeUnpaidFeesUseCase JudgeUnpaidFees { get; }
     public RetainingAccounts RetainingAccounts { get; }
     public Retinue Retinue { get; }
 
@@ -82,7 +86,10 @@ public sealed class Rig
     public OfficeSurvey OfficeSurvey { get; }
     public PetitionOfficeUseCase PetitionOffice { get; }
     public ReviewOfficesUseCase ReviewOffices { get; }
+    public OfficeCandidates OfficeCandidates { get; }
     public FillVacanciesUseCase FillVacancies { get; }
+    public GrantOfficeUseCase GrantOffice { get; }
+    public TakeBackOfficeUseCase TakeBackOffice { get; }
     public OfficeAccounts OfficeAccounts { get; }
 
     public CloseDayUseCase CloseDay { get; }
@@ -91,6 +98,9 @@ public sealed class Rig
     public PetitionManorUseCase PetitionManor { get; }
     public MakePromiseUseCase MakePromise { get; }
     public SettlePromisesUseCase SettlePromises { get; }
+    public PromiseBond PromiseBond { get; }
+    public GiveWordUseCase GiveWord { get; }
+    public BreakWordUseCase BreakWord { get; }
 
     public SuccessionUseCase Succession { get; }
     public SueLiveryUseCase SueLivery { get; }
@@ -117,10 +127,15 @@ public sealed class Rig
         SealIndenture = new SealIndentureUseCase(Indentures, World, DignityRoll, Affinity, RetainingRules);
         OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue);
         BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, Favour);
-        ReviewAffinities = new ReviewAffinitiesUseCase(Indentures, GoodLordship, RetainingRules, OfficeRegister);
+        PromiseBond = new PromiseBond(Promises, World, Affinity);
+        ReviewAffinities = new ReviewAffinitiesUseCase(Indentures, World, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
         SeedAffinities = new SeedAffinitiesUseCase(World, SealIndenture);
-        RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules);
-        LordsRetain = new LordsRetainUseCase(Indentures, World, SealIndenture, RetainerWillingness, GoodLordship, RetainingRules, DignityRoll, OfficeRegister);
+        RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules, PromiseBond);
+        Suitors = new Suitors(World, World, Indentures, SealIndenture, RetainerWillingness, RetainingRules, DignityRoll);
+        LordsRetain = new LordsRetainUseCase(Indentures, World, SealIndenture, Suitors, GoodLordship, RetainingRules, OfficeRegister);
+        FeesDue = new FeesDue(Indentures, World, World);
+        RetainSuitor = new RetainSuitorUseCase(Indentures, Suitors, SealIndenture, OfficeRegister, FeesDue);
+        JudgeUnpaidFees = new JudgeUnpaidFeesUseCase(Indentures, FeesDue, GoodLordship);
         RetainingAccounts = new RetainingAccounts(Indentures, DailyRate);
         Retinue = new Retinue(DignityRoll, Manors, Affinity);
 
@@ -141,7 +156,10 @@ public sealed class Rig
         OfficeSurvey = new OfficeSurvey(Offices);
         PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue);
         ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister);
-        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, Affinity, ShireMap, World, GoodLordship, RetainingRules);
+        OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World);
+        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, OfficeCandidates, Affinity, ShireMap, GoodLordship, RetainingRules);
+        GrantOffice = new GrantOfficeUseCase(Offices, OfficePatrons, OfficeCandidates, OfficeRegister, Affinity, GoodLordship);
+        TakeBackOffice = new TakeBackOfficeUseCase(Offices, OfficeRegister, GoodLordship);
         OfficeAccounts = new OfficeAccounts(Offices, OfficeCatalogue, DailyRate);
 
         CloseDay = new CloseDayUseCase(
@@ -152,6 +170,8 @@ public sealed class Rig
         PetitionManor = new PetitionManorUseCase(Manors, Favour, Affinity, GoodLordship, PatronageRules);
         MakePromise = new MakePromiseUseCase(Promises, World, Favour, StandingLadder, Affinity, PatronageRules);
         SettlePromises = new SettlePromisesUseCase(Promises, World, GoodLordship, StandingLadder, PatronageRules);
+        GiveWord = new GiveWordUseCase(Promises, World, World, World, Affinity, DignityRoll);
+        BreakWord = new BreakWordUseCase(Promises, World, GoodLordship);
 
         Succession = new SuccessionUseCase(
             Standings, Manors, Indentures, Enlistments, Favour, ServiceRoll, World, World,

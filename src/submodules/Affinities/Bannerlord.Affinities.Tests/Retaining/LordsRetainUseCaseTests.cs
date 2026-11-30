@@ -1,6 +1,7 @@
 using Bannerlord.Affinities.Domain.Offices;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
@@ -662,6 +663,68 @@ public class LordsRetainUseCaseTests
         rig.LordsRetain.Execute(new[] { "gentleman", "old-lord" }, null, 0f);
 
         Assert.Equal("a", Assert.Single(rig.Offices.HeldBy("gentleman")).Id);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheHouseWithItsLord_WhenHisWordOfABaronyStands()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "knight", Dignity.Knight);
+        ArrangeRealm(rig, "old-lord", Dignity.Baron);
+        ArrangeRealm(rig, "better-lord", Dignity.Baron);
+        new HouseBuilder(rig).Retain("knight", "old-lord");
+        rig.GoodLordshipLedger.Set("better-lord", 100);
+        rig.Promises.Save(new Promise("war-1:knight-head", "old-lord", "knight-head", "knight", "barony-1", "war-1", 5f));
+
+        RetainingRound round = rig.LordsRetain.Execute(new[] { "knight", "old-lord", "better-lord" }, null, 0f);
+
+        Assert.Equal("old-lord", rig.Affinity.LordOf("knight"));
+        Assert.Empty(round.Sealed);
+        Assert.Empty(round.Left);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheOldLordForABetterOne_WhenHisWordOfABaronyIsBroken()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "knight", Dignity.Knight);
+        ArrangeRealm(rig, "old-lord", Dignity.Baron);
+        ArrangeRealm(rig, "better-lord", Dignity.Baron);
+        new HouseBuilder(rig).Retain("knight", "old-lord");
+        rig.GoodLordshipLedger.Set("better-lord", 100);
+        rig.Promises.Save(new Promise(
+            "war-1:knight-head", "old-lord", "knight-head", "knight", "barony-1", "war-1", 5f, PromiseStatus.Broken));
+
+        rig.LordsRetain.Execute(new[] { "knight", "old-lord", "better-lord" }, null, 0f);
+
+        Assert.Equal("better-lord", rig.Affinity.LordOf("knight"));
+    }
+
+    [Fact]
+    public void Execute_LeavesAFreeHouseUnretained_WhenEveryLordsNameIsBelowTwentyFive()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "gentleman", Dignity.Gentleman);
+        ArrangeRealm(rig, "lord", Dignity.Knight);
+        rig.GoodLordshipLedger.Set("lord", 10);
+
+        RetainingRound round = rig.LordsRetain.Execute(new[] { "gentleman", "lord" }, null, 0f);
+
+        Assert.Null(rig.Affinity.LordOf("gentleman"));
+        Assert.Empty(round.Sealed);
+    }
+
+    [Fact]
+    public void Execute_RetainsAHouse_ThoughTheLordHoldsNoGold()
+    {
+        var rig = new Rig();
+        ArrangeRealm(rig, "gentleman", Dignity.Gentleman);
+        ArrangeRealm(rig, "lord", Dignity.Knight);
+        rig.World.Gold["lord-head"] = 0;
+
+        rig.LordsRetain.Execute(new[] { "gentleman", "lord" }, null, 0f);
+
+        Assert.Equal("lord", rig.Affinity.LordOf("gentleman"));
     }
 
     private static void ArrangeRealm(Rig rig, string clanId, Dignity dignity, string realmId = "realm")

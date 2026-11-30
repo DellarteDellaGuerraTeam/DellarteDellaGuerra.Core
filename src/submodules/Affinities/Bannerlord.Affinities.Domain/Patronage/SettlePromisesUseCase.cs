@@ -10,7 +10,9 @@ namespace Bannerlord.Affinities.Domain.Patronage;
 /// <summary>
 /// A private war ended, so the promises made on it fall due. A patron who lost has nothing to
 /// give. A patron who won keeps his word if he is a good enough lord and the barony can be
-/// granted; otherwise he breaks it, and the hero is left with a claim.
+/// granted; otherwise he breaks it, and the hero is left with a claim. One house can be left out
+/// of that judgement, the player's: a lord who keeps his own counsel could have taken his word
+/// back before the war ended, so a word he let stand is kept whenever the barony can be granted.
 /// </summary>
 public sealed class SettlePromisesUseCase
 {
@@ -38,7 +40,8 @@ public sealed class SettlePromisesUseCase
     /// Settles every open promise made on the war. The winners are the houses of the winning
     /// side, and nobody when the war ended in a white peace. Returns the promises as settled.
     /// </summary>
-    public IReadOnlyList<Promise> Execute(string warId, IReadOnlyCollection<string> winnerClanIds, float day)
+    public IReadOnlyList<Promise> Execute(
+        string warId, IReadOnlyCollection<string> winnerClanIds, float day, string? exemptClanId)
     {
         var settled = new List<Promise>();
 
@@ -49,7 +52,7 @@ public sealed class SettlePromisesUseCase
                 continue;
             }
 
-            Promise outcome = promise with { Status = Settle(promise, winnerClanIds, day) };
+            Promise outcome = promise with { Status = Settle(promise, winnerClanIds, day, exemptClanId) };
             _promiseRepository.Save(outcome);
             settled.Add(outcome);
         }
@@ -57,14 +60,16 @@ public sealed class SettlePromisesUseCase
         return settled;
     }
 
-    private PromiseStatus Settle(Promise promise, IReadOnlyCollection<string> winnerClanIds, float day)
+    private PromiseStatus Settle(
+        Promise promise, IReadOnlyCollection<string> winnerClanIds, float day, string? exemptClanId)
     {
         if (!winnerClanIds.Contains(promise.PatronClanId))
         {
             return PromiseStatus.Void;
         }
 
-        bool keepsFaith = _goodLordship.ScoreOf(promise.PatronClanId) >= _patronageRules.GoodLordshipToKeepPromise;
+        bool keepsFaith = promise.PatronClanId == exemptClanId
+                          || _goodLordship.ScoreOf(promise.PatronClanId) >= _patronageRules.GoodLordshipToKeepPromise;
 
         if (keepsFaith && _baronies.Grant(promise.TitleId, promise.HeroId, day))
         {

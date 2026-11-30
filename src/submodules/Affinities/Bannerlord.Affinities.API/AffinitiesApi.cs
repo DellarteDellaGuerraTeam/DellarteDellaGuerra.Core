@@ -68,7 +68,11 @@ public sealed class AffinitiesApi : IAffinitiesApi
     public void NotifyWarEnded(
         string warId, IReadOnlyCollection<string> winnerClanIds, IReadOnlyCollection<string> loserClanIds)
     {
-        Service<ConcludeFeudUseCase>().Execute(warId, winnerClanIds, loserClanIds, Service<CampaignLookup>().Today);
+        CampaignLookup campaignLookup = Service<CampaignLookup>();
+        IReadOnlyList<Promise> settled = Service<ConcludeFeudUseCase>().Execute(
+            warId, winnerClanIds, loserClanIds, campaignLookup.Today, campaignLookup.PlayerClanId);
+
+        Service<PromiseTidings>().Tell(settled);
     }
 
     private TService Service<TService>() where TService : class

@@ -621,6 +621,30 @@ public class FillVacanciesUseCaseTests
     }
 
     [Fact]
+    public void Execute_AppointsTheGentryInNobodysLivery_BeforeAnotherLordsMan()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        TwoSeatLords("clan_a_another", "clan_b_free");
+        Retain("clan_a_another", "lancaster");
+
+        _rig.FillVacancies.Execute(5f, null);
+
+        Assert.Equal("clan_b_free", _rig.Offices.Find("o")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_AppointsAnotherLordsMan_WhenNoOtherHouseOfTheShireCanTakeTheOffice()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        SeatLord("v2", "clan_seat");
+        Retain("clan_seat", "lancaster");
+
+        _rig.FillVacancies.Execute(5f, null);
+
+        Assert.Equal("clan_seat", _rig.Offices.Find("o")!.HolderClanId);
+    }
+
+    [Fact]
     public void Execute_ChangesNoGoodLordship_WhenNothingIsAppointed()
     {
         Vacant("o", OfficeKind.JusticeOfThePeace);
@@ -665,5 +689,36 @@ public class FillVacanciesUseCaseTests
 
         Assert.Empty(filled);
         Assert.Null(_rig.Offices.Find("o")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheOfficeVacant_WhenItsPatronIsTheExemptHouse()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        Retain("clan_a");
+
+        IReadOnlyList<Office> filled = _rig.FillVacancies.Execute(5f, Crown);
+
+        Assert.Empty(filled);
+        Assert.Null(_rig.Offices.Find("o")!.HolderClanId);
+        Assert.Null(_rig.GoodLordshipLedger.Find(Crown));
+    }
+
+    [Fact]
+    public void Execute_StillFillsTheOfficesOfOtherPatrons_WhenOnePatronIsTheExemptHouse()
+    {
+        ShireFixtures.Govern(
+            _rig,
+            ShireFixtures.Royal("essex", Crown, ShireFixtures.Village("v1")),
+            ShireFixtures.Royal("kent", "lancaster", ShireFixtures.Village("v9")));
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        _rig.Offices.Save(new Office("kent-o", OfficeKind.JusticeOfThePeace, "kent", "kent"));
+        Retain("clan_a");
+        Retain("clan_b", "lancaster");
+
+        _rig.FillVacancies.Execute(5f, Crown);
+
+        Assert.Null(_rig.Offices.Find("o")!.HolderClanId);
+        Assert.Equal("clan_b", _rig.Offices.Find("kent-o")!.HolderClanId);
     }
 }

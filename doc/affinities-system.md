@@ -67,11 +67,13 @@ Affinities are seeded from feudal allegiance when a campaign starts. Every week 
 willing lesser houses (a house that leaves its lord, for whatever reason, gives back the offices that lord gave it and
 keeps what it holds of others; a man who walks away of his own will also loses the favour he had with that lord, so he
 cannot ask for the same office back the next day), fill vacant offices with their own men (a lord with no man of his own turns to the gentry of the
-shire, the houses that lord over its seats), and buy manors. A patron never gives an office to a
+shire, the houses that lord over its seats, and among those to a house that wears nobody's livery
+before another lord's man), and buy manors. A patron never gives an office to a
 house of greater degree than himself, so a king is not made a baron's constable; a house of equal
 or lesser degree can be. The house that rules a realm counts as a king's whatever titles it holds,
 so no ruler is taken into a subject's livery or office. A house that serves nobody takes the fee of the lord of its realm with the
-best name for good lordship. A house already retained leaves its lord for another lord of the same
+best name for good lordship, but never of a lord whose name is below 25: it would leave him at the
+next review anyway. A house already retained leaves its lord for another lord of the same
 realm whose good lordship is at least 10 points above his, if that lord is of greater degree, is
 liked and is not an enemy or a loop; a smaller difference changes nothing. At most 3 houses change
 lords in one week, and the player's house is never moved or chosen as a lord, though a house
@@ -82,14 +84,71 @@ change lords; the house then takes the next best lord with room, or stays as it 
 none. Houses already beyond the limit when the campaign opens are not sent away.
 
 A lord's good lordship rises with battles and wars won and promises kept, and falls with defeats
-and broken words; below 25 his retainers leave him. The lords' own battles move it by 2, a town
+and broken words; below 25 his retainers leave him. A retainer whose house belongs to a realm also
+leaves a lord who is not of that realm, or of none; this costs nobody his name, the offices the
+lord gave come back, and a promise of a barony does not hold the house (the promise itself
+stands). A retainer of no realm is left alone. Each week a lord whose head cannot show one week of
+all his retainers' fees in gold loses 3 points; no gold is taken for it, the fees themselves are
+drawn in the daily accounts. The lords' own battles move it by 2, a town
 or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner
 costs 5. A lord who gives an office to one of his own retainers is thought a better lord for it
 (3 points), though no more than three such gifts count in one week for any one lord; an office
 given to a house of the shire's gentry who is not his man earns nothing. Each week every name
 fades one step back towards the middle (50), so that a good name must be kept up by new deeds
-and a bad one can be lived down. Retained houses, the player included, follow their lord into his
+and a bad one can be lived down. The player's name fades with the rest, also while he is a
+mercenary or of no realm. Retained houses, the player included, follow their lord into his
 private wars.
+
+## The player as a lord
+
+No house picks the player for its lord in the weekly round, and the round leaves the offices in
+his gift vacant. He does both himself, from the ledger.
+
+- **Retaining** (Affinity page, "Houses that would take your fee"): a house is listed when the
+  weekly round would let it take his fee. It is of his realm and of lesser degree, is not his
+  enemy, does not dislike him, and his livery has room at his degree. A house that serves another
+  lord is listed only when the player's good lordship is at least 10 points above that lord's, and
+  a house that serves nobody only when his good lordship is 25 or more.
+  "Retain" seals the indenture for the yearly fee of the house's degree; a house that comes over
+  from another lord gives back the offices that lord gave it. To retain a house by his own hand
+  he must hold one season of its fee in gold (21 days of the year's 84: 250 for a gentleman, 500
+  for an esquire, 875 for a knight, 1250 for a baron). The gold is shown, not taken, and a house
+  he cannot pay yet stays on the list. Each week he is told when more houses than the week before
+  would take his fee.
+- **Paying them**: the fees leave his purse day by day. Each week that he holds less gold than one
+  week of all his fees, his good lordship falls by 3 and he is told so. Nothing else happens until
+  his name sinks below 25, when his retainers leave as they leave any lord.
+- **Leaving the realm**: at the next weekly round every retainer whose house belongs to a realm
+  leaves him if he is no longer of it, and he is told why. His good lordship does not change.
+- **Dismissing** (the "Dismiss" button beside each of his retainers): the house gives back his
+  livery and the offices he gave it, and his good lordship falls by 5.
+- **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
+  he governs. A vacant one shows up to three houses he could give it to, his retainers first, then
+  the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
+  row names that lord), under the same bars the lords apply. Giving an office to his own
+  retainer raises his good lordship by 3. "Take back" empties an office he gave and costs him 4,
+  so giving and taking back never raises his name.
+- **Promising a barony** (Affinity page, while he leads a side of a private war): under his
+  retainers, each knight's house of his livery gets a row "Promise <barony>", the barony of his
+  enemy's that he could award. The word is given to the head of the house and no favour is asked
+  or spent. A house of any other degree is not offered one, nor a head who already holds a lord's
+  open promise. One barony carries one promise: once his word for it is given he has nothing left
+  to promise on that war, until he takes that word back.
+- **What the word buys**: while the promise is open the house holds to him. It does not leave when
+  his good lordship sinks below 25, and it does not come over to a lord with a better name. The
+  same holds for any lord whose open promise is held by the head of a house he retains. A player
+  who holds a lord's promise can still leave that lord.
+- **Taking it back** ("Your word given", "Take back your word"): the promise is broken, the house
+  is left a claim to the barony, his good lordship falls by 15, and the house is free to leave.
+- **When the war ends**: if he wins, his word is kept whenever the barony can be granted, however
+  low his name (another lord must stand at 40 or more). The head of the house is granted the
+  barony and raised to baron, and the player's good lordship rises by 5. If the barony cannot be
+  granted the promise is broken as above. If he loses, or the war ends with no winner, the promise
+  is void and nobody is judged. He is told the outcome of each promise he gave.
+- **The new baron** stays in his livery. Nothing ends an indenture because the retainer has risen:
+  the weekly review only looks at the lord's name. The house keeps drawing the fee it was sealed
+  for, even when it is now of the player's own degree. A new indenture between equals would be
+  refused, so if that house ever leaves him he cannot retain it again until he outranks it.
 
 ## Where the code is
 

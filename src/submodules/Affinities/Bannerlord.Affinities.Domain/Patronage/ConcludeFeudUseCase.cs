@@ -21,13 +21,15 @@ public sealed class ConcludeFeudUseCase
 
     /// <summary>
     /// Concludes the war for the houses that led each side. Both lists are empty for a white
-    /// peace, which judges nobody and voids every promise. Returns the promises as settled.
+    /// peace, which judges nobody and voids every promise. The exempt house is the one that keeps
+    /// its own counsel over its promises. Returns the promises as settled.
     /// </summary>
     public IReadOnlyList<Promise> Execute(
         string warId,
         IReadOnlyCollection<string> winnerClanIds,
         IReadOnlyCollection<string> loserClanIds,
-        float day)
+        float day,
+        string? exemptClanId)
     {
         foreach (string clanId in winnerClanIds)
         {
@@ -39,6 +41,6 @@ public sealed class ConcludeFeudUseCase
             _goodLordship.Judge(clanId, LordshipEvent.WarLost);
         }
 
-        return _settlePromisesUseCase.Execute(warId, winnerClanIds, day);
+        return _settlePromisesUseCase.Execute(warId, winnerClanIds, day, exemptClanId);
     }
 }

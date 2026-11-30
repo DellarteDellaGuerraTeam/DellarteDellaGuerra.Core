@@ -388,6 +388,18 @@ public class SealIndentureUseCaseTests
         Assert.Empty(rig.Indentures.GetAll());
     }
 
+    [Fact]
+    public void AnnualFeeOf_IsTheFeeOfTheHousesDegree_BeforeAnythingIsSealed()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).House("retainer", Dignity.Esquire);
+
+        int fee = rig.SealIndenture.AnnualFeeOf("retainer");
+
+        Assert.Equal(2000, fee);
+        Assert.Empty(rig.Indentures.GetAll());
+    }
+
     private static void ArrangeLordWhoHasRisenAboveHisLord(Rig rig)
     {
         var houses = new HouseBuilder(rig);

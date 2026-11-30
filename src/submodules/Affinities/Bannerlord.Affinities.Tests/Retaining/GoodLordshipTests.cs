@@ -50,6 +50,8 @@ public class GoodLordshipTests
     [InlineData(LordshipEvent.Captured, 45)]
     [InlineData(LordshipEvent.SeatWon, 54)]
     [InlineData(LordshipEvent.SeatLost, 46)]
+    [InlineData(LordshipEvent.OfficeTakenBack, 46)]
+    [InlineData(LordshipEvent.FeesUnpaid, 47)]
     public void Judge_ChangesTheScoreByTheEventsDelta_ForEveryEvent(LordshipEvent lordshipEvent, int expected)
     {
         var rig = new Rig();
@@ -213,6 +215,28 @@ public class GoodLordshipTests
         int score = goodLordship.Shift("lord", 2);
 
         Assert.Equal(72, score);
+    }
+
+    [Fact]
+    public void Judge_TakesTheConfiguredCost_WhenAnOfficeIsTakenBack()
+    {
+        var rig = new Rig();
+        var goodLordship = new GoodLordship(rig.GoodLordshipLedger, new RetainingRules(OfficeTakenBackCost: 7));
+
+        int score = goodLordship.Judge("lord", LordshipEvent.OfficeTakenBack);
+
+        Assert.Equal(43, score);
+    }
+
+    [Fact]
+    public void Judge_TakesTheConfiguredCost_WhenFeesGoUnpaid()
+    {
+        var rig = new Rig();
+        var goodLordship = new GoodLordship(rig.GoodLordshipLedger, new RetainingRules(FeesUnpaidCost: 7));
+
+        int score = goodLordship.Judge("lord", LordshipEvent.FeesUnpaid);
+
+        Assert.Equal(43, score);
     }
 
     [Fact]

@@ -17,7 +17,7 @@ namespace Bannerlord.Affinities.Tests.Fakes;
 /// </summary>
 public sealed class FakeWorld :
     IPurse, IHouseholds, IHostilities, ISeats, IPeerage, IRenown, IStandingHerald, IAttendance,
-    IVillageState, ISettlementRevenue, IRealms, IOverlords, IShireProvider, IBaronies, ISovereigns
+    IVillageState, ISettlementRevenue, IRealms, IOverlords, IShireProvider, IBaronies, IFeuds, ISovereigns
 {
     public Dictionary<string, int> Gold { get; } = new();
     public Dictionary<string, string> HeadByClan { get; } = new();
@@ -38,6 +38,7 @@ public sealed class FakeWorld :
     public List<string> Houses { get; } = new();
     public IReadOnlyList<Shire> Shires { get; set; } = new List<Shire>();
     public Dictionary<(string PatronClanId, string EnemyClanId), string> PromisableBaronies { get; } = new();
+    public Dictionary<string, Feud> Feuds { get; } = new();
     public HashSet<string> UngrantableTitles { get; } = new();
     public List<(string TitleId, string HeroId, float Day)> Grants { get; } = new();
     public List<(string TitleId, string ClanId, string HeroId)> PromiseClaims { get; } = new();
@@ -121,6 +122,8 @@ public sealed class FakeWorld :
 
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         PromisableBaronies.TryGetValue((patronClanId, enemyClanId), out string? titleId) ? titleId : null;
+
+    public Feud? FeudOf(string clanId) => Feuds.TryGetValue(clanId, out Feud feud) ? feud : null;
 
     public string? NameOf(string titleId) => "Barony of " + titleId;
 

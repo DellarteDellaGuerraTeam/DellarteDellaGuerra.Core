@@ -1171,6 +1171,208 @@ Feature: Offices, jurisdiction and the daily accounts
       When vacancies are filled
       Then each patron's good lordship is 59
 
+    # test: FillVacanciesUseCaseTests.Execute_LeavesTheOfficeVacant_WhenItsPatronIsTheExemptHouse
+    # test: FillVacanciesUseCaseTests.Execute_StillFillsTheOfficesOfOtherPatrons_WhenOnePatronIsTheExemptHouse
+    Scenario: The offices in the player's own gift are left for him to fill
+      Given a vacant office whose patron is the exempt house, with a retainer of his who qualifies
+      And a vacant office of another patron, with a retainer of his own
+      When vacancies are filled with that house exempt
+      Then the exempt patron's office stays vacant and his good lordship is unchanged
+      And the other patron's office is filled
+
+  # ---------------------------------------------------------------------------------------------
+  # Offices: a patron who appoints by his own hand
+  # ---------------------------------------------------------------------------------------------
+
+    # test: FillVacanciesUseCaseTests.Execute_AppointsTheGentryInNobodysLivery_BeforeAnotherLordsMan
+    Scenario: A patron with no man of his own prefers gentry who wear nobody's livery
+      Given a vacant justice's office, and two lords of seats of the shire, of whom the first by id wears Lancaster's livery
+      When the patrons fill their vacancies
+      Then the house that wears nobody's livery is appointed
+
+    # test: FillVacanciesUseCaseTests.Execute_AppointsAnotherLordsMan_WhenNoOtherHouseOfTheShireCanTakeTheOffice
+    Scenario: Another lord's man is appointed when nobody else can take the office
+      Given a vacant justice's office, and one lord of a seat of the shire, who wears Lancaster's livery
+      When the patrons fill their vacancies
+      Then he is appointed
+
+  Rule: The houses a patron could give a vacant office to are his candidates, the same houses the weekly round chooses from
+
+    # test: OfficeCandidatesTests.For_ListsARetainerOfThePatron
+    Scenario: A retainer of the patron is a candidate
+      Given a vacant justice's office and a retainer of its patron
+      When I ask who the patron could give it to
+      Then the retainer is listed
+
+    # test: OfficeCandidatesTests.For_ListsTheRetainersBeforeTheGentryOfTheShire_EvenWhenTheyHoldMoreOffices
+    Scenario: Retainers come before the gentry of the shire
+      Given a retainer of the patron who holds one office, and a lord of a seat of the shire who holds none
+      When I ask who the patron could give the office to
+      Then the retainer is listed first and the seat lord second
+
+    # test: OfficeCandidatesTests.For_PutsTheHouseWithTheFewestOfficesFirst_ThenTheLowestId
+    Scenario: Among retainers the fewest offices come first, then the lowest id
+      Given retainers "a", "b" and "c", of whom "a" holds one office
+      When I ask who the patron could give the office to
+      Then they are listed "b", "c", "a"
+
+    # test: OfficeCandidatesTests.For_LeavesOutAHouseBelowTheOfficesDegree
+    # test: OfficeCandidatesTests.For_LeavesOutAHouseThatHoldsTwoOfficesAlready
+    # test: OfficeCandidatesTests.For_LeavesOutAHouseOfGreaterDegreeThanThePatron
+    # test: OfficeCandidatesTests.For_LeavesOutAHouseAtWarWithThePatron
+    Scenario: A candidate must meet the bars the weekly round applies
+      Given houses that are below the office's degree, hold two offices already, are greater than the patron, or are at war with him
+      When I ask who the patron could give the office to
+      Then none of them is listed
+
+    # test: OfficeCandidatesTests.For_NeverListsThePatronHimself_ThoughHeLordsOverASeatOfTheShire
+    Scenario: A patron is never his own candidate
+      Given a vacant office in a shire whose only seat is lorded by its patron
+      When I ask who the patron could give the office to
+      Then nobody is listed
+
+    # test: OfficeCandidatesTests.For_ListsAHouseOnce_WhenItIsBothRetainerAndLordOfASeat
+    Scenario: A house that is both retainer and gentry is listed once
+      Given a retainer of the patron who also lords over a seat of the shire
+      When I ask who the patron could give the office to
+      Then the house is listed once
+
+    # test: OfficeCandidatesTests.For_IgnoresTheRetainersOfOtherLordsAndTheGentryOfOtherShires
+    Scenario: Other lords' retainers and other shires' gentry are not candidates
+      Given a retainer of another lord and a lord of a seat in another shire
+      When I ask who the patron could give the office to
+      Then nobody is listed
+
+    # test: OfficeCandidatesTests.For_PutsFirstTheHouseTheWeeklyRoundAppoints
+    Scenario: The first candidate is the house the weekly round appoints
+      Given a vacant office, two retainers of its patron and a seat lord
+      When I note the first candidate and then vacancies are filled
+      Then the office is held by that first candidate
+
+    # test: OfficeCandidatesTests.For_ListsTheGentryInNobodysLiveryBeforeAnotherLordsMen_EvenWhenTheyHoldMoreOffices
+    Scenario: Gentry in nobody's livery come before another lord's men
+      Given a seat lord who wears nobody's livery and holds one office, and a seat lord in Lancaster's livery who holds none
+      When I ask who the patron could give the office to
+      Then the house in nobody's livery is listed first and Lancaster's man second
+
+    # test: OfficeCandidatesTests.For_ListsHisOwnRetainersThenTheFreeGentryThenAnotherLordsMen
+    Scenario: The patron's own men, then the free gentry, then another lord's men
+      Given a retainer of the patron, a seat lord in nobody's livery and a seat lord in Lancaster's livery, whose ids run the other way
+      When I ask who the patron could give the office to
+      Then they are listed retainer, free gentry, Lancaster's man
+
+  Rule: A patron gives a vacant office in his gift to a candidate of his own choosing
+
+    # test: GrantOfficeUseCaseTests.Execute_AppointsTheHouseUnderThePatronFromTheDay_WhenItIsACandidate
+    Scenario: A patron gives a vacant office to his retainer
+      Given a vacant justice's office and a retainer of its patron
+      When the patron gives him the office on day 5
+      Then the retainer holds the office under the patron since day 5
+
+    # test: GrantOfficeUseCaseTests.Execute_StartsTheTerm_WhenTheOfficeHasOne
+    Scenario: A sheriff's office given by hand has its term
+      Given a vacant sheriff's office and a retainer of its patron
+      When the patron gives him the office on day 5
+      Then the term ends on day 89
+
+    # test: GrantOfficeUseCaseTests.Execute_LetsThePatronChooseACandidateWhoIsNotTheBest
+    Scenario: The patron need not choose the first candidate
+      Given a vacant office and retainers "a" and "b" of its patron
+      When the patron gives the office to "b"
+      Then "b" holds the office
+
+    # test: GrantOfficeUseCaseTests.Execute_RaisesThePatronsGoodLordshipByThree_WhenTheHouseIsHisOwnRetainer
+    Scenario: A patron who gives an office to his own retainer by hand is thought a better lord
+      Given a vacant office and a retainer of the patron, who stands at 50
+      When the patron gives him the office
+      Then the patron's good lordship is 53
+
+    # test: GrantOfficeUseCaseTests.Execute_ChangesNoGoodLordship_WhenTheHouseIsGentryOfTheShireAndNotHisRetainer
+    Scenario: Giving an office to a house of the shire's gentry earns nothing
+      Given a vacant office and a lord of a seat of the shire who is not the patron's retainer
+      When the patron gives him the office
+      Then he holds the office and the patron's good lordship is unchanged
+
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenThereIsNoSuchOffice
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenTheOfficeIsHeld
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenTheOfficeIsInAnothersGift
+    Scenario Outline: An office that is not his to give is refused
+      Given an office that "<what>"
+      When a patron tries to give it to a retainer of his
+      Then he is refused as "<result>" and the office stays as it was
+
+      Examples:
+        | what                        | result       |
+        | does not exist              | NoSuchOffice |
+        | is held by another house    | NotVacant    |
+        | is in another patron's gift | NotYourGift  |
+
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenTheHouseIsNeitherHisRetainerNorGentryOfTheShire
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenTheRetainerIsBelowTheOfficesDegree
+    # test: GrantOfficeUseCaseTests.Execute_Refuses_WhenThePatronNamesHimself
+    # test: GrantOfficeUseCaseTests.Execute_ChangesNoGoodLordship_WhenItRefuses
+    Scenario: A house that is not a candidate is refused
+      Given a vacant office in the patron's gift
+      When he tries to give it to a stranger, to a retainer below its degree, or to himself
+      Then he is refused as not a candidate, the office stays vacant
+      And his good lordship is unchanged
+
+  Rule: A patron who takes back an office he gave is thought the worse of, by at least what the gift earned him
+
+    # test: TakeBackOfficeUseCaseTests.Execute_VacatesTheOffice_WhenThePatronGaveIt
+    Scenario: A patron takes back an office he gave
+      Given an office the patron gave to a house
+      When he takes it back
+      Then the office is vacant and no longer anybody's grant
+
+    # test: TakeBackOfficeUseCaseTests.Execute_LowersThePatronsGoodLordshipByFour_WhenHeTakesAnOfficeBack
+    # test: TakeBackOfficeUseCaseTests.Execute_CostsTheSame_WhenTheHolderIsNotHisRetainer
+    Scenario: Taking back an office costs 4 points of good lordship, whoever held it
+      Given a patron at 50 who gave an office to his retainer, or to a house that is not his retainer
+      When he takes it back
+      Then his good lordship is 46
+
+    # test: TakeBackOfficeUseCaseTests.Execute_KeepsTheHolderInHisLivery_WhenTheOfficeIsTakenBack
+    Scenario: Taking back an office is not dismissing the retainer
+      Given a retainer who holds an office of his lord's gift
+      When the lord takes the office back
+      Then the retainer still wears his livery
+
+    # test: TakeBackOfficeUseCaseTests.Execute_Refuses_WhenThereIsNoSuchOffice
+    # test: TakeBackOfficeUseCaseTests.Execute_Refuses_WhenNobodyHoldsTheOffice
+    # test: TakeBackOfficeUseCaseTests.Execute_Refuses_WhenAnotherPatronGaveTheOffice
+    # test: TakeBackOfficeUseCaseTests.Execute_Refuses_WhenThePatronHoldsTheOfficeHimself
+    Scenario Outline: An office that is not his to take back is refused, at no cost to his name
+      Given an office that "<what>"
+      When the patron tries to take it back
+      Then he is refused as "<result>", the office stays as it was and his good lordship is unchanged
+
+      Examples:
+        | what                | result       |
+        | does not exist      | NoSuchOffice |
+        | nobody holds        | NotHeld      |
+        | another patron gave | NotYourGrant |
+        | he holds himself    | OwnOffice    |
+
+    # test: TakeBackOfficeUseCaseTests.Execute_CostsAtLeastWhatRewardingARetainerEarned_WhenTheOfficeIsGivenAndTakenBack
+    # test: TakeBackOfficeUseCaseTests.Execute_NeverLeavesThePatronsNameHigher_WhenHeGivesAndTakesBackAgainAndAgain
+    Scenario Outline: Giving an office and taking it back never raises a name
+      Given a patron at <start> with a vacant office and a retainer
+      When he gives the retainer the office and takes it back, five times over
+      Then his good lordship is lower after every round than before it
+
+      Examples:
+        | start |
+        | 50    |
+        | 99    |
+        | 100   |
+
+    # test: TakeBackOfficeUseCaseTests.Execute_LeavesTheOfficeForThePatronToFill_WhenHeIsTheExemptHouseOfTheWeeklyRound
+    Scenario: An office the player took back waits for him to give it again
+      Given the exempt house took back an office it gave, and still has a retainer who qualifies
+      When vacancies are filled with that house exempt
+      Then the office stays vacant
+
   # ---------------------------------------------------------------------------------------------
   # Offices: fees
   # ---------------------------------------------------------------------------------------------

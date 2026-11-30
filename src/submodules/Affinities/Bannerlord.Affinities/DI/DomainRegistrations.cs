@@ -53,13 +53,20 @@ public sealed class DomainRegistrations
         services.AddSingleton<BreakIndentureUseCase>();
         services.AddSingleton<ReviewAffinitiesUseCase>();
         services.AddSingleton<SeedAffinitiesUseCase>();
+        services.AddSingleton<Suitors>();
         services.AddSingleton<LordsRetainUseCase>();
+        services.AddSingleton<RetainSuitorUseCase>();
+        services.AddSingleton<FeesDue>();
+        services.AddSingleton<JudgeUnpaidFeesUseCase>();
         services.AddSingleton<FadeGoodLordshipUseCase>();
 
         services.AddSingleton(new PatronageRules());
         services.AddSingleton<SeekIndentureUseCase>();
         services.AddSingleton<PetitionManorUseCase>();
         services.AddSingleton<MakePromiseUseCase>();
+        services.AddSingleton<PromiseBond>();
+        services.AddSingleton<GiveWordUseCase>();
+        services.AddSingleton<BreakWordUseCase>();
         services.AddSingleton<SettlePromisesUseCase>();
         services.AddSingleton<ConcludeFeudUseCase>();
     }
@@ -90,7 +97,10 @@ public sealed class DomainRegistrations
         services.AddSingleton<OfficeRegister>();
         services.AddSingleton<PetitionOfficeUseCase>();
         services.AddSingleton<ReviewOfficesUseCase>();
+        services.AddSingleton<OfficeCandidates>();
         services.AddSingleton<FillVacanciesUseCase>();
+        services.AddSingleton<GrantOfficeUseCase>();
+        services.AddSingleton<TakeBackOfficeUseCase>();
 
         services.AddSingleton(new PowerRules());
         services.AddSingleton<ShireMap>();

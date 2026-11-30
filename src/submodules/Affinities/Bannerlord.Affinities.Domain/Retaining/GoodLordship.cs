@@ -15,12 +15,15 @@ public enum LordshipEvent
     RetainerDismissed,
     Captured,
     SeatWon,
-    SeatLost
+    SeatLost,
+    OfficeTakenBack,
+    FeesUnpaid
 }
 
 /// <summary>
 /// A lord's name for good lordship: it rises when he wins, takes a seat and rewards his men, and
-/// falls when he loses, is taken prisoner or breaks his word.
+/// falls when he loses, is taken prisoner, breaks his word, takes back an office he gave or leaves
+/// his retainers' fees unpaid.
 /// </summary>
 public sealed class GoodLordship
 {
@@ -48,7 +51,7 @@ public sealed class GoodLordship
         return score;
     }
 
-    private static int ChangeFor(LordshipEvent lordshipEvent) =>
+    private int ChangeFor(LordshipEvent lordshipEvent) =>
         lordshipEvent == LordshipEvent.BattleWon ? 2 :
         lordshipEvent == LordshipEvent.BattleLost ? -2 :
         lordshipEvent == LordshipEvent.WarWon ? 10 :
@@ -60,5 +63,7 @@ public sealed class GoodLordship
         lordshipEvent == LordshipEvent.Captured ? -5 :
         lordshipEvent == LordshipEvent.SeatWon ? 4 :
         lordshipEvent == LordshipEvent.SeatLost ? -4 :
+        lordshipEvent == LordshipEvent.OfficeTakenBack ? -_retainingRules.OfficeTakenBackCost :
+        lordshipEvent == LordshipEvent.FeesUnpaid ? -_retainingRules.FeesUnpaidCost :
         0;
 }

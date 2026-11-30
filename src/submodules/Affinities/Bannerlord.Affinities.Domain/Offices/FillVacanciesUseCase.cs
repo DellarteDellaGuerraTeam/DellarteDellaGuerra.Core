@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Domain.Retaining;
@@ -14,16 +12,17 @@ namespace Bannerlord.Affinities.Domain.Offices;
 /// him (counted a few times a round at most). A patron with no such man turns to the gentry of the
 /// shire, the houses that lord over its seats, but never to one greater than himself. A see
 /// appoints nobody unasked, so its offices stay open to whoever petitions. One house can be left
-/// out, so that the player has to ask for what he wants.
+/// out, the player's: it is given no office unasked, so that he has to ask for what he wants, and
+/// the offices in its own gift are left vacant, so that he fills them himself.
 /// </summary>
 public sealed class FillVacanciesUseCase
 {
     private readonly IOfficeRepository _officeRepository;
     private readonly OfficePatrons _officePatrons;
     private readonly OfficeRegister _officeRegister;
+    private readonly OfficeCandidates _officeCandidates;
     private readonly Affinity _affinity;
     private readonly ShireMap _shireMap;
-    private readonly ISeats _seats;
     private readonly GoodLordship _goodLordship;
     private readonly RetainingRules _retainingRules;
 
@@ -31,18 +30,18 @@ public sealed class FillVacanciesUseCase
         IOfficeRepository officeRepository,
         OfficePatrons officePatrons,
         OfficeRegister officeRegister,
+        OfficeCandidates officeCandidates,
         Affinity affinity,
         ShireMap shireMap,
-        ISeats seats,
         GoodLordship goodLordship,
         RetainingRules retainingRules)
     {
         _officeRepository = officeRepository;
         _officePatrons = officePatrons;
         _officeRegister = officeRegister;
+        _officeCandidates = officeCandidates;
         _affinity = affinity;
         _shireMap = shireMap;
-        _seats = seats;
         _goodLordship = goodLordship;
         _retainingRules = retainingRules;
     }
@@ -62,12 +61,13 @@ public sealed class FillVacanciesUseCase
 
             string? patronId = _officePatrons.PatronOf(office);
 
-            if (patronId is null || _shireMap.IsSee(patronId))
+            if (patronId is null || patronId == exemptClanId || _shireMap.IsSee(patronId))
             {
                 continue;
             }
 
-            string? chosenClanId = Choose(office, patronId, exemptClanId);
+            string? chosenClanId = _officeCandidates.For(office, patronId)
+                .FirstOrDefault(clanId => clanId != exemptClanId);
 
             if (chosenClanId is null)
             {
@@ -93,42 +93,5 @@ public sealed class FillVacanciesUseCase
 
         _goodLordship.Judge(patronId, LordshipEvent.RetainerRewarded);
         rewardsByPatron[patronId] = rewards + 1;
-    }
-
-    private string? Choose(Office office, string patronId, string? exemptClanId)
-    {
-        IReadOnlyList<string> retainerClanIds = _affinity.RetainersOf(patronId);
-
-        return retainerClanIds.Concat(GentryOfTheShire(office))
-            .Distinct()
-            .Where(clanId => clanId != exemptClanId && clanId != patronId)
-            .Where(clanId => _officeRegister.IsOfRank(clanId, office.Kind))
-            .Where(clanId => _officeRegister.HasRoomFor(clanId))
-            .Where(clanId => _officeRegister.WouldServeUnder(clanId, patronId))
-            .Where(clanId => !_officeRegister.IsAtWarWith(clanId, patronId))
-            .OrderBy(clanId => retainerClanIds.Contains(clanId) ? 0 : 1)
-            .ThenBy(clanId => _officeRepository.HeldBy(clanId).Count)
-            .ThenBy(clanId => clanId, StringComparer.Ordinal)
-            .FirstOrDefault();
-    }
-
-    private IEnumerable<string> GentryOfTheShire(Office office)
-    {
-        Shire? shire = _shireMap.Find(office.ShireId);
-
-        if (shire is null)
-        {
-            yield break;
-        }
-
-        foreach (ShireSeat seat in shire.Seats)
-        {
-            string? lordClanId = _seats.LordClanOf(seat.SettlementId);
-
-            if (lordClanId is not null)
-            {
-                yield return lordClanId;
-            }
-        }
     }
 }

@@ -134,6 +134,8 @@ Feature: Retaining and patronage in the affinities
         | PromiseBroken     | 35    |
         | RetainerRewarded  | 53    |
         | RetainerDismissed | 45    |
+        | OfficeTakenBack   | 46    |
+        | FeesUnpaid        | 47    |
 
     # test: GoodLordshipTests.Judge_StoresTheNewScore_InTheLedger
     Scenario: A judgement is remembered
@@ -187,6 +189,18 @@ Feature: Retaining and patronage in the affinities
       Given lord "lord" stands at 50
       When an unknown kind of event is judged
       Then his good lordship stays 50
+
+    # test: GoodLordshipTests.Judge_TakesTheConfiguredCost_WhenAnOfficeIsTakenBack
+    Scenario: What taking back an office costs can be configured
+      Given the rules set the cost of taking back an office to 7
+      When a lord nobody has judged takes back an office he gave
+      Then his good lordship is 43
+
+    # test: GoodLordshipTests.Judge_TakesTheConfiguredCost_WhenFeesGoUnpaid
+    Scenario: What unpaid fees cost can be configured
+      Given the rules set the cost of fees unpaid to 7
+      When a lord nobody has judged leaves his retainers' fees unpaid
+      Then his good lordship is 43
 
     # test: GoodLordshipTests.Judge_ChangesTheScoreByTheEventsDelta_ForEveryEvent
     Scenario Outline: Being taken prisoner costs 5, winning a seat gains 4 and losing one costs 4
@@ -285,6 +299,16 @@ Feature: Retaining and patronage in the affinities
     Scenario: The default limits of a round
       Given the default retaining rules
       Then 3 houses may change lords in a round, 3 office rewards are counted per patron in a round, and the poaching margin is 10
+
+    # test: RetainingRulesTests.Defaults_HoldTheCostOfTakingAnOfficeBack
+    Scenario: The default cost of taking back an office
+      Given the default retaining rules
+      Then taking back an office costs a patron 4 points of good lordship, one more than rewarding a retainer earns
+
+    # test: RetainingRulesTests.Defaults_HoldTheCostOfFeesUnpaid
+    Scenario: The default cost of fees unpaid
+      Given the default retaining rules
+      Then a week of fees unpaid costs a lord 3 points of good lordship
 
     # test: RetainingRulesTests.MostRetainersFor_ReturnsTheLimitOfTheDegree_ForEveryDegree
     Scenario Outline: A lord takes no more houses than his degree allows
@@ -443,6 +467,12 @@ Feature: Retaining and patronage in the affinities
       Given a house whose head never climbed the ladder and an earl's house
       When the earl retains it
       Then the indenture is sealed for 3500 a year
+
+    # test: SealIndentureUseCaseTests.AnnualFeeOf_IsTheFeeOfTheHousesDegree_BeforeAnythingIsSealed
+    Scenario: The fee a house would be retained for is known before the seal
+      Given an esquire's house that serves nobody
+      When I ask the yearly fee it would be retained for
+      Then the fee is 2000 and nothing is sealed
 
     # test: SealIndentureUseCaseTests.Execute_ReturnsSameHouse_WhenTheHouseWouldRetainItself
     Scenario: A house cannot retain itself
@@ -632,7 +662,7 @@ Feature: Retaining and patronage in the affinities
       When he dismisses one
       Then the other still serves him
 
-  Rule: Retainers leave a lord with a poor name (review)
+  Rule: Retainers leave a lord with a poor name, or one who is no longer of their realm (review)
 
     # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheLordsScoreIsTwentyFour
     Scenario: A retainer leaves a lord at twenty-four
@@ -675,6 +705,61 @@ Feature: Retaining and patronage in the affinities
       Given a retainer bound to a lord at 10
       When the retainers judge their lords
       Then the lord still stands at 10
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheLordIsOfAnotherRealmThanHisRetainer
+    Scenario: A retainer leaves a lord who is of another realm
+      Given a retainer of the realm of York bound to a lord of the realm of Lancaster
+      When the retainers judge their lords
+      Then the indenture ends, and it is reported as ended for the realm and not for the lord's name
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheLordOfARetainerWithARealmHasNoRealm
+    Scenario: A retainer leaves a lord who has left every realm
+      Given a retainer of the realm of York bound to a lord of no realm
+      When the retainers judge their lords
+      Then the indenture ends for the realm
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenTheRetainerHasNoRealm_ThoughHisLordHasOne
+    Scenario: A retainer of no realm is left alone
+      Given a retainer of no realm bound to a lord of the realm of York
+      When the retainers judge their lords
+      Then nothing ends for the realm and he still serves his lord
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenLordAndRetainerAreOfOneRealm
+    Scenario: Lord and retainer of one realm stay together
+      Given a retainer and his lord, both of the realm of York
+      When the retainers judge their lords
+      Then nothing ends for the realm
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_JudgesNobody_WhenARetainerLeavesALordOfAnotherRealm
+    Scenario: Parting over the realm costs no lord his name
+      Given a retainer of York bound to a lord of Lancaster whom nobody has judged
+      When the retainers judge their lords
+      Then the lord is still unjudged
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_GivesBackTheOfficesTheLordGave_WhenARetainerLeavesALordOfAnotherRealm
+    Scenario: A retainer who parts over the realm gives back his lord's offices
+      Given a retainer of York who is bailiff by gift of his lord of Lancaster and sheriff by gift of the Crown
+      When the retainers judge their lords
+      Then he keeps only the office he holds of the Crown
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheExemptHouseBound_WhenItsLordIsOfAnotherRealm
+    Scenario: The player's own indenture outlives the realm
+      Given the player's house, of York, bound to a lord of Lancaster
+      When the retainers judge their lords, leaving the player's house out
+      Then nothing ends and the player still serves his lord
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureAcrossRealms_ThoughTheLordsWordOfABaronyStands
+    Scenario: An open promise does not hold a house across realms
+      Given a knight's house of York whose head holds the open promise of its lord, now of Lancaster
+      When the retainers judge their lords
+      Then the indenture ends for the realm
+      And the promise stays open
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_ReportsTheRealmOnly_WhenTheLordOfAnotherRealmHasAlsoLostHisName
+    Scenario: The realm is the reason given when both would end the indenture
+      Given a retainer of York bound to a lord of Lancaster who stands at 0
+      When the retainers judge their lords
+      Then the indenture is reported once, as ended for the realm
 
   Rule: A campaign opens with the affinities already standing (seeding)
 
@@ -774,6 +859,23 @@ Feature: Retaining and patronage in the affinities
       Given a retainer and a new lord at 100 whom the retainer dislikes
       When I ask whether it would serve the new lord
       Then the answer is no
+
+    # test: RetainerWillingnessTests.WouldServe_AsksALordForANameHisRetainersWouldNotLeave_WhenTheHouseServesNobody
+    Scenario Outline: A house that serves nobody does not take the fee of a lord with a bad name
+      Given a house that serves nobody and likes a lord who stands at <name>
+      When the lord asks the house to serve him
+      Then it "<answer>"
+
+      Examples:
+        | name | answer    |
+        | 24   | would not |
+        | 25   | would     |
+
+    # test: RetainerWillingnessTests.WouldServe_UsesTheConfiguredNameBelowWhichRetainersLeave_WhenTheHouseServesNobody
+    Scenario: The name a free house asks for is the one below which retainers leave
+      Given the rules let retainers leave a lord below 60, and a lord nobody has judged
+      When the lord asks a house that serves nobody to serve him
+      Then it would not
 
   Rule: The lords build their affinities among themselves, and a house leaves its lord only for one with a clearly better name
 
@@ -1011,6 +1113,298 @@ Feature: Retaining and patronage in the affinities
       Given a knight who retains three houses, one above his limit
       When the lords retain
       Then he still retains three houses and nobody leaves him
+
+    # test: LordsRetainUseCaseTests.Execute_LeavesAFreeHouseUnretained_WhenEveryLordsNameIsBelowTwentyFive
+    Scenario: A free house stays free when the only lord has a bad name
+      Given a free gentleman and a knight of his realm who stands at 10
+      When the lords retain
+      Then the gentleman serves nobody and nothing is sealed
+
+    # test: LordsRetainUseCaseTests.Execute_RetainsAHouse_ThoughTheLordHoldsNoGold
+    Scenario: The weekly round asks no lord to show his gold
+      Given a free gentleman and a knight of his realm whose head holds no gold
+      When the lords retain
+      Then the gentleman serves the knight
+
+  Rule: The houses that would take a lord's fee are his suitors, judged as the weekly round judges
+
+    # test: SuitorsTests.Of_ListsAFreeLesserHouseOfTheLordsRealm
+    # test: SuitorsTests.Refusal_IsNull_WhenTheHouseWouldTakeTheLordsFee
+    Scenario: A free lesser house of the realm is a suitor
+      Given an earl and a gentleman of one realm who serves nobody
+      When I ask which houses would take the earl's fee
+      Then the gentleman is listed, and nothing bars him
+
+    # test: SuitorsTests.Of_LeavesOutAHouseOfAnotherRealm
+    # test: SuitorsTests.Of_LeavesOutAHouseOfNoRealm
+    # test: SuitorsTests.Refusal_IsOtherRealm_WhenTheHouseIsOfAnotherRealmOrOfNone
+    Scenario: Only houses of the lord's own realm are suitors
+      Given an earl, a gentleman of another realm and a gentleman of no realm
+      When I ask which houses would take the earl's fee
+      Then neither is listed, and the reason given is the other realm
+
+    # test: SuitorsTests.Of_LeavesOutAHouseOfNoLesserDegreeThanTheLord
+    # test: SuitorsTests.Of_LeavesOutAHouseAtWarWithTheLord
+    # test: SuitorsTests.Of_LeavesOutAHouseThatIsNotGentle
+    # test: SuitorsTests.Refusal_IsUnfit_WhenTheSealWouldNeverBeGiven
+    Scenario: A house the lord could never retain is no suitor
+      Given an earl, and houses of his realm that are his equal, greater than him, at war with him, or not gentle
+      When I ask which houses would take the earl's fee
+      Then none of them is listed, and the reason given is that they are unfit
+
+    # test: SuitorsTests.Of_IsEmpty_WhenTheLordsLiveryIsFull
+    # test: SuitorsTests.Refusal_IsLiveryFull_WhenTheLordRetainsAsManyHousesAsHisDegreeAllows
+    # test: SuitorsTests.HasRoom_IsFalse_WhenTheLordRetainsAsManyHousesAsHisDegreeAllows
+    Scenario: A lord with a full livery has no suitors
+      Given a knight who retains two houses and a free gentleman of his realm
+      When I ask which houses would take the knight's fee
+      Then nobody is listed, and the reason given is the full livery
+
+    # test: SuitorsTests.HasRoom_IsTrue_WhenTheLordIsOneHouseBelowHisLimit
+    Scenario: A lord one house below his limit has room
+      Given a knight who retains one house
+      When I ask whether his livery has room
+      Then the answer is yes
+
+    # test: SuitorsTests.Of_LeavesOutAHouseThatDislikesTheLord
+    # test: SuitorsTests.Refusal_IsUnwilling_WhenTheHouseWouldNotServeTheLord
+    Scenario: A house that thinks ill of the lord is no suitor
+      Given an earl and a free gentleman of his realm whose relation with him is -1
+      When I ask which houses would take the earl's fee
+      Then the gentleman is not listed, and the reason given is that he is unwilling
+
+    # test: SuitorsTests.Of_ListsAHouseThatServesAnotherLord_WhenTheLordsNameIsBetterByTheMargin
+    # test: SuitorsTests.Of_LeavesOutAHouseThatServesAnotherLord_WhenTheLordsNameIsBetterByLessThanTheMargin
+    Scenario: A house that serves another lord comes over only for a name 10 points better
+      Given a gentleman retained by an earl at 50, and another earl of the realm
+      When the other earl stands at 60
+      Then the gentleman is his suitor
+      But when he stands at 59 the gentleman is not
+
+    # test: SuitorsTests.Of_LeavesOutTheHousesTheLordRetainsAlready
+    Scenario: A lord's own retainers are not his suitors
+      Given an earl at 100 who retains a gentleman
+      When I ask which houses would take the earl's fee
+      Then the gentleman is not listed
+
+    # test: SuitorsTests.Of_LeavesOutAHouseTheHostDoesNotCountAmongTheHouses
+    Scenario: Only the houses of the host's feudal map are asked
+      Given an earl and a gentleman of his realm whom the host does not count among the houses
+      When I ask which houses would take the earl's fee
+      Then the gentleman is not listed
+
+    # test: SuitorsTests.Of_PutsTheHighestDegreeFirst_ThenTheLowestId
+    Scenario: Suitors are listed by degree, then by id
+      Given an earl with four suitors: a baron, a knight and gentlemen "a" and "b"
+      When I ask which houses would take the earl's fee
+      Then they are listed baron, knight, gentleman "a", gentleman "b"
+
+    # test: SuitorsTests.Of_NamesTheHousesTheWeeklyRoundSendsToTheLord_WhenHeIsTheOnlyGreaterHouseOfTheRealm
+    Scenario: The suitors of a lord are the houses the weekly round would send him
+      Given an earl who is the only greater house of his realm
+      And gentlemen who are willing, at war with him, unfriendly to him, or of another realm
+      When I list his suitors and then the lords retain
+      Then the houses the round seals to him are exactly his suitors: the willing gentleman
+
+    # test: SuitorsTests.Of_LeavesOutAHouseThatServesNobody_WhenTheLordsNameIsBelowTwentyFive
+    Scenario: A lord with a bad name has no suitors among the houses that serve nobody
+      Given an earl at 24 and a free gentleman of his realm
+      When I ask which houses would take the earl's fee
+      Then the gentleman is not listed
+
+    # test: SuitorsTests.Of_ListsAHouse_ThoughTheLordCouldNotShowItASeasonOfItsFee
+    Scenario: A house stays a suitor of a lord who could not pay it today
+      Given an earl whose head holds no gold, and a free gentleman of his realm
+      When I ask which houses would take the earl's fee
+      Then the gentleman is listed
+
+  Rule: A lord retains a suitor by his own hand, and the player decides who wears his livery
+
+    # test: RetainSuitorUseCaseTests.Execute_SealsTheIndentureForTheHousesFeeOnTheDay_WhenTheHouseIsASuitor
+    Scenario: A lord retains a house that would take his fee
+      Given an earl whose head holds a season of a knight's fee in gold, and a free knight of his realm
+      When the earl retains the knight on day 6
+      Then the indenture is sealed for 3500 a year, dated day 6
+
+    # test: RetainSuitorUseCaseTests.Execute_RetainsAHouseTheWeeklyRoundLeavesAlone_WhenTheLordIsTheExemptHouse
+    Scenario: No house picks the player for its lord, so he retains it himself
+      Given the player's earl house and a free knight of his realm
+      When the lords retain, leaving the player's house out
+      Then the knight still serves nobody
+      And when the player retains the knight, the knight wears his livery
+
+    # test: RetainSuitorUseCaseTests.Execute_KeepsOnlyTheNewIndenture_WhenTheHouseServedAnotherLord
+    # test: RetainSuitorUseCaseTests.Execute_JudgesNeitherLord_WhenTheHouseChangesLords
+    Scenario: A suitor who served another lord leaves him
+      Given a knight retained by an earl at 50, and another earl at 60
+      When the earl at 60 retains the knight
+      Then the knight serves him and the old lord retains nobody
+      And neither lord's good lordship changes
+
+    # test: RetainSuitorUseCaseTests.Execute_GivesBackTheOfficesTheOldLordGave_WhenTheHouseServedAnotherLord
+    Scenario: A suitor who changes lords gives back the old lord's offices
+      Given a knight who is his lord's bailiff and the Crown's bailiff, and a lord with a clearly better name
+      When the better lord retains the knight
+      Then the old lord's office is vacant
+      And the knight keeps the office he holds of the Crown
+
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheHouseServesALordWhoseNameIsNotClearlyWorse
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheHouseDislikesTheLord
+    Scenario: A house that would not serve the lord is refused as unwilling
+      Given a knight whose lord stands 9 points below the earl, or a free knight who dislikes the earl
+      When the earl tries to retain the knight
+      Then he is refused as unwilling
+      And the knight keeps his lord and the offices that lord gave him
+
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheHouseIsOfAnotherRealm
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheLordCouldNeverRetainTheHouse
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheLordsLiveryIsFull
+    Scenario Outline: A house that is no suitor is refused, with the reason
+      Given a lord and a house that is "<what>"
+      When he tries to retain it
+      Then he is refused as "<result>" and nothing is sealed
+
+      Examples:
+        | what                                      | result     |
+        | of another realm                          | OtherRealm |
+        | of the lord's own degree                  | Unfit      |
+        | willing, though the lord's livery is full | LiveryFull |
+
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheHouseWearsTheLordsLiveryAlready
+    Scenario: A house that wears his livery already is not retained twice
+      Given an earl who retains a knight
+      When he tries to retain the knight again
+      Then he is refused as already his, and the indenture stands as it was
+
+    # test: RetainSuitorUseCaseTests.Execute_Refuses_WhenTheLordCannotShowASeasonOfTheHousesFee
+    Scenario: A lord who cannot show a season of the fee is refused
+      Given an earl whose head holds 874 gold, and a free knight of his realm whose fee is 3500 a year
+      When the earl tries to retain the knight
+      Then he is refused as unable to pay, and the knight serves nobody
+
+    # test: RetainSuitorUseCaseTests.Execute_TakesNoGoldFromTheLord_WhenHeRetainsTheHouse
+    Scenario: The season's fee is shown, not paid
+      Given an earl whose head holds 875 gold, and a free knight of his realm
+      When the earl retains the knight
+      Then the knight is retained and the earl's head still holds 875 gold
+
+    # test: RetainSuitorUseCaseTests.Execute_LeavesTheHouseWithItsOldLordAndHisOffices_WhenTheNewLordCannotPay
+    Scenario: A house does not leave its lord for one who cannot pay
+      Given a knight who is his lord's bailiff, and an earl with a clearly better name whose head holds no gold
+      When the earl tries to retain the knight
+      Then he is refused as unable to pay
+      And the knight keeps his lord and the office that lord gave him
+
+    # test: RetainSuitorUseCaseTests.Execute_TellsWhyTheHouseIsNoSuitor_BeforeItAsksForTheGold
+    Scenario: A house that is no suitor is refused for that, before the gold is asked for
+      Given an earl whose head holds no gold, and a free knight who dislikes him
+      When the earl tries to retain the knight
+      Then he is refused as unwilling
+
+    # test: RetainSuitorUseCaseTests.SeasonFeeOf_IsASeasonOfTheFeeOfTheHousesDegree
+    Scenario Outline: The gold to show is a season of the fee of the house's degree
+      Given a house of degree "<degree>"
+      When I ask what a lord must show to retain it
+      Then it is <gold> gold
+
+      Examples:
+        | degree    | gold |
+        | Gentleman | 250  |
+        | Esquire   | 500  |
+        | Knight    | 875  |
+        | Baron     | 1250 |
+
+  Rule: A lord must be able to pay his retainers
+
+    # test: FeesDueTests.ForASeason_IsTwentyOneDaysOfAYearOfEightyFour
+    Scenario Outline: A season of a fee is 21 days of a year of 84
+      Given a yearly fee of <fee>
+      When I ask what a season of it comes to
+      Then it is <season>
+
+      Examples:
+        | fee  | season |
+        | 1000 | 250    |
+        | 2000 | 500    |
+        | 3500 | 875    |
+        | 5000 | 1250   |
+
+    # test: FeesDueTests.ForAWeek_IsSevenDaysOfAllTheFeesTheLordOwes
+    Scenario: A week of fees is 7 days of all the fees a lord owes
+      Given a lord who retains a knight for 3500 a year and a gentleman for 1000, and another lord's retainer at 5000
+      When I ask what a week of his fees comes to
+      Then it is 375
+
+    # test: FeesDueTests.ForAWeek_IsNothing_WhenTheLordRetainsNobody
+    Scenario: A lord who retains nobody owes nothing
+      Given a lord who retains nobody
+      When I ask what a week of his fees comes to
+      Then it is 0
+
+    # test: FeesDueTests.CanShow_AsksTheHeadOfTheHouseForAtLeastTheSum
+    Scenario Outline: The gold counted is that of the head of the house
+      Given a lord whose head holds <gold> gold
+      When he is asked to show 875
+      Then he "<answer>"
+
+      Examples:
+        | gold | answer |
+        | 875  | can    |
+        | 874  | cannot |
+
+    # test: FeesDueTests.CanShow_IsFalse_WhenTheHouseHasNoHead
+    Scenario: A house with no head can show nothing
+      Given a house that has no head
+      When it is asked to show 0
+      Then it cannot
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_LowersTheLordsGoodLordshipByThree_WhenHeHoldsLessThanAWeekOfHisFees
+    Scenario: A lord who cannot show a week of his fees is thought the worse of
+      Given a lord at 50 who owes 375 a week and whose head holds 374 gold
+      When the retainers look to be paid
+      Then he is judged for fees unpaid and his good lordship is 47
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_LeavesTheLordAlone_WhenHeHoldsExactlyAWeekOfHisFees
+    Scenario: A lord who holds exactly a week of his fees is left alone
+      Given a lord who owes 375 a week and whose head holds 375 gold
+      When the retainers look to be paid
+      Then nobody is judged
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_JudgesTheLordOnce_HoweverManyHousesHeRetains
+    Scenario: A lord is judged once a week, however many houses he retains
+      Given a lord at 50 with three retainers and no gold
+      When the retainers look to be paid
+      Then his good lordship is 47
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_JudgesEveryLordWhoCannotPay_AndNoOthers
+    Scenario: Every lord who cannot pay is judged, and no lord who can
+      Given two lords with retainers and no gold, and a third with retainers and 10000 gold
+      When the retainers look to be paid
+      Then the two are judged and the third is not
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_JudgesNoHouseThatRetainsNobody_ThoughItHoldsNoGold
+    Scenario: A house that retains nobody is not judged
+      Given a house with no gold that retains nobody
+      When the retainers look to be paid
+      Then it is not judged
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_TakesNoGoldAndEndsNoIndenture
+    Scenario: Unpaid fees cost a name, not gold or retainers
+      Given a lord with two retainers whose head holds 100 gold
+      When the retainers look to be paid
+      Then his head still holds 100 gold and both houses still serve him
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_JudgesALordWhoseHouseHasNoHead
+    Scenario: A lord's house with no head cannot pay
+      Given a house with no head that retains a house
+      When the retainers look to be paid
+      Then it is judged for fees unpaid
+
+    # test: JudgeUnpaidFeesUseCaseTests.Execute_LetsTheRetainersLeaveAtTheReview_WhenTheUnpaidFeesSinkTheLordsNameBelowTwentyFive
+    Scenario: Fees unpaid long enough lose a lord his retainers
+      Given a lord at 27 with two retainers and no gold
+      When the retainers look to be paid and then judge their lords
+      Then his good lordship is 24 and both houses leave him
 
   Rule: Good lordship fades each week towards the middle
 
@@ -1394,6 +1788,271 @@ Feature: Retaining and patronage in the affinities
       When the patron is asked to promise a barony
       Then he is told the knight is already promised
 
+  Rule: A lord at private war gives a knight's house of his own livery his word
+
+    # test: GiveWordUseCaseTests.Execute_SavesAnOpenPromiseForTheHeadOfTheHouse_WhenTheLordGivesHisWord
+    Scenario: A lord promises a barony of his enemy's to a knight's house he retains
+      Given a baron who leads a side of private war "war-1" against an enemy who holds "barony-1"
+      And a knight's house that wears his livery
+      When he gives the house his word on day 12
+      Then an open promise of "barony-1" on "war-1" is saved for the head of the house, dated day 12
+
+    # test: GiveWordUseCaseTests.Execute_AsksNoFavourOfTheHouse_WhenTheLordGivesHisWord
+    # test: GiveWordUseCaseTests.Execute_LeavesTheLordsGoodLordshipAsItWas_WhenHeGivesHisWord
+    Scenario: The word costs nothing and earns nothing when it is given
+      Given a lord at private war and a knight's house of his livery whose head has no favour with him
+      When he gives the house his word
+      Then the word is given, no favour is asked or spent
+      And his good lordship is not judged
+
+    # test: GiveWordUseCaseTests.Refusal_IsNull_WhenTheLordCouldGiveTheHouseHisWord
+    Scenario: Nothing bars a word that could be given
+      Given a lord at private war, a barony to promise and a knight's house of his livery
+      When I ask why he could not give the house his word
+      Then there is no reason
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNotAtWar_WhenTheLordLeadsNoPrivateWar
+    Scenario: A lord who leads no private war has nothing to promise
+      Given a lord who leads no side of a private war
+      When he gives a knight's house of his livery his word
+      Then he is refused as not at war, and no promise is made
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNotRetained_WhenTheHouseServesNobody
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNotRetained_WhenTheHouseWearsAnotherLordsLivery
+    Scenario Outline: A lord promises baronies only to his own men
+      Given a lord at private war and a knight's house that "<serves>"
+      When he gives the house his word
+      Then he is refused as not retained
+
+      Examples:
+        | serves                      |
+        | serves nobody               |
+        | wears another lord's livery |
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNotAKnightsHouse_WhenTheHouseIsOfAnotherDegree
+    Scenario Outline: Only a knight's house is promised a barony
+      Given a lord at private war who retains a house of degree "<degree>"
+      When he gives the house his word
+      Then he is refused as not a knight's house, and no promise is made
+
+      Examples:
+        | degree    |
+        | Gentleman |
+        | Esquire   |
+        | Baron     |
+        | Earl      |
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNoHead_WhenTheHouseHasNoHeadToHoldTheWord
+    Scenario: A house with no head cannot hold a lord's word
+      Given a lord at private war who retains a house that has no head
+      When he gives the house his word
+      Then he is refused as no head, and no promise is made
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsAlreadyPromised_WhenTheHeadHoldsAnOpenPromise
+    Scenario: A head who holds an open promise is not promised again
+      Given a knight's house of the lord's livery whose head holds another lord's open promise
+      When the lord gives the house his word
+      Then he is refused as already promised, and the one promise stands
+
+    # test: GiveWordUseCaseTests.Execute_GivesTheWord_WhenTheHeadsEarlierPromiseIsSettled
+    Scenario Outline: A settled promise does not bar a new word
+      Given a knight's house of the lord's livery whose head holds an earlier promise that is "<status>"
+      When the lord gives the house his word
+      Then the word is given
+
+      Examples:
+        | status |
+        | Kept   |
+        | Broken |
+        | Void   |
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNothingToPromise_WhenTheEnemyHoldsNoBaronyHeCouldAward
+    Scenario: An enemy with no barony to lose leaves nothing to promise
+      Given a lord at private war whose enemy holds no barony he could award
+      When he gives a knight's house of his livery his word
+      Then he is refused as nothing to promise, and no promise is made
+
+    # test: GiveWordUseCaseTests.Execute_RefusesAsNothingToPromise_WhenTheBaronyIsPromisedToAnotherHouseOnThisWar
+    Scenario: One barony, one promise
+      Given a lord at private war who retains two knights' houses and has promised the first his enemy's barony
+      When he gives the second house his word
+      Then he is refused as nothing to promise
+      And only the first house holds a promise
+
+    # test: GiveWordUseCaseTests.Execute_PromisesTheBaronyToAnotherHouse_WhenTheFirstWordWasTakenBack
+    Scenario: A barony whose word was taken back can be promised again
+      Given a lord at private war who promised his enemy's barony to one knight's house and took his word back
+      When he gives a second knight's house of his livery his word
+      Then the word is given, and the second house holds an open promise of the same barony
+
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsTheBaronyOfTheEnemyTheLordCouldAward
+    Scenario: The barony a lord can promise is the one he could award out of his enemy's lands
+      Given a lord at private war against an enemy who holds "barony-1"
+      When I ask which barony he could promise
+      Then it is "barony-1"
+
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsNull_WhenTheLordLeadsNoPrivateWar
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsNull_WhenTheLordsWordForItStands
+    Scenario Outline: A lord with no barony left to promise
+      Given a lord who "<state>"
+      When I ask which barony he could promise
+      Then there is none
+
+      Examples:
+        | state                                         |
+        | leads no private war                          |
+        | has given his word for his enemy's one barony |
+
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsTheBaronyStill_WhenItWasPromisedOnAnEarlierWar
+    Scenario: A word given on an earlier war does not use up the barony on this one
+      Given a lord whose open promise of "barony-1" was made on war "war-0"
+      And he now leads private war "war-1" against the house that holds "barony-1"
+      When I ask which barony he could promise
+      Then it is "barony-1"
+
+  Rule: A lord's open word of a barony holds the house to him
+
+    # test: PromiseBondTests.Holds_IsTrue_WhenTheHeadHoldsAnOpenPromiseOfTheLordTheHouseServes
+    Scenario: An open promise of its own lord holds a house
+      Given a knight's house retained by a lord, whose head holds that lord's open promise
+      When I ask whether the lord's word holds the house
+      Then it does
+
+    # test: PromiseBondTests.Holds_IsFalse_WhenTheHouseHasBeenPromisedNothing
+    Scenario: A house promised nothing is held by nothing
+      Given a knight's house retained by a lord who has promised it nothing
+      When I ask whether the lord's word holds the house
+      Then it does not
+
+    # test: PromiseBondTests.Holds_IsFalse_WhenThePromiseIsSettled
+    Scenario Outline: A settled word holds nobody
+      Given a knight's house retained by a lord, whose head holds that lord's promise, now "<status>"
+      When I ask whether the lord's word holds the house
+      Then it does not
+
+      Examples:
+        | status |
+        | Kept   |
+        | Broken |
+        | Void   |
+
+    # test: PromiseBondTests.Holds_IsFalse_WhenThePromiseIsAnotherLords
+    # test: PromiseBondTests.Holds_IsFalse_WhenTheHouseServesNobody
+    # test: PromiseBondTests.Holds_IsFalse_WhenThePromiseIsHeldByAManWhoIsNotTheHead
+    # test: PromiseBondTests.Holds_IsFalse_WhenTheHouseHasNoHead
+    Scenario Outline: Only the word of the lord it serves, given to its head, holds a house
+      Given a knight's house and an open promise, where "<case>"
+      When I ask whether a lord's word holds the house
+      Then it does not
+
+      Examples:
+        | case                                             |
+        | the promise is not the lord's whom it serves     |
+        | the house serves nobody                          |
+        | the promise is held by a man who is not its head |
+        | the house has no head                            |
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenTheFallenLordsWordOfABaronyStands
+    Scenario: A promised house stays with a lord whose name has sunk
+      Given a knight's house bound to a lord at 0, whose head holds that lord's open promise
+      When the retainers judge their lords
+      Then nothing ends and the house still serves him
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheFallenLordsWordIsSettled
+    Scenario Outline: Once the word is settled the house judges its lord again
+      Given a knight's house bound to a lord at 0, whose head holds that lord's promise, now "<status>"
+      When the retainers judge their lords
+      Then the house leaves him
+
+      Examples:
+        | status |
+        | Kept   |
+        | Broken |
+        | Void   |
+
+    # test: RetainerWillingnessTests.WouldServe_ReturnsFalse_WhenThePresentLordsWordOfABaronyStands_HoweverGoodTheNewLord
+    Scenario: A promised house would not serve another lord, however good his name
+      Given a knight's house whose head holds its lord's open promise, and another lord at 100
+      When the other lord asks the house to serve him
+      Then it would not
+
+    # test: RetainerWillingnessTests.WouldServe_ReturnsTrue_WhenThePresentLordHasTakenBackHisWord
+    Scenario: A house whose lord took back his word would serve a better lord
+      Given a knight's house whose lord's promise is broken, and another lord at 100
+      When the other lord asks the house to serve him
+      Then it would
+
+    # test: LordsRetainUseCaseTests.Execute_LeavesTheHouseWithItsLord_WhenHisWordOfABaronyStands
+    Scenario: The weekly round leaves a promised house with its lord
+      Given a knight's house retained by a baron at 50, whose head holds that baron's open promise
+      And another baron of the realm at 100
+      When the lords retain
+      Then the knight's house still serves its lord, and nothing is sealed or left
+
+    # test: LordsRetainUseCaseTests.Execute_LeavesTheOldLordForABetterOne_WhenHisWordOfABaronyIsBroken
+    Scenario: The weekly round moves a house whose lord broke his word
+      Given a knight's house retained by a baron at 50 whose promise to it is broken
+      And another baron of the realm at 100
+      When the lords retain
+      Then the knight's house serves the better baron
+
+    # test: SuitorsTests.Of_LeavesOutAHouseHeldByItsLordsWordOfABarony_HoweverGoodTheLordsName
+    Scenario: A house held by its lord's word is no other lord's suitor
+      Given an earl at 100, and a knight's house whose head holds its own lord's open promise
+      When I ask which houses would take the earl's fee
+      Then the knight's house is not listed
+
+  Rule: A lord takes back his word before the war is over
+
+    # test: BreakWordUseCaseTests.Execute_BreaksThePromise_WhenTheLordTakesBackHisWord
+    Scenario: A word taken back is a broken promise
+      Given a lord whose open promise is held by the head of a knight's house
+      When he takes back his word to the house
+      Then the promise is broken
+
+    # test: BreakWordUseCaseTests.Execute_LeavesTheHouseAClaimToTheBarony_WhenTheLordTakesBackHisWord
+    Scenario: The house is left a claim to the barony it was promised
+      Given a lord who promised "barony-1" to a knight's house
+      When he takes back his word to the house
+      Then the house is left a claim to "barony-1" for its head, and nothing is granted
+
+    # test: BreakWordUseCaseTests.Execute_LowersTheLordsGoodLordshipByFifteen_WhenHeTakesBackHisWord
+    Scenario: Taking back his word lowers a lord's name as breaking it does
+      Given a lord at 50 with an open promise to a knight's house
+      When he takes back his word to the house
+      Then his good lordship is 35
+
+    # test: BreakWordUseCaseTests.Execute_RefusesAsNoWordGiven_WhenTheLordPromisedTheHouseNothing
+    # test: BreakWordUseCaseTests.Execute_RefusesAsNoWordGiven_WhenThePromiseIsAnotherLords
+    Scenario Outline: A lord cannot take back a word he did not give
+      Given an open promise to a knight's house, and a lord who "<case>"
+      When he takes back his word
+      Then he is refused as no word given
+      And the promise stays open, no claim is left and nobody is judged
+
+      Examples:
+        | case                                           |
+        | gave his word to that house, and names another |
+        | is not the lord who gave the house its promise |
+
+    # test: BreakWordUseCaseTests.Execute_RefusesAsNoWordGiven_WhenThePromiseIsSettledAlready
+    Scenario Outline: A settled promise cannot be taken back
+      Given a lord whose promise to a knight's house is already "<status>"
+      When he takes back his word to the house
+      Then he is refused as no word given, no claim is left and his good lordship stays 50
+
+      Examples:
+        | status |
+        | Kept   |
+        | Broken |
+        | Void   |
+
+    # test: BreakWordUseCaseTests.Execute_FreesTheHouseToLeave_WhenTheLordTakesBackHisWord
+    Scenario: A house whose lord took back his word is free to leave him
+      Given a lord at 39 with an open promise to a knight's house of his livery
+      When he takes back his word and the retainers then judge their lords
+      Then his good lordship is 24 and the house leaves him
+
   Rule: A private war ends and the promises fall due
 
     # test: SettlePromisesUseCaseTests.Execute_KeepsThePromise_WhenThePatronWinsAndIsAGoodLord
@@ -1489,6 +2148,45 @@ Feature: Retaining and patronage in the affinities
       Given a patron at 50 who wins and breaks two promises
       When the war's promises are settled
       Then his good lordship is 20 and two claims are left
+
+    # test: SettlePromisesUseCaseTests.Execute_KeepsThePromiseOfTheExemptHouse_HoweverLowItsNameForGoodLordship
+    Scenario: The player's word is kept when his war is won, however low his name
+      Given an open promise of "barony-1" given by the player's house, which stands at 0 and wins on day 30
+      When the war's promises are settled, leaving the player's house out of the judgement of faith
+      Then the promise is kept, the barony is granted on day 30 and the knight is raised to baron
+      And the player's good lordship is 5
+
+    # test: SettlePromisesUseCaseTests.Execute_BreaksThePromiseOfTheExemptHouse_WhenTheTitleCannotBeGranted
+    Scenario: Even the player's word breaks when the barony cannot be granted
+      Given an open promise given by the player's house at 50, which wins, but the barony cannot be granted
+      When the war's promises are settled, leaving the player's house out of the judgement of faith
+      Then the promise is broken, a claim is left and the player's good lordship is 35
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromiseOfTheExemptHouse_WhenItLosesTheWar
+    Scenario: The player's word is void when he loses his war
+      Given an open promise given by the player's house, whose enemy wins the war
+      When the war's promises are settled, leaving the player's house out of the judgement of faith
+      Then the promise is void, with no grant, no claim and no change to his name
+
+    # test: SettlePromisesUseCaseTests.Execute_StillBreaksTheWordOfAFaithlessLord_WhenAnotherHouseIsTheExemptOne
+    Scenario: Leaving the player out does not make another lord keep faith
+      Given a patron at 39 who wins, and the player's house is another house
+      When the war's promises are settled, leaving the player's house out of the judgement of faith
+      Then the patron's promise is broken
+
+    # test: ConcludeFeudUseCaseTests.Execute_KeepsThePromiseOfTheExemptHouse_HoweverLowItsNameForGoodLordship
+    Scenario: A private war the player wins settles his word as kept
+      Given an open promise given by the player's house, which stands at 0 and is among the winners
+      When the private war is concluded, leaving the player's house out of the judgement of faith
+      Then the promise is kept and the barony is granted
+      And the player's good lordship is 15: 10 for the war won and 5 for the word kept
+
+    # test: SettlePromisesUseCaseTests.Execute_LeavesTheNewBaronInHisLordsLivery_WhenThePromiseIsKept
+    Scenario: A knight made baron by his lord's word stays in that lord's livery
+      Given a baron who retains a knight's house for 1000 a year and wins the war on which he promised it a barony
+      When the war's promises are settled
+      Then the house is a baron's house
+      And its indenture with the baron stands as it was, at 1000 a year
 
   Rule: The numbers of patronage
 
