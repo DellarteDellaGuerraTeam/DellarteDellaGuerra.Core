@@ -95,7 +95,9 @@ public sealed class AffinityPage : ILedgerPage
             return new LedgerRow(house, since + " Your word of a barony stands: take it back before you cast them off.", fee);
         }
 
-        return new LedgerRow(house, since, fee, "Dismiss", () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
+        string note = _baronyPromisesSection.RetainerNote(indenture.RetainerClanId);
+
+        return new LedgerRow(house, since + note, fee, "Dismiss", () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
     }
 
     private IEnumerable<LedgerRow> Suitors()

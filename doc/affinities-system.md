@@ -144,14 +144,15 @@ his gift vacant. He does both himself, from the ledger.
   or spent. A house of any other degree is not offered one, nor a head who already holds a lord's
   open promise. One barony carries one promise: once his word for it is given he has nothing left
   to promise on that war, until he takes that word back. A house whose word he took back is not
-  offered his word again on the same war. When he has a knight's house to promise but no barony,
+  offered his word again on the same war, and its own row says so ("They will not take your word
+  twice in one war."). When he has a knight's house to promise but no barony,
   one row "No barony to promise" says why: his one barony is already promised, or his enemy holds
   no baron's seat that he could give away (holding the title without its seat is not enough).
 - **What the word buys**: while the promise is open the house holds to him. It does not leave when
   his good lordship sinks below 25, and it does not come over to a lord with a better name. The
   same holds for any lord whose open promise is held by the head of a house he retains. A player
   who holds a lord's promise can still leave that lord.
-- **Taking it back** ("Your word given", "Take back your word"): the promise is broken, the house
+- **Taking it back** ("Your word given", "Take it back"): the promise is broken, the house
   is left a claim to the barony, his good lordship falls by 15, and the house is free to leave.
 - **When the war ends**: if he wins, his word is kept whenever the barony can be granted, however
   low his name (another lord must stand at 40 or more). The head of the house is granted the
