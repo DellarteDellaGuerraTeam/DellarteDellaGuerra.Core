@@ -55,6 +55,15 @@ public sealed class PromiseAffairs
         _giveWordUseCase.Refusal(_campaignLookup.PlayerClanId!, clanId) is null;
 
     /// <summary>
+    /// What the house answers when it refuses the player's word because he took it back once in
+    /// this war, or null when that is not why.
+    /// </summary>
+    public string? WhyWordRefusedAgain(string clanId) =>
+        _giveWordUseCase.Refusal(_campaignLookup.PlayerClanId!, clanId) == GiveWordResult.WordBroken
+            ? Refusal(GiveWordResult.WordBroken)
+            : null;
+
+    /// <summary>
     /// Why the player has no barony to promise though he has a knight's house he could otherwise
     /// give his word to, or null when that is not his case.
     /// </summary>

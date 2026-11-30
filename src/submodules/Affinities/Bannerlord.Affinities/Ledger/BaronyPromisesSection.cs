@@ -57,6 +57,17 @@ public sealed class BaronyPromisesSection
             .ToList();
     }
 
+    /// <summary>
+    /// What a retainer's own row adds about the player's word: a house whose word he took back has
+    /// no offer row, so its own row says why. Empty for every other house.
+    /// </summary>
+    public string RetainerNote(string clanId)
+    {
+        string? whyRefused = _promiseAffairs.WhyWordRefusedAgain(clanId);
+
+        return whyRefused is null ? "" : " " + whyRefused;
+    }
+
     /// <summary>The heading and one row for each promise the player has given and not yet settled; nothing when there is none.</summary>
     public IReadOnlyList<LedgerRow> Given()
     {
@@ -74,7 +85,7 @@ public sealed class BaronyPromisesSection
             _names.Patron(promise.ClanId) + " is promised " + _promiseAffairs.Barony(promise.TitleId)
             + " when your private war is won.",
             "Promised",
-            "Take back your word",
+            "Take it back",
             () => _promiseAffairs.TakeBackWord(promise.ClanId))));
 
         return rows;
