@@ -85,7 +85,10 @@ public sealed class OfficesPage : ILedgerPage
     private LedgerRow InTheShire(Office office)
     {
         string? patronId = _officeAffairs.PatronOf(office);
-        string holder = office.HolderClanId is null ? "Vacant" : "Held by " + _names.Patron(office.HolderClanId);
+        string holder =
+            office.HolderClanId is not null ? "Held by " + _names.Patron(office.HolderClanId) :
+            patronId is null ? "Vacant" :
+            "Kept in its patron's own hand";
         string gift = patronId is null
             ? "Nobody has it in his gift."
             : "In the gift of " + _names.Patron(patronId) + ". Your favour: " + _serviceAffairs.FavourWith(patronId) + ".";

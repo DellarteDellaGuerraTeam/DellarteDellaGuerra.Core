@@ -10,11 +10,13 @@ public sealed class Names
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly ShireMap _shireMap;
+    private readonly PlaceNames _placeNames;
 
-    public Names(CampaignLookup campaignLookup, ShireMap shireMap)
+    public Names(CampaignLookup campaignLookup, ShireMap shireMap, PlaceNames placeNames)
     {
         _campaignLookup = campaignLookup;
         _shireMap = shireMap;
+        _placeNames = placeNames;
     }
 
     /// <summary>A house by its clan name, or a bishop's see by the name the host gave it.</summary>
@@ -52,16 +54,19 @@ public sealed class Names
         kind == OfficeKind.WardenOfTheMarches ? "Warden of the Marches" :
         kind.ToString();
 
-    /// <summary>An office with its place, such as "Sheriff of Kent" or "Constable of Dover".</summary>
-    public string Office(Office office) =>
-        Office(office.Kind) + " of " + (office.SeatId == office.ShireId ? Place(Shire(office.ShireId)) : Settlement(office.SeatId));
-
-    /// <summary>The place a jurisdiction is named for: "Gower" for the "Lordship of Gower".</summary>
-    private string Place(string jurisdictionName)
+    /// <summary>
+    /// An office with its place, such as "Sheriff of Kent", "Constable of Dover" or "Warden of the
+    /// East March".
+    /// </summary>
+    public string Office(Office office)
     {
-        int of = jurisdictionName.LastIndexOf(" of ", System.StringComparison.Ordinal);
+        if (office.Kind == OfficeKind.WardenOfTheMarches)
+        {
+            return "Warden of " + _placeNames.MarchOf(Shire(office.ShireId));
+        }
 
-        return of < 0 ? jurisdictionName : jurisdictionName.Substring(of + 4);
+        return Office(office.Kind) + " of "
+               + (office.SeatId == office.ShireId ? _placeNames.Of(Shire(office.ShireId)) : Settlement(office.SeatId));
     }
 
     public string Government(Shire shire) =>

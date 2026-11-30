@@ -64,7 +64,9 @@ Every shire has a government and a balance of power.
 ## Lords use it too
 
 Affinities are seeded from feudal allegiance when a campaign starts. Every week lords retain
-willing lesser houses, fill vacant offices with their own men (a lord with no man of his own turns to the gentry of the
+willing lesser houses (a house that leaves its lord, for whatever reason, gives back the offices that lord gave it and
+keeps what it holds of others; a man who walks away of his own will also loses the favour he had with that lord, so he
+cannot ask for the same office back the next day), fill vacant offices with their own men (a lord with no man of his own turns to the gentry of the
 shire, the houses that lord over its seats), and buy manors. A patron never gives an office to a
 house of greater degree than himself, so a king is not made a baron's constable; a house of equal
 or lesser degree can be. The house that rules a realm counts as a king's whatever titles it holds,
@@ -110,3 +112,17 @@ ledger exactly as the screen does; `affinities.open_ledger [page]` opens the scr
 `affinities.lord attendance` prints what the daily attendance test sees for the lord you
 soldier under (his party, the distance, whether the day would count).
 `affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.
+
+## Sizes, as measured in play
+
+Run 18 (2026-11-30, the DADG map) counted 101 houses, every one of them a knight's house or
+greater, and 688 offices. A house holds two offices at most, so about 160 offices are held at any
+time and the rest, mostly village bailiwicks, stay in their patrons' own hands. That is meant: the
+houses of the map are the nobility, and the bailiwicks are the places a rising man asks for first.
+The ledger says "Kept in its patron's own hand" for such an office.
+
+The money is of the same order as the game's own clan income, and it is paid through the game's
+clan finances. Over 48 game days a king's house netted about 8,500 to 10,000 a day from the system
+(the farm of his shires), an earl paid out about 1,300 to 1,600 a day in fees to his affinity, a
+baron about 100 to 350, and a knight took in 60 to 100; the player, an esquire with one
+bailiwick, took 19. A great affinity is a cost that land and office must carry.

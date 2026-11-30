@@ -592,6 +592,28 @@ Feature: Retaining and patronage in the affinities
       When the retainer leaves
       Then the indenture is removed and reported
 
+    # test: BreakIndentureUseCaseTests.Execute_GivesBackTheOfficesTheLordGave_WhenTheRetainerWalksAway
+    # test: BreakIndentureUseCaseTests.Execute_GivesBackTheOfficesTheLordGave_WhenTheLordDismissesTheRetainer
+    # test: BreakIndentureUseCaseTests.Execute_KeepsTheOfficesHeldOfAnotherPatron_WhenTheIndentureEnds
+    # test: ReviewAffinitiesUseCaseTests.Execute_GivesBackTheOfficesTheLordGave_WhenARetainerLeavesHim
+    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheOfficesAlone_WhenTheRetainerStays
+    # test: LordsRetainUseCaseTests.Execute_GivesBackTheOfficesTheOldLordGave_WhenAHouseChangesLords
+    # test: LordsRetainUseCaseTests.Execute_LeavesTheOfficesAlone_WhenTheHouseStaysWithItsLord
+    Scenario: A house that leaves its lord gives back the offices he gave it
+      Given a retainer who is his lord's bailiff and the Crown's sheriff
+      When the indenture ends, because he walks away, is dismissed, leaves a bad lord or takes a better lord's livery
+      Then the bailiff's office is vacant
+      And he is still sheriff
+
+    # test: BreakIndentureUseCaseTests.Execute_TakesAwayTheLordsFavour_WhenTheRetainerWalksAway
+    # test: BreakIndentureUseCaseTests.Execute_KeepsTheFavourOfOtherPatrons_WhenTheRetainerWalksAway
+    # test: BreakIndentureUseCaseTests.Execute_KeepsTheLordsFavour_WhenTheLordDismissesTheRetainer
+    Scenario: A retainer who walks away loses his lord's favour
+      Given a retainer with favour 60 with his lord and 40 with the Crown
+      When he gives back the livery of his own will
+      Then his favour with that lord is 0 and with the Crown still 40
+      But a retainer his lord dismisses keeps the favour he had
+
     # test: BreakIndentureUseCaseTests.Execute_CostsTheLordNothing_WhenTheRetainerWalksAway
     Scenario: A retainer who leaves costs his lord nothing
       Given a retainer bound to a lord

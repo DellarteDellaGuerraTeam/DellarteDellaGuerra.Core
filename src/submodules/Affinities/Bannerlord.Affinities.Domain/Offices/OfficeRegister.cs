@@ -65,6 +65,23 @@ public sealed class OfficeRegister
         });
     }
 
+    /// <summary>
+    /// Empties the offices the house holds by the gift of one patron and returns how many there
+    /// were. A man who leaves his lord gives back what that lord gave him; what he holds of
+    /// others stays his.
+    /// </summary>
+    public int VacateGiftsOf(string clanId, string patronId)
+    {
+        Office[] gifts = _officeRepository.HeldBy(clanId).Where(office => office.GrantedByPatronId == patronId).ToArray();
+
+        foreach (Office office in gifts)
+        {
+            Vacate(office);
+        }
+
+        return gifts.Length;
+    }
+
     /// <summary>Empties every office the house holds and returns how many there were.</summary>
     public int VacateAllOf(string clanId)
     {

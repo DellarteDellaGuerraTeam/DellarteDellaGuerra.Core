@@ -19,7 +19,7 @@ public class SovereignPeerageTests
         new(_rig.Indentures, _rig.World, Roll(), _rig.Affinity, _rig.RetainingRules);
 
     private LordsRetainUseCase LordsRetain() =>
-        new(_rig.Indentures, _rig.World, Seal(), _rig.RetainerWillingness, _rig.GoodLordship, _rig.RetainingRules, Roll());
+        new(_rig.Indentures, _rig.World, Seal(), _rig.RetainerWillingness, _rig.GoodLordship, _rig.RetainingRules, Roll(), _rig.OfficeRegister);
 
     [Fact]
     public void PeerageOf_IsKing_WhenTheHouseRulesARealmWithoutAnyTitle()
