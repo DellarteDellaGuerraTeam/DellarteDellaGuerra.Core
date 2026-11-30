@@ -3,10 +3,10 @@ using Bannerlord.Affinities.Domain.Patronage;
 namespace Bannerlord.Affinities.Domain.Retaining;
 
 /// <summary>
-/// Whether a house would take a lord's fee when asked. It must think well enough of him. A house
-/// that serves nobody does not take the fee of a lord whose name is so poor that his retainers
-/// leave him. A house already retained only changes lords for one with a clearly better name, and
-/// never while its present lord's word of a barony stands.
+/// Whether a house would take a lord's fee when asked. It must think well enough of him. No
+/// house takes the fee of a lord whose name is so poor that his retainers leave him. A house
+/// already retained only changes lords for one with a clearly better name, and never while its
+/// present lord's word of a barony stands.
 /// </summary>
 public sealed class RetainerWillingness
 {
@@ -31,11 +31,16 @@ public sealed class RetainerWillingness
             return false;
         }
 
+        if (_goodLordship.ScoreOf(lordClanId) < _retainingRules.LeaveBelowGoodLordship)
+        {
+            return false;
+        }
+
         string? currentLordClanId = _affinity.LordOf(retainerClanId);
 
         if (currentLordClanId is null)
         {
-            return _goodLordship.ScoreOf(lordClanId) >= _retainingRules.LeaveBelowGoodLordship;
+            return true;
         }
 
         bool clearlyBetter = _goodLordship.ScoreOf(lordClanId)

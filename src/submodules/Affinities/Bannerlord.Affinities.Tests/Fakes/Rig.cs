@@ -57,6 +57,7 @@ public sealed class Rig
     public SealIndentureUseCase SealIndenture { get; }
     public BreakIndentureUseCase BreakIndenture { get; }
     public ReviewAffinitiesUseCase ReviewAffinities { get; }
+    public ReRateFeesUseCase ReRateFees { get; }
     public SeedAffinitiesUseCase SeedAffinities { get; }
     public RetainerWillingness RetainerWillingness { get; }
     public Suitors Suitors { get; }
@@ -126,9 +127,11 @@ public sealed class Rig
         GoodLordship = new GoodLordship(GoodLordshipLedger, RetainingRules);
         SealIndenture = new SealIndentureUseCase(Indentures, World, DignityRoll, Affinity, RetainingRules);
         OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue);
-        BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, Favour);
         PromiseBond = new PromiseBond(Promises, World, Affinity);
-        ReviewAffinities = new ReviewAffinitiesUseCase(Indentures, World, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
+        BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, Favour, PromiseBond);
+        ReviewAffinities = new ReviewAffinitiesUseCase(
+            Indentures, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
+        ReRateFees = new ReRateFeesUseCase(Indentures, SealIndenture);
         SeedAffinities = new SeedAffinitiesUseCase(World, SealIndenture);
         RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules, PromiseBond);
         Suitors = new Suitors(World, World, Indentures, SealIndenture, RetainerWillingness, RetainingRules, DignityRoll);

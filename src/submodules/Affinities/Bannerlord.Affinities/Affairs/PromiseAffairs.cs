@@ -19,6 +19,7 @@ public sealed class PromiseAffairs
     private readonly GiveWordUseCase _giveWordUseCase;
     private readonly BreakWordUseCase _breakWordUseCase;
     private readonly GoodLordship _goodLordship;
+    private readonly Affinity _affinity;
     private readonly Names _names;
 
     public PromiseAffairs(
@@ -28,6 +29,7 @@ public sealed class PromiseAffairs
         GiveWordUseCase giveWordUseCase,
         BreakWordUseCase breakWordUseCase,
         GoodLordship goodLordship,
+        Affinity affinity,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -36,6 +38,7 @@ public sealed class PromiseAffairs
         _giveWordUseCase = giveWordUseCase;
         _breakWordUseCase = breakWordUseCase;
         _goodLordship = goodLordship;
+        _affinity = affinity;
         _names = names;
     }
 
@@ -50,6 +53,26 @@ public sealed class PromiseAffairs
     /// <summary>Whether the player could give the house his word today.</summary>
     public bool CouldPromise(string clanId) =>
         _giveWordUseCase.Refusal(_campaignLookup.PlayerClanId!, clanId) is null;
+
+    /// <summary>
+    /// Why the player has no barony to promise though he has a knight's house he could otherwise
+    /// give his word to, or null when that is not his case.
+    /// </summary>
+    public string? WhyNoBarony()
+    {
+        string playerClanId = _campaignLookup.PlayerClanId!;
+        bool hasAHouseToPromise = _affinity.RetainersOf(playerClanId).Any(clanId =>
+            _giveWordUseCase.Refusal(playerClanId, clanId) == GiveWordResult.NothingToPromise);
+
+        if (!hasAHouseToPromise)
+        {
+            return null;
+        }
+
+        return _giveWordUseCase.HasPromisedHisBarony(playerClanId)
+            ? "Your one barony to give is already promised."
+            : "Your enemy holds no baron's seat that you could give away.";
+    }
 
     /// <summary>The promises the player has given that are not yet settled.</summary>
     public IReadOnlyList<Promise> WordGiven() =>
@@ -96,5 +119,6 @@ public sealed class PromiseAffairs
         result == GiveWordResult.NotAKnightsHouse ? "Such a promise is made to a knight's house." :
         result == GiveWordResult.NoHead ? "That house has no head to hold your word." :
         result == GiveWordResult.AlreadyPromised ? "The head of that house already holds a lord's promise." :
+        result == GiveWordResult.WordBroken ? "They will not take your word twice in one war." :
         "You have no barony of your enemy's left to promise.";
 }

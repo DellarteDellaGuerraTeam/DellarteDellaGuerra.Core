@@ -77,6 +77,16 @@ public sealed class Suitors
         return null;
     }
 
+    /// <summary>
+    /// The houses that only ill will keeps from the lord's fee: each would take it today if it
+    /// thought well enough of him.
+    /// </summary>
+    public IReadOnlyList<string> KeptAwayByIllWill(string lordClanId) =>
+        _overlords.GetHouses()
+            .Where(clanId => Refusal(clanId, lordClanId) == RetainSuitorResult.Unwilling
+                             && _retainerWillingness.WouldServe(clanId, lordClanId, _retainingRules.WillingnessRelation))
+            .ToList();
+
     /// <summary>Whether the lord retains fewer houses than a man of his degree can fee.</summary>
     public bool HasRoom(string lordClanId) =>
         _indentureRepository.GetByLord(lordClanId).Count

@@ -83,13 +83,20 @@ public sealed class AffinityPage : ILedgerPage
         return rows;
     }
 
-    private LedgerRow Retainer(Indenture indenture) =>
-        new(
-            _names.Patron(indenture.RetainerClanId),
-            "Retained since " + _names.Date(indenture.SealedDay) + ".",
-            indenture.AnnualFee + " a year",
-            "Dismiss",
-            () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
+    private LedgerRow Retainer(Indenture indenture)
+    {
+        string house = _names.Patron(indenture.RetainerClanId);
+        string since = "Retained since " + _names.Date(indenture.SealedDay) + ".";
+        string fee = indenture.AnnualFee + " a year";
+
+        // A house his word holds cannot be cast off, so its row has no button.
+        if (_lordshipAffairs.IsHeldByYourWord(indenture.RetainerClanId))
+        {
+            return new LedgerRow(house, since + " Your word of a barony stands: take it back before you cast them off.", fee);
+        }
+
+        return new LedgerRow(house, since, fee, "Dismiss", () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
+    }
 
     private IEnumerable<LedgerRow> Suitors()
     {

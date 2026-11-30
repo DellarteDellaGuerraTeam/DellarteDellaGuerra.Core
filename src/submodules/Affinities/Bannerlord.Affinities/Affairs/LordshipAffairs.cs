@@ -3,6 +3,7 @@ using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
@@ -26,6 +27,7 @@ public sealed class LordshipAffairs
     private readonly SealIndentureUseCase _sealIndentureUseCase;
     private readonly RetainSuitorUseCase _retainSuitorUseCase;
     private readonly BreakIndentureUseCase _breakIndentureUseCase;
+    private readonly PromiseBond _promiseBond;
     private readonly Names _names;
 
     public LordshipAffairs(
@@ -40,6 +42,7 @@ public sealed class LordshipAffairs
         SealIndentureUseCase sealIndentureUseCase,
         RetainSuitorUseCase retainSuitorUseCase,
         BreakIndentureUseCase breakIndentureUseCase,
+        PromiseBond promiseBond,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -53,6 +56,7 @@ public sealed class LordshipAffairs
         _sealIndentureUseCase = sealIndentureUseCase;
         _retainSuitorUseCase = retainSuitorUseCase;
         _breakIndentureUseCase = breakIndentureUseCase;
+        _promiseBond = promiseBond;
         _names = names;
     }
 
@@ -85,9 +89,16 @@ public sealed class LordshipAffairs
 
         if (name < _retainingRules.LeaveBelowGoodLordship)
         {
-            return "Your name for good lordship stands at " + name + ". A house that serves nobody will not take the fee of a lord "
-                   + "whose name is below " + _retainingRules.LeaveBelowGoodLordship
-                   + ", and a house that serves a lord leaves him only for a clearly better one.";
+            return "Your name for good lordship stands at " + name + ". No house takes the fee of a lord whose name is below "
+                   + _retainingRules.LeaveBelowGoodLordship + ".";
+        }
+
+        int illWilled = _suitors.KeptAwayByIllWill(playerClanId).Count;
+
+        if (illWilled > 0)
+        {
+            return (illWilled == 1 ? "1 house of your realm thinks" : illWilled + " houses of your realm think")
+                   + " too ill of you to take your fee.";
         }
 
         return "No house of lesser degree in your realm would take your fee today. A house that serves a lord "
@@ -127,6 +138,9 @@ public sealed class LordshipAffairs
                + (offices == 0 ? "." : offices == 1 ? ", and the office he gave them." : ", and the " + offices + " offices he gave them.");
     }
 
+    /// <summary>Whether the player's open word of a barony holds the house, so that he cannot cast it off.</summary>
+    public bool IsHeldByYourWord(string clanId) => _promiseBond.Holds(clanId);
+
     public Outcome Dismiss(string clanId)
     {
         string playerClanId = _campaignLookup.PlayerClanId!;
@@ -134,6 +148,11 @@ public sealed class LordshipAffairs
         if (_affinity.LordOf(clanId) != playerClanId)
         {
             return new Outcome(false, "That house does not wear your livery.");
+        }
+
+        if (IsHeldByYourWord(clanId))
+        {
+            return new Outcome(false, "Your word to " + _names.Patron(clanId) + " stands. Take it back before you cast them off.");
         }
 
         int nameBefore = _goodLordship.ScoreOf(playerClanId);

@@ -72,7 +72,8 @@ before another lord's man), and buy manors. A patron never gives an office to a
 house of greater degree than himself, so a king is not made a baron's constable; a house of equal
 or lesser degree can be. The house that rules a realm counts as a king's whatever titles it holds,
 so no ruler is taken into a subject's livery or office. A house that serves nobody takes the fee of the lord of its realm with the
-best name for good lordship, but never of a lord whose name is below 25: it would leave him at the
+best name for good lordship. No house, whether it serves nobody or would change lords, takes the
+fee of a lord whose name is below 25: it would leave him at the
 next review anyway. A house already retained leaves its lord for another lord of the same
 realm whose good lordship is at least 10 points above his, if that lord is of greater degree, is
 liked and is not an enemy or a loop; a smaller difference changes nothing. At most 3 houses change
@@ -87,7 +88,12 @@ A lord's good lordship rises with battles and wars won and promises kept, and fa
 and broken words; below 25 his retainers leave him. A retainer whose house belongs to a realm also
 leaves a lord who is not of that realm, or of none; this costs nobody his name, the offices the
 lord gave come back, and a promise of a barony does not hold the house (the promise itself
-stands). A retainer of no realm is left alone. Each week a lord whose head cannot show one week of
+stands). A retainer of no realm is left alone. A retainer who has come to stand above his lord in
+degree leaves him on the same terms, promise or no promise; a retainer of his lord's own degree
+stays, for a man his lord raised stays his man. At the same weekly review every indenture is
+re-rated to the fee of the retained house's present degree, up or down: a knight made a baron
+draws 5000 a year from then on. A lord cannot cast off a house while the head of that house holds
+his open promise of a barony; the house itself may still walk away. Each week a lord whose head cannot show one week of
 all his retainers' fees in gold loses 3 points; no gold is taken for it, the fees themselves are
 drawn in the daily accounts. The lords' own battles move it by 2, a town
 or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner
@@ -108,7 +114,9 @@ his gift vacant. He does both himself, from the ledger.
   weekly round would let it take his fee. It is of his realm and of lesser degree, is not his
   enemy, does not dislike him, and his livery has room at his degree. A house that serves another
   lord is listed only when the player's good lordship is at least 10 points above that lord's, and
-  a house that serves nobody only when his good lordship is 25 or more.
+  no house is listed while his good lordship is below 25. When nobody is listed the page says
+  why: he is of no realm, his livery is full, his name is below 25, or houses of his realm think
+  too ill of him (the page counts the houses that only their ill will keeps away).
   "Retain" seals the indenture for the yearly fee of the house's degree; a house that comes over
   from another lord gives back the offices that lord gave it. To retain a house by his own hand
   he must hold one season of its fee in gold (21 days of the year's 84: 250 for a gentleman, 500
@@ -121,7 +129,9 @@ his gift vacant. He does both himself, from the ledger.
 - **Leaving the realm**: at the next weekly round every retainer whose house belongs to a realm
   leaves him if he is no longer of it, and he is told why. His good lordship does not change.
 - **Dismissing** (the "Dismiss" button beside each of his retainers): the house gives back his
-  livery and the offices he gave it, and his good lordship falls by 5.
+  livery and the offices he gave it, and his good lordship falls by 5. A house whose head holds
+  his open promise of a barony cannot be dismissed: its row has no button and says so, until he
+  takes his word back or the war settles it.
 - **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
   he governs. A vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
@@ -133,7 +143,10 @@ his gift vacant. He does both himself, from the ledger.
   enemy's that he could award. The word is given to the head of the house and no favour is asked
   or spent. A house of any other degree is not offered one, nor a head who already holds a lord's
   open promise. One barony carries one promise: once his word for it is given he has nothing left
-  to promise on that war, until he takes that word back.
+  to promise on that war, until he takes that word back. A house whose word he took back is not
+  offered his word again on the same war. When he has a knight's house to promise but no barony,
+  one row "No barony to promise" says why: his one barony is already promised, or his enemy holds
+  no baron's seat that he could give away (holding the title without its seat is not enough).
 - **What the word buys**: while the promise is open the house holds to him. It does not leave when
   his good lordship sinks below 25, and it does not come over to a lord with a better name. The
   same holds for any lord whose open promise is held by the head of a house he retains. A player
@@ -145,10 +158,12 @@ his gift vacant. He does both himself, from the ledger.
   barony and raised to baron, and the player's good lordship rises by 5. If the barony cannot be
   granted the promise is broken as above. If he loses, or the war ends with no winner, the promise
   is void and nobody is judged. He is told the outcome of each promise he gave.
-- **The new baron** stays in his livery. Nothing ends an indenture because the retainer has risen:
-  the weekly review only looks at the lord's name. The house keeps drawing the fee it was sealed
-  for, even when it is now of the player's own degree. A new indenture between equals would be
-  refused, so if that house ever leaves him he cannot retain it again until he outranks it.
+- **The new baron** stays in his livery while he is of the player's own degree or lower: a man
+  his lord raised stays his man. At the next weekly round his fee is re-rated to a baron's, 5000
+  a year, and the player is told. A retainer who comes to stand above the player leaves him at
+  the weekly round, and the player is told; his good lordship does not change and an open promise
+  does not hold such a house. A new indenture between equals would be refused, so if a house of
+  his own degree ever leaves him he cannot retain it again until he outranks it.
 
 ## Where the code is
 

@@ -265,6 +265,90 @@ public class ReviewAffinitiesUseCaseTests
         Assert.Empty(review.NameSunk);
     }
 
+    [Fact]
+    public void Execute_EndsTheIndenture_WhenTheRetainerStandsAboveHisLord()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("retainer", Assert.Single(review.Outgrown).RetainerClanId);
+        Assert.Empty(review.NameSunk);
+        Assert.Empty(review.RealmParted);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_KeepsTheIndenture_WhenTheRetainerIsOfHisLordsOwnDegree()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Baron);
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Empty(review.Outgrown);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_JudgesNobody_WhenARetainerOutgrowsHisLord()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Null(rig.GoodLordshipLedger.Find("lord"));
+        Assert.Null(rig.GoodLordshipLedger.Find("retainer"));
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesTheLordGave_WhenARetainerOutgrowsHisLord()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+        rig.Offices.Save(new Office("s", OfficeKind.Sheriff, "essex", "essex", "retainer", "crown"));
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("s", Assert.Single(rig.Offices.HeldBy("retainer")).Id);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheExemptHouseBound_WhenItStandsAboveItsLord()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
+
+        AffinityReview review = rig.ReviewAffinities.Execute("retainer");
+
+        Assert.Empty(review.Outgrown);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndentureOfARetainerAboveHisLord_ThoughTheLordsWordOfABaronyStands()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
+        rig.Promises.Save(new Promise("war-1:retainer-head", "lord", "retainer-head", "retainer", "barony-1", "war-1", 5f));
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("retainer", Assert.Single(review.Outgrown).RetainerClanId);
+        Assert.Equal(PromiseStatus.Open, Assert.Single(rig.Promises.GetAll()).Status);
+    }
+
+    private static void ArrangeRetainerOfDegrees(Rig rig, Dignity retainerDegree, Dignity lordDegree)
+    {
+        var houses = new HouseBuilder(rig);
+        houses.House("retainer", retainerDegree);
+        houses.House("lord", lordDegree);
+        houses.Retain("retainer", "lord");
+    }
+
     private static void ArrangeRetainerOfRealms(Rig rig, string? retainerRealmId, string? lordRealmId)
     {
         new HouseBuilder(rig).Retain("retainer", "lord");
