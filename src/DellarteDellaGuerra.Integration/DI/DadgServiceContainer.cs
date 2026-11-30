@@ -13,6 +13,7 @@ using DellarteDellaGuerra.Domain.DisplayCompilingShaders.Ports;
 using DellarteDellaGuerra.Domain.PoliticalMap;
 using DellarteDellaGuerra.Domain.PoliticalMap.Port;
 using DellarteDellaGuerra.Domain.PoliticalMap.Overlay;
+using DellarteDellaGuerra.Domain.Quests;
 using DellarteDellaGuerra.Domain.Titles;
 using DellarteDellaGuerra.Domain.Titles.Port;
 using DellarteDellaGuerra.Domain.Tournament.Reward;
@@ -38,6 +39,7 @@ using DellarteDellaGuerra.Integration.Heraldry;
 using DellarteDellaGuerra.Integration.HorseNeck;
 using DellarteDellaGuerra.Infrastructure.Logging;
 using DellarteDellaGuerra.Infrastructure.MainMenu.Patches;
+using DellarteDellaGuerra.Infrastructure.Quests.Patches;
 using DellarteDellaGuerra.Infrastructure.Steam.Patches;
 using DellarteDellaGuerra.Infrastructure.Visor.Spi;
 using DellarteDellaGuerra.Integration.CampaignTime;
@@ -257,6 +259,10 @@ public class DadgServiceContainer
         // Character creation
         services.AddSingleton<IPatch, DisableSortingBehaviourInCultureMenuPatch>();
         services.AddSingleton<IPatch, MainCulturesOnlyInCultureMenuPatch>();
+        // Quests
+        services.AddSingleton<LesserNobleRevoltTroopRequirement>();
+        services.AddSingleton<IPatch, OfferLesserNobleRevoltOnlyWithTierSixTroopsPatch>();
+        services.AddSingleton<IPatch, LesserNobleRevoltWaitsForPlayerBattlePatch>();
         // Heraldry
         services.AddSingleton<IPatch, AllowSingleplayerExtendedBannerCodeParsingPatch>();
         services.AddSingleton<IPatch, AllowSingleplayerExtendedBannerAppendLayerPatch>();
