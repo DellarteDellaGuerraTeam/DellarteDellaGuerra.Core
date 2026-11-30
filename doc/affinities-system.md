@@ -245,3 +245,24 @@ These follow from the rules and the rates above. No run has played them through.
 So the pace is set almost wholly by how fast the player makes his name or his purse before he
 bears arms. A man who only draws his wage waits years; after the grant of arms the next two rungs
 are a matter of weeks.
+
+## What it leaves out
+
+These are known and were left as they are. None is a fault found in play.
+
+- **Every house of the map is a knight's house or greater.** The gentry below that is only the
+  player. So a lord who is the player has no esquire's house to dub, and dubbing by the player is
+  not built. Dubbing the player by his lord is.
+- **The Offices page lists the shire the player stands in.** "Offices in your gift" lists every
+  seat he lords over and the shire he governs, wherever he is. The Shires page lists the realm.
+- **One see is configured, the palatinate of Durham.** It was the one ecclesiastical palatinate of
+  the time. Another is a config entry, not code.
+- **A barony is promised only when the enemy holds its seat.** Holding the title without the seat
+  gives the lord nothing to hand over.
+- **Soldiering does not count towards the grant of arms.** Wages do, slowly, through the purse.
+  The pace of the first rung was measured in run 20 and kept as it is.
+- **A lord does not offer the player land to enlist him.** A promise of a barony is asked by a
+  knight of his livery with favour of 50, while the lord is at private war. He does not make the
+  offer first.
+- **The test command `affinities.settle_war` settles the promises of a war and leaves the war
+  itself running.** It is a fixture for staging, not a way to end a war.
