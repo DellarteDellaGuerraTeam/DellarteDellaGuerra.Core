@@ -64,6 +64,21 @@
         <Copy SourceFiles="@(LogConfigFile)" DestinationFiles="$(MSBuildThisFileDirectory)..\..\config\nlog.config"/>
     </Target>
 
+    <!--
+    The game reads config/ from the module folder in GameFolder, which is not this checkout when it is
+    cloned outside the game. Unchanged files are skipped, so a checkout that is the module folder
+    (cloned inside the game, or linked into it) copies nothing onto itself.
+    -->
+    <Target Name="DeployModuleConfig" AfterTargets="CopyTitleEncyclopediaContent"
+            Condition="'$(BuildForWindows)' == 'true' AND '$(ModuleId)' != '' AND Exists('$(GameFolder)')">
+        <ItemGroup>
+            <ModuleConfigFile Include="$(MSBuildThisFileDirectory)..\..\config\**\*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(ModuleConfigFile)"
+              DestinationFiles="@(ModuleConfigFile->'$(GameFolder)\Modules\$(ModuleId)\config\%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
+    </Target>
+
     <Target Name="Copy module binaries to wEditor" AfterTargets="CopyBinariesWindows"
             Condition="$(BuildForWindows) == 'true' AND $(ModuleId) != '' AND Exists($(GameFolder))">
         <CreateDirectory Directory="$(GameFolder)/Modules/$(ModuleId)/bin/Win64_Shipping_wEditor" ContinueOnError="WarnAndContinue" />
