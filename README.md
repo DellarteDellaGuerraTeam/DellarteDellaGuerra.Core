@@ -41,6 +41,8 @@ dotnet build src/DellarteDellaGuerra.sln
 
 A build failing with `MSB3202: The project file ... was not found` means the submodules are not checked out.
 
+To clone outside the game folder and point the build at your install with `BANNERLORD_GAME_DIR`, see [doc/developer-setup.md](doc/developer-setup.md).
+
 ## Contributing
 
 We welcome contributions! If you would like to help improve DADG, feel free to join our [Discord](https://discord.gg/ZVye6tDqyC).
