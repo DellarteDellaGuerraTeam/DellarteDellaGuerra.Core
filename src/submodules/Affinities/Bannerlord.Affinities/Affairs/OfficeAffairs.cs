@@ -2,10 +2,14 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Retaining;
 
 namespace Bannerlord.Affinities.Affairs;
 
-/// <summary>The player's offices: petitioning a patron, resigning, and courting a bishop's see.</summary>
+/// <summary>
+/// The player's offices: petitioning a patron, resigning, courting a bishop's see, and giving and
+/// taking back the offices in his own gift.
+/// </summary>
 public sealed class OfficeAffairs
 {
     private readonly CampaignLookup _campaignLookup;
@@ -14,7 +18,10 @@ public sealed class OfficeAffairs
     private readonly OfficeRegister _officeRegister;
     private readonly OfficeCatalogue _officeCatalogue;
     private readonly PetitionOfficeUseCase _petitionOfficeUseCase;
+    private readonly GrantOfficeUseCase _grantOfficeUseCase;
+    private readonly TakeBackOfficeUseCase _takeBackOfficeUseCase;
     private readonly MakeOfferingUseCase _makeOfferingUseCase;
+    private readonly GoodLordship _goodLordship;
     private readonly Names _names;
 
     public OfficeAffairs(
@@ -24,7 +31,10 @@ public sealed class OfficeAffairs
         OfficeRegister officeRegister,
         OfficeCatalogue officeCatalogue,
         PetitionOfficeUseCase petitionOfficeUseCase,
+        GrantOfficeUseCase grantOfficeUseCase,
+        TakeBackOfficeUseCase takeBackOfficeUseCase,
         MakeOfferingUseCase makeOfferingUseCase,
+        GoodLordship goodLordship,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -33,7 +43,10 @@ public sealed class OfficeAffairs
         _officeRegister = officeRegister;
         _officeCatalogue = officeCatalogue;
         _petitionOfficeUseCase = petitionOfficeUseCase;
+        _grantOfficeUseCase = grantOfficeUseCase;
+        _takeBackOfficeUseCase = takeBackOfficeUseCase;
         _makeOfferingUseCase = makeOfferingUseCase;
+        _goodLordship = goodLordship;
         _names = names;
     }
 
@@ -82,6 +95,53 @@ public sealed class OfficeAffairs
         _officeRegister.Vacate(office);
 
         return new Outcome(true, "You resign as " + _names.Office(office) + ".");
+    }
+
+    /// <summary>Gives a vacant office in the player's gift to the house.</summary>
+    public Outcome Grant(string officeId, string clanId)
+    {
+        string playerClanId = _campaignLookup.PlayerClanId!;
+        Office? office = _officeRepository.Find(officeId);
+        int nameBefore = _goodLordship.ScoreOf(playerClanId);
+        GrantOfficeResult result = _grantOfficeUseCase.Execute(playerClanId, officeId, clanId, _campaignLookup.Today);
+
+        if (result != GrantOfficeResult.Granted)
+        {
+            return new Outcome(false,
+                result == GrantOfficeResult.NoSuchOffice ? "There is no such office." :
+                result == GrantOfficeResult.NotVacant ? "The office is not vacant." :
+                result == GrantOfficeResult.NotYourGift ? "The office is not in your gift." :
+                "That house cannot take the office from your hand.");
+        }
+
+        int nameAfter = _goodLordship.ScoreOf(playerClanId);
+
+        return new Outcome(true, "You give " + _names.Patron(clanId) + " the office of " + _names.Office(office!) + "."
+                                 + (nameAfter > nameBefore
+                                     ? " Rewarding your own man raises your name for good lordship to " + nameAfter + "."
+                                     : ""));
+    }
+
+    /// <summary>Takes back an office the player gave.</summary>
+    public Outcome TakeBack(string officeId)
+    {
+        string playerClanId = _campaignLookup.PlayerClanId!;
+        Office? office = _officeRepository.Find(officeId);
+        int nameBefore = _goodLordship.ScoreOf(playerClanId);
+        TakeBackOfficeResult result = _takeBackOfficeUseCase.Execute(playerClanId, officeId);
+
+        if (result != TakeBackOfficeResult.TakenBack)
+        {
+            return new Outcome(false,
+                result == TakeBackOfficeResult.NoSuchOffice ? "There is no such office." :
+                result == TakeBackOfficeResult.NotHeld ? "Nobody holds that office." :
+                result == TakeBackOfficeResult.OwnOffice ? "You hold that office yourself." :
+                "That office was not given by you.");
+        }
+
+        return new Outcome(true, "You take back the office of " + _names.Office(office!) + " from "
+                                 + _names.Patron(office!.HolderClanId) + ". Your name for good lordship falls from "
+                                 + nameBefore + " to " + _goodLordship.ScoreOf(playerClanId) + ".");
     }
 
     public Outcome MakeOffering(string seeId)

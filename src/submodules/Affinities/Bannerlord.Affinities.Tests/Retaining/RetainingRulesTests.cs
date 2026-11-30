@@ -23,6 +23,22 @@ public class RetainingRulesTests
         Assert.Equal((3, 3, 10), (rules.HousesChangingLordsPerRound, rules.OfficeRewardsCountedPerRound, rules.PoachingMargin));
     }
 
+    [Fact]
+    public void Defaults_HoldTheCostOfTakingAnOfficeBack()
+    {
+        var rules = new RetainingRules();
+
+        Assert.Equal(4, rules.OfficeTakenBackCost);
+    }
+
+    [Fact]
+    public void Defaults_HoldTheCostOfFeesUnpaid()
+    {
+        var rules = new RetainingRules();
+
+        Assert.Equal(3, rules.FeesUnpaidCost);
+    }
+
     [Theory]
     [InlineData(Dignity.King, 24)]
     [InlineData(Dignity.Duke, 14)]

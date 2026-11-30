@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining.Port;
-using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Domain.Retaining;
 
@@ -16,36 +15,34 @@ public record RetainingRound(IReadOnlyList<Indenture> Sealed, IReadOnlyList<Inde
 /// for good lordship. A house already retained leaves its lord for one with a clearly better
 /// name, though only a few houses change livery in one round, and gives back the offices the old
 /// lord gave it. No lord takes more houses than a
-/// man of his degree can fee. One house can be left out, so that the player chooses his own lord.
+/// man of his degree can fee. One house can be left out: the player chooses his own lord, and no
+/// house picks him for its lord, because he decides himself who wears his livery.
 /// </summary>
 public sealed class LordsRetainUseCase
 {
     private readonly IIndentureRepository _indentureRepository;
     private readonly IRealms _realms;
     private readonly SealIndentureUseCase _sealIndentureUseCase;
-    private readonly RetainerWillingness _retainerWillingness;
+    private readonly Suitors _suitors;
     private readonly GoodLordship _goodLordship;
     private readonly RetainingRules _retainingRules;
-    private readonly DignityRoll _dignityRoll;
     private readonly OfficeRegister _officeRegister;
 
     public LordsRetainUseCase(
         IIndentureRepository indentureRepository,
         IRealms realms,
         SealIndentureUseCase sealIndentureUseCase,
-        RetainerWillingness retainerWillingness,
+        Suitors suitors,
         GoodLordship goodLordship,
         RetainingRules retainingRules,
-        DignityRoll dignityRoll,
         OfficeRegister officeRegister)
     {
         _indentureRepository = indentureRepository;
         _realms = realms;
         _sealIndentureUseCase = sealIndentureUseCase;
-        _retainerWillingness = retainerWillingness;
+        _suitors = suitors;
         _goodLordship = goodLordship;
         _retainingRules = retainingRules;
-        _dignityRoll = dignityRoll;
         _officeRegister = officeRegister;
     }
 
@@ -85,28 +82,11 @@ public sealed class LordsRetainUseCase
         return new RetainingRound(sealedIndentures, left);
     }
 
-    private string? ChooseLord(string clanId, IReadOnlyList<string> clanIds, string? exemptClanId)
-    {
-        string? realmId = _realms.RealmOf(clanId);
-
-        if (realmId is null)
-        {
-            return null;
-        }
-
-        return clanIds
-            .Where(lordClanId => lordClanId != exemptClanId && _realms.RealmOf(lordClanId) == realmId)
-            .Where(lordClanId => _sealIndentureUseCase.Unfitness(clanId, lordClanId) is null)
-            .Where(HasRoom)
-            .Where(lordClanId => _retainerWillingness.WouldServe(
-                clanId, lordClanId, _realms.RelationBetween(clanId, lordClanId)))
+    private string? ChooseLord(string clanId, IReadOnlyList<string> clanIds, string? exemptClanId) =>
+        clanIds
+            .Where(lordClanId => lordClanId != exemptClanId && _suitors.Refusal(clanId, lordClanId) is null)
             .OrderByDescending(lordClanId => _goodLordship.ScoreOf(lordClanId))
             .ThenByDescending(lordClanId => _realms.RelationBetween(clanId, lordClanId))
             .ThenBy(lordClanId => lordClanId, StringComparer.Ordinal)
             .FirstOrDefault();
-    }
-
-    private bool HasRoom(string lordClanId) =>
-        _indentureRepository.GetByLord(lordClanId).Count
-        < _retainingRules.MostRetainersFor(_dignityRoll.Of(lordClanId));
 }

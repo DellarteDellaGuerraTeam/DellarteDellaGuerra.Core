@@ -30,6 +30,7 @@ public sealed class FixtureConsole
     private readonly IManorRepository _manorRepository;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly PatronOffers _patronOffers;
+    private readonly PromiseTidings _promiseTidings;
     private readonly CloseDayUseCase _closeDayUseCase;
     private readonly AccountBook _accountBook;
     private readonly SettlePromisesUseCase _settlePromisesUseCase;
@@ -43,6 +44,7 @@ public sealed class FixtureConsole
         IManorRepository manorRepository,
         RecordDeedUseCase recordDeedUseCase,
         PatronOffers patronOffers,
+        PromiseTidings promiseTidings,
         CloseDayUseCase closeDayUseCase,
         AccountBook accountBook,
         SettlePromisesUseCase settlePromisesUseCase,
@@ -55,6 +57,7 @@ public sealed class FixtureConsole
         _manorRepository = manorRepository;
         _recordDeedUseCase = recordDeedUseCase;
         _patronOffers = patronOffers;
+        _promiseTidings = promiseTidings;
         _closeDayUseCase = closeDayUseCase;
         _accountBook = accountBook;
         _settlePromisesUseCase = settlePromisesUseCase;
@@ -166,7 +169,9 @@ public sealed class FixtureConsole
         }
 
         IReadOnlyList<Promise> settled = _settlePromisesUseCase.Execute(
-            args[0], args.Skip(1).ToList(), _campaignLookup.Today);
+            args[0], args.Skip(1).ToList(), _campaignLookup.Today, _campaignLookup.PlayerClanId);
+
+        _promiseTidings.Tell(settled);
 
         return settled.Count + " promises settled: "
                + string.Join(", ", settled.Select(promise => promise.TitleId + " " + promise.Status));

@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Standing;
+
+namespace Bannerlord.Affinities.Domain.Retaining;
+
+/// <summary>
+/// The houses that would take a lord's fee today. A house is a suitor when it is of his realm,
+/// when he could retain it at all, when his livery has room for one more house, and when it would
+/// serve him: it thinks well enough of him, and a house already retained only comes over for a
+/// clearly better name. The weekly round and a lord who retains by his own hand both ask here, so
+/// they judge alike.
+/// </summary>
+public sealed class Suitors
+{
+    private readonly IOverlords _overlords;
+    private readonly IRealms _realms;
+    private readonly IIndentureRepository _indentureRepository;
+    private readonly SealIndentureUseCase _sealIndentureUseCase;
+    private readonly RetainerWillingness _retainerWillingness;
+    private readonly RetainingRules _retainingRules;
+    private readonly DignityRoll _dignityRoll;
+
+    public Suitors(
+        IOverlords overlords,
+        IRealms realms,
+        IIndentureRepository indentureRepository,
+        SealIndentureUseCase sealIndentureUseCase,
+        RetainerWillingness retainerWillingness,
+        RetainingRules retainingRules,
+        DignityRoll dignityRoll)
+    {
+        _overlords = overlords;
+        _realms = realms;
+        _indentureRepository = indentureRepository;
+        _sealIndentureUseCase = sealIndentureUseCase;
+        _retainerWillingness = retainerWillingness;
+        _retainingRules = retainingRules;
+        _dignityRoll = dignityRoll;
+    }
+
+    /// <summary>The houses that would take the lord's fee today, the highest degree first, then by id.</summary>
+    public IReadOnlyList<string> Of(string lordClanId) =>
+        _overlords.GetHouses()
+            .Where(clanId => Refusal(clanId, lordClanId) is null)
+            .OrderByDescending(clanId => _dignityRoll.Of(clanId))
+            .ThenBy(clanId => clanId, StringComparer.Ordinal)
+            .ToList();
+
+    /// <summary>Why the house would not take the lord's fee today, or null when it would.</summary>
+    public RetainSuitorResult? Refusal(string clanId, string lordClanId)
+    {
+        string? realmId = _realms.RealmOf(clanId);
+
+        if (realmId is null || _realms.RealmOf(lordClanId) != realmId)
+        {
+            return RetainSuitorResult.OtherRealm;
+        }
+
+        if (_sealIndentureUseCase.Unfitness(clanId, lordClanId) is not null)
+        {
+            return RetainSuitorResult.Unfit;
+        }
+
+        if (!HasRoom(lordClanId))
+        {
+            return RetainSuitorResult.LiveryFull;
+        }
+
+        if (!_retainerWillingness.WouldServe(clanId, lordClanId, _realms.RelationBetween(clanId, lordClanId)))
+        {
+            return RetainSuitorResult.Unwilling;
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether the lord retains fewer houses than a man of his degree can fee.</summary>
+    public bool HasRoom(string lordClanId) =>
+        _indentureRepository.GetByLord(lordClanId).Count
+        < _retainingRules.MostRetainersFor(_dignityRoll.Of(lordClanId));
+}

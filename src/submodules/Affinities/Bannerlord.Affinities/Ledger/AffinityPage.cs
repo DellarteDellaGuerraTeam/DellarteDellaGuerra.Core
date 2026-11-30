@@ -4,10 +4,14 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Ledger;
 
-/// <summary>Whose livery the player wears, who wears his, and the great affinities of the realm.</summary>
+/// <summary>
+/// Whose livery the player wears, who wears his, the houses that would take his fee, and the great
+/// affinities of the realm.
+/// </summary>
 public sealed class AffinityPage : ILedgerPage
 {
     private const int GreatAffinitiesShown = 10;
@@ -17,8 +21,11 @@ public sealed class AffinityPage : ILedgerPage
     private readonly IOverlords _overlords;
     private readonly Affinity _affinity;
     private readonly GoodLordship _goodLordship;
+    private readonly DignityRoll _dignityRoll;
     private readonly PatronageAffairs _patronageAffairs;
+    private readonly LordshipAffairs _lordshipAffairs;
     private readonly ServiceAffairs _serviceAffairs;
+    private readonly BaronyPromisesSection _baronyPromisesSection;
     private readonly Names _names;
 
     public AffinityPage(
@@ -27,8 +34,11 @@ public sealed class AffinityPage : ILedgerPage
         IOverlords overlords,
         Affinity affinity,
         GoodLordship goodLordship,
+        DignityRoll dignityRoll,
         PatronageAffairs patronageAffairs,
+        LordshipAffairs lordshipAffairs,
         ServiceAffairs serviceAffairs,
+        BaronyPromisesSection baronyPromisesSection,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -36,8 +46,11 @@ public sealed class AffinityPage : ILedgerPage
         _overlords = overlords;
         _affinity = affinity;
         _goodLordship = goodLordship;
+        _dignityRoll = dignityRoll;
         _patronageAffairs = patronageAffairs;
+        _lordshipAffairs = lordshipAffairs;
         _serviceAffairs = serviceAffairs;
+        _baronyPromisesSection = baronyPromisesSection;
         _names = names;
     }
 
@@ -54,18 +67,54 @@ public sealed class AffinityPage : ILedgerPage
 
         if (retainers.Count == 0)
         {
-            rows.Add(new LedgerRow("No house wears your livery", "Lesser houses seek out a lord whose name stands high."));
+            rows.Add(new LedgerRow("No house wears your livery", "You choose your own men among the houses that would take your fee."));
         }
 
-        rows.AddRange(retainers.Select(indenture => new LedgerRow(
-            _names.Patron(indenture.RetainerClanId),
-            "Retained since " + _names.Date(indenture.SealedDay) + ".",
-            indenture.AnnualFee + " a year")));
+        rows.AddRange(retainers.Select(Retainer));
+        rows.AddRange(_baronyPromisesSection.Offers());
+        rows.AddRange(_baronyPromisesSection.Given());
+
+        rows.Add(LedgerRow.Heading("Houses that would take your fee"));
+        rows.AddRange(Suitors());
 
         rows.Add(LedgerRow.Heading("The great affinities"));
         rows.AddRange(GreatAffinities(clanId));
 
         return rows;
+    }
+
+    private LedgerRow Retainer(Indenture indenture) =>
+        new(
+            _names.Patron(indenture.RetainerClanId),
+            "Retained since " + _names.Date(indenture.SealedDay) + ".",
+            indenture.AnnualFee + " a year",
+            "Dismiss",
+            () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
+
+    private IEnumerable<LedgerRow> Suitors()
+    {
+        IReadOnlyList<string> suitorClanIds = _lordshipAffairs.SuitorClanIds();
+
+        if (suitorClanIds.Count == 0)
+        {
+            return new[] { new LedgerRow("No house would take your fee", _lordshipAffairs.WhyNoSuitors()) };
+        }
+
+        return suitorClanIds.Select(Suitor);
+    }
+
+    private LedgerRow Suitor(string clanId)
+    {
+        string? lordClanId = _affinity.LordOf(clanId);
+        int fee = _lordshipAffairs.FeeOf(clanId);
+
+        return new LedgerRow(
+            _names.Patron(clanId),
+            _names.Degree(_dignityRoll.Of(clanId)) + "'s house. "
+            + (lordClanId is null ? "Serves nobody." : "Serves " + _names.Patron(lordClanId) + " now."),
+            fee + " a year",
+            "Retain (" + fee + " a year)",
+            () => _lordshipAffairs.Retain(clanId));
     }
 
     private LedgerRow Lord(string clanId)

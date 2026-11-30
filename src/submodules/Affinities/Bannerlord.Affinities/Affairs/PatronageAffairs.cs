@@ -70,6 +70,18 @@ public sealed class PatronageAffairs
                                + (_baronies.NameOf(promise.TitleId) ?? "a barony") + " when his private war is won.")
             .ToList();
 
+    /// <summary>What bars the lord from retaining the player whatever his favour, or null when only favour could.</summary>
+    public IndentureResult? BarToIndenture(string lordClanId) =>
+        _seekIndentureUseCase.Refusal(_campaignLookup.PlayerClanId!, lordClanId);
+
+    /// <summary>That bar as the player is told it, or null when there is none.</summary>
+    public string? WhyNotRetained(string lordClanId)
+    {
+        IndentureResult? bar = BarToIndenture(lordClanId);
+
+        return bar is null ? null : Refusal(bar);
+    }
+
     public Outcome SeekIndenture(string lordClanId)
     {
         SeekIndentureResult result = _seekIndentureUseCase.Execute(
@@ -84,7 +96,7 @@ public sealed class PatronageAffairs
         return result == SeekIndentureResult.FavourTooLow
             ? new Outcome(false, lordName + " does not know you well enough yet. He wants favour of "
                                  + _patronageRules.FavourForIndenture + ".")
-            : new Outcome(false, Refusal(_seekIndentureUseCase.Refusal(_campaignLookup.PlayerClanId!, lordClanId)));
+            : new Outcome(false, Refusal(BarToIndenture(lordClanId)));
     }
 
     public Outcome LeaveLord()

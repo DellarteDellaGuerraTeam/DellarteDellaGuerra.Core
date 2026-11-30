@@ -8,7 +8,10 @@ using Bannerlord.Affinities.Domain.Offices.Port;
 
 namespace Bannerlord.Affinities.Ledger;
 
-/// <summary>The offices the player holds, and those of the shire he is in that he might petition for.</summary>
+/// <summary>
+/// The offices the player holds, those in his own gift, and those of the shire he is in that he
+/// might petition for.
+/// </summary>
 public sealed class OfficesPage : ILedgerPage
 {
     private readonly CampaignLookup _campaignLookup;
@@ -17,6 +20,7 @@ public sealed class OfficesPage : ILedgerPage
     private readonly OfficeCatalogue _officeCatalogue;
     private readonly OfficeAffairs _officeAffairs;
     private readonly ServiceAffairs _serviceAffairs;
+    private readonly OfficesInGiftSection _officesInGiftSection;
     private readonly Names _names;
 
     public OfficesPage(
@@ -26,6 +30,7 @@ public sealed class OfficesPage : ILedgerPage
         OfficeCatalogue officeCatalogue,
         OfficeAffairs officeAffairs,
         ServiceAffairs serviceAffairs,
+        OfficesInGiftSection officesInGiftSection,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -34,6 +39,7 @@ public sealed class OfficesPage : ILedgerPage
         _officeCatalogue = officeCatalogue;
         _officeAffairs = officeAffairs;
         _serviceAffairs = serviceAffairs;
+        _officesInGiftSection = officesInGiftSection;
         _names = names;
     }
 
@@ -53,6 +59,7 @@ public sealed class OfficesPage : ILedgerPage
         }
 
         rows.AddRange(held.Select(Held));
+        rows.AddRange(_officesInGiftSection.Rows());
 
         Shire? shire = _whereabouts.ShireOfPlayer();
 

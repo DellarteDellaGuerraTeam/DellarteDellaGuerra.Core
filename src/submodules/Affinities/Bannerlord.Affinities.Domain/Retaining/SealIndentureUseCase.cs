@@ -51,11 +51,14 @@ public sealed class SealIndentureUseCase
             return refusal.Value;
         }
 
-        int annualFee = _retainingRules.AnnualFeeFor(_dignityRoll.Of(retainerClanId));
-        _indentureRepository.Save(new Indenture(retainerClanId, lordClanId, annualFee, day));
+        _indentureRepository.Save(new Indenture(retainerClanId, lordClanId, AnnualFeeOf(retainerClanId), day));
 
         return IndentureResult.Sealed;
     }
+
+    /// <summary>The yearly fee the house is retained for. It goes by the house's own degree.</summary>
+    public int AnnualFeeOf(string retainerClanId) =>
+        _retainingRules.AnnualFeeFor(_dignityRoll.Of(retainerClanId));
 
     /// <summary>Why the indenture cannot be sealed, or null when it can.</summary>
     public IndentureResult? Refusal(string retainerClanId, string lordClanId)

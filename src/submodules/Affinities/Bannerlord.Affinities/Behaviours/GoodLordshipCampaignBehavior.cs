@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,7 @@ namespace Bannerlord.Affinities.Behaviours;
 /// </summary>
 public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
 {
+    private readonly CampaignLookup _campaignLookup;
     private readonly Muster _muster;
     private readonly IOverlords _overlords;
     private readonly GoodLordship _goodLordship;
@@ -27,12 +29,14 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
     private readonly ILogger<GoodLordshipCampaignBehavior> _logger;
 
     public GoodLordshipCampaignBehavior(
+        CampaignLookup campaignLookup,
         Muster muster,
         IOverlords overlords,
         GoodLordship goodLordship,
         FadeGoodLordshipUseCase fadeGoodLordshipUseCase,
         ILogger<GoodLordshipCampaignBehavior> logger)
     {
+        _campaignLookup = campaignLookup;
         _muster = muster;
         _overlords = overlords;
         _goodLordship = goodLordship;
@@ -115,6 +119,10 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
         {
             _goodLordship.Judge(loser.StringId, LordshipEvent.SeatLost);
         }
+
+        _logger.LogInformation(
+            "Affinities: {Seat} passes from {Loser} to {Winner}; a seat won or lost moves a name for good lordship.",
+            settlement.StringId, loser?.StringId ?? "nobody", winner?.StringId ?? "nobody");
     }
 
     private void OnWeeklyTick()
@@ -124,7 +132,12 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
             return;
         }
 
-        IReadOnlyList<string> houses = _overlords.GetHouses();
+        // The host leaves a house out of its list while it is a mercenary or of no realm. The
+        // player's house can be a lord all the same, so its name fades like any other.
+        string? playerClanId = _campaignLookup.PlayerClanId;
+        IReadOnlyList<string> houses = playerClanId is null
+            ? _overlords.GetHouses()
+            : _overlords.GetHouses().Append(playerClanId).Distinct().ToList();
         int faded = _fadeGoodLordshipUseCase.Execute(houses);
         List<int> scores = houses.Select(_goodLordship.ScoreOf).ToList();
         _logger.LogInformation(

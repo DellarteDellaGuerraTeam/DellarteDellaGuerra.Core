@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
@@ -112,13 +113,35 @@ public sealed class ServicePage : ILedgerPage
 
         if (_patronageAffairs.LordClanId != patronId)
         {
-            return favour >= _patronageRules.FavourForIndenture
+            return Livery(patronId, favour);
+        }
+
+        return "Your lord. " + NextReward(favour);
+    }
+
+    /// <summary>
+    /// Whether the patron would retain the player. Favour alone does not seal an indenture, so when
+    /// something else bars it the page names that bar and not the favour still wanting.
+    /// </summary>
+    private string Livery(string patronId, int favour)
+    {
+        IndentureResult? bar = _patronageAffairs.BarToIndenture(patronId);
+        bool hasTheFavour = favour >= _patronageRules.FavourForIndenture;
+
+        if (bar is null)
+        {
+            return hasTheFavour
                 ? "Would retain you by indenture. Favour also opens the offices in his gift."
                 : (favour > 0 ? "Knows your face. " : "Has no cause to think well of you. ")
                   + (_patronageRules.FavourForIndenture - favour) + " more favour and he would retain you.";
         }
 
-        return "Your lord. " + NextReward(favour);
+        // A commoner can hold no office, and a house at war with a patron none of his.
+        bool officesOpen = hasTheFavour && bar != IndentureResult.NotGentle && bar != IndentureResult.Hostile;
+
+        return (hasTheFavour ? "Thinks well of you, but" : favour > 0 ? "Knows your face, but" : "Has no cause to think well of you, and")
+               + " would not retain you. " + _patronageAffairs.WhyNotRetained(patronId)
+               + (officesOpen ? " Favour still opens the offices in his gift." : "");
     }
 
     private string NextReward(int favour)
