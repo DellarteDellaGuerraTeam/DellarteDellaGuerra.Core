@@ -65,6 +65,7 @@ public class AffinitiesServiceContainerTests
     [InlineData(typeof(LordConsole))]
     [InlineData(typeof(HouseConsole))]
     [InlineData(typeof(FieldConsole))]
+    [InlineData(typeof(ServiceConsole))]
     public void Build_ResolvesEachConsole(Type consoleType)
     {
         Assert.IsType(consoleType, _serviceProvider.GetRequiredService(consoleType));

@@ -83,6 +83,34 @@ public class TallyLedgerTests
     }
 
     [Fact]
+    public void ServiceRoll_TotalsTheDaysOfAHeroOverEveryHouse()
+    {
+        var roll = new ServiceRoll(_saveLine);
+
+        roll.AddDay("hero", "house");
+        roll.AddDay("hero", "house");
+        roll.AddDay("hero", "other");
+        roll.AddDay("fellow", "house");
+
+        Assert.Equal(3, roll.TotalDaysServed("hero"));
+        Assert.Equal(1, roll.TotalDaysServed("fellow"));
+        Assert.Equal(0, roll.TotalDaysServed("stranger"));
+    }
+
+    [Fact]
+    public void ServiceRoll_Read_KeepsTheTotalOfAHero_AfterWrite()
+    {
+        var roll = new ServiceRoll(_saveLine);
+        roll.AddDay("hero", "house");
+        roll.AddDay("hero", "other");
+
+        var restored = new ServiceRoll(_saveLine);
+        restored.Read(roll.Write());
+
+        Assert.Equal(2, restored.TotalDaysServed("hero"));
+    }
+
+    [Fact]
     public void ServiceRoll_Read_ReproducesTheState_AfterWrite()
     {
         var roll = new ServiceRoll(_saveLine);

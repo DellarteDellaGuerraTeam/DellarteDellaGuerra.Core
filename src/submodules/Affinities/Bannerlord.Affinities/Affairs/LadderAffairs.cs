@@ -12,6 +12,7 @@ public sealed class LadderAffairs
     private readonly IStandingRepository _standingRepository;
     private readonly StandingLadder _standingLadder;
     private readonly GrantArmsUseCase _grantArmsUseCase;
+    private readonly ArmsPrice _armsPrice;
     private readonly DistraintUseCase _distraintUseCase;
     private readonly EnnobleUseCase _ennobleUseCase;
     private readonly StandingRules _standingRules;
@@ -21,6 +22,7 @@ public sealed class LadderAffairs
         IStandingRepository standingRepository,
         StandingLadder standingLadder,
         GrantArmsUseCase grantArmsUseCase,
+        ArmsPrice armsPrice,
         DistraintUseCase distraintUseCase,
         EnnobleUseCase ennobleUseCase,
         StandingRules standingRules)
@@ -29,6 +31,7 @@ public sealed class LadderAffairs
         _standingRepository = standingRepository;
         _standingLadder = standingLadder;
         _grantArmsUseCase = grantArmsUseCase;
+        _armsPrice = armsPrice;
         _distraintUseCase = distraintUseCase;
         _ennobleUseCase = ennobleUseCase;
         _standingRules = standingRules;
@@ -36,7 +39,14 @@ public sealed class LadderAffairs
 
     public Dignity Rank => _standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? "");
 
-    public int ArmsGrantCost => _standingRules.ArmsGrantCost;
+    /// <summary>What the heralds ask of the player for a grant of arms today, his soldiering counted.</summary>
+    public int ArmsPriceToday => _armsPrice.Of(_campaignLookup.PlayerHeroId ?? "");
+
+    /// <summary>The days the player has served as a soldier, under every lord together.</summary>
+    public int DaysUnderArms => _armsPrice.DaysServed(_campaignLookup.PlayerHeroId ?? "");
+
+    /// <summary>What those days have taken off the heralds' price.</summary>
+    public int ArmsPriceSaved => _armsPrice.SavedBy(_campaignLookup.PlayerHeroId ?? "");
 
     public int RenownForArms => _standingRules.RenownForArms;
 
@@ -60,13 +70,14 @@ public sealed class LadderAffairs
 
     public Outcome BuyArms()
     {
+        int price = ArmsPriceToday;
         ArmsGrantResult result = _grantArmsUseCase.Purchase(_campaignLookup.PlayerHeroId!, _campaignLookup.Today);
 
         return result == ArmsGrantResult.Granted
-            ? new Outcome(true, "The heralds grant you arms. You are a gentleman.")
+            ? new Outcome(true, "The heralds grant you arms for " + price + " denars. You are a gentleman.")
             : result == ArmsGrantResult.AlreadyGentle
                 ? new Outcome(false, "You already bear arms.")
-                : new Outcome(false, "A grant of arms costs " + ArmsGrantCost + " denars, which you do not have.");
+                : new Outcome(false, "A grant of arms costs " + price + " denars, which you do not have.");
     }
 
     /// <summary>

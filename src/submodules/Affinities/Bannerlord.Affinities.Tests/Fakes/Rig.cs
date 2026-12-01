@@ -120,7 +120,7 @@ public sealed class Rig
         StandingLadder = new StandingLadder(Standings, World);
         DignityRoll = new DignityRoll(Standings, World, World);
         EstateIncome = new EstateIncome(Manors, World, World, World);
-        GrantArms = new GrantArmsUseCase(StandingLadder, World, World, StandingRules);
+        GrantArms = new GrantArmsUseCase(StandingLadder, World, World, new ArmsPrice(ServiceRoll, StandingRules), StandingRules);
         DubKnight = new DubKnightUseCase(StandingLadder, Favour, DeedLog, StandingRules);
         Distraint = new DistraintUseCase(StandingLadder, Standings, EstateIncome, World, StandingRules);
         Ennoble = new EnnobleUseCase(StandingLadder, World);

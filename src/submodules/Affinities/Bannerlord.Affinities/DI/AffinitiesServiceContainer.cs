@@ -76,6 +76,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<LordConsole>();
         services.AddSingleton<HouseConsole>();
         services.AddSingleton<FieldConsole>();
+        services.AddSingleton<ServiceConsole>();
     }
 
     private void AddBehaviours(IServiceCollection services)

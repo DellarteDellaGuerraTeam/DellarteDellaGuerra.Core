@@ -184,6 +184,150 @@ Feature: Standing and service in the bastard feudalism ladder
         | esquire   |
         | knight    |
 
+  Rule: Each day served as a soldier takes 500 off the heralds' price of arms, down to 5000
+
+    # test: StandingRulesTests.Defaults_LetNinetyDaysOfSoldieringBringArmsToATenthOfTheFullPrice
+    Scenario: Ninety days of soldiering bring the price to its floor
+      Given the numbers of the gentry ladder as they ship
+      Then a day served takes 500 off the price of arms and the price never falls below 5000
+      And 90 days served bring 50000 down to exactly 5000
+
+    # test: ArmsPriceTests.Of_IsTheFullPrice_WhenTheHeroNeverServedAsASoldier
+    Scenario: A man who never served pays the full price
+      Given a hero who never served as a soldier
+      When the heralds' price of arms is asked for him
+      Then it is 50000
+
+    # test: ArmsPriceTests.Of_FallsByFiveHundredForEachDayServed
+    Scenario Outline: Each day served takes 500 off the price
+      Given a hero who served <days> days as a soldier
+      When the heralds' price of arms is asked for him
+      Then it is <price>
+
+      Examples:
+        | days | price |
+        | 1    | 49500 |
+        | 45   | 27500 |
+        | 89   | 5500  |
+
+    # test: ArmsPriceTests.Of_IsTheFloor_WhenNinetyDaysBringThePriceExactlyToIt
+    Scenario: Ninety days served bring the price exactly to the floor
+      Given a hero who served 90 days as a soldier
+      When the heralds' price of arms is asked for him
+      Then it is 5000
+
+    # test: ArmsPriceTests.Of_StaysAtTheFloor_WhenTheHeroServedLonger
+    Scenario Outline: The price never falls below the floor
+      Given a hero who served <days> days as a soldier
+      When the heralds' price of arms is asked for him
+      Then it is 5000
+
+      Examples:
+        | days |
+        | 91   |
+        | 1000 |
+
+    # test: ArmsPriceTests.Of_IsTheFullPriceForAnotherHero_WhenOnlyHisFellowServed
+    Scenario: Another man's service lowers nobody else's price
+      Given a hero who never served and a fellow who served 40 days
+      When the heralds' price of arms is asked for the hero
+      Then it is 50000
+
+    # test: ArmsPriceTests.Of_FollowsTheRulesRecord_WhenItsFiguresAreChanged
+    Scenario Outline: The price follows the numbers of the ladder
+      Given a ladder where arms cost 1000, a day served takes 100 off and the floor is 300
+      And a hero who served <days> days as a soldier
+      When the heralds' price of arms is asked for him
+      Then it is <price>
+
+      Examples:
+        | days | price |
+        | 5    | 500   |
+        | 7    | 300   |
+        | 9    | 300   |
+
+    # test: ArmsPriceTests.DaysServed_AddsTheDaysUnderEveryLord
+    Scenario: Days served under every lord count together
+      Given a hero who served 10 days for one house and 5 days for another
+      When his days under arms are counted
+      Then they are 15, and the heralds' price of arms is 42500
+
+    # test: ArmsPriceTests.DaysServed_KeepsTheDays_WhenTheSoldierTakesHisLeave
+    Scenario: A discharge does not lose the days served
+      Given a soldier who served a lord 10 days
+      When he takes his leave
+      Then he is in nobody's company, has still served 10 days, and the price of arms is 45000
+
+    # test: ArmsPriceTests.DaysServed_KeepsTheDays_WhenTheSoldierIsStruckOffAsADeserter
+    Scenario: A deserter keeps the days he did serve
+      Given a soldier who served a lord 10 days and then stayed away
+      When he is struck off as a deserter
+      Then he has still served 10 days
+
+    # test: ArmsPriceTests.DaysServed_CountsNoDay_WhileTheSoldierIsAwayFromHisLord
+    Scenario: A day away from the lord is not a day served
+      Given a soldier who served a lord 10 days
+      When a day passes with him away from his lord
+      Then he has still served 10 days
+
+    # test: ArmsPriceTests.DaysServed_CountsTheDaysUnderBothLords_WhenTheSoldierLeftOneAndEnlistedWithAnother
+    Scenario: A change of lord does not lose the days served
+      Given a soldier who served one lord 10 days and took his leave
+      When he serves another lord 5 days
+      Then he has served 15 days, and the price of arms is 42500
+
+    # test: ArmsPriceTests.SavedBy_IsWhatTheDaysHaveTakenOffTheFullPrice
+    Scenario Outline: What the days served are worth
+      Given a hero who served <days> days as a soldier
+      When what his service has taken off the price is asked
+      Then it is <worth>
+
+      Examples:
+        | days | worth |
+        | 0    | 0     |
+        | 10   | 5000  |
+        | 90   | 45000 |
+        | 200  | 45000 |
+
+    # test: ArmsPriceTests.Of_IsTheFullPriceForTheHeir_WhenOnlyTheDeadManServed
+    Scenario: An heir does not inherit his father's days under arms
+      Given the head of a house who served 40 days as a soldier and dies
+      When his son succeeds him
+      Then the son has served no days, and the price of arms for him is 50000
+
+    # test: ArmsPriceTests.Of_CountsTheHeirsOwnDays_WhenHeServedBeforeHeInherited
+    Scenario: An heir keeps the days he served himself
+      Given a son who served 6 days as a soldier and a father who served 40
+      When the son succeeds his father
+      Then the price of arms for the son is 47000
+
+    # test: GrantArmsUseCaseTests.Purchase_TakesTheReducedPrice_WhenTheHeroHasServedAsASoldier
+    Scenario: The heralds take the reduced price
+      Given a commoner with 45000 gold who served 10 days as a soldier
+      When the hero buys a grant of arms
+      Then the hero is granted arms and is a gentleman
+      And the hero has 0 gold left
+
+    # test: GrantArmsUseCaseTests.Purchase_ReturnsCannotAfford_WhenGoldIsOneBelowTheReducedPrice
+    Scenario: One gold short of the reduced price is refused
+      Given a commoner with 44999 gold who served 10 days as a soldier
+      When the hero buys a grant of arms
+      Then the heralds say the hero cannot afford it
+      And the hero still has 44999 gold and is still a commoner
+
+    # test: GrantArmsUseCaseTests.Purchase_TakesTheFloorPrice_WhenTheHeroServedBeyondNinetyDays
+    Scenario: A long-serving soldier pays the floor price
+      Given a commoner with 6000 gold who served 80 days for one house and 120 for another
+      When the hero buys a grant of arms
+      Then the hero is granted arms
+      And the hero has 1000 gold left
+
+    # test: GrantArmsUseCaseTests.EarnByRenown_AsksNoServiceAndNoGold_WhenTheHeroNeverServed
+    Scenario: Renown still earns arms without service or gold
+      Given a commoner with renown 150 and no gold who never served as a soldier
+      When the hero claims arms by renown
+      Then the hero is granted arms and has paid nothing
+
   Rule: A lord dubs an esquire with 40 favour who won a battle at his side over a house of the map within 30 days, at the price of 20 favour
 
     # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenAnEsquireHasEnoughFavourAndARecentVictory

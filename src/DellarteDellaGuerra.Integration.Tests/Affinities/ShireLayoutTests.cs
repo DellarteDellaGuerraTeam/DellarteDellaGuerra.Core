@@ -296,7 +296,8 @@ public sealed class ShireLayoutTests
         Assert.Equal("shire_a", Assert.Single(shires).Id);
     }
 
-    private ShireLayout NewLayout() => new(_fakeFeudalStructure, _fakeTitleRepository, _jurisdictions);
+    private ShireLayout NewLayout() =>
+        new(_fakeFeudalStructure, _fakeTitleRepository, new JurisdictionConfig(_jurisdictions, Array.Empty<VillageLiberty>()));
 
     private static Title Seated(string id) => new(id, id, TitleRank.Baron, "settlement_" + id, null);
 

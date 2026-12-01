@@ -42,6 +42,9 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("houses", "affinities")]
     public static string Houses(List<string> args) => With<HouseConsole>(console => console.Houses(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("add_days_served", "affinities")]
+    public static string AddDaysServed(List<string> args) => With<ServiceConsole>(console => console.AddDaysServed(args));
+
     [CommandLineFunctionality.CommandLineArgumentFunction("set_favour", "affinities")]
     public static string SetFavour(List<string> args) => With<FixtureConsole>(console => console.SetFavour(args));
 

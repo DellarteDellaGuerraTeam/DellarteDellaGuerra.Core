@@ -14,24 +14,27 @@ public enum ArmsGrantResult
 
 /// <summary>
 /// The first rung: a commoner becomes a gentleman by a grant of arms, earned through renown or
-/// bought from the heralds.
+/// bought from the heralds at the price his days of soldiering have brought it down to.
 /// </summary>
 public sealed class GrantArmsUseCase
 {
     private readonly StandingLadder _standingLadder;
     private readonly IRenown _renown;
     private readonly IPurse _purse;
+    private readonly ArmsPrice _armsPrice;
     private readonly StandingRules _standingRules;
 
     public GrantArmsUseCase(
         StandingLadder standingLadder,
         IRenown renown,
         IPurse purse,
+        ArmsPrice armsPrice,
         StandingRules standingRules)
     {
         _standingLadder = standingLadder;
         _renown = renown;
         _purse = purse;
+        _armsPrice = armsPrice;
         _standingRules = standingRules;
     }
 
@@ -61,12 +64,14 @@ public sealed class GrantArmsUseCase
             return ArmsGrantResult.AlreadyGentle;
         }
 
-        if (_purse.GoldOf(heroId) < _standingRules.ArmsGrantCost)
+        int price = _armsPrice.Of(heroId);
+
+        if (_purse.GoldOf(heroId) < price)
         {
             return ArmsGrantResult.CannotAfford;
         }
 
-        _purse.Take(heroId, _standingRules.ArmsGrantCost);
+        _purse.Take(heroId, price);
         _standingLadder.Raise(heroId, Dignity.Gentleman, day);
 
         return ArmsGrantResult.Granted;

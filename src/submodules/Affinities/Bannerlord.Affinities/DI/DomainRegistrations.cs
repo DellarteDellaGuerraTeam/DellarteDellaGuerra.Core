@@ -29,6 +29,7 @@ public sealed class DomainRegistrations
         services.AddSingleton(new StandingRules());
         services.AddSingleton<StandingLadder>();
         services.AddSingleton<DignityRoll>();
+        services.AddSingleton<ArmsPrice>();
         services.AddSingleton<GrantArmsUseCase>();
         services.AddSingleton<DubKnightUseCase>();
         services.AddSingleton<DistraintUseCase>();

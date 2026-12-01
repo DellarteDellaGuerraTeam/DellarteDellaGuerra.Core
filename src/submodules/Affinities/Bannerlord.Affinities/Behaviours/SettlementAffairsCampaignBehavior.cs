@@ -77,14 +77,15 @@ public sealed class SettlementAffairsCampaignBehavior : CampaignBehaviorBase
 
     private bool CanBuyArms(MenuCallbackArgs args)
     {
-        MBTextManager.SetTextVariable("AFFINITIES_ARMS_COST", _ladderAffairs.ArmsGrantCost);
+        // The price he would pay today: his days of soldiering are already taken off it.
+        int price = _ladderAffairs.ArmsPriceToday;
+        MBTextManager.SetTextVariable("AFFINITIES_ARMS_COST", price);
         args.optionLeaveType = GameMenuOption.LeaveType.Trade;
 
-        if (Hero.MainHero.Gold < _ladderAffairs.ArmsGrantCost)
+        if (Hero.MainHero.Gold < price)
         {
             args.IsEnabled = false;
-            args.Tooltip = new TextObject(
-                "{=!}A grant of arms costs " + _ladderAffairs.ArmsGrantCost + " denars, which you do not have.");
+            args.Tooltip = new TextObject("{=!}A grant of arms costs " + price + " denars, which you do not have.");
         }
 
         return _muster.IsReady && _ladderAffairs.Rank == Dignity.Commoner;

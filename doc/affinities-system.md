@@ -13,7 +13,7 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 | Degree | How you reach it | What it opens |
 |---|---|---|
 | Commoner | You start here | Soldiering for a lord's wages |
-| Gentleman | 150 renown, or buy arms from the heralds in a town (50000) | Being retained; the office of bailiff |
+| Gentleman | 150 renown, or buy arms from the heralds in a town: 50000, less 500 for each day you have served a lord as a soldier, never below 5000 | Being retained; the office of bailiff |
 | Esquire | Seal an indenture with a lord (20 favour with him) | Buying manors; steward, constable, justice of the peace |
 | Knight | Dubbed by a lord after a battle won at his side over another lord's men (40 favour; beating bandits does not count), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
 | Baron | Hold a barony: a lord's promise kept after a private war, or any grant | Peerage |
@@ -46,6 +46,12 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   takes the field again the 5 days start from the last idle day. Leaving such a lord before the
   21 days are served is a release and costs no favour; a served term is still an honourable
   discharge.
+- **Arms by service**: every day served as a soldier, under any lord, takes 500 denars off the
+  heralds' price of a grant of arms, from 50,000 down to a floor of 5,000 after 90 days. Only
+  days that count on the service roll count here, so idle and absent days do not. The days are
+  the man's own: a discharge, a desertion or a change of lord does not lose them, and an heir
+  does not inherit them. The town menu, the Standing page and the Service page all show the
+  price he would pay today. 150 renown still grants arms for nothing.
 - **Manors**: each village has one to three. A held manor pays rent every day (it comes out of
   the village lord's income, so no gold is minted), adds tenants to your party limit, and lets
   you call up tenants in the village (one man per 600 of a manor's yearly rent, 1 to 12 per
@@ -68,10 +74,10 @@ Every shire has a government and a balance of power.
 - **Government** decides who takes the farm of the shire (15% of its seats' taxes): the Crown in
   a royal shire, the palatine house in Lancaster and Chester, the see on church land, which no
   layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
-- **Church land**: four sees are configured. Durham is the one palatinate of the Church: the
+- **Church land**: eight sees are configured. Durham is the one palatinate of the Church: the
   bishop holds his whole region as a county palatine, and the ledger calls it "Palatinate of the
-  Church" (`palatinate="true"` on its entry). The other three read "Liberty of the Church". Each
-  is one seated title, carved out of the shire around it, which keeps its lay
+  Church" (`palatinate="true"` on its entry). The other seven read "Liberty of the Church". Three
+  of them are one seated title each, carved out of the shire around it, which keeps its lay
   government: the Liberty of St Edmund (the Abbot of Bury St Edmunds, out of Suffolk), the
   episcopal burgh of St Andrews (out of Fife) and the regality of Glasgow (out of Clydesdale).
   The see takes the farm the Crown took before, gives the sheriff's and justices' places of the
@@ -81,6 +87,35 @@ Every shire has a government and a balance of power.
   seated title under a carved one stays in the shire around it. A campaign begun before a liberty
   was added takes the new shire, farm and offices at once, but the manors it had already surveyed
   stay lay land: they keep their lord, pay rent and can be bought.
+- **Village liberties**: the other four are villages that the map gives no title of their own,
+  each bound to a lay lord's town or castle. A `VillageLiberty` entry in the same file makes a
+  church shire of each, with the villages it names for its only seats:
+
+  | Liberty | See | Village | Taken out of |
+  |---|---|---|---|
+  | Isle of Ely | the Bishop of Ely | Ely Cathedral, bound to Bury St Edmunds | the Liberty of St Edmund |
+  | Hexhamshire | the Archbishop of York | Hexham Abbey, bound to Newcastle upon Tyne | the East March |
+  | Soke of Peterborough | the Abbot of Peterborough | Peterborough, bound to Fotheringhay | Northamptonshire |
+  | Liberty of St Albans | the Abbot of St Albans | St Albans, bound to Berkhamsted | Essex and Hertford |
+
+  A village is in one shire only, so the liberty's village is left out of the shire of the seat
+  it is bound to. Its manors are church land. The see gives the sheriff's and the justice's place
+  of the liberty, takes offerings at the village and keeps favour like any other patron. What it
+  earns is small: the farm of a single village, 15% of that village's tax. The lord of the town
+  or castle still owns the village, draws its tax and gives its bailiff's place. None of the four
+  is a march or a palatinate, so Hexhamshire has no warden of its own. Their sheriffs read
+  "Sheriff of Ely", "Sheriff of Hexhamshire", "Sheriff of Peterborough" and "Sheriff of the
+  Liberty of St Albans": a shire called a liberty keeps its whole name, so St Edmund's is the
+  "Sheriff of the Liberty of St Edmund". A village the map does not have, or a settlement that
+  is not a village, is logged once and left out; a liberty left with no village is not drawn,
+  and neither is one whose id is already the id of a title.
+
+  In a campaign already begun the new shires, their farm, their sees and their offices appear at
+  the next load. The village's bailiff moves to the liberty with whoever holds the place. The new
+  sheriff's and justice's places start vacant and are filled at the next round of offices. The
+  manors keep what they were when they were surveyed: those of Peterborough, St Albans and
+  Hexham Abbey stay lay land, and those of Ely Cathedral stay church land where the campaign
+  began with the Liberty of St Edmund, lay land where it began before it.
 - **Power** is counted per house from its manors, offices, seats and palatine right, plus half
   the power of the houses it retains. A house with 35% of a shire and a clear lead dominates it
   and draws douceurs from the others, whoever holds the castle.
@@ -234,6 +269,8 @@ ledger exactly as the screen does; `affinities.open_ledger [page]` opens the scr
 `lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
 `affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
 opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
+`affinities.add_days_served <lordClanId> <1-1000>` writes down days the player served that house
+as a soldier, and answers with his days in all and the heralds' price of arms.
 `affinities.lord attendance` prints what the daily attendance test sees for the lord you
 soldier under (his party, the distance, whether the day would count).
 `affinities.set_house_rank <clanId> <rank>` places the head of any house on the ladder (an
@@ -289,7 +326,8 @@ What held him back was the first rung. Favour ran well ahead of degree: he had t
 indenture after 26 days, but a lord retains only gentlemen, and the grant of arms wanted 150 renown
 or, at the time of the run, 5,000 denars. He had neither and was not moving towards the renown at
 all. The price of bought arms has since been raised to 50,000: 5,000 was two or three small
-fights' worth of loot, far less than 150 renown costs to earn.
+fights' worth of loot, far less than 150 renown costs to earn. Soldiering now counts towards it
+instead: his 43 days served would have brought the heralds' price down to 28,500.
 
 ### Projected, not measured
 
@@ -297,17 +335,19 @@ These follow from the rules and the rates above. No run has played them through.
 
 | Rung | By this road | About |
 |---|---|---|
-| Gentleman | Wages alone, from 1,000 denars, at the full commoner wage (105 a week, no losses) | 467 weeks, about 39 game years: not a road |
-| Gentleman | Wages as the run earned them (59 a week net) | 830 weeks, about 69 game years: not a road |
+| Gentleman | Service and wages alone, from 1,000 denars, served every day at the full commoner wage (15 a day, no losses) | 90 days served bring the price to its floor of 5,000, when the purse holds 2,350. The wage covers the rest after 267 days served: about 38 weeks, a little over 3 game years |
+| Gentleman | Service and wages as the run had them (43 days served in 67, 59 a week net) | The floor after about 20 weeks, when the purse holds about 2,200. The purse reaches 5,000 after about 68 weeks, between 5 and 6 game years |
+| Gentleman | Service and some loot | 90 days served, about 13 weeks of unbroken service, and 5,000 denars in hand. The run's soldier picked up about 400 of loot in 67 days without fighting in person; a man who fights closes the gap much sooner |
 | Gentleman | Renown (150) from battles fought in person and tournaments | Not measured. This is the road a player is meant to take; the run did not try it |
-| Gentleman | 50,000 denars from trade, loot and ransoms | Not measured. The purse is the dearer road: it buys arms for a man who has made his fortune some other way |
+| Gentleman | 50,000 denars from trade, loot and ransoms, with no service | Not measured. The purse alone is the dearer road: it buys arms for a man who has made his fortune some other way |
 | Esquire | Ask the lord once a gentleman | The same day, when favour with him is already 20 (26 days of service in the run) |
 | Knight | 40 favour with the lord, then a battle won at his side over another lord's men within 30 days | About 6 weeks of service with one lord at 6.4 a week, counted from no favour. Favour earned as a commoner counts |
 | Baron | A lord's promise (knight, his man, 50 favour) kept after his private war is won | Depends on a private war being fought and won. Not measured |
 
-So the pace is set almost wholly by how fast the player makes his name or his purse before he
-bears arms. A man who only draws his wage never gets there: a soldier's wage does not buy arms in
-a lifetime. After the grant of arms the next two rungs are a matter of weeks.
+So the pace is set by how fast the player makes his name, fills his purse or serves out his days
+before he bears arms. A man who only soldiers now gets there: a little over a year of service
+brings the heralds' price to 5,000, which his wage alone covers in about three years and a few
+fights' loot covers at once. After the grant of arms the next two rungs are a matter of weeks.
 
 ## What it leaves out
 
@@ -321,21 +361,22 @@ These are known and were left as they are. None is a fault found in play.
 - **A campaign already begun has no esquire's houses.** A save made before the rule was seeded
   without them and is not seeded again, so every house in it stays a knight's house or greater
   until one is staged with `affinities.set_house_rank`.
-- **A church liberty needs a title of its own on the map.** Ely, Hexhamshire, Peterborough,
-  St Albans, Ripon and the Scottish abbeys are villages under a lay seat in the title tree, so
-  they stay lay land. The regality of Glasgow takes in Bothwell and Strathaven, which were lay
-  lordships: the map gives them no title apart from Glasgow's.
-- **Manors surveyed before a liberty was added stay lay land in that campaign.** Its shire, farm
-  and offices follow the new entry; the land does not. Those manors keep their lay lord, pay
-  their rent and can be bought, as before.
+- **A village liberty does not take the village itself.** The Isle of Ely, Hexhamshire, the Soke
+  of Peterborough and the Liberty of St Albans take the land, the farm and the shire offices. The
+  lay lord of the town or castle the village is bound to still owns the village: he draws its
+  tax, its bailiff answers to him, and it changes hands with his seat.
+- **Other church lands of the map are not yet liberties.** Islandshire, Arbroath, Ripon and the
+  other abbeys' lands are villages under a lay seat and stay lay land until an entry names them.
+  The regality of Glasgow takes in Bothwell and Strathaven, which were lay lordships: the map
+  gives them no title apart from Glasgow's.
+- **Manors surveyed before a liberty was added keep what they were in that campaign.** Its shire,
+  farm and offices follow the new entry; the land does not. Lay manors keep their lay lord, pay
+  their rent and can be bought, as before, and church manors stay church land.
 - **A bandit fight written down before the rule stays a battle.** A save made earlier holds
   such a fight as a battle won and cannot tell it from a real one, so it still opens the
   player's knighting until it is 30 days old. Fights won from now on are told apart.
 - **A barony is promised only when the enemy holds its seat.** Holding the title without the seat
   gives the lord nothing to hand over.
-- **Soldiering does not count towards the grant of arms.** Wages do not buy it either: arms cost
-  50,000 and a commoner's wage is 105 a week. The first rung is won by renown, or bought by a man
-  who made his money by trade, loot and ransoms.
 - **A lord does not offer the player land to enlist him.** A promise of a barony is asked by a
   knight of his livery with favour of 50, while the lord is at private war. He does not make the
   offer first.

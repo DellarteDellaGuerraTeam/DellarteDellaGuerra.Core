@@ -46,6 +46,14 @@ public class PlaceNamesTests
     }
 
     [Theory]
+    [InlineData("Liberty of St Edmund", "the Liberty of St Edmund")]
+    [InlineData("Liberty of St Albans", "the Liberty of St Albans")]
+    public void Of_KeepsTheWholeName_WhenTheJurisdictionIsCalledALiberty(string name, string expected)
+    {
+        Assert.Equal(expected, _placeNames.Of(name));
+    }
+
+    [Theory]
     [InlineData("East March", "the East March")]
     [InlineData("Scottish Marches", "the Scottish Marches")]
     public void MarchOf_IsThePlaceItself_WhenThePlaceIsCalledAMarch(string name, string expected)
