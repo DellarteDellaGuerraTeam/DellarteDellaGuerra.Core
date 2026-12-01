@@ -9,7 +9,7 @@
         <Nullable>enable</Nullable>
         <BuildForWindows>true</BuildForWindows>
         <BuildForWindowsStore>true</BuildForWindowsStore>
-        <ModuleId>DellarteDellaGuerra</ModuleId>
+        <ModuleId>DellarteDellaGuerra.Core</ModuleId>
         <ModuleName>Dell'Arte Della Guerra Core</ModuleName>
 
         <!-- only for SubModule.xml -->
