@@ -75,6 +75,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<SurveyConsole>();
         services.AddSingleton<LordConsole>();
         services.AddSingleton<HouseConsole>();
+        services.AddSingleton<FieldConsole>();
     }
 
     private void AddBehaviours(IServiceCollection services)
@@ -82,6 +83,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<Muster>();
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<Muster>());
 
+        services.AddSingleton<BattleRoll>();
         services.AddSingleton<SavedStateCampaignBehavior>();
         services.AddSingleton<EstateRoundCampaignBehavior>();
         services.AddSingleton<OfficeRoundCampaignBehavior>();

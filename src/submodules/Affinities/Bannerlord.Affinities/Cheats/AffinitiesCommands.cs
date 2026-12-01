@@ -81,6 +81,15 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("accounts", "affinities")]
     public static string Accounts(List<string> args) => With<SurveyConsole>(console => console.Accounts(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("battles", "affinities")]
+    public static string Battles(List<string> args) => With<FieldConsole>(console => console.Battles());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("go_to", "affinities")]
+    public static string GoTo(List<string> args) => With<FieldConsole>(console => console.GoTo(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("to_main_menu", "affinities")]
+    public static string ToMainMenu(List<string> args) => With<FieldConsole>(console => console.ToMainMenu());
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

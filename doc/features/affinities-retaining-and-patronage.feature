@@ -899,6 +899,44 @@ Feature: Retaining and patronage in the affinities
       When the battle's victories are recorded
       Then the victory written down is that of day 30
 
+  Rule: The houses of a battle are noted as they take the field, because a beaten lord's party is gone before the battle is closed
+
+    # test: BattleRollTests.HousesOn_ReturnsNone_ForABattleNobodyWasNotedIn
+    Scenario: A battle nobody was noted in has no houses
+      Given a battle in which no house was noted
+      When the houses of either side are asked for
+      Then there are none
+
+    # test: BattleRollTests.Note_KeepsEachSideOfABattleApart
+    Scenario: Attackers and defenders are kept apart
+      Given a house noted with the attackers of a battle and another with its defenders
+      When the houses of each side are asked for
+      Then each side names its own house only
+
+    # test: BattleRollTests.Note_KeepsAHouseOnce_WhenTwoOfItsPartiesJoinTheSameSide
+    Scenario: A house with two parties on one side is noted once
+      Given a house noted twice with the attackers of a battle
+      When the attacking houses are asked for
+      Then the house is named once
+
+    # test: BattleRollTests.Note_KeepsBattlesApart
+    Scenario: Two battles are kept apart
+      Given a house noted in one battle and another house in a second battle
+      When the attacking houses of each battle are asked for
+      Then each battle names its own house only
+
+    # test: BattleRollTests.Close_ForgetsBothSidesOfThatBattleOnly
+    Scenario: A battle that is over is forgotten, and no other
+      Given a battle with a house noted on each side, and a second battle with a house noted
+      When the first battle is closed
+      Then the first battle has no houses and the second keeps its own
+
+    # test: BattleRollTests.Clear_ForgetsEveryBattle
+    Scenario: Leaving a campaign forgets every battle
+      Given two battles with a house noted in each
+      When the roll is cleared
+      Then neither battle has any house
+
     # test: RecordSharedVictoriesUseCaseTests.Execute_WritesDownEveryRetainerWhoWonBesideHisLord
     Scenario: Every retainer who won beside the lord is written down
       Given a lord and two of his retainers who all fought on the winning side
