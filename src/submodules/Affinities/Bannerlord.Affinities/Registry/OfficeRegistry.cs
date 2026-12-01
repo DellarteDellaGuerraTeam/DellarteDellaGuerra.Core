@@ -38,18 +38,30 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
 
     public void Save(Office office)
     {
-        if (!_offices.ContainsKey(office.Id))
+        string? knownShireId = Find(office.Id)?.ShireId;
+
+        if (knownShireId != office.ShireId)
         {
-            if (!_officeIdsByShireId.TryGetValue(office.ShireId, out List<string>? officeIds))
+            if (knownShireId is not null)
             {
-                officeIds = new List<string>();
-                _officeIdsByShireId[office.ShireId] = officeIds;
+                _officeIdsByShireId[knownShireId].Remove(office.Id);
             }
 
-            officeIds.Add(office.Id);
+            ListUnderItsShire(office);
         }
 
         _offices[office.Id] = office;
+    }
+
+    private void ListUnderItsShire(Office office)
+    {
+        if (!_officeIdsByShireId.TryGetValue(office.ShireId, out List<string>? officeIds))
+        {
+            officeIds = new List<string>();
+            _officeIdsByShireId[office.ShireId] = officeIds;
+        }
+
+        officeIds.Add(office.Id);
     }
 
     public List<string> Write() =>

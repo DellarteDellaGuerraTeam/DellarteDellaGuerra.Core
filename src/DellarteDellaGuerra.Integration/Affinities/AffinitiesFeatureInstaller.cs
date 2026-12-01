@@ -7,8 +7,9 @@ namespace DellarteDellaGuerra.Integration.Affinities;
 
 /// <summary>
 /// Describes DADG's world to the affinities module when a campaign starts: its shires and who
-/// governs them, its peerage, its feudal allegiances, the baronies a lord can promise, and its
-/// private wars. In return the affinities are laid over the feudal hierarchy the private wars use.
+/// governs them, its peerage, its lesser gentry, its feudal allegiances, the baronies a lord can
+/// promise, and its private wars. In return the affinities are laid over the feudal hierarchy the
+/// private wars use.
 /// </summary>
 public sealed class AffinitiesFeatureInstaller
 {
@@ -16,6 +17,7 @@ public sealed class AffinitiesFeatureInstaller
     private readonly IPrivateWarsApi _privateWarsApi;
     private readonly DadgShireProvider _dadgShireProvider;
     private readonly DadgPeerage _dadgPeerage;
+    private readonly DadgLesserGentry _dadgLesserGentry;
     private readonly DadgBaronies _dadgBaronies;
     private readonly DadgFeuds _dadgFeuds;
 
@@ -26,6 +28,7 @@ public sealed class AffinitiesFeatureInstaller
         IPrivateWarsApi privateWarsApi,
         DadgShireProvider dadgShireProvider,
         DadgPeerage dadgPeerage,
+        DadgLesserGentry dadgLesserGentry,
         DadgBaronies dadgBaronies,
         DadgFeuds dadgFeuds)
     {
@@ -33,6 +36,7 @@ public sealed class AffinitiesFeatureInstaller
         _privateWarsApi = privateWarsApi;
         _dadgShireProvider = dadgShireProvider;
         _dadgPeerage = dadgPeerage;
+        _dadgLesserGentry = dadgLesserGentry;
         _dadgBaronies = dadgBaronies;
         _dadgFeuds = dadgFeuds;
     }
@@ -43,6 +47,7 @@ public sealed class AffinitiesFeatureInstaller
         _affinitiesApi.SetShires(_dadgShireProvider);
         _affinitiesApi.SetChurchLands(_dadgShireProvider.IsChurchLand);
         _affinitiesApi.SetPeerage(_dadgPeerage);
+        _affinitiesApi.SetLesserGentry(_dadgLesserGentry);
         _affinitiesApi.SetOverlords(new DadgOverlords(feudalHierarchy));
         _affinitiesApi.SetBaronies(_dadgBaronies);
         _affinitiesApi.SetFeuds(_dadgFeuds);

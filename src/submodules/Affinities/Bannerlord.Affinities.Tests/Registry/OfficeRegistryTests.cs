@@ -43,6 +43,19 @@ public class OfficeRegistryTests
     }
 
     [Fact]
+    public void Save_ListsAnOfficeUnderItsNewShireOnly_WhenItMovesToAnotherShire()
+    {
+        var registry = new OfficeRegistry(_saveLine);
+        registry.Save(new Office("o1", OfficeKind.Steward, "t1", "suffolk", "holder"));
+
+        registry.Save(new Office("o1", OfficeKind.Steward, "t1", "liberty", "holder"));
+
+        Assert.Empty(registry.InShire("suffolk"));
+        Assert.Equal("holder", Assert.Single(registry.InShire("liberty")).HolderClanId);
+        Assert.Single(registry.GetAll());
+    }
+
+    [Fact]
     public void HeldBy_ReturnsTheOfficesOfThatHolder_AcrossShires()
     {
         var registry = new OfficeRegistry(_saveLine);

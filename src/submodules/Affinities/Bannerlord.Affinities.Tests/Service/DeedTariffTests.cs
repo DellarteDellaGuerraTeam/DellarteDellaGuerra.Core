@@ -15,6 +15,7 @@ public class DeedTariffTests
     [InlineData(DeedKind.EarlyDischarge, -10)]
     [InlineData(DeedKind.PeaceKept, 3)]
     [InlineData(DeedKind.Offering, 5)]
+    [InlineData(DeedKind.SkirmishWon, 8)]
     public void FavourFor_ReturnsTheTariffedAmount_ForEachKindOfDeed(DeedKind kind, int expected)
     {
         var tariff = new DeedTariff();

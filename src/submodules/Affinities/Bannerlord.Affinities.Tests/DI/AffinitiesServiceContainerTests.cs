@@ -63,6 +63,7 @@ public class AffinitiesServiceContainerTests
     [InlineData(typeof(FixtureConsole))]
     [InlineData(typeof(SurveyConsole))]
     [InlineData(typeof(LordConsole))]
+    [InlineData(typeof(HouseConsole))]
     public void Build_ResolvesEachConsole(Type consoleType)
     {
         Assert.IsType(consoleType, _serviceProvider.GetRequiredService(consoleType));
@@ -75,12 +76,12 @@ public class AffinitiesServiceContainerTests
     }
 
     [Fact]
-    public void Build_YieldsThirteenSavedStatesWithDistinctKeys()
+    public void Build_YieldsFourteenSavedStatesWithDistinctKeys()
     {
         var states = _serviceProvider.GetServices<ISavedState>().ToList();
 
-        Assert.Equal(13, states.Count);
-        Assert.Equal(13, states.Select(state => state.Key).Distinct().Count());
+        Assert.Equal(14, states.Count);
+        Assert.Equal(14, states.Select(state => state.Key).Distinct().Count());
     }
 
     [Fact]

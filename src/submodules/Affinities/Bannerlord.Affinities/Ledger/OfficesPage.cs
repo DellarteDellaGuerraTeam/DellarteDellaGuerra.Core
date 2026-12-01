@@ -9,37 +9,37 @@ using Bannerlord.Affinities.Domain.Offices.Port;
 namespace Bannerlord.Affinities.Ledger;
 
 /// <summary>
-/// The offices the player holds, those in his own gift, and those of the shire he is in that he
-/// might petition for.
+/// The offices the player holds, those in his own gift, and those of one shire that he might
+/// petition for: the shire he is in, or another shire of his realm that he picked to look at.
 /// </summary>
 public sealed class OfficesPage : ILedgerPage
 {
     private readonly CampaignLookup _campaignLookup;
-    private readonly Whereabouts _whereabouts;
     private readonly IOfficeRepository _officeRepository;
     private readonly OfficeCatalogue _officeCatalogue;
     private readonly OfficeAffairs _officeAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly OfficesInGiftSection _officesInGiftSection;
+    private readonly RealmShiresSection _realmShiresSection;
     private readonly Names _names;
 
     public OfficesPage(
         CampaignLookup campaignLookup,
-        Whereabouts whereabouts,
         IOfficeRepository officeRepository,
         OfficeCatalogue officeCatalogue,
         OfficeAffairs officeAffairs,
         ServiceAffairs serviceAffairs,
         OfficesInGiftSection officesInGiftSection,
+        RealmShiresSection realmShiresSection,
         Names names)
     {
         _campaignLookup = campaignLookup;
-        _whereabouts = whereabouts;
         _officeRepository = officeRepository;
         _officeCatalogue = officeCatalogue;
         _officeAffairs = officeAffairs;
         _serviceAffairs = serviceAffairs;
         _officesInGiftSection = officesInGiftSection;
+        _realmShiresSection = realmShiresSection;
         _names = names;
     }
 
@@ -61,16 +61,19 @@ public sealed class OfficesPage : ILedgerPage
         rows.AddRange(held.Select(Held));
         rows.AddRange(_officesInGiftSection.Rows());
 
-        Shire? shire = _whereabouts.ShireOfPlayer();
+        Shire? shire = _realmShiresSection.Shown();
 
         if (shire is not null)
         {
             rows.Add(LedgerRow.Heading("Offices of " + shire.Name));
+            rows.AddRange(_realmShiresSection.WayBack(shire));
             rows.AddRange(_officeRepository.InShire(shire.Id)
                 .Where(office => office.HolderClanId != clanId)
                 .OrderByDescending(office => _officeCatalogue.TermsOf(office.Kind).AnnualFee)
                 .Select(InTheShire));
         }
+
+        rows.AddRange(_realmShiresSection.Rows(shire));
 
         return rows;
     }

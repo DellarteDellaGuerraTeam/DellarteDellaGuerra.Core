@@ -28,6 +28,8 @@ public sealed class Rig
     public FakeOfficeRepository Offices { get; } = new();
     public FakeSeeTreasury SeeTreasury { get; } = new();
     public FakePromiseRepository Promises { get; } = new();
+    public FakeVictoryRoll VictoryRoll { get; } = new();
+    public FakeLesserGentry LesserGentry { get; } = new();
 
     public StandingRules StandingRules { get; } = new();
     public ServiceRules ServiceRules { get; } = new();
@@ -46,6 +48,7 @@ public sealed class Rig
     public DubKnightUseCase DubKnight { get; }
     public DistraintUseCase Distraint { get; }
     public EnnobleUseCase Ennoble { get; }
+    public SeedStandingsUseCase SeedStandings { get; }
 
     public RecordDeedUseCase RecordDeed { get; }
     public EnlistUseCase Enlist { get; }
@@ -58,6 +61,9 @@ public sealed class Rig
     public BreakIndentureUseCase BreakIndenture { get; }
     public ReviewAffinitiesUseCase ReviewAffinities { get; }
     public ReRateFeesUseCase ReRateFees { get; }
+    public RecordSharedVictoriesUseCase RecordSharedVictories { get; }
+    public DubRetainerUseCase DubRetainer { get; }
+    public LordsDubUseCase LordsDub { get; }
     public SeedAffinitiesUseCase SeedAffinities { get; }
     public RetainerWillingness RetainerWillingness { get; }
     public Suitors Suitors { get; }
@@ -78,6 +84,7 @@ public sealed class Rig
     public EstateAccounts EstateAccounts { get; }
 
     public ShireMap ShireMap { get; }
+    public RealmShires RealmShires { get; }
     public RegionalPower RegionalPower { get; }
     public ShireFarm ShireFarm { get; }
     public MakeOfferingUseCase MakeOffering { get; }
@@ -106,6 +113,7 @@ public sealed class Rig
     public SuccessionUseCase Succession { get; }
     public SueLiveryUseCase SueLivery { get; }
     public ComeOfAgeUseCase ComeOfAge { get; }
+    public PassOnStandingUseCase PassOnStanding { get; }
 
     public Rig()
     {
@@ -116,6 +124,7 @@ public sealed class Rig
         DubKnight = new DubKnightUseCase(StandingLadder, Favour, DeedLog, StandingRules);
         Distraint = new DistraintUseCase(StandingLadder, Standings, EstateIncome, World, StandingRules);
         Ennoble = new EnnobleUseCase(StandingLadder, World);
+        SeedStandings = new SeedStandingsUseCase(LesserGentry, World, Standings, StandingLadder);
 
         RecordDeed = new RecordDeedUseCase(DeedLog, Favour, new DeedTariff(), ServiceRules);
         Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder);
@@ -132,6 +141,10 @@ public sealed class Rig
         ReviewAffinities = new ReviewAffinitiesUseCase(
             Indentures, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
         ReRateFees = new ReRateFeesUseCase(Indentures, SealIndenture);
+        RecordSharedVictories = new RecordSharedVictoriesUseCase(Affinity, VictoryRoll);
+        DubRetainer = new DubRetainerUseCase(
+            Affinity, DignityRoll, World, VictoryRoll, StandingLadder, GoodLordship, StandingRules);
+        LordsDub = new LordsDubUseCase(Indentures, DubRetainer);
         SeedAffinities = new SeedAffinitiesUseCase(World, SealIndenture);
         RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules, PromiseBond);
         Suitors = new Suitors(World, World, Indentures, SealIndenture, RetainerWillingness, RetainingRules, DignityRoll);
@@ -151,6 +164,7 @@ public sealed class Rig
         EstateAccounts = new EstateAccounts(Manors, World, EstateIncome, DailyRate);
 
         ShireMap = new ShireMap(World);
+        RealmShires = new RealmShires(ShireMap, World);
         RegionalPower = new RegionalPower(Manors, Offices, World, OfficeCatalogue, Affinity, PowerRules);
         ShireFarm = new ShireFarm(ShireMap, World, World, Offices, RegionalPower, PowerRules);
         MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed);
@@ -181,5 +195,6 @@ public sealed class Rig
             StandingLadder, OfficeRegister, InheritanceRules);
         SueLivery = new SueLiveryUseCase(Manors, World, World, ServiceRoll, InheritanceRules);
         ComeOfAge = new ComeOfAgeUseCase(Manors, InheritanceRules);
+        PassOnStanding = new PassOnStandingUseCase(Standings, StandingLadder, InheritanceRules);
     }
 }

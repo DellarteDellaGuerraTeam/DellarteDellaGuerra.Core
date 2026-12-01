@@ -15,10 +15,10 @@ public sealed class PatronOffers
     private readonly CampaignLookup _campaignLookup;
     private readonly IFavourLedger _favourLedger;
     private readonly StandingLadder _standingLadder;
+    private readonly DubKnightUseCase _dubKnightUseCase;
     private readonly SeekIndentureUseCase _seekIndentureUseCase;
     private readonly PatronageAffairs _patronageAffairs;
     private readonly PatronageRules _patronageRules;
-    private readonly StandingRules _standingRules;
     private readonly Notifier _notifier;
     private readonly Names _names;
 
@@ -26,25 +26,28 @@ public sealed class PatronOffers
         CampaignLookup campaignLookup,
         IFavourLedger favourLedger,
         StandingLadder standingLadder,
+        DubKnightUseCase dubKnightUseCase,
         SeekIndentureUseCase seekIndentureUseCase,
         PatronageAffairs patronageAffairs,
         PatronageRules patronageRules,
-        StandingRules standingRules,
         Notifier notifier,
         Names names)
     {
         _campaignLookup = campaignLookup;
         _favourLedger = favourLedger;
         _standingLadder = standingLadder;
+        _dubKnightUseCase = dubKnightUseCase;
         _seekIndentureUseCase = seekIndentureUseCase;
         _patronageAffairs = patronageAffairs;
         _patronageRules = patronageRules;
-        _standingRules = standingRules;
         _notifier = notifier;
         _names = names;
     }
 
-    /// <summary>Makes the lord's offer after a victory at his side. Returns whether he made one.</summary>
+    /// <summary>
+    /// Makes the lord's offer after a victory at his side. Returns whether he made one. He offers
+    /// knighthood only when he would give it, so not after a skirmish with bandits alone.
+    /// </summary>
     public bool AfterVictoryWith(string lordClanId)
     {
         string heroId = _campaignLookup.PlayerHeroId!;
@@ -52,7 +55,7 @@ public sealed class PatronOffers
         int favour = _favourLedger.FavourWith(heroId, lordClanId);
         string lordName = _names.Patron(lordClanId);
 
-        if (rank == Dignity.Esquire && favour >= _standingRules.FavourForDubbing)
+        if (_dubKnightUseCase.Refusal(heroId, lordClanId, _campaignLookup.Today) is null)
         {
             _notifier.Ask(
                 "Knighthood on the field",

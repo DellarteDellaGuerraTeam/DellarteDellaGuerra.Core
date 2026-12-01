@@ -5,6 +5,7 @@ using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Jurisdiction.Port;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Standing.Port;
 
 namespace Bannerlord.Affinities.Api;
 
@@ -20,6 +21,12 @@ public interface IAffinitiesApi
 
     /// <summary>Supplies which houses hold a peerage, and of what degree.</summary>
     void SetPeerage(IPeerage peerage);
+
+    /// <summary>
+    /// Supplies the houses that open a campaign as esquire's houses. Without it every house that
+    /// holds no title is a knight's house.
+    /// </summary>
+    void SetLesserGentry(ILesserGentry lesserGentry);
 
     /// <summary>Supplies the feudal overlord of each house, from which the starting affinities are seeded.</summary>
     void SetOverlords(IOverlords overlords);

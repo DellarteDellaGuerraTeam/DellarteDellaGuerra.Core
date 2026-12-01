@@ -88,7 +88,7 @@ public class GrantArmsUseCaseTests
     public void Purchase_ReturnsGrantedAndTakesTheCost_WhenGoldIsExactlyTheCost()
     {
         var rig = new Rig();
-        rig.World.Gold["hero"] = 5000;
+        rig.World.Gold["hero"] = 50000;
 
         ArmsGrantResult result = rig.GrantArms.Purchase("hero", 10f);
 
@@ -101,7 +101,7 @@ public class GrantArmsUseCaseTests
     public void Purchase_TakesOnlyTheCost_WhenGoldIsAboveTheCost()
     {
         var rig = new Rig();
-        rig.World.Gold["hero"] = 5001;
+        rig.World.Gold["hero"] = 50001;
 
         rig.GrantArms.Purchase("hero", 10f);
 
@@ -112,12 +112,12 @@ public class GrantArmsUseCaseTests
     public void Purchase_ReturnsCannotAfford_WhenGoldIsBelowTheCost()
     {
         var rig = new Rig();
-        rig.World.Gold["hero"] = 4999;
+        rig.World.Gold["hero"] = 49999;
 
         ArmsGrantResult result = rig.GrantArms.Purchase("hero", 10f);
 
         Assert.Equal(ArmsGrantResult.CannotAfford, result);
-        Assert.Equal(4999, rig.World.GoldOf("hero"));
+        Assert.Equal(49999, rig.World.GoldOf("hero"));
         Assert.Equal(Dignity.Commoner, rig.StandingLadder.RankOf("hero"));
         Assert.Empty(rig.World.Proclamations);
     }
@@ -126,7 +126,7 @@ public class GrantArmsUseCaseTests
     public void Purchase_ProclaimsTheNewRank_WhenGranted()
     {
         var rig = new Rig();
-        rig.World.Gold["hero"] = 6000;
+        rig.World.Gold["hero"] = 60000;
 
         rig.GrantArms.Purchase("hero", 10f);
 

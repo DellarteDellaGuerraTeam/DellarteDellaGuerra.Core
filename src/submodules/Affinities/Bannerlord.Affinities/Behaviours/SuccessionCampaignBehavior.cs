@@ -8,23 +8,27 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// When the player's hero dies and an heir takes up the house, the heir comes into the estate as
-/// the rules of inheritance allow, and is told what he must do to have his father's lands.
+/// the rules of inheritance allow, and is told what he must do to have his father's lands. When
+/// another house changes its head, the new head takes the old one's place on the ladder.
 /// </summary>
 public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly SuccessionUseCase _successionUseCase;
+    private readonly PassOnStandingUseCase _passOnStandingUseCase;
     private readonly SoldierCompany _soldierCompany;
     private readonly Notifier _notifier;
 
     public SuccessionCampaignBehavior(
         CampaignLookup campaignLookup,
         SuccessionUseCase successionUseCase,
+        PassOnStandingUseCase passOnStandingUseCase,
         SoldierCompany soldierCompany,
         Notifier notifier)
     {
         _campaignLookup = campaignLookup;
         _successionUseCase = successionUseCase;
+        _passOnStandingUseCase = passOnStandingUseCase;
         _soldierCompany = soldierCompany;
         _notifier = notifier;
     }
@@ -32,10 +36,22 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
     public override void RegisterEvents()
     {
         CampaignEvents.OnPlayerCharacterChangedEvent.AddNonSerializedListener(this, OnPlayerCharacterChanged);
+        CampaignEvents.OnClanLeaderChangedEvent.AddNonSerializedListener(this, OnClanLeaderChanged);
     }
 
     public override void SyncData(IDataStore dataStore)
     {
+    }
+
+    private void OnClanLeaderChanged(Hero oldLeader, Hero newLeader)
+    {
+        // The player's own succession is the fuller rule below.
+        if (oldLeader is null || newLeader is null || newLeader.Clan == Clan.PlayerClan)
+        {
+            return;
+        }
+
+        _passOnStandingUseCase.Execute(oldLeader.StringId, newLeader.StringId, _campaignLookup.Today);
     }
 
     private void OnPlayerCharacterChanged(Hero deceased, Hero heir, MobileParty newMainParty, bool isMainPartyChanged)

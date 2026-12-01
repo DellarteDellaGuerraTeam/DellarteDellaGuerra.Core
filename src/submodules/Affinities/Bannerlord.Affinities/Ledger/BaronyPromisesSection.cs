@@ -52,7 +52,7 @@ public sealed class BaronyPromisesSection
                 "A knight's house of your livery. Promise them " + barony
                 + " out of your enemy's lands, and they hold to you until your private war is settled.",
                 "",
-                "Promise " + barony,
+                "Give your word",
                 () => _promiseAffairs.Promise(clanId)))
             .ToList();
     }

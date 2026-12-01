@@ -116,7 +116,7 @@ public sealed class ServicePage : ILedgerPage
             return Livery(patronId, favour);
         }
 
-        return "Your lord. " + NextReward(favour);
+        return "Your lord. " + NextReward(favour, patronId);
     }
 
     /// <summary>
@@ -144,13 +144,19 @@ public sealed class ServicePage : ILedgerPage
                + (officesOpen ? " Favour still opens the offices in his gift." : "");
     }
 
-    private string NextReward(int favour)
+    private string NextReward(int favour, string lordClanId)
     {
+        if (_patronageAffairs.WouldDubNow(lordClanId))
+        {
+            return "Would dub you now: you won a battle at his side against another lord's men.";
+        }
+
         if (_ladderAffairs.Rank == Dignity.Esquire)
         {
             return favour >= _standingRules.FavourForDubbing
-                ? "Would dub you after a battle won at his side."
-                : "At " + _standingRules.FavourForDubbing + " favour he would dub you after a battle won at his side.";
+                ? "Would dub you after a battle won at his side against another lord's men."
+                : "At " + _standingRules.FavourForDubbing
+                        + " favour he would dub you after a battle won at his side against another lord's men.";
         }
 
         if (favour >= _patronageRules.FavourForManor)

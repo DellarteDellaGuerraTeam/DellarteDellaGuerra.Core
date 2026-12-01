@@ -860,6 +860,203 @@ Feature: Retaining and patronage in the affinities
       When the fees are re-rated
       Then the house draws 5000 a year of the same lord
 
+  Rule: A battle a retained house wins at its lord's side over a house of the map is written down
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_WritesDownTheVictory_WhenAHouseAndItsLordBothWon
+    Scenario: A victory shared with the lord is written down
+      Given a retainer and his lord who both fought on the winning side on day 12, and a house of the map that lost
+      When the battle's victories are recorded
+      Then the retainer's victory at that lord's side on day 12 is written down
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_WritesNothingDown_WhenNoHouseOfTheMapLost
+    Scenario: Beating bandits is not written down
+      Given a retainer and his lord who both fought on the winning side, and no house of the map on the losing side
+      When the battle's victories are recorded
+      Then nothing is written down for the retainer
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_KeepsTheEarlierVictory_WhenALaterFightWasWonAgainstNoHouseOfTheMap
+    Scenario: A later fight with bandits does not renew an older victory
+      Given a retainer who won beside his lord over a house of the map on day 12
+      And who won beside him again on day 30 with no house of the map on the losing side
+      When the battle's victories are recorded
+      Then the victory written down is still that of day 12
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_WritesNothingDown_WhenTheLordWasNotAmongTheWinners
+    Scenario: A victory won without the lord is not written down
+      Given a retainer who won a battle beside a stranger, his lord being elsewhere
+      When the battle's victories are recorded
+      Then nothing is written down for the retainer
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_WritesNothingDownForTheLord_WhoWearsNobodysLivery
+    Scenario: Nothing is written down for a house that wears nobody's livery
+      Given a retainer and his lord who both fought on the winning side
+      When the battle's victories are recorded
+      Then nothing is written down for the lord
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_KeepsTheLatestVictoryOnly
+    Scenario: Only the latest shared victory is kept
+      Given a retainer who won beside his lord on day 12 and again on day 30
+      When the battle's victories are recorded
+      Then the victory written down is that of day 30
+
+    # test: RecordSharedVictoriesUseCaseTests.Execute_WritesDownEveryRetainerWhoWonBesideHisLord
+    Scenario: Every retainer who won beside the lord is written down
+      Given a lord and two of his retainers who all fought on the winning side
+      When the battle's victories are recorded
+      Then two victories are written down
+
+  Rule: A lord dubs the head of an esquire's house of his livery that won a battle at his side within 30 days
+
+    # test: DubRetainerUseCaseTests.Execute_MakesTheHeadAKnightAndProclaimsIt_WhenTheHouseWonABattleAtItsLordsSide
+    # test: DubRetainerUseCaseTests.Execute_MakesTheHouseReadAsAKnightsHouse_WhenItsHeadIsDubbed
+    Scenario: A lord dubs the esquire who won at his side
+      Given a baron who retains an esquire's house that won a battle at his side on day 90
+      When the baron dubs its head on day 100
+      Then the head is a knight since day 100, proclaimed from esquire to knight
+      And the house reads as a knight's house
+
+    # test: DubRetainerUseCaseTests.Execute_RaisesTheLordsGoodLordshipByThree_WhenHeDubsHisMan
+    Scenario: Dubbing his man raises the lord's name
+      Given a baron at 50 who retains an esquire's house that won a battle at his side
+      When the baron dubs its head
+      Then his good lordship is 53
+
+    # test: DubRetainerUseCaseTests.Execute_AsksNoFavourOfTheHouse
+    Scenario: No favour is asked of a house of the map
+      Given an esquire's house whose head has no favour with his lord and won a battle at his side
+      When the lord dubs its head
+      Then the head is dubbed and still has no favour with him
+
+    # test: DubRetainerUseCaseTests.Execute_LeavesTheIndentureAndItsFeeAsTheyWere_UntilTheFeesAreReRated
+    # test: DubRetainerUseCaseTests.Execute_GivesTheNewKnightAKnightsFee_WhenTheFeesAreReRatedAfterwards
+    Scenario: The new knight draws a knight's fee once the fees are re-rated
+      Given an esquire's house retained for 2000 a year whose head is dubbed
+      Then its indenture still stands at 2000 a year
+      And when the fees are re-rated it stands at 3500 a year
+
+    # test: DubRetainerUseCaseTests.Execute_CountsAVictoryOfTheLastThirtyDaysOnly
+    Scenario Outline: Only a victory of the last 30 days counts
+      Given an esquire's house that won a battle at its lord's side on day <victory>
+      When the lord dubs its head on day 100
+      Then the answer is "<answer>"
+
+      Examples:
+        | victory | answer            |
+        | 70      | dubbed            |
+        | 69      | no recent victory |
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesAsNoRecentVictory_WhenTheHouseNeverWonAtItsLordsSide
+    Scenario: An esquire who never won at his lord's side is not dubbed
+      Given an esquire's house of a lord's livery with no victory written down
+      When the lord dubs its head
+      Then he is refused for want of a recent victory, the head is still an esquire and the lord is not judged
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesAsNoRecentVictory_WhenTheVictoryWasWonAtAnotherLordsSide
+    Scenario: A victory won at a former lord's side does not count
+      Given an esquire's house whose last victory was won at the side of the lord it served before
+      When its present lord dubs its head
+      Then he is refused for want of a recent victory
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesAsNotRetained_WhenTheHouseWearsAnotherLordsLivery
+    Scenario: A lord dubs only the men of his own livery
+      Given an esquire's house that wears another lord's livery
+      When a stranger dubs its head
+      Then he is refused as the house is not his, and the head is still an esquire
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesAsNotAnEsquiresHouse_WhenTheHouseIsOfAnotherDegree
+    Scenario Outline: Only the head of an esquire's house is dubbed
+      Given a <degree>'s house of an earl's livery that won a battle at his side
+      When the earl dubs its head
+      Then he is refused as it is no esquire's house, and nothing is proclaimed
+
+      Examples:
+        | degree    |
+        | gentleman |
+        | knight    |
+        | baron     |
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesAsLordNotAKnight_WhenTheLordIsHimselfBelowAKnight
+    # test: DubRetainerUseCaseTests.Execute_LetsAKnightDubTheEsquireOfHisLivery
+    Scenario Outline: Only a knight can make a knight
+      Given an esquire's house that won a battle at the side of its lord, <lord>
+      When the lord dubs its head
+      Then the answer is "<answer>"
+
+      Examples:
+        | lord       | answer            |
+        | an esquire | lord not a knight |
+        | a knight   | dubbed            |
+
+    # test: DubRetainerUseCaseTests.Execute_RefusesASecondDubbing_BecauseTheHouseIsAKnightsNow
+    Scenario: A house is dubbed once
+      Given a baron at 50 who dubbed the head of an esquire's house of his livery
+      When he dubs the same head again
+      Then he is refused as it is no esquire's house, and his good lordship is still 53
+
+    # test: DubRetainerUseCaseTests.Refusal_IsNull_WhenTheLordCouldDubTheHeadOfTheHouse
+    Scenario: A lord who could dub is not refused
+      Given a baron who retains an esquire's house that won a battle at his side
+      When I ask why he could not dub its head
+      Then there is no reason
+
+    # test: DubRetainerUseCaseTests.Refusal_IsNotAnEsquiresHouse_WhenTheRetainedHouseHasNoHead
+    # test: DubRetainerUseCaseTests.Execute_DubsNobodyAndJudgesNobody_WhenTheRetainedHouseHasNoHead
+    Scenario: A retained house with no head has nobody to dub
+      Given a house of a baron's livery that won a battle at his side and has lost its head
+      When the baron dubs its head
+      Then he is refused as it is no esquire's house, for a house without a head reads as a knight's
+      And nothing is proclaimed and his good lordship is still 50
+
+    # test: DubRetainerUseCaseTests.Refusal_IsNull_WhenTheLordsHouseHasNoHeadAndSoReadsAsAKnights
+    Scenario: A lord's house with no head reads as a knight's and can still dub
+      Given an esquire's house that won a battle at the side of its lord, whose own house has lost its head
+      When I ask why the lord could not dub its head
+      Then there is no reason
+
+    # test: DubRetainerUseCaseTests.Execute_KeepsAKnightsRetainerInHisLivery_AfterTheWeeklyReview
+    Scenario: A knight keeps the esquire he dubbed
+      Given a knight who dubbed the head of an esquire's house of his livery
+      When the retainers judge their lords
+      Then the new knight's house is of his lord's own degree and stays in his livery
+
+  Rule: Each week the lords dub the esquires of their livery, and the player's house is left out
+
+    # test: LordsDubUseCaseTests.Execute_DubsTheEsquireWhoWonABattleAtHisLordsSide
+    Scenario: A lord dubs his esquire in the weekly round
+      Given a baron at 50 who retains an esquire's house that won a battle at his side five days ago
+      When the lords dub
+      Then the house is a knight's house and the baron's good lordship is 53
+
+    # test: LordsDubUseCaseTests.Execute_DubsNobody_WhenNoEsquireWonABattleLately
+    Scenario: No esquire is dubbed without a recent victory
+      Given an esquire's house whose victory at its lord's side is more than 30 days old
+      When the lords dub
+      Then nobody is dubbed
+
+    # test: LordsDubUseCaseTests.Execute_DubsTheEsquiresOfEveryLord
+    Scenario: Every lord dubs his own esquires
+      Given two lords who each retain an esquire's house that lately won a battle at his side
+      When the lords dub
+      Then both houses are knight's houses
+
+    # test: LordsDubUseCaseTests.Execute_LeavesTheRetainersOfTheExemptHouseToItsOwnHand
+    Scenario: The player's esquires are left to his own hand
+      Given the player's house, which retains an esquire's house that lately won a battle at his side
+      When the lords dub, leaving the player's house out
+      Then nobody is dubbed and the player's good lordship is unjudged
+
+    # test: LordsDubUseCaseTests.Execute_DoesNotDubTheExemptHouse
+    Scenario: The player is not dubbed in the weekly round
+      Given the player's esquire's house, which lately won a battle at its lord's side
+      When the lords dub, leaving the player's house out
+      Then the player is still an esquire
+
+    # test: LordsDubUseCaseTests.Execute_DubsAHouseOnce_AndFindsNothingToDoTheWeekAfter
+    Scenario: The weekly round dubs a house once
+      Given a baron at 50 whose esquire was dubbed in last week's round
+      When the lords dub again
+      Then nobody is dubbed and the baron's good lordship is still 53
+
   Rule: A campaign opens with the affinities already standing (seeding)
 
     # test: SeedAffinitiesUseCaseTests.Execute_RetainsEveryHouseByItsOverlord_AndCountsThem
@@ -897,6 +1094,18 @@ Feature: Retaining and patronage in the affinities
       Given the affinities have been seeded
       When the campaign is seeded again on a later day
       Then nothing new is sealed and the first seal day stands
+
+    # test: SeedAffinitiesUseCaseTests.Execute_RetainsALesserHouseAtAnEsquiresFee_WhenTheLesserGentryWerePlacedFirst
+    Scenario: A lesser house is retained at an esquire's fee when the campaign opens
+      Given a baron and a lesser house that looks to him, its head placed as an esquire
+      When the affinities are seeded
+      Then the lesser house is retained for 2000 a year
+
+    # test: SeedAffinitiesUseCaseTests.Execute_BindsALesserHouseToAKnight_WhoCouldNotRetainAnotherKnightsHouse
+    Scenario: A knight retains an esquire's house, though not another knight's
+      Given a knight's house to which an esquire's house and another knight's house look
+      When the affinities are seeded
+      Then the esquire's house is retained by the knight and the other knight's house is not
 
   Rule: A house takes a lord's fee only if it thinks well of him (willingness)
 

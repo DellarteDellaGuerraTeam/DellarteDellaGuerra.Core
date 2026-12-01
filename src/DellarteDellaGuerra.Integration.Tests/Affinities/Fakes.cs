@@ -2,6 +2,7 @@ using Bannerlord.PrivateWars.Api;
 using Bannerlord.PrivateWars.Domain.Port;
 using DellarteDellaGuerra.Domain.Titles.Model;
 using DellarteDellaGuerra.Domain.Titles.Port;
+using DellarteDellaGuerra.Integration.Affinities;
 
 namespace DellarteDellaGuerra.Integration.Tests.Affinities;
 
@@ -59,6 +60,22 @@ public sealed class FakeGenealogy : IGenealogy
     public string? GetClanLeaderId(string clanId) => null;
 
     public string? GetClanOf(string heroId) => null;
+}
+
+public sealed class FakeHouseSeats : IHouseSeats
+{
+    private readonly Dictionary<string, int> _seatCountByClanId = new();
+
+    public FakeHouseSeats Add(string clanId, int seatCount)
+    {
+        _seatCountByClanId[clanId] = seatCount;
+
+        return this;
+    }
+
+    public IReadOnlyList<string> GetHouses() => _seatCountByClanId.Keys.OrderBy(clanId => clanId, StringComparer.Ordinal).ToList();
+
+    public int SeatCountOf(string clanId) => _seatCountByClanId.TryGetValue(clanId, out int seatCount) ? seatCount : 0;
 }
 
 public sealed class FakeFeudalStructure : IFeudalStructure

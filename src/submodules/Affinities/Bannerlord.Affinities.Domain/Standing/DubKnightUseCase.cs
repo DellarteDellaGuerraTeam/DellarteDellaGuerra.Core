@@ -14,7 +14,9 @@ public enum DubbingResult
 }
 
 /// <summary>
-/// A lord dubs an esquire who stands high in his favour and lately won a battle at his side.
+/// A lord dubs an esquire who stands high in his favour and lately won a battle at his side. The
+/// battle is one in which a house of the map was beaten: a skirmish with bandits earns favour and
+/// no knighthood.
 /// </summary>
 public sealed class DubKnightUseCase
 {
@@ -37,6 +39,23 @@ public sealed class DubKnightUseCase
 
     public DubbingResult Execute(string heroId, string lordClanId, float day)
     {
+        DubbingResult? refusal = Refusal(heroId, lordClanId, day);
+
+        if (refusal is not null)
+        {
+            return refusal.Value;
+        }
+
+        int favour = _favourLedger.FavourWith(heroId, lordClanId);
+        _favourLedger.Set(heroId, lordClanId, favour - _standingRules.FavourSpentOnDubbing);
+        _standingLadder.Raise(heroId, Dignity.Knight, day);
+
+        return DubbingResult.Dubbed;
+    }
+
+    /// <summary>Why the lord would not dub the hero today, or null when he would.</summary>
+    public DubbingResult? Refusal(string heroId, string lordClanId, float day)
+    {
         if (_standingLadder.RankOf(heroId) != Dignity.Esquire)
         {
             return DubbingResult.NotAnEsquire;
@@ -54,14 +73,6 @@ public sealed class DubKnightUseCase
             && deed.Kind == DeedKind.BattleWon
             && day - deed.Day <= _standingRules.DubbingBattleWindowDays);
 
-        if (!wonLately)
-        {
-            return DubbingResult.NoRecentVictory;
-        }
-
-        _favourLedger.Set(heroId, lordClanId, favour - _standingRules.FavourSpentOnDubbing);
-        _standingLadder.Raise(heroId, Dignity.Knight, day);
-
-        return DubbingResult.Dubbed;
+        return wonLately ? null : DubbingResult.NoRecentVictory;
     }
 }

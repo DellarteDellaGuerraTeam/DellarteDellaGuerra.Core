@@ -158,3 +158,20 @@ public sealed class FakePromiseRepository : IPromiseRepository
 
     public void Save(Promise promise) => _promises[promise.Id] = promise;
 }
+
+public sealed class FakeVictoryRoll : IVictoryRoll
+{
+    private readonly Dictionary<string, SharedVictory> _victories = new();
+
+    public SharedVictory? Find(string retainerClanId) =>
+        _victories.TryGetValue(retainerClanId, out SharedVictory? victory) ? victory : null;
+
+    public void Save(SharedVictory sharedVictory) => _victories[sharedVictory.RetainerClanId] = sharedVictory;
+}
+
+public sealed class FakeLesserGentry : ILesserGentry
+{
+    public List<string> EsquireHouses { get; } = new();
+
+    public IReadOnlyList<string> GetEsquireHouses() => EsquireHouses;
+}

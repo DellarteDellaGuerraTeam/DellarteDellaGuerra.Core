@@ -7,7 +7,8 @@ namespace Bannerlord.Affinities.Domain.Offices;
 /// <summary>
 /// Sets up the offices of every shire: a bailiff for each village, a steward for each town, a
 /// constable for each castle, a sheriff and a justice for the shire, and a warden in a march. An
-/// office that already exists is left alone, so the survey can run on every load.
+/// office that already exists keeps its holder, so the survey can run on every load. When its seat
+/// is now drawn in another shire, as when a liberty is carved out, the office moves with the seat.
 /// </summary>
 public sealed class OfficeSurvey
 {
@@ -27,13 +28,17 @@ public sealed class OfficeSurvey
         {
             foreach (Office office in OfficesOf(shire))
             {
-                if (_officeRepository.Find(office.Id) is not null)
-                {
-                    continue;
-                }
+                Office? known = _officeRepository.Find(office.Id);
 
-                _officeRepository.Save(office);
-                created++;
+                if (known is null)
+                {
+                    _officeRepository.Save(office);
+                    created++;
+                }
+                else if (known.ShireId != office.ShireId)
+                {
+                    _officeRepository.Save(known with { ShireId = office.ShireId });
+                }
             }
         }
 

@@ -474,6 +474,12 @@ Feature: Saved state, concluding a feud and the module wiring
       When it is saved with a holder
       Then the shire lists it once, with that holder
 
+    # test: OfficeRegistryTests.Save_ListsAnOfficeUnderItsNewShireOnly_WhenItMovesToAnotherShire
+    Scenario: An office that moves to another shire is listed there only
+      Given a stewardship held in one shire
+      When it is saved under another shire
+      Then the old shire no longer lists it and the new shire lists it once, with its holder
+
     # test: OfficeRegistryTests.HeldBy_ReturnsTheOfficesOfThatHolder_AcrossShires
     Scenario: A house's offices are found across every shire
       Given a house holding two offices in two shires, another holding one and a vacant constableship
@@ -537,6 +543,36 @@ Feature: Saved state, concluding a feud and the module wiring
       Given a save with a truncated line, a stray word and a promise of an unknown state among two good promises
       When the promises are loaded
       Then only the two good promises are present
+
+    # test: VictoryRollTests.Find_ReturnsNull_ForAHouseWithNoVictoryWrittenDown
+    Scenario: A house with no victory written down has none
+      Given an empty roll of shared victories
+      When I look up a house
+      Then no victory is found
+
+    # test: VictoryRollTests.Save_KeepsOneVictoryAHouse_TheLatestSaved
+    Scenario: The roll keeps one victory a house
+      Given a house with a shared victory written down
+      When a later victory at another lord's side is saved for it
+      Then the roll holds that later victory alone
+
+    # test: VictoryRollTests.Read_ReproducesTheState_AfterWrite
+    Scenario: The roll of shared victories reads back unchanged
+      Given a roll with the victories of two houses
+      When it is written and read back
+      Then both victories are as they were
+
+    # test: VictoryRollTests.Read_ClearsThePreviousState_WhenTheListIsEmpty
+    Scenario: Reading an empty save empties the roll
+      Given a roll with one victory
+      When an empty save is read
+      Then the roll holds nothing
+
+    # test: VictoryRollTests.Read_SkipsMalformedLinesAndKeepsTheValidOnes
+    Scenario: Broken lines of the roll are skipped
+      Given saved lines of which one lacks a field, one is garbage and one has no day
+      When the save is read
+      Then only the well-formed victories are kept
 
   Rule: A private war that ends judges the lords who fought it and settles the promises made on it
 
@@ -678,16 +714,42 @@ Feature: Saved state, concluding a feud and the module wiring
         | fixture console |
         | survey console  |
         | lord console    |
+        | house console   |
+
+    # test: HouseConsoleTests.SetHouseRank_AnswersWithItsUsageAndPlacesNobody_WhenTheRankIsNoDegree
+    # test: HouseConsoleTests.Houses_AnswersWithItsUsage_WhenTheRankIsNoDegree
+    Scenario Outline: The house console takes only a degree by its name
+      Given a house with a head
+      When the house console is given the rank "<rank>"
+      Then setting the rank of the house answers with its usage and places nobody
+      And listing the houses of that rank answers with its usage
+
+      Examples:
+        | rank            |
+        | 99              |
+        | -1              |
+        | Duke of Nowhere |
+
+    # test: HouseConsoleTests.Houses_ListsTheHousesOfTheDegree_WhenTheRankIsNamed
+    Scenario Outline: The house console lists the houses of a degree
+      Given an esquire's house that wears nobody's livery and a house whose head was never placed
+      When the house console lists the houses of the rank "<rank>"
+      Then it answers "1 of 2 houses are Esquire's houses:" and the line "lesser | lord -"
+
+      Examples:
+        | rank    |
+        | Esquire |
+        | esquire |
 
     # test: AffinitiesServiceContainerTests.Build_ResolvesTheConcludeFeudUseCase
     Scenario: Concluding a feud is available to the host
       When the module is wired together
       Then the way to conclude a feud can be taken from it
 
-    # test: AffinitiesServiceContainerTests.Build_YieldsThirteenSavedStatesWithDistinctKeys
-    Scenario: Thirteen things are saved, each under its own key
+    # test: AffinitiesServiceContainerTests.Build_YieldsFourteenSavedStatesWithDistinctKeys
+    Scenario: Fourteen things are saved, each under its own key
       When the module is wired together
-      Then thirteen saved registers are found
+      Then fourteen saved registers are found
       And no two share a save key
 
     # test: AffinitiesServiceContainerTests.Build_YieldsFourAccountSources

@@ -15,12 +15,15 @@ public record ShireSketch(
     JurisdictionKind Kind,
     string? SeeId,
     string? SeeName,
-    bool IsMarch);
+    bool IsMarch,
+    bool IsPalatinate = false);
 
 /// <summary>
 /// Draws the shires from the de jure title tree. Every seated title belongs to the nearest group
-/// above it that has no seat of its own, and that group is its shire. The configured jurisdiction
-/// of a shire is that of the nearest group, from the shire upwards, that has one.
+/// above it that has no seat of its own, and that group is its shire. A seated title that is given
+/// a jurisdiction of its own is a liberty: it is carved out of that group and is a shire by itself.
+/// The configured jurisdiction of a shire is that of the nearest group, from the shire upwards,
+/// that has one.
 /// </summary>
 public sealed class ShireLayout
 {
@@ -48,6 +51,11 @@ public sealed class ShireLayout
 
     private string ShireIdOf(Title title)
     {
+        if (_jurisdictionByTitleId.ContainsKey(title.Id))
+        {
+            return title.Id;
+        }
+
         foreach (string groupId in Ancestors(title.Id))
         {
             if (!IsSeated(_titleRepository.GetTitle(groupId)))
@@ -76,7 +84,8 @@ public sealed class ShireLayout
             governing?.Kind ?? JurisdictionKind.Royal,
             governing?.SeeId,
             governing?.SeeName,
-            configured.Any(jurisdiction => jurisdiction.IsMarch));
+            configured.Any(jurisdiction => jurisdiction.IsMarch),
+            governing?.IsPalatinate ?? false);
     }
 
     private IEnumerable<string> Ancestors(string titleId)

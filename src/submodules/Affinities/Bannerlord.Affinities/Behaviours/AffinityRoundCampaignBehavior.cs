@@ -13,7 +13,8 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// The round of the affinities: each week lords who cannot show a week of their fees are thought
 /// the worse of, retainers leave lords who lost their name for good lordship or their realm or whom
-/// they have outgrown, fees are re-rated to each retainer's degree, houses that serve nobody look
+/// they have outgrown, lords dub the esquires of their livery who won a battle at their side,
+/// fees are re-rated to each retainer's degree, houses that serve nobody look
 /// for a lord, and a few change livery for a lord with a clearly better name. The player is told
 /// when his fees go unpaid, when a house leaves his own service or enters it or draws a new fee,
 /// and when more houses than the week before would take his fee.
@@ -25,6 +26,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly IOverlords _overlords;
     private readonly JudgeUnpaidFeesUseCase _judgeUnpaidFeesUseCase;
     private readonly ReviewAffinitiesUseCase _reviewAffinitiesUseCase;
+    private readonly LordsDubUseCase _lordsDubUseCase;
     private readonly ReRateFeesUseCase _reRateFeesUseCase;
     private readonly LordsRetainUseCase _lordsRetainUseCase;
     private readonly Suitors _suitors;
@@ -41,6 +43,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         IOverlords overlords,
         JudgeUnpaidFeesUseCase judgeUnpaidFeesUseCase,
         ReviewAffinitiesUseCase reviewAffinitiesUseCase,
+        LordsDubUseCase lordsDubUseCase,
         ReRateFeesUseCase reRateFeesUseCase,
         LordsRetainUseCase lordsRetainUseCase,
         Suitors suitors,
@@ -55,6 +58,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _overlords = overlords;
         _judgeUnpaidFeesUseCase = judgeUnpaidFeesUseCase;
         _reviewAffinitiesUseCase = reviewAffinitiesUseCase;
+        _lordsDubUseCase = lordsDubUseCase;
         _reRateFeesUseCase = reRateFeesUseCase;
         _lordsRetainUseCase = lordsRetainUseCase;
         _suitors = suitors;
@@ -84,11 +88,13 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         string? playerClanId = _campaignLookup.PlayerClanId;
         IReadOnlyList<string> unpaid = _judgeUnpaidFeesUseCase.Execute();
         AffinityReview review = _reviewAffinitiesUseCase.Execute(playerClanId);
+        IReadOnlyList<Indenture> dubbed = _lordsDubUseCase.Execute(playerClanId, _campaignLookup.Today);
         IReadOnlyList<Indenture> reRated = _reRateFeesUseCase.Execute();
         RetainingRound round = _lordsRetainUseCase.Execute(_overlords.GetHouses(), playerClanId, _campaignLookup.Today);
         _logger.LogInformation(
-            "Affinities week: {Unpaid} lords judged for fees unpaid, {ReRated} fees re-rated to the retainer's degree.",
-            unpaid.Count, reRated.Count);
+            "Affinities week: {Unpaid} lords judged for fees unpaid, {Dubbed} esquires dubbed by their lords, "
+            + "{ReRated} fees re-rated to the retainer's degree.",
+            unpaid.Count, dubbed.Count, reRated.Count);
         _logger.LogInformation(
             "Affinities week: {Ended} indentures ended for a poor name, {Parted} for a lord of another realm and "
             + "{Outgrown} for a retainer above his lord, {Sealed} sealed, {Changed} of them by houses changing lords.",

@@ -47,6 +47,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<PatronOffers>();
         services.AddSingleton<LordshipAffairs>();
         services.AddSingleton<PromiseAffairs>();
+        services.AddSingleton<DubbingAffairs>();
         services.AddSingleton<PromiseTidings>();
         services.AddSingleton<EstateAffairs>();
         services.AddSingleton<OfficeAffairs>();
@@ -56,7 +57,10 @@ public sealed class AffinitiesServiceContainer
     {
         services.AddSingleton<Whereabouts>();
         services.AddSingleton<OfficesInGiftSection>();
+        services.AddSingleton<ShireShown>();
+        services.AddSingleton<RealmShiresSection>();
         services.AddSingleton<BaronyPromisesSection>();
+        services.AddSingleton<DubbingSection>();
         services.AddSingleton<ILedgerPage, StandingPage>();
         services.AddSingleton<ILedgerPage, ServicePage>();
         services.AddSingleton<ILedgerPage, EstatesPage>();
@@ -70,6 +74,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<FixtureConsole>();
         services.AddSingleton<SurveyConsole>();
         services.AddSingleton<LordConsole>();
+        services.AddSingleton<HouseConsole>();
     }
 
     private void AddBehaviours(IServiceCollection services)

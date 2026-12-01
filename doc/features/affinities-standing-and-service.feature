@@ -86,7 +86,12 @@ Feature: Standing and service in the bastard feudalism ladder
       Then the hero is a baron
       And nothing is proclaimed
 
-  Rule: A commoner becomes a gentleman by a grant of arms, earned by renown at 150 or bought for 5000 gold
+  Rule: A commoner becomes a gentleman by a grant of arms, earned by renown at 150 or bought for 50000 gold
+
+    # test: StandingRulesTests.Defaults_PriceBoughtArmsWellAboveArmsEarned
+    Scenario: Bought arms cost 50000 and earned arms 150 renown
+      Given the numbers of the gentry ladder as they ship
+      Then a grant of arms costs 50000 gold or 150 renown
 
     # test: GrantArmsUseCaseTests.EarnByRenown_ReturnsGranted_WhenRenownIsExactlyTheThreshold
     Scenario: Renown of exactly 150 earns arms
@@ -136,8 +141,8 @@ Feature: Standing and service in the bastard feudalism ladder
         | knight   |
 
     # test: GrantArmsUseCaseTests.Purchase_ReturnsGrantedAndTakesTheCost_WhenGoldIsExactlyTheCost
-    Scenario: Exactly 5000 gold buys arms
-      Given a commoner with 5000 gold
+    Scenario: Exactly 50000 gold buys arms
+      Given a commoner with 50000 gold
       When the hero buys a grant of arms
       Then arms are granted
       And the hero has 0 gold
@@ -145,22 +150,22 @@ Feature: Standing and service in the bastard feudalism ladder
 
     # test: GrantArmsUseCaseTests.Purchase_TakesOnlyTheCost_WhenGoldIsAboveTheCost
     Scenario: Buying arms takes only the price
-      Given a commoner with 5001 gold
+      Given a commoner with 50001 gold
       When the hero buys a grant of arms
       Then the hero has 1 gold
 
     # test: GrantArmsUseCaseTests.Purchase_ReturnsCannotAfford_WhenGoldIsBelowTheCost
-    Scenario: 4999 gold does not buy arms
-      Given a commoner with 4999 gold
+    Scenario: 49999 gold does not buy arms
+      Given a commoner with 49999 gold
       When the hero buys a grant of arms
       Then the heralds say the hero cannot afford it
-      And the hero still has 4999 gold
+      And the hero still has 49999 gold
       And the hero is still a commoner
       And nothing is proclaimed
 
     # test: GrantArmsUseCaseTests.Purchase_ProclaimsTheNewRank_WhenGranted
     Scenario: Bought arms are proclaimed
-      Given a commoner with 6000 gold
+      Given a commoner with 60000 gold
       When the hero buys a grant of arms on day 10
       Then the proclamation says from commoner to gentleman
       And the hero is a gentleman since day 10
@@ -179,7 +184,7 @@ Feature: Standing and service in the bastard feudalism ladder
         | esquire   |
         | knight    |
 
-  Rule: A lord dubs an esquire with 40 favour who won a battle at his side within 30 days, at the price of 20 favour
+  Rule: A lord dubs an esquire with 40 favour who won a battle at his side over a house of the map within 30 days, at the price of 20 favour
 
     # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenAnEsquireHasEnoughFavourAndARecentVictory
     Scenario: A deserving esquire is dubbed
@@ -267,6 +272,36 @@ Feature: Standing and service in the bastard feudalism ladder
         | a tournament won      |
         | a week of service     |
         | an office served      |
+        | a skirmish won        |
+        | the peace kept        |
+
+    # test: DubKnightUseCaseTests.Execute_ReturnsDubbed_WhenASkirmishFollowsABattleWonWithinTheWindow
+    Scenario: A skirmish after a battle won does not undo the battle
+      Given an esquire with 60 favour who won a battle at the lord's side 10 days ago and a skirmish yesterday
+      When the lord dubs him
+      Then the hero is dubbed
+
+    # test: DubKnightUseCaseTests.Refusal_IsNull_WhenTheLordWouldDubTheEsquire
+    # test: DubKnightUseCaseTests.Refusal_SpendsNoFavourAndRaisesNobody_WhenTheLordWouldDubTheEsquire
+    Scenario: Asking whether the lord would dub him changes nothing
+      Given an esquire with 60 favour with a lord who lately won a battle at his side
+      When I ask why the lord would not dub him
+      Then there is no reason
+      And the hero still has 60 favour with the lord and is still an esquire
+
+    # test: DubKnightUseCaseTests.Refusal_IsNoRecentVictory_WhenTheOnlyRecentWinWasASkirmish
+    # test: DubKnightUseCaseTests.Refusal_IsFavourTooLow_WhenTheEsquireLacksTheFavour
+    # test: DubKnightUseCaseTests.Refusal_IsNotAnEsquire_WhenTheHeroIsAGentleman
+    Scenario Outline: The lord's reason not to dub is the one he would give if asked
+      Given <hero>
+      When I ask why the lord would not dub him
+      Then the reason is "<reason>"
+
+      Examples:
+        | hero                                                                       | reason            |
+        | an esquire with 60 favour whose only recent win at his side was a skirmish | no recent victory |
+        | an esquire with 39 favour who lately won a battle at his side              | favour too low    |
+        | a gentleman with 60 favour who lately won a battle at his side             | not an esquire    |
 
     # test: DubKnightUseCaseTests.Execute_ReturnsNoRecentVictory_WhenTheHeroHasNoDeeds
     Scenario: An esquire with no deeds has won nothing
@@ -543,6 +578,63 @@ Feature: Standing and service in the bastard feudalism ladder
       When the degree of the house is asked
       Then the house is a gentleman's house
 
+  Rule: A campaign opens with the heads of the lesser houses placed as esquires
+
+    # test: SeedStandingsUseCaseTests.Execute_PlacesTheHeadOfALesserHouseAsAnEsquire
+    # test: SeedStandingsUseCaseTests.Execute_MakesTheHouseReadAsAnEsquiresHouse
+    Scenario: The head of a lesser house opens the campaign as an esquire
+      Given a house the host names among the lesser gentry
+      When the standings are seeded on day 3
+      Then its head is an esquire since day 3
+      And the house reads as an esquire's house
+
+    # test: SeedStandingsUseCaseTests.Execute_LeavesAHouseTheHostDidNotNameAKnightsHouse
+    Scenario: A house the host does not name stays a knight's house
+      Given a house the host does not name among the lesser gentry
+      When the standings are seeded
+      Then its head has no place on the ladder and the house reads as a knight's house
+
+    # test: SeedStandingsUseCaseTests.Execute_ProclaimsNothing
+    Scenario: Seeding the lesser gentry proclaims nothing
+      Given a house the host names among the lesser gentry
+      When the standings are seeded
+      Then nothing is proclaimed
+
+    # test: SeedStandingsUseCaseTests.Execute_KeepsThePlaceAHeadAlreadyHas
+    Scenario Outline: A head who already has a place keeps it
+      Given a lesser house whose head already stands as a <rank>
+      When the standings are seeded
+      Then nobody is placed and the head is still a <rank>
+
+      Examples:
+        | rank      |
+        | gentleman |
+        | knight    |
+
+    # test: SeedStandingsUseCaseTests.Execute_LeavesTheExemptHouseAlone
+    Scenario: The player's house is not placed
+      Given the player's house named among the lesser gentry
+      When the standings are seeded, leaving the player's house out
+      Then its head has no place on the ladder
+
+    # test: SeedStandingsUseCaseTests.Execute_PassesOverAHouseWithNoHead
+    Scenario: A lesser house with no head is passed over
+      Given two lesser houses, one of which has no head
+      When the standings are seeded
+      Then one head is placed
+
+    # test: SeedStandingsUseCaseTests.Execute_PlacesNobody_WhenTheHostNamesNoLesserGentry
+    Scenario: Without lesser gentry nobody is placed
+      Given a host that names no lesser gentry
+      When the standings are seeded
+      Then nobody is placed and no standing is written
+
+    # test: SeedStandingsUseCaseTests.Execute_LeavesATitledHouseReadingByItsTitle_ThoughItsHeadIsPlacedAsAnEsquire
+    Scenario: A title still counts above an esquire's place
+      Given a lesser house that holds a barony all the same
+      When the standings are seeded
+      Then the house reads as a baron's house
+
   Rule: A house that rules a realm is a king's whatever titles it holds
 
     # test: SovereignPeerageTests.PeerageOf_IsKing_WhenTheHouseRulesARealmWithoutAnyTitle
@@ -676,6 +768,55 @@ Feature: Standing and service in the bastard feudalism ladder
       And he is still an earl
       And nothing is proclaimed
 
+  Rule: A fight won at a lord's side is a battle only when a house of the map was beaten
+
+    # test: RecordBattleDeedUseCaseTests.Execute_WritesDownABattleWon_WhenAHouseOfTheMapWasBeaten
+    Scenario: A win over a house of the map is a battle won
+      Given a hero who fought on a lord's side and won, with a house of the map on the other side
+      When the fight is written down on day 12
+      Then the deed is a battle won, seen by that lord on day 12
+
+    # test: RecordBattleDeedUseCaseTests.Execute_WritesDownASkirmishWon_WhenNoHouseOfTheMapWasBeaten
+    Scenario: A win over bandits alone is a skirmish
+      Given a hero who fought on a lord's side and won, with no house of the map on the other side
+      When the fight is written down on day 12
+      Then the deed is a skirmish won, seen by that lord on day 12
+
+    # test: RecordBattleDeedUseCaseTests.Execute_EarnsEightFavourForAFightWon_WhetherAHouseWasBeatenOrNot
+    Scenario Outline: The lord's favour is the same for a battle and a skirmish
+      Given a hero who fought on a lord's side and won, with <enemy> on the other side
+      When the fight is written down
+      Then the hero has 8 favour with the lord
+
+      Examples:
+        | enemy               |
+        | a house of the map  |
+        | no house of the map |
+
+    # test: RecordBattleDeedUseCaseTests.Execute_WritesDownABattleLost_WhoeverTheEnemyWas
+    Scenario Outline: A fight lost is a battle lost whoever the enemy was
+      Given a hero who fought on a lord's side and lost, with <enemy> on the other side
+      When the fight is written down
+      Then the deed is a battle lost and the hero has 3 favour with the lord
+
+      Examples:
+        | enemy               |
+        | a house of the map  |
+        | no house of the map |
+
+    # test: RecordBattleDeedUseCaseTests.Execute_OpensKnighthood_WhenAHouseOfTheMapWasBeaten
+    # test: RecordBattleDeedUseCaseTests.Execute_OpensNoKnighthood_WhenOnlyBanditsWereBeaten
+    Scenario Outline: Only a battle opens knighthood
+      Given an esquire with 60 favour with a lord
+      And he fought on that lord's side five days ago and won, with <enemy> on the other side
+      When the lord dubs him
+      Then the answer is "<answer>"
+
+      Examples:
+        | enemy               | answer            |
+        | a house of the map  | dubbed            |
+        | no house of the map | no recent victory |
+
   Rule: Each kind of deed is worth a fixed amount of favour
 
     # test: DeedTariffTests.FavourFor_ReturnsTheTariffedAmount_ForEachKindOfDeed
@@ -694,6 +835,7 @@ Feature: Standing and service in the bastard feudalism ladder
         | an early discharge      | -10    |
         | peace kept              | 3      |
         | an offering to a see    | 5      |
+        | a skirmish won          | 8      |
 
     # test: DeedTariffTests.FavourFor_ReturnsZero_ForAKindOfDeedTheTariffDoesNotKnow
     Scenario: An unknown deed is worth nothing

@@ -17,7 +17,8 @@ namespace Bannerlord.Affinities.Behaviours;
 /// Lords make and lose their name in the world. A battle between lords counts (beating bandits
 /// proves nothing to the men who follow a lord), so does a town or castle won or lost, and so
 /// does the head of a house being led away a prisoner. Each week every name fades a step back
-/// towards the middle.
+/// towards the middle. Such a battle won by a retained house at its lord's side is written down
+/// too, for the day the lord thinks of dubbing an esquire.
 /// </summary>
 public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
 {
@@ -26,6 +27,7 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
     private readonly IOverlords _overlords;
     private readonly GoodLordship _goodLordship;
     private readonly FadeGoodLordshipUseCase _fadeGoodLordshipUseCase;
+    private readonly RecordSharedVictoriesUseCase _recordSharedVictoriesUseCase;
     private readonly ILogger<GoodLordshipCampaignBehavior> _logger;
 
     public GoodLordshipCampaignBehavior(
@@ -34,6 +36,7 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
         IOverlords overlords,
         GoodLordship goodLordship,
         FadeGoodLordshipUseCase fadeGoodLordshipUseCase,
+        RecordSharedVictoriesUseCase recordSharedVictoriesUseCase,
         ILogger<GoodLordshipCampaignBehavior> logger)
     {
         _campaignLookup = campaignLookup;
@@ -41,6 +44,7 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
         _overlords = overlords;
         _goodLordship = goodLordship;
         _fadeGoodLordshipUseCase = fadeGoodLordshipUseCase;
+        _recordSharedVictoriesUseCase = recordSharedVictoriesUseCase;
         _logger = logger;
     }
 
@@ -68,6 +72,11 @@ public sealed class GoodLordshipCampaignBehavior : CampaignBehaviorBase
             : BattleSideEnum.Attacker;
         List<string> winners = LordHouses(mapEvent, mapEvent.WinningSide);
         List<string> losers = LordHouses(mapEvent, losingSide);
+
+        if (_muster.IsReady)
+        {
+            _recordSharedVictoriesUseCase.Execute(winners, losers, _campaignLookup.Today);
+        }
 
         if (winners.Count == 0 || losers.Count == 0)
         {

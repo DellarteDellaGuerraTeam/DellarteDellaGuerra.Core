@@ -37,6 +37,24 @@ public sealed class JurisdictionParserTests
     }
 
     [Fact]
+    public void Parse_ReadsAPalatinate_WhenTheEntrySaysSo()
+    {
+        var jurisdictions = ParseText(
+            "<Jurisdictions><Jurisdiction titleId=\"region_durham\" kind=\"Ecclesiastical\" seeId=\"see_durham\" palatinate=\"true\" /></Jurisdictions>");
+
+        Assert.True(Assert.Single(jurisdictions).IsPalatinate);
+    }
+
+    [Fact]
+    public void Parse_ReadsNoPalatinate_WhenTheEntryIsSilent()
+    {
+        var jurisdictions = ParseText(
+            "<Jurisdictions><Jurisdiction titleId=\"county_suffolk\" kind=\"Ecclesiastical\" seeId=\"see_bury\" /></Jurisdictions>");
+
+        Assert.False(Assert.Single(jurisdictions).IsPalatinate);
+    }
+
+    [Fact]
     public void Parse_KeepsEntriesInOrder_WhenSeveralAreListed()
     {
         var jurisdictions = ParseText(
@@ -99,6 +117,32 @@ public sealed class JurisdictionParserTests
         Assert.Equal(JurisdictionKind.Palatine, jurisdictions["region_chester"].Kind);
         Assert.True(jurisdictions["region_east_march"].IsMarch);
         Assert.True(jurisdictions["region_west_march"].IsMarch);
+    }
+
+    [Theory]
+    [InlineData("county_suffolk", "see_bury_st_edmunds", "the Abbot of Bury St Edmunds")]
+    [InlineData("county_fife", "see_st_andrews", "the Bishop of St Andrews")]
+    [InlineData("county_hamilton", "see_glasgow", "the Bishop of Glasgow")]
+    public void Parse_ReadsTheChurchLibertiesOfTheShippedConfiguration(string titleId, string seeId, string seeName)
+    {
+        using FileStream stream = File.OpenRead(FindShippedFile());
+
+        Jurisdiction liberty = _jurisdictionParser.Parse(stream).Single(jurisdiction => jurisdiction.TitleId == titleId);
+
+        Assert.Equal(JurisdictionKind.Ecclesiastical, liberty.Kind);
+        Assert.Equal(seeId, liberty.SeeId);
+        Assert.Equal(seeName, liberty.SeeName);
+        Assert.False(liberty.IsPalatinate);
+    }
+
+    [Fact]
+    public void Parse_ReadsDurhamAsTheOnePalatinateOfTheShippedConfiguration()
+    {
+        using FileStream stream = File.OpenRead(FindShippedFile());
+
+        Jurisdiction palatinate = _jurisdictionParser.Parse(stream).Single(jurisdiction => jurisdiction.IsPalatinate);
+
+        Assert.Equal("region_durham", palatinate.TitleId);
     }
 
     private IReadOnlyList<Jurisdiction> ParseText(string xml)

@@ -205,6 +205,8 @@ public class DadgServiceContainer
             sp.GetRequiredService<JurisdictionConfigReader>().Load()));
         services.AddSingleton<DadgShireProvider>();
         services.AddSingleton<DadgPeerage>();
+        services.AddSingleton<IHouseSeats, CampaignHouseSeats>();
+        services.AddSingleton<DadgLesserGentry>();
         services.AddSingleton<PromisableBaronies>();
         services.AddSingleton<DadgBaronies>();
         services.AddSingleton<DadgFeuds>();
