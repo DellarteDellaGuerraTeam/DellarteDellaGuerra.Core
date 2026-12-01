@@ -72,7 +72,8 @@ public sealed class DadgShireProvider : IShireProvider
             sketch.Kind == JurisdictionKind.Palatine ? _genealogy.GetHolderClanOf(principal) ?? seatOwner?.StringId : null,
             sketch.SeeId,
             sketch.SeeName,
-            sketch.IsMarch);
+            sketch.IsMarch,
+            sketch.IsPalatinate);
     }
 
     private IEnumerable<ShireSeat> SeatsOf(string settlementId)

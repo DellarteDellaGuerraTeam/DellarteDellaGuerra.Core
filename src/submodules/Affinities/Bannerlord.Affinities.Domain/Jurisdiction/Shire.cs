@@ -36,8 +36,9 @@ public readonly struct ShireSeat
 /// <summary>
 /// A shire and the government it lives under, as the host knows it today. CrownClanId is the
 /// ruling house of the realm the shire lies in. PalatineClanId is the lay lord of a county
-/// palatine. SeeId names the bishop's see of an ecclesiastical palatinate. A march is a border
-/// shire that has a warden.
+/// palatine. SeeId names the see that governs church land. A march is a border shire that has a
+/// warden. IsPalatinate marks church land that its see holds as a county palatine, as the Bishop
+/// of Durham did; any other church land is a liberty.
 /// </summary>
 public record Shire(
     string Id,
@@ -48,4 +49,5 @@ public record Shire(
     string? PalatineClanId = null,
     string? SeeId = null,
     string? SeeName = null,
-    bool IsMarch = false);
+    bool IsMarch = false,
+    bool IsPalatinate = false);

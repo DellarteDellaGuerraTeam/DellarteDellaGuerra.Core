@@ -1,9 +1,12 @@
 namespace Bannerlord.Affinities.Domain.Standing;
 
-/// <summary>The numbers of the gentry ladder.</summary>
+/// <summary>
+/// The numbers of the gentry ladder. Arms are priced well above what 150 renown costs to earn, so
+/// that the purse is the slower road to the first rung.
+/// </summary>
 public record StandingRules(
     int RenownForArms = 150,
-    int ArmsGrantCost = 5000,
+    int ArmsGrantCost = 50000,
     int FavourForDubbing = 40,
     int FavourSpentOnDubbing = 20,
     float DubbingBattleWindowDays = 30f,

@@ -136,6 +136,8 @@ public class DubKnightUseCaseTests
     [InlineData(DeedKind.TournamentWon)]
     [InlineData(DeedKind.WeekOfService)]
     [InlineData(DeedKind.OfficeServed)]
+    [InlineData(DeedKind.SkirmishWon)]
+    [InlineData(DeedKind.PeaceKept)]
     public void Execute_ReturnsNoRecentVictory_WhenTheRecentDeedIsNotAVictory(DeedKind kind)
     {
         Rig rig = ReadyEsquire(60, victoryDay: null);
@@ -203,6 +205,70 @@ public class DubKnightUseCaseTests
         DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
 
         Assert.Equal(DubbingResult.FavourTooLow, result);
+    }
+
+    [Fact]
+    public void Execute_ReturnsDubbed_WhenASkirmishFollowsABattleWonWithinTheWindow()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: 90f);
+        rig.DeedLog.Record(new Deed("hero", "lord", DeedKind.SkirmishWon, 99f));
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Refusal_IsNull_WhenTheLordWouldDubTheEsquire()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Null(refusal);
+    }
+
+    [Fact]
+    public void Refusal_SpendsNoFavourAndRaisesNobody_WhenTheLordWouldDubTheEsquire()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(60, rig.Favour.FavourWith("hero", "lord"));
+        Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Refusal_IsNoRecentVictory_WhenTheOnlyRecentWinWasASkirmish()
+    {
+        Rig rig = ReadyEsquire(60, victoryDay: null);
+        rig.DeedLog.Record(new Deed("hero", "lord", DeedKind.SkirmishWon, 99f));
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NoRecentVictory, refusal);
+    }
+
+    [Fact]
+    public void Refusal_IsFavourTooLow_WhenTheEsquireLacksTheFavour()
+    {
+        Rig rig = ReadyEsquire(39);
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.FavourTooLow, refusal);
+    }
+
+    [Fact]
+    public void Refusal_IsNotAnEsquire_WhenTheHeroIsAGentleman()
+    {
+        Rig rig = ReadyEsquire(60);
+        rig.StandingLadder.Place("hero", Dignity.Gentleman, 1f);
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NotAnEsquire, refusal);
     }
 
     private static Rig ReadyEsquire(int favour, float? victoryDay = 90f)

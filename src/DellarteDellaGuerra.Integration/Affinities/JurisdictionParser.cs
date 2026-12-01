@@ -38,6 +38,11 @@ public sealed class JurisdictionParser
         }
 
         return new Jurisdiction(
-            titleId, kind, seeId, (string?)element.Attribute("seeName"), (bool?)element.Attribute("march") ?? false);
+            titleId,
+            kind,
+            seeId,
+            (string?)element.Attribute("seeName"),
+            (bool?)element.Attribute("march") ?? false,
+            (bool?)element.Attribute("palatinate") ?? false);
     }
 }

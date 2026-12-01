@@ -154,6 +154,24 @@ public class OfficeSurveyTests
     }
 
     [Fact]
+    public void Execute_MovesASeatOfficeWithItsHolder_WhenItsSeatIsNowDrawnInAnotherShire()
+    {
+        _rig.OfficeSurvey.Execute(new[] { ShireFixtures.Royal("suffolk", "york", ShireFixtures.Town("bury")) });
+        _rig.OfficeRegister.Appoint(_rig.Offices.Find("bury:Steward")!, "clan_a", "york", 10f);
+
+        int created = _rig.OfficeSurvey.Execute(new[]
+        {
+            ShireFixtures.Royal("suffolk", "york"),
+            ShireFixtures.Royal("liberty", "york", ShireFixtures.Town("bury"))
+        });
+
+        Office steward = _rig.Offices.Find("bury:Steward")!;
+        Assert.Equal("liberty", steward.ShireId);
+        Assert.Equal("clan_a", steward.HolderClanId);
+        Assert.Equal(2, created);
+    }
+
+    [Fact]
     public void Execute_CreatesOnlyTheMissingOffices_WhenSomeAlreadyExist()
     {
         Shire shire = ShireFixtures.Royal("essex", "york", ShireFixtures.Village("v1"));

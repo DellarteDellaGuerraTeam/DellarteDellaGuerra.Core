@@ -109,6 +109,10 @@ public sealed class PatronageAffairs
                                 + "'s livery, and with it any office he gave you and the favour you had with him.");
     }
 
+    /// <summary>Whether the lord would dub the player today, were he asked.</summary>
+    public bool WouldDubNow(string lordClanId) =>
+        _dubKnightUseCase.Refusal(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today) is null;
+
     public Outcome AskDubbing(string lordClanId)
     {
         DubbingResult result = _dubKnightUseCase.Execute(
@@ -121,7 +125,8 @@ public sealed class PatronageAffairs
                 ? new Outcome(false, "Only an esquire is dubbed knight.")
                 : result == DubbingResult.FavourTooLow
                     ? new Outcome(false, "He wants favour of " + _standingRules.FavourForDubbing + " before he dubs you.")
-                    : new Outcome(false, "He dubs men on the field. Win a battle at his side first.");
+                    : new Outcome(false, "He dubs men on the field. Win a battle at his side against another lord's "
+                                         + "men first: beating bandits makes no knight.");
     }
 
     public Outcome PetitionManor(string lordClanId)

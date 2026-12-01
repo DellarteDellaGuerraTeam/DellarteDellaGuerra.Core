@@ -90,7 +90,10 @@ public sealed class EstatesPage : ILedgerPage
 
     private LedgerRow OnTheMarket(Manor manor)
     {
-        string holder = manor.HolderClanId is null ? "In the lord's hand" : "Held by " + _names.Patron(manor.HolderClanId);
+        string holder =
+            manor.IsChurchLand ? "Church land, which no layman holds" :
+            manor.HolderClanId is null ? "In the lord's hand" :
+            "Held by " + _names.Patron(manor.HolderClanId);
         string where = "At " + _names.Settlement(manor.VillageId) + ". " + holder + ". ";
         string rent = manor.AnnualRent + " a year";
         string? refusal = _estateAffairs.WhyNotBuy(manor);

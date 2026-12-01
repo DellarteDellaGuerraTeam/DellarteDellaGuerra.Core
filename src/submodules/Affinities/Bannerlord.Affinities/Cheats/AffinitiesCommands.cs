@@ -33,6 +33,15 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("set_rank", "affinities")]
     public static string SetRank(List<string> args) => With<FixtureConsole>(console => console.SetRank(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("set_house_rank", "affinities")]
+    public static string SetHouseRank(List<string> args) => With<HouseConsole>(console => console.SetHouseRank(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("house_victory", "affinities")]
+    public static string HouseVictory(List<string> args) => With<HouseConsole>(console => console.HouseVictory(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("houses", "affinities")]
+    public static string Houses(List<string> args) => With<HouseConsole>(console => console.Houses(args));
+
     [CommandLineFunctionality.CommandLineArgumentFunction("set_favour", "affinities")]
     public static string SetFavour(List<string> args) => With<FixtureConsole>(console => console.SetFavour(args));
 

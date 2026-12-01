@@ -43,6 +43,7 @@ public sealed class PortRegistrations
         Saved<ManorRegistry, IManorRepository>(services);
         Saved<OfficeRegistry, IOfficeRepository>(services);
         Saved<PromiseRegistry, IPromiseRepository>(services);
+        Saved<VictoryRoll, IVictoryRoll>(services);
 
         services.AddSingleton<SoldierCompany>();
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<SoldierCompany>());
@@ -92,6 +93,9 @@ public sealed class PortRegistrations
         services.AddSingleton<HostPeerage>();
         services.AddSingleton<IPeerage>(provider => new SovereignPeerage(
             provider.GetRequiredService<ISovereigns>(), provider.GetRequiredService<HostPeerage>()));
+
+        services.AddSingleton<HostLesserGentry>();
+        services.AddSingleton<ILesserGentry>(provider => provider.GetRequiredService<HostLesserGentry>());
 
         services.AddSingleton<HostOverlords>();
         services.AddSingleton<IOverlords>(provider => provider.GetRequiredService<HostOverlords>());

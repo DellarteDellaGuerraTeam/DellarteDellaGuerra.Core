@@ -13,9 +13,9 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 | Degree | How you reach it | What it opens |
 |---|---|---|
 | Commoner | You start here | Soldiering for a lord's wages |
-| Gentleman | 150 renown, or buy arms from the heralds in a town (5000) | Being retained; the office of bailiff |
+| Gentleman | 150 renown, or buy arms from the heralds in a town (50000) | Being retained; the office of bailiff |
 | Esquire | Seal an indenture with a lord (20 favour with him) | Buying manors; steward, constable, justice of the peace |
-| Knight | Dubbed by a lord after a battle won at his side (40 favour), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
+| Knight | Dubbed by a lord after a battle won at his side over another lord's men (40 favour; beating bandits does not count), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
 | Baron | Hold a barony: a lord's promise kept after a private war, or any grant | Peerage |
 
 ## How to play it
@@ -32,6 +32,9 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
   office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
+  A fight won at his side against bandits alone, with no lord's men beaten, is a skirmish: it
+  earns the same +8 and shows as "A skirmish won, no lord's men beaten", but it does not open
+  knighthood. Only a battle won over another house does.
 - **Soldiering**: daily wages by degree (15 to 90), a 21-day term, stay within reach of your lord
   or be struck off as a deserter after 5 days. Without a realm of your own you ride as his hired
   sword and share his wars. A lord who leads no men in the field keeps no company: nobody can
@@ -44,7 +47,12 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
   the village lord's income, so no gold is minted), adds tenants to your party limit, and lets
   you call up tenants in the village (one man per 600 of a manor's yearly rent, 1 to 12 per
   manor). Being at odds with the village's lord for 30 days forfeits it.
-- **Offices** pay a yearly fee from their patron and add to your weight in the shire.
+- **Offices** pay a yearly fee from their patron and add to your weight in the shire. The Offices
+  page opens on the shire you stand in. Under its offices, "The shires of your realm" lists every
+  shire of your realm with its government and how many of its offices are held; "Show" turns the
+  page to that shire and "Back" returns to where you stand. A petition is carried to
+  the patron wherever you are, so the offices of a shire you are not in can be asked for too: his
+  favour decides, not the road.
 - **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
   the lord 20 days as a soldier. An heir under 18 is in wardship until he comes of age. The heir
   of a titled house starts as a baron; any other heir loses a knight's or baron's degree and starts
@@ -55,13 +63,42 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 Every shire has a government and a balance of power.
 
 - **Government** decides who takes the farm of the shire (15% of its seats' taxes): the Crown in
-  a royal shire, the palatine house in Lancaster and Chester, the Bishop of Durham in his
-  palatinate, whose land no layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
+  a royal shire, the palatine house in Lancaster and Chester, the see on church land, which no
+  layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
+- **Church land**: four sees are configured. Durham is the one palatinate of the Church: the
+  bishop holds his whole region as a county palatine, and the ledger calls it "Palatinate of the
+  Church" (`palatinate="true"` on its entry). The other three read "Liberty of the Church". Each
+  is one seated title, carved out of the shire around it, which keeps its lay
+  government: the Liberty of St Edmund (the Abbot of Bury St Edmunds, out of Suffolk), the
+  episcopal burgh of St Andrews (out of Fife) and the regality of Glasgow (out of Clydesdale).
+  The see takes the farm the Crown took before, gives the sheriff's and justices' places of the
+  liberty, and the manors of its villages have no lay lord and are not for sale. The house that
+  holds the seat keeps it, and the steward, constable and bailiffs still answer to that house. An
+  entry names a region, a shire or one seated title; only the last makes a carve-out, and a
+  seated title under a carved one stays in the shire around it. A campaign begun before a liberty
+  was added takes the new shire, farm and offices at once, but the manors it had already surveyed
+  stay lay land: they keep their lord, pay rent and can be bought.
 - **Power** is counted per house from its manors, offices, seats and palatine right, plus half
   the power of the houses it retains. A house with 35% of a shire and a clear lead dominates it
   and draws douceurs from the others, whoever holds the castle.
 
 ## Lords use it too
+
+Not every house is a knight's. When a campaign starts, the head of each lesser house is placed as
+an esquire: in DADG, a house of a realm that holds no title and no town or castle (19 of the 91
+houses of the four realms in the clan data). Every other house is a lord born, a knight's house
+or greater by its titles. An esquire's house is retained for 2000 a year, a knight may take one
+into his livery, and it is offered no barony until its head is knighted. A campaign begun before
+this rule keeps its houses as they stood: nothing is placed again and nobody is demoted.
+
+A battle that a retained house wins on the same side as its lord is written down, one line per
+house, when a house of the map was on the losing side. Beating bandits is not written down: it
+makes no knight. Each week a lord who is a knight or greater dubs the head of every
+esquire's house of his livery that won such a battle in the last 30 days: the head is a knight,
+the house reads as a knight's house, its fee is re-rated to 3500 in the same round, and the lord
+is thought a better lord for it (3 points). When the head of a house dies, the new head takes his
+place as an heir would: an esquire's heir is an esquire, and the heir of a man who was dubbed is
+an esquire again, for knighthood is not inherited. A lord born is followed by a lord born.
 
 Affinities are seeded from feudal allegiance when a campaign starts. Every week lords retain
 willing lesser houses (a house that leaves its lord, for whatever reason, gives back the offices that lord gave it and
@@ -132,6 +169,14 @@ his gift vacant. He does both himself, from the ledger.
   livery and the offices he gave it, and his good lordship falls by 5. A house whose head holds
   his open promise of a barony cannot be dismissed: its row has no button and says so, until he
   takes his word back or the war settles it.
+- **Dubbing** (Affinity page, under his retainers): an esquire's house of his livery that won a
+  battle on his side within 30 days gets a row of its own with the button "Dub knight".
+  The battle must have been won over a house of the map: a fight with bandits does not
+  count. He must be a knight himself; no favour is asked. The head is knighted, the house reads
+  as a knight's house from then on, his good lordship rises by 3, and at the next weekly round
+  the fee is re-rated to a knight's (3500) and he is told. Until the house can be dubbed its
+  retainer row says why: "no battle won at your side in the last 30 days, so no knighting yet",
+  or "only a knight can make a knight". The weekly round never dubs for him.
 - **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
   he governs. A vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
@@ -139,8 +184,8 @@ his gift vacant. He does both himself, from the ledger.
   retainer raises his good lordship by 3. "Take back" empties an office he gave and costs him 4,
   so giving and taking back never raises his name.
 - **Promising a barony** (Affinity page, while he leads a side of a private war): under his
-  retainers, each knight's house of his livery gets a row "Promise <barony>", the barony of his
-  enemy's that he could award. The word is given to the head of the house and no favour is asked
+  retainers, each knight's house of his livery gets a row that names the barony of his enemy's
+  that he could award, with the button "Give your word". The word is given to the head of the house and no favour is asked
   or spent. A house of any other degree is not offered one, nor a head who already holds a lord's
   open promise. One barony carries one promise: once his word for it is given he has nothing left
   to promise on that war, until he takes that word back. A house whose word he took back is not
@@ -175,7 +220,7 @@ his gift vacant. He does both himself, from the ledger.
 - `Bannerlord.Affinities.API`: `IAffinitiesApi` for a host mod.
 - `DellarteDellaGuerra.Integration/Affinities/`: DADG's side. Shires from the title tree,
   peerage from titles, overlords from allegiance, baronies and claims (`ClaimOrigin.Promise`),
-  feuds from private wars.
+  feuds from private wars, the lesser gentry from titles and fiefs (`DadgLesserGentry`).
 - Rules are pinned by Gherkin in `doc/features/affinities-*.feature`, one scenario per unit test.
 
 ## Console commands (testing)
@@ -184,8 +229,14 @@ his gift vacant. He does both himself, from the ledger.
 ledger exactly as the screen does; `affinities.open_ledger [page]` opens the screen itself.
 `affinities.set_rank`, `set_favour`, `set_good_lordship`, `grant_manor`, `deed`, `victory`,
 `lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
+`affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
+opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
 `affinities.lord attendance` prints what the daily attendance test sees for the lord you
 soldier under (his party, the distance, whether the day would count).
+`affinities.set_house_rank <clanId> <rank>` places the head of any house on the ladder (an
+esquire's house on a save begun before there were any), `affinities.house_victory <clanId>` writes
+down a battle won today by a retained house at its lord's side, and `affinities.houses <rank>`
+lists the houses of that degree.
 `affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.
 
 ## Sizes, as measured in play
@@ -194,7 +245,9 @@ Run 18 (2026-11-30, the DADG map) counted 101 houses, every one of them a knight
 greater, and 688 offices. A house holds two offices at most, so about 160 offices are held at any
 time and the rest, mostly village bailiwicks, stay in their patrons' own hands. That is meant: the
 houses of the map are the nobility, and the bailiwicks are the places a rising man asks for first.
-The ledger says "Kept in its patron's own hand" for such an office.
+The ledger says "Kept in its patron's own hand" for such an office. That run was played before the
+lesser houses opened as esquire's houses and before the three liberties were carved out; a
+campaign begun since has not been counted yet.
 
 The money is of the same order as the game's own clan income, and it is paid through the game's
 clan finances. Over 48 game days a king's house netted about 8,500 to 10,000 a day from the system
@@ -226,8 +279,10 @@ Battle favour goes to every house with a party on the player's side, so a soldie
 army is known to many lords at once. The week of service counts only with the lord he serves.
 
 What held him back was the first rung. Favour ran well ahead of degree: he had the favour for an
-indenture after 26 days, but a lord retains only gentlemen, and the grant of arms wants 150 renown
-or 5,000 denars. He had neither and was not moving towards the renown at all.
+indenture after 26 days, but a lord retains only gentlemen, and the grant of arms wanted 150 renown
+or, at the time of the run, 5,000 denars. He had neither and was not moving towards the renown at
+all. The price of bought arms has since been raised to 50,000: 5,000 was two or three small
+fights' worth of loot, far less than 150 renown costs to earn.
 
 ### Projected, not measured
 
@@ -235,32 +290,45 @@ These follow from the rules and the rates above. No run has played them through.
 
 | Rung | By this road | About |
 |---|---|---|
-| Gentleman | Wages alone, from 1,000 denars, at the full commoner wage (105 a week, no losses) | 38 weeks, a little over 3 game years |
-| Gentleman | Wages as the run earned them (59 a week net) | 68 weeks, over 5 game years |
-| Gentleman | Renown (150) from battles fought in person, tournaments, or money from trade and loot | Not measured. This is the road a player is meant to take; the run did not try it |
+| Gentleman | Wages alone, from 1,000 denars, at the full commoner wage (105 a week, no losses) | 467 weeks, about 39 game years: not a road |
+| Gentleman | Wages as the run earned them (59 a week net) | 830 weeks, about 69 game years: not a road |
+| Gentleman | Renown (150) from battles fought in person and tournaments | Not measured. This is the road a player is meant to take; the run did not try it |
+| Gentleman | 50,000 denars from trade, loot and ransoms | Not measured. The purse is the dearer road: it buys arms for a man who has made his fortune some other way |
 | Esquire | Ask the lord once a gentleman | The same day, when favour with him is already 20 (26 days of service in the run) |
-| Knight | 40 favour with the lord, then a battle won at his side within 30 days | About 6 weeks of service with one lord at 6.4 a week, counted from no favour. Favour earned as a commoner counts |
+| Knight | 40 favour with the lord, then a battle won at his side over another lord's men within 30 days | About 6 weeks of service with one lord at 6.4 a week, counted from no favour. Favour earned as a commoner counts |
 | Baron | A lord's promise (knight, his man, 50 favour) kept after his private war is won | Depends on a private war being fought and won. Not measured |
 
 So the pace is set almost wholly by how fast the player makes his name or his purse before he
-bears arms. A man who only draws his wage waits years; after the grant of arms the next two rungs
-are a matter of weeks.
+bears arms. A man who only draws his wage never gets there: a soldier's wage does not buy arms in
+a lifetime. After the grant of arms the next two rungs are a matter of weeks.
 
 ## What it leaves out
 
 These are known and were left as they are. None is a fault found in play.
 
-- **Every house of the map is a knight's house or greater.** The gentry below that is only the
-  player. So a lord who is the player has no esquire's house to dub, and dubbing by the player is
-  not built. Dubbing the player by his lord is.
-- **The Offices page lists the shire the player stands in.** "Offices in your gift" lists every
-  seat he lords over and the shire he governs, wherever he is. The Shires page lists the realm.
-- **One see is configured, the palatinate of Durham.** It was the one ecclesiastical palatinate of
-  the time. Another is a config entry, not code.
+- **No house of the map is below an esquire's.** The lesser houses open as esquire's houses; a
+  gentleman's or a commoner's house is only the player's.
+- **The lesser houses are chosen once, when the campaign opens.** A house that loses its last
+  title or castle later is not made an esquire's house. A house that joins a realm or is created
+  after the campaign has started is never one either: it reads as a knight's house, a lord born.
+- **A campaign already begun has no esquire's houses.** A save made before the rule was seeded
+  without them and is not seeded again, so every house in it stays a knight's house or greater
+  until one is staged with `affinities.set_house_rank`.
+- **A church liberty needs a title of its own on the map.** Ely, Hexhamshire, Peterborough,
+  St Albans, Ripon and the Scottish abbeys are villages under a lay seat in the title tree, so
+  they stay lay land. The regality of Glasgow takes in Bothwell and Strathaven, which were lay
+  lordships: the map gives them no title apart from Glasgow's.
+- **Manors surveyed before a liberty was added stay lay land in that campaign.** Its shire, farm
+  and offices follow the new entry; the land does not. Those manors keep their lay lord, pay
+  their rent and can be bought, as before.
+- **A bandit fight written down before the rule stays a battle.** A save made earlier holds
+  such a fight as a battle won and cannot tell it from a real one, so it still opens the
+  player's knighting until it is 30 days old. Fights won from now on are told apart.
 - **A barony is promised only when the enemy holds its seat.** Holding the title without the seat
   gives the lord nothing to hand over.
-- **Soldiering does not count towards the grant of arms.** Wages do, slowly, through the purse.
-  The pace of the first rung was measured in run 20 and kept as it is.
+- **Soldiering does not count towards the grant of arms.** Wages do not buy it either: arms cost
+  50,000 and a commoner's wage is 105 a week. The first rung is won by renown, or bought by a man
+  who made his money by trade, loot and ransoms.
 - **A lord does not offer the player land to enlist him.** A promise of a barony is asked by a
   knight of his livery with favour of 50, while the lord is at private war. He does not make the
   offer first.

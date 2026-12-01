@@ -80,6 +80,13 @@ public sealed class SettlementAffairsCampaignBehavior : CampaignBehaviorBase
         MBTextManager.SetTextVariable("AFFINITIES_ARMS_COST", _ladderAffairs.ArmsGrantCost);
         args.optionLeaveType = GameMenuOption.LeaveType.Trade;
 
+        if (Hero.MainHero.Gold < _ladderAffairs.ArmsGrantCost)
+        {
+            args.IsEnabled = false;
+            args.Tooltip = new TextObject(
+                "{=!}A grant of arms costs " + _ladderAffairs.ArmsGrantCost + " denars, which you do not have.");
+        }
+
         return _muster.IsReady && _ladderAffairs.Rank == Dignity.Commoner;
     }
 

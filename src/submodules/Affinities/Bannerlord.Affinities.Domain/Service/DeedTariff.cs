@@ -5,6 +5,7 @@ public sealed class DeedTariff
 {
     public int FavourFor(DeedKind kind) =>
         kind == DeedKind.BattleWon ? 8 :
+        kind == DeedKind.SkirmishWon ? 8 :
         kind == DeedKind.BattleLost ? 3 :
         kind == DeedKind.TournamentWon ? 6 :
         kind == DeedKind.WeekOfService ? 4 :

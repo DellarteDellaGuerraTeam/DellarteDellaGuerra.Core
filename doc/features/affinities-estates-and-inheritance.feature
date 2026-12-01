@@ -1264,6 +1264,57 @@ Feature: Estates and inheritance
       When the estate is settled
       Then the degree that would have passed is baron and nobody is placed
 
+  Rule: When a house of the map changes its head, the new head takes the old head's place as an heir
+
+    # test: PassOnStandingUseCaseTests.Execute_PlacesTheNewHeadAsAnHeirOfTheFormerHead
+    Scenario Outline: The new head of a house stands as the heir of the old one
+      Given a head of a house who stood as a <former>
+      When another takes his place as head on day 40
+      Then the new head stands as a <heir> since day 40
+
+      Examples:
+        | former    | heir      |
+        | gentleman | gentleman |
+        | esquire   | esquire   |
+        | knight    | esquire   |
+        | baron     | esquire   |
+
+    # test: PassOnStandingUseCaseTests.Execute_KeepsAnEsquiresHouseAnEsquiresHouse_WhenItsHeadDies
+    Scenario: An esquire's house stays an esquire's house when its head dies
+      Given an esquire's house whose head dies
+      When his heir becomes the head of the house
+      Then the house still reads as an esquire's house
+
+    # test: PassOnStandingUseCaseTests.Execute_PassesNothingOn_WhenTheFormerHeadWasNeverPlacedOnTheLadder
+    Scenario: A lord born leaves nothing to pass on
+      Given a head of a house who never had a place on the ladder
+      When another takes his place as head
+      Then the new head has no place on the ladder either
+
+    # test: PassOnStandingUseCaseTests.Execute_KeepsThePlaceTheNewHeadAlreadyHas
+    Scenario: A new head who already has a place keeps it
+      Given an esquire whose successor already stands as a knight
+      When the successor takes his place as head
+      Then the successor is still a knight
+
+    # test: PassOnStandingUseCaseTests.Execute_PlacesTheNewHeadAsACommoner_WhenTheFormerHeadWasACommoner
+    Scenario: A commoner's successor is a commoner
+      Given a head of a house who stood as a commoner
+      When another takes his place as head
+      Then the new head stands as a commoner
+
+    # test: PassOnStandingUseCaseTests.Execute_LeavesAHeadAsHeStands_WhenHeIsNamedAsHisOwnSuccessor
+    Scenario: A head named as his own successor stays as he stands
+      Given a head of a house who stands as a knight since day 1
+      When he is named as his own successor on day 40
+      Then nothing is passed on and he is still a knight since day 1
+
+    # test: PassOnStandingUseCaseTests.Execute_ProclaimsNothing
+    Scenario: Passing on a place proclaims nothing
+      Given a head of a house who stood as an esquire
+      When another takes his place as head
+      Then nothing is proclaimed
+
   Rule: A dead man's manors fall in to the lord of each village
 
     # test: SuccessionUseCaseTests.Execute_PutsManorsInLivery_WhenTheHeirIsEighteenOrOlder

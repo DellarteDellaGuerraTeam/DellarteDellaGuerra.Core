@@ -185,6 +185,106 @@ public sealed class ShireLayoutTests
     }
 
     [Fact]
+    public void Execute_CarvesASeatedTitleOutOfItsShire_WhenItHasAJurisdictionOfItsOwn()
+    {
+        AddGroup("shire_suffolk");
+        AddSeated("county_suffolk", "shire_suffolk");
+        AddSeated("barony_clare", "shire_suffolk");
+        _fakeFeudalStructure.WithName("county_suffolk", "Liberty of St Edmund");
+        _jurisdictions.Add(new Jurisdiction(
+            "county_suffolk", JurisdictionKind.Ecclesiastical, "see_bury", "the Abbot of Bury St Edmunds", false));
+
+        var shires = NewLayout().Execute();
+
+        ShireSketch liberty = shires.Single(shire => shire.Id == "county_suffolk");
+        Assert.Equal("Liberty of St Edmund", liberty.Name);
+        Assert.Equal("county_suffolk", Assert.Single(liberty.SeatedTitles).Id);
+        Assert.Equal(JurisdictionKind.Ecclesiastical, liberty.Kind);
+        Assert.Equal("see_bury", liberty.SeeId);
+    }
+
+    [Fact]
+    public void Execute_LeavesTheRestOfTheShireAsItWas_WhenALibertyIsCarvedOutOfIt()
+    {
+        AddGroup("shire_suffolk");
+        AddSeated("county_suffolk", "shire_suffolk");
+        AddSeated("barony_clare", "shire_suffolk");
+        _jurisdictions.Add(new Jurisdiction(
+            "county_suffolk", JurisdictionKind.Ecclesiastical, "see_bury", "the Abbot of Bury St Edmunds", false));
+
+        var shires = NewLayout().Execute();
+
+        ShireSketch rest = shires.Single(shire => shire.Id == "shire_suffolk");
+        Assert.Equal("barony_clare", Assert.Single(rest.SeatedTitles).Id);
+        Assert.Equal(JurisdictionKind.Royal, rest.Kind);
+        Assert.Null(rest.SeeId);
+    }
+
+    [Fact]
+    public void Execute_KeepsALibertyInTheMarchAboveIt_WhenItsRegionIsAMarch()
+    {
+        AddGroup("region_march");
+        AddSeated("county_hexham", "region_march");
+        _jurisdictions.Add(new Jurisdiction("region_march", JurisdictionKind.Royal, null, null, true));
+        _jurisdictions.Add(new Jurisdiction(
+            "county_hexham", JurisdictionKind.Ecclesiastical, "see_york", "the Archbishop of York", false));
+
+        ShireSketch liberty = Assert.Single(NewLayout().Execute());
+
+        Assert.Equal("county_hexham", liberty.Id);
+        Assert.Equal(JurisdictionKind.Ecclesiastical, liberty.Kind);
+        Assert.True(liberty.IsMarch);
+    }
+
+    [Fact]
+    public void Execute_LeavesASeatedTitleUnderALibertyInTheShireAround_WhenOnlyTheTitleAboveItIsCarvedOut()
+    {
+        AddGroup("shire_suffolk");
+        AddSeated("county_suffolk", "shire_suffolk");
+        AddSeated("barony_under", "county_suffolk");
+        _jurisdictions.Add(new Jurisdiction(
+            "county_suffolk", JurisdictionKind.Ecclesiastical, "see_bury", "the Abbot of Bury St Edmunds", false));
+
+        var shires = NewLayout().Execute();
+
+        ShireSketch liberty = shires.Single(shire => shire.Id == "county_suffolk");
+        ShireSketch around = shires.Single(shire => shire.Id == "shire_suffolk");
+        Assert.Equal("county_suffolk", Assert.Single(liberty.SeatedTitles).Id);
+        Assert.Equal("barony_under", Assert.Single(around.SeatedTitles).Id);
+        Assert.Equal(JurisdictionKind.Royal, around.Kind);
+    }
+
+    [Fact]
+    public void Execute_MarksTheShireAPalatinate_WhenItsEcclesiasticalJurisdictionIsOne()
+    {
+        AddGroup("region_durham");
+        AddSeated("county_durham", "region_durham");
+        _jurisdictions.Add(new Jurisdiction(
+            "region_durham", JurisdictionKind.Ecclesiastical, "see_durham", "the Bishop of Durham", false, true));
+
+        ShireSketch shire = Assert.Single(NewLayout().Execute());
+
+        Assert.True(shire.IsPalatinate);
+    }
+
+    [Fact]
+    public void Execute_LeavesALibertyNoPalatinate_WhenItIsCarvedOutOfOne()
+    {
+        AddGroup("region_durham");
+        AddSeated("county_durham", "region_durham");
+        AddSeated("county_hexham", "region_durham");
+        _jurisdictions.Add(new Jurisdiction(
+            "region_durham", JurisdictionKind.Ecclesiastical, "see_durham", "the Bishop of Durham", false, true));
+        _jurisdictions.Add(new Jurisdiction(
+            "county_hexham", JurisdictionKind.Ecclesiastical, "see_york", "the Archbishop of York", false));
+
+        var shires = NewLayout().Execute();
+
+        Assert.True(shires.Single(shire => shire.Id == "region_durham").IsPalatinate);
+        Assert.False(shires.Single(shire => shire.Id == "county_hexham").IsPalatinate);
+    }
+
+    [Fact]
     public void Execute_Terminates_WhenTheParentChainIsCyclic()
     {
         AddGroup("shire_a", "shire_b");

@@ -70,7 +70,8 @@ public sealed class Names
     }
 
     public string Government(Shire shire) =>
-        shire.Kind == JurisdictionKind.Ecclesiastical ? "Palatinate of the Church" :
+        shire.Kind == JurisdictionKind.Ecclesiastical && shire.IsPalatinate ? "Palatinate of the Church" :
+        shire.Kind == JurisdictionKind.Ecclesiastical ? "Liberty of the Church" :
         shire.Kind == JurisdictionKind.Palatine ? "County palatine" :
         "Royal shire";
 }

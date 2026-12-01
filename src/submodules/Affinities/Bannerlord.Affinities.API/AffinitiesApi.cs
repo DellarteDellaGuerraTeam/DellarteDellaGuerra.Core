@@ -11,6 +11,7 @@ using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Standing.Port;
 using Bannerlord.Affinities.Registry;
 using Bannerlord.Affinities.Spi;
 
@@ -38,6 +39,8 @@ public sealed class AffinitiesApi : IAffinitiesApi
     public void SetShires(IShireProvider shireProvider) => Service<HostShires>().Set(shireProvider);
 
     public void SetPeerage(IPeerage peerage) => Service<HostPeerage>().Set(peerage);
+
+    public void SetLesserGentry(ILesserGentry lesserGentry) => Service<HostLesserGentry>().Set(lesserGentry);
 
     public void SetOverlords(IOverlords overlords) => Service<HostOverlords>().Set(overlords);
 

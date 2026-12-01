@@ -86,6 +86,40 @@ public class SeedAffinitiesUseCaseTests
     }
 
     [Fact]
+    public void Execute_RetainsALesserHouseAtAnEsquiresFee_WhenTheLesserGentryWerePlacedFirst()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).House("baron", Dignity.Baron);
+        rig.World.AddHouse("lesser", "lesser-head");
+        rig.World.OverlordByClan["lesser"] = "baron";
+        rig.LesserGentry.EsquireHouses.Add("lesser");
+        rig.SeedStandings.Execute(null, 0f);
+
+        rig.SeedAffinities.Execute(0f);
+
+        Assert.Equal(2000, rig.Indentures.FindByRetainer("lesser")!.AnnualFee);
+    }
+
+    [Fact]
+    public void Execute_BindsALesserHouseToAKnight_WhoCouldNotRetainAnotherKnightsHouse()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("knight", "knight-head");
+        rig.World.AddHouse("lesser", "lesser-head");
+        rig.World.AddHouse("peer", "peer-head");
+        rig.World.OverlordByClan["lesser"] = "knight";
+        rig.World.OverlordByClan["peer"] = "knight";
+        rig.LesserGentry.EsquireHouses.Add("lesser");
+        rig.SeedStandings.Execute(null, 0f);
+
+        int sealedCount = rig.SeedAffinities.Execute(0f);
+
+        Assert.Equal(1, sealedCount);
+        Assert.Equal("knight", rig.Affinity.LordOf("lesser"));
+        Assert.Null(rig.Affinity.LordOf("peer"));
+    }
+
+    [Fact]
     public void Execute_SealsNothingNew_WhenRunASecondTime()
     {
         var rig = new Rig();

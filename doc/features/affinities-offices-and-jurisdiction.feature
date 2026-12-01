@@ -59,6 +59,26 @@ Feature: Offices, jurisdiction and the daily accounts
       Then the name of that see is "Bishopric of Ely"
       And a party that is no see has no see name
 
+  Rule: A church shire reads as a palatinate only where its see holds it as a county palatine
+
+    # test: NamesTests.Government_IsAPalatinateOfTheChurch_WhenTheSeeHoldsTheShireAsACountyPalatine
+    # test: NamesTests.Government_IsALibertyOfTheChurch_WhenTheSeeHoldsNoPalatineRight
+    # test: NamesTests.Government_IsACountyPalatine_WhenALayLordHoldsThePalatineRight
+    # test: NamesTests.Government_IsARoyalShire_WhenTheCrownGovernsIt
+    # test: NamesTests.Government_IsARoyalShire_WhenALayShireIsWronglyMarkedAPalatinate
+    Scenario Outline: The government of a shire has a name the player reads
+      Given <shire>
+      When its government is named
+      Then it reads "<name>"
+
+      Examples:
+        | shire                                             | name                     |
+        | a church shire marked a palatinate, as Durham is  | Palatinate of the Church |
+        | a church shire with no such mark                  | Liberty of the Church    |
+        | a county palatine held by a lay lord              | County palatine          |
+        | a royal shire                                     | Royal shire              |
+        | a royal shire wrongly marked a palatinate         | Royal shire              |
+
   Rule: The map finds shires and the shire a settlement lies in
 
     # test: ShireMapTests.All_ReturnsTheShiresOfTheHost_Always
@@ -92,6 +112,71 @@ Feature: Offices, jurisdiction and the daily accounts
   # ---------------------------------------------------------------------------------------------
   # Regional power
   # ---------------------------------------------------------------------------------------------
+
+  Rule: The shires of a house's realm are those whose Crown is of that realm
+
+    # test: RealmShiresTests.Of_ListsTheShiresWhoseCrownIsOfTheHousesRealm
+    Scenario: A house's realm has the shires whose Crown is of that realm
+      Given a house of England, a shire under the Crown of England and a shire under the Crown of Scotland
+      When I ask for the shires of the house's realm
+      Then only the English shire is listed
+
+    # test: RealmShiresTests.Of_ListsTheShiresInTheOrderOfTheirNames
+    Scenario: The shires of a realm are listed by name
+      Given three shires of the realm called "surrey", "essex" and "kent"
+      When I ask for the shires of the house's realm
+      Then they are listed as "essex", "kent", "surrey"
+
+    # test: RealmShiresTests.Of_ListsALibertyOfTheChurchAndACountyPalatine_WhenTheyLieInTheRealm
+    Scenario: A liberty of the Church and a county palatine belong to the realm they lie in
+      Given a bishop's shire and a county palatine, both under the Crown of the house's realm
+      When I ask for the shires of the house's realm
+      Then both are listed
+
+    # test: RealmShiresTests.Of_IsEmpty_WhenTheHouseIsOfNoRealm
+    Scenario: A house of no realm has no shires of its realm
+      Given a house that belongs to no realm
+      When I ask for the shires of the house's realm
+      Then none is listed
+
+    # test: RealmShiresTests.Of_LeavesOutAShireThatHasNoCrown
+    Scenario: A shire with no Crown belongs to no realm
+      Given a shire of the realm and a shire that has no Crown
+      When I ask for the shires of the house's realm
+      Then only the shire of the realm is listed
+
+  Rule: The Offices page shows the shire the player stands in until he picks another shire of his realm
+
+    # test: ShireShownTests.Of_IsTheShireThePlayerStandsIn_WhenHePickedNone
+    Scenario: The page shows the shire the player stands in
+      Given a player who stands in Kent and has picked no shire
+      When the page asks which shire to show
+      Then it shows Kent
+
+    # test: ShireShownTests.Of_IsTheShireHePicked_WhenItIsOfHisRealm
+    Scenario: The page shows the shire of his realm the player picked
+      Given a player who stands in Kent and picked Essex, a shire of his realm
+      When the page asks which shire to show
+      Then it shows Essex
+
+    # test: ShireShownTests.Of_IsTheShireHeStandsInAgain_WhenHeGoesBack
+    Scenario: Going back shows the shire he stands in again
+      Given a player who stands in Kent, picked Essex and then went back
+      When the page asks which shire to show
+      Then it shows Kent
+
+    # test: ShireShownTests.Of_IsTheShireHeStandsIn_WhenTheShireHePickedIsNoLongerOfHisRealm
+    Scenario: A picked shire that is no longer of his realm is forgotten
+      Given a player who stands in Kent and picked Essex, which is no longer of his realm
+      When the page asks which shire to show
+      Then it shows Kent
+
+    # test: ShireShownTests.Of_IsTheShireHePicked_WhenHeStandsInNoShire
+    # test: ShireShownTests.Of_IsNull_WhenHeStandsInNoShireAndPickedNone
+    Scenario: A player who stands in no shire sees only a shire he picked
+      Given a player who stands in no shire
+      When the page asks which shire to show
+      Then it shows the shire he picked, or none when he picked none
 
   Rule: Manors, seats, offices and the palatine right weigh a house in a shire
 
@@ -530,6 +615,13 @@ Feature: Offices, jurisdiction and the daily accounts
       When the offices are surveyed again
       Then nothing is created and the sheriff keeps his office
       And only the missing offices are created when some already exist
+
+    # test: OfficeSurveyTests.Execute_MovesASeatOfficeWithItsHolder_WhenItsSeatIsNowDrawnInAnotherShire
+    Scenario: An office moves with its seat when a liberty is carved out of the shire
+      Given a shire with a town whose steward is appointed
+      When the offices are surveyed again with the town now drawn in a shire of its own
+      Then the steward keeps his office, which now belongs to the new shire
+      And the new shire gets its sheriff and its justice of the peace
 
   # ---------------------------------------------------------------------------------------------
   # Offices: the patron

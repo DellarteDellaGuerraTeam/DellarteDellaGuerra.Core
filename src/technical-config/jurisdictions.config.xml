@@ -3,14 +3,22 @@
   How the shires of the affinities system are governed. A shire is the group of titles directly
   above a seated county or barony in titles.config.xml (a "shire_*" group, or a "region_*" group
   when the seat sits straight under it). An entry applies to the named group and everything below it.
+  An entry that names a seated county or barony makes a liberty of it: that one title, with its seat
+  and the villages bound to it, is carved out of its group and is a shire by itself.
 
   kind   Royal (default): the Crown takes the farm of the shire.
          Palatine: the house holding the highest dignity seated there takes it, with palatine right.
-         Ecclesiastical: a bishop's see takes it; the land is church land that no layman can buy.
+         Ecclesiastical: a bishop's see or an abbey takes it; the land is church land that no layman
+         can buy. seeId is the patron id of the see and seeName the name the player reads.
+         palatinate="true" where the see holds the land as a county palatine, as Durham did:
+         it reads "Palatinate of the Church". Without it the land is a "Liberty of the Church".
   march  true where a Warden of the Marches keeps the border.
 -->
 <Jurisdictions>
-  <Jurisdiction titleId="region_durham" kind="Ecclesiastical" seeId="see_durham" seeName="the Bishop of Durham" />
+  <Jurisdiction titleId="region_durham" kind="Ecclesiastical" seeId="see_durham" seeName="the Bishop of Durham" palatinate="true" />
+  <Jurisdiction titleId="county_suffolk" kind="Ecclesiastical" seeId="see_bury_st_edmunds" seeName="the Abbot of Bury St Edmunds" />
+  <Jurisdiction titleId="county_fife" kind="Ecclesiastical" seeId="see_st_andrews" seeName="the Bishop of St Andrews" />
+  <Jurisdiction titleId="county_hamilton" kind="Ecclesiastical" seeId="see_glasgow" seeName="the Bishop of Glasgow" />
   <Jurisdiction titleId="region_lancaster" kind="Palatine" />
   <Jurisdiction titleId="region_chester" kind="Palatine" />
   <Jurisdiction titleId="region_east_march" march="true" />

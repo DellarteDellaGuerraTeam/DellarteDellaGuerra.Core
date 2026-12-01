@@ -24,6 +24,18 @@ Feature: How the affinities module reads DADG's feudal world
       And it is not a march
       And it has no see
 
+    # test: JurisdictionParserTests.Parse_ReadsAPalatinate_WhenTheEntrySaysSo
+    # test: JurisdictionParserTests.Parse_ReadsNoPalatinate_WhenTheEntryIsSilent
+    Scenario Outline: Church land is a palatinate only when the entry says so
+      Given an entry for church land <written>
+      When the file is read
+      Then the entry <is or is not> a palatinate
+
+      Examples:
+        | written                  | is or is not |
+        | marked palatinate="true" | is           |
+        | with no such mark        | is not       |
+
     # test: JurisdictionParserTests.Parse_KeepsEntriesInOrder_WhenSeveralAreListed
     Scenario: Entries come out in the order they are written
       Given three entries written one after another
@@ -73,6 +85,25 @@ Feature: How the affinities module reads DADG's feudal world
       Then Durham is church land under the Bishop of Durham's see "see_durham"
       And Lancaster and Chester are palatinates
       And the east march and the west march are marches
+
+    # test: JurisdictionParserTests.Parse_ReadsTheChurchLibertiesOfTheShippedConfiguration
+    Scenario Outline: The file shipped with the mod names the church liberties
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then the title "<title>" is church land under the see "<see>", named "<name>"
+      And it is a liberty, not a palatinate
+
+      Examples:
+        | title           | see                 | name                         |
+        | county_suffolk  | see_bury_st_edmunds | the Abbot of Bury St Edmunds |
+        | county_fife     | see_st_andrews      | the Bishop of St Andrews     |
+        | county_hamilton | see_glasgow         | the Bishop of Glasgow        |
+
+    # test: JurisdictionParserTests.Parse_ReadsDurhamAsTheOnePalatinateOfTheShippedConfiguration
+    Scenario: The file shipped with the mod has one palatinate of the Church, Durham
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then the region of Durham is the only entry marked a palatinate
 
   Rule: Every seated title belongs to a shire drawn from the title tree
 
@@ -174,6 +205,47 @@ Feature: How the affinities module reads DADG's feudal world
       Then drawing finishes
       And the county has a shire
 
+  Rule: A seated title with a jurisdiction of its own is a liberty, carved out of its shire
+
+    # test: ShireLayoutTests.Execute_CarvesASeatedTitleOutOfItsShire_WhenItHasAJurisdictionOfItsOwn
+    Scenario: A county configured as church land is a shire by itself
+      Given a shire group with a seated county "Liberty of St Edmund" and a seated barony
+      And the county configured as church land under the see "see_bury"
+      When the shires are drawn
+      Then the county is a shire of its own, called "Liberty of St Edmund", holding that one title
+      And it is church land under the see "see_bury"
+
+    # test: ShireLayoutTests.Execute_LeavesTheRestOfTheShireAsItWas_WhenALibertyIsCarvedOutOfIt
+    Scenario: The rest of the shire stays as it was
+      Given a shire group with a seated county configured as church land and a seated barony
+      When the shires are drawn
+      Then the shire group still holds the barony, is royal land and has no see
+
+    # test: ShireLayoutTests.Execute_KeepsALibertyInTheMarchAboveIt_WhenItsRegionIsAMarch
+    Scenario: A liberty in a march is still a march
+      Given a region that is a march and a seated county below it configured as church land
+      When the shires are drawn
+      Then the county is a shire of its own, church land, and a march
+
+    # test: ShireLayoutTests.Execute_LeavesASeatedTitleUnderALibertyInTheShireAround_WhenOnlyTheTitleAboveItIsCarvedOut
+    Scenario: A barony under a carved county stays in the shire around it
+      Given a shire group, a seated county in it configured as church land, and a seated barony under that county
+      When the shires are drawn
+      Then the liberty holds the county alone
+      And the barony is in the shire group, which is royal land
+
+    # test: ShireLayoutTests.Execute_MarksTheShireAPalatinate_WhenItsEcclesiasticalJurisdictionIsOne
+    Scenario: Church land marked a palatinate is drawn as one
+      Given a region configured as church land under the Bishop of Durham and marked a palatinate
+      When the shires are drawn
+      Then the shire is a palatinate of the Church
+
+    # test: ShireLayoutTests.Execute_LeavesALibertyNoPalatinate_WhenItIsCarvedOutOfOne
+    Scenario: A liberty carved out of a palatinate is not itself a palatinate
+      Given a region marked a palatinate of the Church and a seated county in it with church land of its own, unmarked
+      When the shires are drawn
+      Then the region is a palatinate and the county's liberty is not
+
   Rule: A house's peerage is the rank of the highest title it holds
 
     # test: DadgPeerageTests.PeerageOf_ReturnsNull_WhenClanHoldsNoTitle
@@ -201,6 +273,43 @@ Feature: How the affinities module reads DADG's feudal world
       Given a house holding a barony, a dukedom and an earldom
       When its peerage is asked for
       Then its dignity is that of a duke
+
+  Rule: A house with no title and no town or castle opens the campaign as an esquire's house
+
+    # test: DadgLesserGentryTests.GetEsquireHouses_ListsAHouse_WhenItHoldsNoTitleAndNoTownOrCastle
+    Scenario: A landless house without a title is of the lesser gentry
+      Given a house of a realm that holds no title and no town or castle
+      When DADG names its lesser gentry
+      Then the house is named
+
+    # test: DadgLesserGentryTests.GetEsquireHouses_LeavesOutAHouse_WhenItHoldsATitle
+    Scenario: A titled house is not of the lesser gentry
+      Given a house that holds a barony and no town or castle
+      When DADG names its lesser gentry
+      Then the house is not named
+
+    # test: DadgLesserGentryTests.GetEsquireHouses_LeavesOutAHouse_WhenItHoldsATownOrCastle
+    Scenario Outline: A house with a town or castle is not of the lesser gentry
+      Given a house without a title that holds <seats> towns or castles
+      When DADG names its lesser gentry
+      Then the house is not named
+
+      Examples:
+        | seats |
+        | 1     |
+        | 3     |
+
+    # test: DadgLesserGentryTests.GetEsquireHouses_ListsOnlyTheLesserHouses_WhenTheRealmsHaveBothKinds
+    Scenario: Only the landless untitled houses are named among many
+      Given a king's house, an earl's house and two houses with no title and no town or castle
+      When DADG names its lesser gentry
+      Then only the two landless untitled houses are named
+
+    # test: DadgLesserGentryTests.GetEsquireHouses_IsEmpty_WhenTheCampaignKnowsNoHouses
+    Scenario: Without houses there is no lesser gentry
+      Given a campaign that knows no houses
+      When DADG names its lesser gentry
+      Then nobody is named
 
   Rule: A lord may promise a lesser barony out of his enemy's lands
 

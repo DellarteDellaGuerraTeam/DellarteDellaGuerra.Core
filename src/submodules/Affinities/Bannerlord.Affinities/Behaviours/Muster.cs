@@ -7,6 +7,7 @@ using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Registry;
 using Bannerlord.Affinities.Spi;
 using Microsoft.Extensions.Logging;
@@ -16,8 +17,8 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// Sets the world up once the campaign and the host are both ready: surveys the manors and the
-/// offices, enrols the player on the ladder and, the first time only, seeds the affinities and
-/// fills the offices. It does nothing until the shires are known, so it is safe to call early
+/// offices, enrols the player on the ladder and, the first time only, places the lesser gentry,
+/// seeds the affinities and fills the offices. It does nothing until the shires are known, so it is safe to call early
 /// and often.
 /// </summary>
 public sealed class Muster : ISavedState
@@ -27,6 +28,7 @@ public sealed class Muster : ISavedState
     private readonly HostChurchLands _hostChurchLands;
     private readonly ManorSurvey _manorSurvey;
     private readonly OfficeSurvey _officeSurvey;
+    private readonly SeedStandingsUseCase _seedStandingsUseCase;
     private readonly SeedAffinitiesUseCase _seedAffinitiesUseCase;
     private readonly FillVacanciesUseCase _fillVacanciesUseCase;
     private readonly CloseDayUseCase _closeDayUseCase;
@@ -42,6 +44,7 @@ public sealed class Muster : ISavedState
         HostChurchLands hostChurchLands,
         ManorSurvey manorSurvey,
         OfficeSurvey officeSurvey,
+        SeedStandingsUseCase seedStandingsUseCase,
         SeedAffinitiesUseCase seedAffinitiesUseCase,
         FillVacanciesUseCase fillVacanciesUseCase,
         CloseDayUseCase closeDayUseCase,
@@ -53,6 +56,7 @@ public sealed class Muster : ISavedState
         _hostChurchLands = hostChurchLands;
         _manorSurvey = manorSurvey;
         _officeSurvey = officeSurvey;
+        _seedStandingsUseCase = seedStandingsUseCase;
         _seedAffinitiesUseCase = seedAffinitiesUseCase;
         _fillVacanciesUseCase = fillVacanciesUseCase;
         _closeDayUseCase = closeDayUseCase;
@@ -80,11 +84,15 @@ public sealed class Muster : ISavedState
 
         if (!_seeded)
         {
+            // The esquires are placed first, so that the indentures are sealed at an esquire's fee.
+            int esquires = _seedStandingsUseCase.Execute(_campaignLookup.PlayerClanId, _campaignLookup.Today);
             int indentures = _seedAffinitiesUseCase.Execute(_campaignLookup.Today);
             int filled = _fillVacanciesUseCase.Execute(_campaignLookup.Today, _campaignLookup.PlayerClanId).Count;
             _seeded = true;
             _logger.LogInformation(
-                "Affinities seeded: {Indentures} indentures sealed, {Filled} offices filled.", indentures, filled);
+                "Affinities seeded: {Esquires} houses placed as esquire's houses, {Indentures} indentures sealed, "
+                + "{Filled} offices filled.",
+                esquires, indentures, filled);
         }
 
         _closeDayUseCase.DrawUp();

@@ -81,7 +81,8 @@ public sealed class StandingPage : ILedgerPage
             : rank == Dignity.Gentleman
                 ? "Next: esquire. Win a lord's favour and seal an indenture with him."
                 : rank == Dignity.Esquire
-                    ? "Next: knight. Win a battle at a lord's side and have him dub you, or grow rich in manors."
+                    ? "Next: knight. Win a battle at a lord's side against another lord's men and have him dub you, "
+                      + "or grow rich in manors. Beating bandits makes no knight."
                     : rank == Dignity.Knight
                         ? "Next: baron. Hold a barony, by a lord's promise kept or by grant."
                         : "You sit among the peers of the realm.";
@@ -136,6 +137,7 @@ public sealed class StandingPage : ILedgerPage
 
     private string Describe(DeedKind kind) =>
         kind == DeedKind.BattleWon ? "A battle won" :
+        kind == DeedKind.SkirmishWon ? "A skirmish won, no lord's men beaten" :
         kind == DeedKind.BattleLost ? "A battle lost, but fought" :
         kind == DeedKind.TournamentWon ? "A tournament won" :
         kind == DeedKind.WeekOfService ? "A week of service" :

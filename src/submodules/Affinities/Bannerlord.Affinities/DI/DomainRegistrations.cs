@@ -33,10 +33,12 @@ public sealed class DomainRegistrations
         services.AddSingleton<DubKnightUseCase>();
         services.AddSingleton<DistraintUseCase>();
         services.AddSingleton<EnnobleUseCase>();
+        services.AddSingleton<SeedStandingsUseCase>();
 
         services.AddSingleton(new ServiceRules());
         services.AddSingleton<DeedTariff>();
         services.AddSingleton<RecordDeedUseCase>();
+        services.AddSingleton<RecordBattleDeedUseCase>();
         services.AddSingleton<EnlistUseCase>();
         services.AddSingleton<DischargeUseCase>();
         services.AddSingleton<TickEnlistmentUseCase>();
@@ -53,6 +55,9 @@ public sealed class DomainRegistrations
         services.AddSingleton<BreakIndentureUseCase>();
         services.AddSingleton<ReviewAffinitiesUseCase>();
         services.AddSingleton<ReRateFeesUseCase>();
+        services.AddSingleton<RecordSharedVictoriesUseCase>();
+        services.AddSingleton<DubRetainerUseCase>();
+        services.AddSingleton<LordsDubUseCase>();
         services.AddSingleton<SeedAffinitiesUseCase>();
         services.AddSingleton<Suitors>();
         services.AddSingleton<LordsRetainUseCase>();
@@ -86,6 +91,7 @@ public sealed class DomainRegistrations
 
         services.AddSingleton(new InheritanceRules());
         services.AddSingleton<SuccessionUseCase>();
+        services.AddSingleton<PassOnStandingUseCase>();
         services.AddSingleton<SueLiveryUseCase>();
         services.AddSingleton<ComeOfAgeUseCase>();
     }
@@ -105,6 +111,7 @@ public sealed class DomainRegistrations
 
         services.AddSingleton(new PowerRules());
         services.AddSingleton<ShireMap>();
+        services.AddSingleton<RealmShires>();
         services.AddSingleton<PlaceNames>();
         services.AddSingleton<RegionalPower>();
         services.AddSingleton<MakeOfferingUseCase>();

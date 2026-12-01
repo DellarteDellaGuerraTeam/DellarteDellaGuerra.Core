@@ -26,6 +26,7 @@ public sealed class AffinityPage : ILedgerPage
     private readonly LordshipAffairs _lordshipAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly BaronyPromisesSection _baronyPromisesSection;
+    private readonly DubbingSection _dubbingSection;
     private readonly Names _names;
 
     public AffinityPage(
@@ -39,6 +40,7 @@ public sealed class AffinityPage : ILedgerPage
         LordshipAffairs lordshipAffairs,
         ServiceAffairs serviceAffairs,
         BaronyPromisesSection baronyPromisesSection,
+        DubbingSection dubbingSection,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -51,6 +53,7 @@ public sealed class AffinityPage : ILedgerPage
         _lordshipAffairs = lordshipAffairs;
         _serviceAffairs = serviceAffairs;
         _baronyPromisesSection = baronyPromisesSection;
+        _dubbingSection = dubbingSection;
         _names = names;
     }
 
@@ -71,6 +74,7 @@ public sealed class AffinityPage : ILedgerPage
         }
 
         rows.AddRange(retainers.Select(Retainer));
+        rows.AddRange(_dubbingSection.Offers());
         rows.AddRange(_baronyPromisesSection.Offers());
         rows.AddRange(_baronyPromisesSection.Given());
 
@@ -95,7 +99,8 @@ public sealed class AffinityPage : ILedgerPage
             return new LedgerRow(house, since + " Your word of a barony stands: take it back before you cast them off.", fee);
         }
 
-        string note = _baronyPromisesSection.RetainerNote(indenture.RetainerClanId);
+        string note = _baronyPromisesSection.RetainerNote(indenture.RetainerClanId)
+                      + _dubbingSection.RetainerNote(indenture.RetainerClanId);
 
         return new LedgerRow(house, since + note, fee, "Dismiss", () => _lordshipAffairs.Dismiss(indenture.RetainerClanId));
     }

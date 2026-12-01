@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Bannerlord.Affinities.Ledger;
 using Bannerlord.Affinities.Registry;
 using TaleWorlds.CampaignSystem;
 
@@ -8,18 +9,21 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// Saves and restores every piece of the module's state, and musters the world when a campaign
 /// starts. The state objects outlive a campaign, so a new game empties them and a loaded game
-/// replaces what they hold.
+/// replaces what they hold. The shire the Offices page was turned to is forgotten with them: it
+/// belongs to the campaign that was left.
 /// </summary>
 public sealed class SavedStateCampaignBehavior : CampaignBehaviorBase
 {
     private readonly IReadOnlyList<ISavedState> _savedStates;
     private readonly Muster _muster;
+    private readonly ShireShown _shireShown;
     private readonly Dictionary<string, List<string>> _loadedLinesByKey = new();
 
-    public SavedStateCampaignBehavior(IEnumerable<ISavedState> savedStates, Muster muster)
+    public SavedStateCampaignBehavior(IEnumerable<ISavedState> savedStates, Muster muster, ShireShown shireShown)
     {
         _savedStates = savedStates.ToList();
         _muster = muster;
+        _shireShown = shireShown;
     }
 
     public override void RegisterEvents()
@@ -68,5 +72,7 @@ public sealed class SavedStateCampaignBehavior : CampaignBehaviorBase
                 ? lines
                 : new List<string>());
         }
+
+        _shireShown.GoBack();
     }
 }
