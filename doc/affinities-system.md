@@ -48,9 +48,10 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   on the term or the service roll, no favour, and no desertion however long it lasts. When the lord
   takes the field again the 5 days start from the last idle day. Leaving such a lord before the
   21 days are served is a release and costs no favour; a served term is still an honourable
-  discharge. A soldier taken prisoner is idle in the same way until he is free. The company lets
-  a soldier go, without blame and with a message, when his lord dies, when the two houses are no
-  longer of one realm, or when they are at war.
+  discharge. A soldier taken prisoner is idle in the same way until he is free, and the Service
+  page says so ("You are held captive: your term waits, unpaid, and you are not counted a
+  deserter."). The company lets a soldier go, without blame and with a message, when his lord
+  dies, when the two houses are no longer of one realm, or when they are at war.
 - **Arms by service**: every day served as a soldier, under any lord, takes 500 denars off the
   heralds' price of a grant of arms, from 50,000 down to a floor of 5,000 after 90 days. Only
   days that count on the service roll count here, so idle and absent days do not. The days are
@@ -369,8 +370,11 @@ ledger exactly as the screen does; `affinities.open_ledger [page]` opens the scr
 `lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
 `set_rank` takes a degree by its name, Commoner to Baron; a Baron set this way is a knight again
 at the next daily round unless the house holds a title, and so is a head set to Baron or above
-with `set_house_rank`. Both commands say so in their answer. `grant_manor` refuses the lord's
-demesne and church land.
+with `set_house_rank`. Both commands say so in their answer. The daily round is the game's own
+daily tick, which comes every 24 hours counted from the hour the campaign began and not at
+midnight (a load re-times it from the hour of loading): a Baron set at hour 8 of one day can
+still be a baron at hour 1 of the next, and is a knight within 24 hours of the command.
+`grant_manor` refuses the lord's demesne and church land.
 `affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
 opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
 `affinities.add_days_served <lordClanId> <1-1000>` writes down days the player served that house

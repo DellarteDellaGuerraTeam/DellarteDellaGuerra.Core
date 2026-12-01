@@ -48,7 +48,7 @@ public sealed class PromiseTidings
     {
         string house = _names.Patron(promise.ClanId);
 
-        return promise.Status == PromiseStatus.Kept ? house + " have " + Barony(promise) + " of your hand, as you promised." :
+        return promise.Status == PromiseStatus.Kept ? house + " has " + Barony(promise) + " of your hand, as you promised." :
             promise.Status == PromiseStatus.Broken ? Barony(promise) + " could not be given. Your word to " + house
                                                      + " is broken, and they are left a claim to it." :
             won ? Barony(promise) + " cannot be given, through no fault of yours. Your word to " + house + " is void." :

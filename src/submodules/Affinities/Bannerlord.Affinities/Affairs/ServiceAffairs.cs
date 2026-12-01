@@ -53,6 +53,9 @@ public sealed class ServiceAffairs
     /// <summary>Whether the lord the player soldiers for leads men in the field; false when he serves nobody.</summary>
     public bool LordKeepsCompany => Current is { } enlistment && _attendance.KeepsCompany(enlistment.LordHeroId);
 
+    /// <summary>Whether the player is held captive, so that his term waits.</summary>
+    public bool IsHeld => _campaignLookup.PlayerHeroId is { } heroId && _attendance.IsHeld(heroId);
+
     /// <summary>Whether the player is with the lord he soldiers for today.</summary>
     public bool IsWithLord =>
         Current is { } enlistment && _attendance.IsAttending(enlistment.HeroId, enlistment.LordHeroId);
@@ -147,7 +150,7 @@ public sealed class ServiceAffairs
     private string? Release(EnlistmentDay day, string house) =>
         day == EnlistmentDay.LordDied ? "The lord you soldiered for is dead. You are released from " + house + "'s company." :
         day == EnlistmentDay.AtWarWithLord ? "Your house is at war with " + house + ". You are released from their company." :
-        day == EnlistmentDay.LordOfAnotherRealm ? house + " are not of your realm any more. You are released from their company." :
+        day == EnlistmentDay.LordOfAnotherRealm ? house + " is not of your realm any more. You are released from their company." :
         null;
 
     private static string Refusal(EnlistResult result) =>

@@ -1428,3 +1428,16 @@ Feature: Rising from nobody to baron in a live DADG campaign
       Given the build at 57547084
       When a soldier keeps his indenture, a promise passes to an heir and is kept or stranded, a patron rewards four men in a day, and an enlisted player is taken prisoner
       Then the promise follows the head, a stranded promise is voided with a tiding, only three rewards count, and the captive is not counted a deserter
+
+  Rule: Forty-fourth run (2026-12-02) - three text fixes from run 43
+
+    Scenario: the lapse names the daily tick, a house leaves in the singular, and a captive soldier's row says he is held
+      # result (run 44): PASS on 1, 2, 3 and 4
+      # evidence (run 44) setup: uncommitted work on d48e2ffd; DLLs Bannerlord.Affinities.Domain 00:40:38, Bannerlord.Affinities 00:40:39, DellarteDellaGuerra.Integration 00:40:40, read before launch; pid 14964 (00:41:50 - about 00:54), new campaign, attackable 0, closed by us; rgl_log_errors_14964 only the header; "Affinities mustered: 69 shires, 692 new manors, 706 new offices, 0 officers kept ..., 0 offices withdrawn ..."
+      # evidence (run 44) 1: at Spring 4, 1471, hour 8 "You are now Baron. Without a title the rank lapses to Knight at the next daily tick: within 24 hours, not at midnight."; time passed in short steps; at the first check reading Spring 5, hour 8: "[2026-12-02 00:47:48 | I | Bannerlord.Affinities.Affairs.Notifier] Affinities tiding: Your house holds no title any more. You are a knight again." followed by "[2026-12-02 00:47:48 | I | DellarteDellaGuerra.Integration.Naval.NavmeshDiagnosticsCampaignBehavior] navmesh daily date="Spring 5, 1471" ..."; at most 24 campaign hours
+      # evidence (run 44) 2: York mercenary, Okehampton given to player_faction ("You have risen from knight to baron."); "OK: Berkeley takes your fee of 2000 a year and wears your livery.", same for Dynham and Scrope of Masham; good lordship set to 20; Spring 5 to 11: "[2026-12-02 00:51:22 | I | Bannerlord.Affinities.Affairs.Notifier] Affinities tiding: Berkeley leaves your service: your name for good lordship has sunk too low.", and the same for Dynham and Scrope of Masham; then "good lordship 21 | retainers" (none)
+      # evidence (run 44) 3: Okehampton given to clan_percy, "You are a knight again." at 00:52:01; "OK: You take Edward IV's wages: 90 denars a day while you ride with him."; capture_player clan_lancaster at Spring 13, hour 8; Service "[1] In the company of Edward IV | 90 a day | 0 days served of a term of 21. You are held captive: your term waits, unpaid, and you are not counted a deserter. | <Take your leave>" (screenshot_20261202_005236.jpg); escaped at Spring 17 ("Continue..." on menu_captivity_end_wilderness_escape), not a prisoner, attendance "distance 318.9 | keeps company True | attending False"; Service "[1] In the company of Edward IV | 90 a day | 0 days served of a term of 21. Leave early and he will remember it. | <Take your leave>"
+      # evidence (run 44) 4: 0 E/F lines and 0 exception lines in dadg.log
+      Given the build with the run-43 text fixes
+      When the barony lapses, retainers leave at the weekly review, and an enlisted player is taken prisoner and escapes
+      Then the lapse comes within 24 hours at the daily tick, each house leaves in the singular, and the captive's row says his term waits

@@ -107,12 +107,14 @@ public sealed class ServicePage : ILedgerPage
         return new List<LedgerRow> { new("Arms by service", detail, price + " denars") };
     }
 
-    /// <summary>Only days spent with the lord are paid and counted, so the page says when the player is away.</summary>
+    /// <summary>Only days spent with the lord are paid and counted, so the page says when the player is away or held.</summary>
     private string Absence(Enlistment enlistment)
     {
-        if (!_serviceAffairs.LordKeepsCompany)
+        if (_serviceAffairs.IsHeld || !_serviceAffairs.LordKeepsCompany)
         {
-            return "He leads no company just now: your term waits, and you may take your leave without blame.";
+            return _serviceAffairs.IsHeld
+                ? "You are held captive: your term waits, unpaid, and you are not counted a deserter."
+                : "He leads no company just now: your term waits, and you may take your leave without blame.";
         }
 
         int daysAway = (int)(_campaignLookup.Today - enlistment.LastAttendedDay);

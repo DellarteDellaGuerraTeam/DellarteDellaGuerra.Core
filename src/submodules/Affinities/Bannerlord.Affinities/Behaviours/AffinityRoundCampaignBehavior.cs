@@ -119,7 +119,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         {
             string newLordClanId = round.Sealed.First(sealedIndenture =>
                 sealedIndenture.RetainerClanId == indenture.RetainerClanId).LordClanId;
-            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leave your service for the livery of "
+            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leaves your service for the livery of "
                                + _names.Patron(newLordClanId) + ", whose name for good lordship stands higher.");
         }
 
@@ -127,7 +127,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         {
             if (indenture.LordClanId == playerClanId)
             {
-                _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " take your fee and join your affinity.");
+                _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " takes your fee and joins your affinity.");
             }
         }
 
@@ -139,7 +139,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         foreach (Indenture indenture in reRated.Where(each => each.LordClanId == playerClanId))
         {
             string degree = _names.ADegree(_dignityRoll.Of(indenture.RetainerClanId));
-            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " are " + degree + "'s house now and draw "
+            _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " is " + degree + "'s house now and draws "
                                + degree + "'s fee of " + indenture.AnnualFee + " a year.");
         }
     }

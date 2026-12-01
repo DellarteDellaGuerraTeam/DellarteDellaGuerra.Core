@@ -39,7 +39,9 @@ public class HouseConsoleTests
     {
         string answer = _houseConsole.SetHouseRank(new List<string>());
 
-        Assert.Contains("Baron or above lapses to Knight at the next day unless the house holds a title", answer);
+        Assert.Contains(
+            "Baron or above lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title",
+            answer);
     }
 
     [Theory]
