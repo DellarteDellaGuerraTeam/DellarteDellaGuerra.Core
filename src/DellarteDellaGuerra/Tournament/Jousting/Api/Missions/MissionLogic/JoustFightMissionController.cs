@@ -242,9 +242,6 @@ namespace DellarteDellaGuerra.Tournament.Jousting.Api.Missions.MissionLogic
                     agentPositions[i] = agent.Position;
 
                     if (!agent.HasMount) num++;
-                    //    if (agent.IsPlayerControlled && !agent.HasMount && agent.Position.DistanceSquared(target.GlobalPosition) < 500) num++;
-                    //if (agent.Position.DistanceSquared(target.GlobalPosition) < 5 && !agent.HasMount && !agent.IsPlayerControlled) num++;
-                    //Add the following line back if you need the agents to only fight when within a certain distance: agent.Position.DistanceSquared(target.GlobalPosition) < 5
                     i++;
                 }
 
