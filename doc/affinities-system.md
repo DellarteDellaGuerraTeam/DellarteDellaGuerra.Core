@@ -279,7 +279,8 @@ down a battle won today by a retained house at its lord's side, and `affinities.
 lists the houses of that degree.
 `affinities.battles` lists the battles on the map that have a lord's party in them, nearest
 first, with each side's parties and houses; `affinities.go_to <partyId>` puts your party where
-that party stands, so a test can join a real battle; `affinities.to_main_menu` leaves the
+that party stands, so a test can join a real battle; `affinities.bring <partyId>` puts a party
+where yours stands; `affinities.to_main_menu` leaves the
 campaign for the main menu without a key press, so a save can be loaded in the same game.
 `affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.
 

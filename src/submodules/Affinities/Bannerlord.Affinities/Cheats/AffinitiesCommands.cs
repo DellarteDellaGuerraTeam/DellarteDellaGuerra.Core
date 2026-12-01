@@ -90,6 +90,9 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("go_to", "affinities")]
     public static string GoTo(List<string> args) => With<FieldConsole>(console => console.GoTo(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("bring", "affinities")]
+    public static string Bring(List<string> args) => With<FieldConsole>(console => console.Bring(args));
+
     [CommandLineFunctionality.CommandLineArgumentFunction("to_main_menu", "affinities")]
     public static string ToMainMenu(List<string> args) => With<FieldConsole>(console => console.ToMainMenu());
 
