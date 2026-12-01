@@ -61,17 +61,22 @@ public sealed class DadgShireProvider : IShireProvider
 
     private IReadOnlyList<Shire> DrawAll()
     {
-        IReadOnlyList<ShireSketch> sketches = _shireLayout.Execute();
+        IReadOnlyList<ShireSketch> asConfigured = _shireLayout.Execute();
+
+        // A village the map does not give a shire is not claimed for it, so it stays where its seat is.
+        List<ShireSketch> sketches = asConfigured
+            .Select(sketch => sketch with { VillageIds = sketch.VillageIds.Where(IsRightlyNamed).ToList() })
+            .ToList();
         var villageClaims = new VillageClaims(sketches);
         List<Shire> shires = sketches
-            .Select(sketch => sketch.VillageIds.Count > 0 ? DrawLiberty(sketch) : Draw(sketch, villageClaims))
+            .Select(sketch => sketch.SeatedTitles.Count == 0 ? DrawLiberty(sketch) : Draw(sketch, villageClaims))
             .Where(shire => shire.Seats.Count > 0)
             .ToList();
 
         // With nothing drawn the map is not loaded yet, and nothing can be said to be missing from it.
         if (shires.Count > 0)
         {
-            WarnOnce(Complaints(sketches));
+            WarnOnce(Complaints(asConfigured));
         }
 
         return shires;
@@ -89,7 +94,10 @@ public sealed class DadgShireProvider : IShireProvider
             sketch.Id,
             sketch.Name,
             sketch.Kind,
-            sketch.SeatedTitles.SelectMany(title => SeatsOf(title.SeatSettlementId, villageClaims)).ToList(),
+            sketch.SeatedTitles
+                .SelectMany(title => SeatsOf(title.SeatSettlementId, villageClaims))
+                .Concat(sketch.VillageIds.Select(villageId => new ShireSeat(villageId, SeatKind.Village)))
+                .ToList(),
             seatOwner?.Kingdom?.RulingClan?.StringId,
             sketch.Kind == JurisdictionKind.Palatine ? _genealogy.GetHolderClanOf(principal) ?? seatOwner?.StringId : null,
             sketch.SeeId,
@@ -104,14 +112,14 @@ public sealed class DadgShireProvider : IShireProvider
     /// </summary>
     private Shire DrawLiberty(ShireSketch sketch)
     {
-        List<Settlement> villages = sketch.VillageIds.Select(Settlement.Find).Where(IsVillage).ToList();
+        Settlement? firstVillage = sketch.VillageIds.Select(Settlement.Find).FirstOrDefault();
 
         return new Shire(
             sketch.Id,
             sketch.Name,
             sketch.Kind,
-            villages.Select(village => new ShireSeat(village.StringId, SeatKind.Village)).ToList(),
-            villages.FirstOrDefault()?.OwnerClan?.Kingdom?.RulingClan?.StringId,
+            sketch.VillageIds.Select(villageId => new ShireSeat(villageId, SeatKind.Village)).ToList(),
+            firstVillage?.OwnerClan?.Kingdom?.RulingClan?.StringId,
             null,
             sketch.SeeId,
             sketch.SeeName,
@@ -132,7 +140,7 @@ public sealed class DadgShireProvider : IShireProvider
             settlementId,
             settlement.IsTown ? SeatKind.Town : settlement.IsVillage ? SeatKind.Village : SeatKind.Castle);
 
-        // A village that a liberty has claimed is a seat of that liberty alone.
+        // A village that another shire has claimed by name is a seat of that shire alone.
         foreach (string villageId in villageClaims.Unclaimed(
                      settlement.BoundVillages.Select(village => village.Settlement.StringId)))
         {
@@ -140,22 +148,43 @@ public sealed class DadgShireProvider : IShireProvider
         }
     }
 
-    private bool IsVillage(Settlement? settlement) => settlement is not null && settlement.IsVillage;
+    /// <summary>
+    /// A shire may take a village by name when the map has it as a village and, for a village a
+    /// carved liberty gives back, when it is bound to that liberty's seat.
+    /// </summary>
+    private bool IsRightlyNamed(string villageId)
+    {
+        Settlement? settlement = Settlement.Find(villageId);
+        string? seatGivingBack = _shireLayout.SeatGivingBack(villageId);
 
-    /// <summary>What the configured liberties ask for that the titles or the map cannot give.</summary>
-    private IEnumerable<string> Complaints(IReadOnlyList<ShireSketch> sketches)
+        return settlement is not null
+               && settlement.IsVillage
+               && (seatGivingBack is null || settlement.Village.Bound?.StringId == seatGivingBack);
+    }
+
+    /// <summary>What the configuration asks for that the titles or the map cannot give.</summary>
+    private IEnumerable<string> Complaints(IReadOnlyList<ShireSketch> asConfigured)
     {
         foreach (string libertyId in _shireLayout.RefusedLibertyIds())
         {
             yield return $"Village liberty '{libertyId}' is not drawn: a title already has that id";
         }
 
-        foreach (ShireSketch sketch in sketches)
+        foreach (string titleId in _shireLayout.UnableToGiveBackTitleIds())
         {
-            foreach (string villageId in sketch.VillageIds.Where(villageId => !IsVillage(Settlement.Find(villageId))))
+            yield return $"Jurisdiction '{titleId}' names lay villages, but it is not a seated title "
+                         + "carved out of a shire: they stay where they are";
+        }
+
+        foreach (ShireSketch sketch in asConfigured)
+        {
+            foreach (string villageId in sketch.VillageIds.Where(villageId => !IsRightlyNamed(villageId)))
             {
-                yield return $"Village liberty '{sketch.Id}' names '{villageId}', "
-                             + "which is not a village of the map: it is left out";
+                yield return _shireLayout.SeatGivingBack(villageId) is { } seatId
+                    ? $"Lay village '{villageId}' is not a village bound to '{seatId}': "
+                      + $"it is not given back to '{sketch.Id}'"
+                    : $"Village liberty '{sketch.Id}' names '{villageId}', "
+                      + "which is not a village of the map: it is left out";
             }
         }
     }

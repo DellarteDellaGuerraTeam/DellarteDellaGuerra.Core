@@ -66,6 +66,30 @@ public sealed class VillageClaimsTests
         Assert.Equal(new[] { "village_ely" }, left);
     }
 
+    [Fact]
+    public void Unclaimed_LeavesOutTheVillageACarvedLibertyGivesBack_WhenItIsBoundToTheLibertySeat()
+    {
+        var fakeTitleRepository = new FakeTitleRepository()
+            .Add(new Title("shire_fife", "shire_fife", TitleRank.Duke, string.Empty, null))
+            .Add(new Title("county_fife", "county_fife", TitleRank.Baron, "settlement_st_andrews", null))
+            .Add(new Title("barony_lochleven", "barony_lochleven", TitleRank.Baron, "settlement_lochleven", null));
+        var fakeFeudalStructure = new FakeFeudalStructure()
+            .WithParent("county_fife", "shire_fife")
+            .WithParent("barony_lochleven", "shire_fife");
+        var stAndrews = new Jurisdiction("county_fife", JurisdictionKind.Ecclesiastical, "see_st_andrews", null, false)
+        {
+            LayVillageIds = new[] { "village_cupar" }
+        };
+        var shireLayout = new ShireLayout(
+            fakeFeudalStructure,
+            fakeTitleRepository,
+            new JurisdictionConfig(new[] { stAndrews }, Array.Empty<VillageLiberty>()));
+
+        var left = new VillageClaims(shireLayout.Execute()).Unclaimed(new[] { "village_cupar", "village_church" });
+
+        Assert.Equal(new[] { "village_church" }, left);
+    }
+
     private ShireSketch Shire(string id) =>
         new(id, id, Array.Empty<Title>(), JurisdictionKind.Royal, null, null, false);
 

@@ -12,17 +12,19 @@ public sealed class JurisdictionParser
 {
     /// <exception cref="InvalidOperationException">
     /// An entry is missing its title, names an unknown kind, or is a see without an id. A village
-    /// liberty has no id, no see or no village, or shares its id or a village with another.
+    /// liberty has no id, no see or no village, or shares its id with another. A village is named
+    /// twice, whether by village liberties or among the villages a carved liberty gives back.
     /// </exception>
     public JurisdictionConfig Parse(Stream stream)
     {
         XElement root = XDocument.Load(stream).Root
             ?? throw new InvalidOperationException("The jurisdictions configuration has no root element");
+        List<Jurisdiction> jurisdictions = root.Elements("Jurisdiction").Select(Read).ToList();
         List<VillageLiberty> villageLiberties = root.Elements("VillageLiberty").Select(ReadLiberty).ToList();
 
-        RefuseWhatIsWrittenTwice(villageLiberties);
+        RefuseWhatIsWrittenTwice(jurisdictions, villageLiberties);
 
-        return new JurisdictionConfig(root.Elements("Jurisdiction").Select(Read).ToList(), villageLiberties);
+        return new JurisdictionConfig(jurisdictions, villageLiberties);
     }
 
     private Jurisdiction Read(XElement element)
@@ -49,7 +51,10 @@ public sealed class JurisdictionParser
             seeId,
             (string?)element.Attribute("seeName"),
             (bool?)element.Attribute("march") ?? false,
-            (bool?)element.Attribute("palatinate") ?? false);
+            (bool?)element.Attribute("palatinate") ?? false)
+        {
+            LayVillageIds = Ids(element, "layVillages")
+        };
     }
 
     private VillageLiberty ReadLiberty(XElement element)
@@ -57,13 +62,7 @@ public sealed class JurisdictionParser
         string id = Written(element, "id") ?? throw new InvalidOperationException("A village liberty has no id");
         string seeId = Written(element, "seeId")
             ?? throw new InvalidOperationException($"Village liberty '{id}' has no seeId");
-
-        // The villages are written as one list, with commas between their ids.
-        List<string> villageIds = (Written(element, "villages") ?? string.Empty)
-            .Split(',')
-            .Select(villageId => villageId.Trim())
-            .Where(villageId => villageId.Length > 0)
-            .ToList();
+        List<string> villageIds = Ids(element, "villages");
 
         if (villageIds.Count == 0)
         {
@@ -73,7 +72,8 @@ public sealed class JurisdictionParser
         return new VillageLiberty(id, Written(element, "name") ?? id, seeId, Written(element, "seeName"), villageIds);
     }
 
-    private void RefuseWhatIsWrittenTwice(IReadOnlyList<VillageLiberty> villageLiberties)
+    private void RefuseWhatIsWrittenTwice(
+        IReadOnlyList<Jurisdiction> jurisdictions, IReadOnlyList<VillageLiberty> villageLiberties)
     {
         string? sharedId = FirstRepeated(villageLiberties.Select(liberty => liberty.Id));
 
@@ -82,12 +82,15 @@ public sealed class JurisdictionParser
             throw new InvalidOperationException($"Two village liberties have the id '{sharedId}'");
         }
 
-        string? sharedVillageId = FirstRepeated(villageLiberties.SelectMany(liberty => liberty.VillageIds));
+        // A village goes to one shire only, so no two entries may each send it somewhere.
+        string? sharedVillageId = FirstRepeated(
+            villageLiberties.SelectMany(liberty => liberty.VillageIds)
+                .Concat(jurisdictions.SelectMany(jurisdiction => jurisdiction.LayVillageIds)));
 
         if (sharedVillageId is not null)
         {
             throw new InvalidOperationException(
-                $"The village '{sharedVillageId}' is named twice among the village liberties");
+                $"The village '{sharedVillageId}' is named twice among the village liberties and the lay villages");
         }
     }
 
@@ -97,6 +100,14 @@ public sealed class JurisdictionParser
 
         return ids.FirstOrDefault(id => !seen.Add(id));
     }
+
+    /// <summary>The ids the attribute lists, with commas between them. None when it is absent or blank.</summary>
+    private List<string> Ids(XElement element, string attribute) =>
+        (Written(element, attribute) ?? string.Empty)
+        .Split(',')
+        .Select(id => id.Trim())
+        .Where(id => id.Length > 0)
+        .ToList();
 
     /// <summary>What the attribute says, or null when it is absent or blank.</summary>
     private string? Written(XElement element, string attribute)

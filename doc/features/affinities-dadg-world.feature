@@ -400,7 +400,123 @@ Feature: How the affinities module reads DADG's feudal world
       When the villages of the seat its village is bound to are taken into the seat's shire
       Then the village is taken with the others
 
+  Rule: A carved liberty gives the lay villages it names back to the shire it was carved out of
+
+    # test: LayVillagesParserTests.Parse_ReadsTheLayVillageOfAnEntry_WhenItNamesOne
+    # test: LayVillagesParserTests.Parse_ReadsSeveralLayVillages_WhenTheyAreWrittenWithCommasBetweenThem
+    # test: LayVillagesParserTests.Parse_KeepsTheRestOfTheEntry_WhenItNamesLayVillages
+    Scenario: An entry may name lay villages, with commas between them
+      Given an entry for the county of Fife, church land, whose lay villages are written "village_cupar , village_dirleton,village_leuchars"
+      When the file is read
+      Then the entry has the three lay villages, in that order, with no spaces around their ids
+      And its title, its see and its see's name are read as before
+
+    # test: LayVillagesParserTests.Parse_ReadsNoLayVillage_WhenTheEntryNamesNone
+    Scenario Outline: An entry that names no lay village has none
+      Given an entry <written>
+      When the file is read
+      Then the entry has no lay village
+
+      Examples:
+        | written                                       |
+        | with no lay villages written                  |
+        | with an empty list of lay villages            |
+        | whose lay villages are only a comma and space |
+
+    # test: LayVillagesParserTests.Parse_Throws_WhenALayVillageIsAlsoTheVillageOfAVillageLiberty
+    # test: LayVillagesParserTests.Parse_Throws_WhenTwoEntriesNameTheSameLayVillage
+    # test: LayVillagesParserTests.Parse_Throws_WhenOneEntryNamesALayVillageTwice
+    Scenario Outline: A lay village written twice is refused
+      Given <what is written twice>
+      When the file is read
+      Then reading fails
+
+      Examples:
+        | what is written twice                                       |
+        | a lay village that is also the village of a village liberty |
+        | two entries that name the same lay village                  |
+        | one entry that names a lay village twice                    |
+
+    # test: LayVillagesLayoutTests.Execute_GivesTheLayVillagesToTheShireAround_WhenACarvedLibertyNamesThem
+    # test: LayVillagesLayoutTests.Execute_LeavesTheLayVillagesOutOfTheLiberty_WhenItNamesThem
+    # test: LayVillagesLayoutTests.Execute_KeepsTheShireAroundAsItIsGoverned_WhenItTakesLayVillagesBack
+    Scenario: The lay villages of a carved liberty belong to the shire around it
+      Given a shire group with a seated county carved out as church land and a seated barony
+      And the county's entry names two lay villages
+      When the shires are drawn
+      Then the shire group names those two villages beside its barony
+      And it is still royal land with no see
+      And the liberty names no village, and is still church land holding that one title
+
+    # test: LayVillagesLayoutTests.Execute_LeavesOtherCarvedLibertiesAsTheyWere_WhenOneGivesVillagesBack
+    # test: LayVillagesLayoutTests.Execute_NamesNoVillage_WhenTheCarvedLibertyHasNoLayVillages
+    Scenario: A carved liberty that names no lay village is drawn as before
+      Given two carved liberties, of which only one names a lay village
+      When the shires are drawn
+      Then the other liberty and the shire around it name no village and hold the titles they held
+      And with no lay village named anywhere, no shire names a village
+
+    # test: LayVillagesLayoutTests.Execute_DrawsTheShireAround_WhenTheLayVillagesAreAllItHasLeft
+    Scenario: A shire left with nothing but lay villages is still drawn
+      Given a shire group whose only seated title is carved out and names a lay village
+      When the shires are drawn
+      Then the shire group is drawn with no title and that one village, as royal land
+
+    # test: LayVillagesLayoutTests.Execute_GivesNoVillageBack_WhenTheEntryNamesAGroupOfTitles
+    # test: LayVillagesLayoutTests.Execute_GivesNoVillageBack_WhenTheSeatedTitleHasNoShireAroundIt
+    # test: LayVillagesLayoutTests.UnableToGiveBackTitleIds_NamesTheEntry_WhenItIsNotASeatedTitleInAShire
+    # test: LayVillagesLayoutTests.UnableToGiveBackTitleIds_IsEmpty_WhenTheEntryIsACarvedLiberty
+    Scenario: Lay villages on an entry that is not a carved liberty are ignored
+      Given lay villages written on a group of titles, on a title that does not exist, or on a seated title with no group above it
+      When the shires are drawn
+      Then no shire names a village
+      And the entry is named among those unable to give villages back, where a carved liberty is not
+
+    # test: LayVillagesLayoutTests.Execute_DrawsNothing_WhenNoTitleIsDrawnYetAndAnEntryNamesLayVillages
+    Scenario: Lay villages draw nothing before the titles are
+      Given an entry that names a lay village and no title at all
+      When the shires are drawn
+      Then nothing is drawn
+
+    # test: LayVillagesLayoutTests.SeatGivingBack_IsTheSeatOfTheCarvedTitle_ForAVillageItGivesBack
+    # test: LayVillagesLayoutTests.SeatGivingBack_IsNull_ForAVillageNoCarvedLibertyGivesBack
+    Scenario: A lay village is given back only by the seat of its liberty
+      Given a carved liberty that names a lay village
+      When the seat that gives the village back is asked for
+      Then it is the seat of the carved title
+      And the village of a village liberty, or a village nobody names, has no such seat
+
+    # test: VillageClaimsTests.Unclaimed_LeavesOutTheVillageACarvedLibertyGivesBack_WhenItIsBoundToTheLibertySeat
+    Scenario: The liberty's seat does not bring a village it gives back into the liberty
+      Given a carved liberty whose seat has two bound villages, one of them named as a lay village
+      When the seat's villages are taken into the liberty
+      Then only the other village is taken
+
   Rule: The village liberties shipped with the mod fit the titles and the map shipped with it
+
+    # test: LayVillagesParserTests.Parse_ReadsCuparAndDirletonAsTheLayVillagesOfStAndrews_InTheShippedConfiguration
+    # test: LayVillagesParserTests.Parse_GivesNoOtherEntryLayVillages_InTheShippedConfiguration
+    Scenario: The file shipped with the mod gives Cupar and Dirleton back to Fife
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then the entry for "county_fife" names the lay villages "dadg_sco_cupar_village" and "dadg_sco_dirleton_castle"
+      And no other entry names a lay village
+
+    # test: ShippedLibertiesTests.Execute_GivesCuparAndDirletonBackToTheSheriffdomOfFife_OverTheShippedTitles
+    # test: ShippedLibertiesTests.UnableToGiveBackTitleIds_IsEmpty_OverTheShippedTitles
+    # test: ShippedLibertiesTests.OnlyTheSheriffdomOfFife_TakesVillagesBack_OverTheShippedTitles
+    Scenario: Cupar and Dirleton are drawn in the Sheriffdom of Fife over the shipped titles
+      Given the jurisdictions file and the titles file that ship with the mod
+      When the shires are drawn
+      Then "shire_fife" names the two villages, and is royal land with no see
+      And "county_fife" names no village
+      And no entry is unable to give its villages back, and no other shire drawn from titles names a village
+
+    # test: ShippedLibertiesTests.EveryShippedLayVillage_IsAVillageOfTheMap_BoundToTheSeatOfItsLiberty
+    Scenario: The shipped lay villages are villages of the map, bound to St Andrews
+      Given the jurisdictions file that ships with the mod and the settlements of the map module
+      When each lay village is looked up on the map
+      Then there are two, each a village bound to "dadg_sco_st_andrews_town", the seat of the liberty that gives it back
 
     # test: ShippedLibertiesTests.Execute_DrawsEachShippedVillageLibertyAsAChurchShire_OverTheShippedTitles
     Scenario Outline: Each shipped village liberty is drawn over the shipped titles

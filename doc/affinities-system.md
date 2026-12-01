@@ -87,6 +87,18 @@ Every shire has a government and a balance of power.
   seated title under a carved one stays in the shire around it. A campaign begun before a liberty
   was added takes the new shire, farm and offices at once, but the manors it had already surveyed
   stay lay land: they keep their lord, pay rent and can be bought.
+- **Lay villages of a carved liberty**: a carved liberty takes its seat and every village the map
+  binds to it, and some of those were never church land. `layVillages` on the entry names them,
+  and they go back to the shire the title was carved out of. St Andrews gives back Cupar, the
+  royal burgh where the sheriff of Fife sat, and Dirleton, a lay barony
+  (`dadg_sco_cupar_village`, `dadg_sco_dirleton_castle`): the liberty is now the burgh alone, and
+  the two villages are seats of the Sheriffdom of Fife. They are lay land under the Crown's
+  shire: their manors are surveyed as lay, their bailiffs are counted in Fife, the Crown and not
+  the see farms them, and no offering is taken there. The lord of St Andrews still owns them and
+  gives their bailiffs' places. A village named there that is not bound to the liberty's seat is
+  logged once and stays where it is, and so do the lay villages of an entry that is not a carved
+  liberty. In a campaign already begun the shire, the farm, the bailiffs' offices and the
+  offering change at the next load; manors already surveyed as church land stay church land.
 - **Village liberties**: the other four are villages that the map gives no title of their own,
   each bound to a lay lord's town or castle. A `VillageLiberty` entry in the same file makes a
   church shire of each, with the villages it names for its only seats:
@@ -368,11 +380,14 @@ These are known and were left as they are. None is a fault found in play.
   tax, its bailiff answers to him, and it changes hands with his seat.
 - **Other church lands of the map are not yet liberties.** Islandshire, Arbroath, Ripon and the
   other abbeys' lands are villages under a lay seat and stay lay land until an entry names them.
-  The regality of Glasgow takes in Bothwell and Strathaven, which were lay lordships: the map
-  gives them no title apart from Glasgow's.
+- **The regality of Glasgow still takes in Bothwell and Strathaven.** They were lay lordships,
+  and on the map they are villages bound to Glasgow, as Cupar and Dirleton are to St Andrews.
+  They are left church land for now: Glasgow waits on the titles.
 - **Manors surveyed before a liberty was added keep what they were in that campaign.** Its shire,
   farm and offices follow the new entry; the land does not. Lay manors keep their lay lord, pay
-  their rent and can be bought, as before, and church manors stay church land.
+  their rent and can be bought, as before, and church manors stay church land. So the manors of
+  Cupar and Dirleton, in a campaign begun while St Andrews took them, stay church land that no
+  layman holds or buys, though their shire is the Crown's again.
 - **A bandit fight written down before the rule stays a battle.** A save made earlier holds
   such a fight as a battle won and cannot tell it from a real one, so it still opens the
   player's knighting until it is 30 days old. Fights won from now on are told apart.

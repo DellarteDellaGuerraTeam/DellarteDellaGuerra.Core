@@ -8,35 +8,19 @@ using DellarteDellaGuerra.Domain.Titles.Port;
 namespace DellarteDellaGuerra.Integration.Affinities;
 
 /// <summary>
-/// A shire as the title tree draws it: the group it is named after and the seated titles in it.
-/// A village liberty has no seated title: it is drawn from the villages it names.
-/// </summary>
-public record ShireSketch(
-    string Id,
-    string Name,
-    IReadOnlyList<Title> SeatedTitles,
-    JurisdictionKind Kind,
-    string? SeeId,
-    string? SeeName,
-    bool IsMarch,
-    bool IsPalatinate = false)
-{
-    /// <summary>The villages a village liberty is made of. A shire drawn from titles names none.</summary>
-    public IReadOnlyList<string> VillageIds { get; init; } = Array.Empty<string>();
-}
-
-/// <summary>
 /// Draws the shires from the de jure title tree. Every seated title belongs to the nearest group
 /// above it that has no seat of its own, and that group is its shire. A seated title that is given
 /// a jurisdiction of its own is a liberty: it is carved out of that group and is a shire by itself.
 /// The configured jurisdiction of a shire is that of the nearest group, from the shire upwards,
 /// that has one. A village liberty is one more shire, church land under its see, made of the
-/// villages it names and of no title.
+/// villages it names and of no title. A carved liberty may give villages back: they are bound to
+/// its seat, and they go to the shire the title was carved out of.
 /// </summary>
 public sealed class ShireLayout
 {
     private readonly IFeudalStructure _feudalStructure;
     private readonly ITitleRepository _titleRepository;
+    private readonly IReadOnlyList<Jurisdiction> _jurisdictions;
     private readonly Dictionary<string, Jurisdiction> _jurisdictionByTitleId;
     private readonly IReadOnlyList<VillageLiberty> _villageLiberties;
 
@@ -45,26 +29,32 @@ public sealed class ShireLayout
     {
         _feudalStructure = feudalStructure;
         _titleRepository = titleRepository;
-        _jurisdictionByTitleId = jurisdictionConfig.Jurisdictions
+        _jurisdictions = jurisdictionConfig.Jurisdictions;
+        _jurisdictionByTitleId = _jurisdictions
             .ToDictionary(jurisdiction => jurisdiction.TitleId, StringComparer.Ordinal);
         _villageLiberties = jurisdictionConfig.VillageLiberties;
     }
 
     public IReadOnlyList<ShireSketch> Execute()
     {
-        List<ShireSketch> fromTitles = _titleRepository.GetAllTitles()
+        ILookup<string, Title> titlesByShireId = _titleRepository.GetAllTitles()
             .Where(IsSeated)
-            .GroupBy(ShireIdOf, StringComparer.Ordinal)
-            .Select(shire => Sketch(shire.Key, shire.OrderBy(title => title.Id, StringComparer.Ordinal).ToList()))
-            .ToList();
+            .OrderBy(title => title.Id, StringComparer.Ordinal)
+            .ToLookup(ShireIdOf, StringComparer.Ordinal);
 
         // With no title drawn the titles are not loaded yet, and a liberty alone is not a drawing.
-        if (fromTitles.Count == 0)
+        if (titlesByShireId.Count == 0)
         {
-            return fromTitles;
+            return Array.Empty<ShireSketch>();
         }
 
-        return fromTitles
+        ILookup<string, string> givenBackByShireId = Releases()
+            .ToLookup(release => release.ShireId, release => release.VillageId, StringComparer.Ordinal);
+
+        // A shire that only has villages given back to it is drawn too, so that they are not lost.
+        return titlesByShireId.Select(shire => shire.Key)
+            .Union(givenBackByShireId.Select(shire => shire.Key), StringComparer.Ordinal)
+            .Select(shireId => Sketch(shireId, titlesByShireId[shireId].ToList(), givenBackByShireId[shireId].ToList()))
             .Concat(_villageLiberties.Where(liberty => !SharesATitleId(liberty)).Select(SketchOf))
             .OrderBy(shire => shire.Id, StringComparer.Ordinal)
             .ToList();
@@ -77,18 +67,40 @@ public sealed class ShireLayout
     public IReadOnlyList<string> RefusedLibertyIds() =>
         _villageLiberties.Where(SharesATitleId).Select(liberty => liberty.Id).ToList();
 
+    /// <summary>
+    /// The entries that name lay villages and cannot give them back: only a seated title carved
+    /// out of a shire has a shire to give them back to. Their lay villages stay where they are.
+    /// </summary>
+    public IReadOnlyList<string> UnableToGiveBackTitleIds() =>
+        _jurisdictions
+            .Where(jurisdiction => jurisdiction.LayVillageIds.Count > 0 && ShireAround(jurisdiction.TitleId) is null)
+            .Select(jurisdiction => jurisdiction.TitleId)
+            .ToList();
+
+    /// <summary>
+    /// The seat a village must be bound to for its liberty to give it back, or null when no carved
+    /// liberty gives the village back.
+    /// </summary>
+    public string? SeatGivingBack(string villageId) =>
+        Releases().Where(release => release.VillageId == villageId).Select(release => release.SeatId).FirstOrDefault();
+
     private bool IsSeated(Title? title) => !string.IsNullOrEmpty(title?.SeatSettlementId);
 
     private bool SharesATitleId(VillageLiberty liberty) => _titleRepository.GetTitle(liberty.Id) is not null;
 
-    private string ShireIdOf(Title title)
+    /// <summary>A seated title with a jurisdiction of its own, or with no group above it, is a shire by itself.</summary>
+    private string ShireIdOf(Title title) =>
+        _jurisdictionByTitleId.ContainsKey(title.Id) ? title.Id : ShireAround(title.Id) ?? title.Id;
+
+    /// <summary>The shire a seated title lies in when it is not carved out, or null when it has none.</summary>
+    private string? ShireAround(string titleId)
     {
-        if (_jurisdictionByTitleId.ContainsKey(title.Id))
+        if (!IsSeated(_titleRepository.GetTitle(titleId)))
         {
-            return title.Id;
+            return null;
         }
 
-        foreach (string groupId in Ancestors(title.Id))
+        foreach (string groupId in Ancestors(titleId))
         {
             if (!IsSeated(_titleRepository.GetTitle(groupId)))
             {
@@ -96,11 +108,31 @@ public sealed class ShireLayout
             }
         }
 
-        // A seated title with no group above it is a shire by itself.
-        return title.Id;
+        return null;
     }
 
-    private ShireSketch Sketch(string shireId, IReadOnlyList<Title> seatedTitles)
+    /// <summary>Each village a carved liberty gives back, with the shire it goes to and the liberty's seat.</summary>
+    private IEnumerable<(string ShireId, string SeatId, string VillageId)> Releases()
+    {
+        foreach (Jurisdiction jurisdiction in _jurisdictions)
+        {
+            string? shireId = jurisdiction.LayVillageIds.Count > 0 ? ShireAround(jurisdiction.TitleId) : null;
+
+            if (shireId is null)
+            {
+                continue;
+            }
+
+            string seatId = _titleRepository.GetTitle(jurisdiction.TitleId)!.SeatSettlementId;
+
+            foreach (string villageId in jurisdiction.LayVillageIds)
+            {
+                yield return (shireId, seatId, villageId);
+            }
+        }
+    }
+
+    private ShireSketch Sketch(string shireId, IReadOnlyList<Title> seatedTitles, IReadOnlyList<string> villageIds)
     {
         List<Jurisdiction> configured = new[] { shireId }
             .Concat(Ancestors(shireId))
@@ -117,7 +149,10 @@ public sealed class ShireLayout
             governing?.SeeId,
             governing?.SeeName,
             configured.Any(jurisdiction => jurisdiction.IsMarch),
-            governing?.IsPalatinate ?? false);
+            governing?.IsPalatinate ?? false)
+        {
+            VillageIds = villageIds
+        };
     }
 
     private ShireSketch SketchOf(VillageLiberty liberty) =>

@@ -13,6 +13,9 @@
          palatinate="true" where the see holds the land as a county palatine, as Durham did:
          it reads "Palatinate of the Church". Without it the land is a "Liberty of the Church".
   march  true where a Warden of the Marches keeps the border.
+  layVillages  on an entry that makes a liberty of a seated title: the settlement ids, with commas
+         between them, of villages that are bound to its seat but were never its land. They are
+         left out of the liberty and belong to the shire it was carved out of, as lay land.
 
   A VillageLiberty is a church liberty that the map shows only as villages, bound to a lay lord's
   town or castle, with no title of its own. It is a shire by itself: church land under its see,
@@ -28,7 +31,7 @@
 <Jurisdictions>
   <Jurisdiction titleId="region_durham" kind="Ecclesiastical" seeId="see_durham" seeName="the Bishop of Durham" palatinate="true" />
   <Jurisdiction titleId="county_suffolk" kind="Ecclesiastical" seeId="see_bury_st_edmunds" seeName="the Abbot of Bury St Edmunds" />
-  <Jurisdiction titleId="county_fife" kind="Ecclesiastical" seeId="see_st_andrews" seeName="the Bishop of St Andrews" />
+  <Jurisdiction titleId="county_fife" kind="Ecclesiastical" seeId="see_st_andrews" seeName="the Bishop of St Andrews" layVillages="dadg_sco_cupar_village, dadg_sco_dirleton_castle" />
   <Jurisdiction titleId="county_hamilton" kind="Ecclesiastical" seeId="see_glasgow" seeName="the Bishop of Glasgow" />
   <Jurisdiction titleId="region_lancaster" kind="Palatine" />
   <Jurisdiction titleId="region_chester" kind="Palatine" />
