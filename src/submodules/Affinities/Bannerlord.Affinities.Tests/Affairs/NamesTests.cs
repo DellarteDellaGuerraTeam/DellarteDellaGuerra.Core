@@ -55,6 +55,8 @@ public class NamesTests
     [InlineData("Isle of Ely", "Sheriff of Ely")]
     [InlineData("Hexhamshire", "Sheriff of Hexhamshire")]
     [InlineData("Soke of Peterborough", "Sheriff of Peterborough")]
+    [InlineData("Islandshire", "Sheriff of Islandshire")]
+    [InlineData("Regality of Arbroath", "Sheriff of Arbroath")]
     public void Office_NamesTheSheriffOfAChurchLiberty_AfterTheLibertyOrItsPlace(string shireName, string expected)
     {
         var rig = new Rig();

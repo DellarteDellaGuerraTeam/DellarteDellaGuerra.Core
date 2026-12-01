@@ -74,15 +74,18 @@ Every shire has a government and a balance of power.
 - **Government** decides who takes the farm of the shire (15% of its seats' taxes): the Crown in
   a royal shire, the palatine house in Lancaster and Chester, the see on church land, which no
   layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
-- **Church land**: eight sees are configured. Durham is the one palatinate of the Church: the
-  bishop holds his whole region as a county palatine, and the ledger calls it "Palatinate of the
-  Church" (`palatinate="true"` on its entry). The other seven read "Liberty of the Church". Three
+- **Church land**: nine sees are configured, over ten church shires. Durham is the one
+  palatinate of the Church: the bishop holds his whole region as a county palatine, and the
+  ledger calls it "Palatinate of the Church" (`palatinate="true"` on its entry). The other nine
+  shires read "Liberty of the Church". Three
   of them are one seated title each, carved out of the shire around it, which keeps its lay
   government: the Liberty of St Edmund (the Abbot of Bury St Edmunds, out of Suffolk), the
   episcopal burgh of St Andrews (out of Fife) and the regality of Glasgow (out of Clydesdale).
   The see takes the farm the Crown took before, gives the sheriff's and justices' places of the
   liberty, and the manors of its villages have no lay lord and are not for sale. The house that
-  holds the seat keeps it, and the steward, constable and bailiffs still answer to that house. An
+  holds the seat keeps it, and the steward of its town or the constable of its castle still
+  answers to that house. The bailiffs of its villages answer to the see (see church bailiffs
+  below). An
   entry names a region, a shire or one seated title; only the last makes a carve-out, and a
   seated title under a carved one stays in the shire around it. A campaign begun before a liberty
   was added takes the new shire, farm and offices at once, but the manors it had already surveyed
@@ -99,9 +102,36 @@ Every shire has a government and a balance of power.
   logged once and stays where it is, and so do the lay villages of an entry that is not a carved
   liberty. In a campaign already begun the shire, the farm, the bailiffs' offices and the
   offering change at the next load; manors already surveyed as church land stay church land.
-- **Village liberties**: the other four are villages that the map gives no title of their own,
-  each bound to a lay lord's town or castle. A `VillageLiberty` entry in the same file makes a
-  church shire of each, with the villages it names for its only seats:
+- **Church bailiffs**: the bailiff of a village on church land is in the gift of the see of its
+  shire, not of the lay lord the village is bound to. The land has no lay lord, so its bailiff is
+  the bishop's or the abbot's man. Church land means here what it means for the manors: a village
+  that is a seat of a church shire, as the shires are drawn today. So this covers the villages of
+  Durham, of the three carved liberties and of every village liberty. Cupar and Dirleton are lay
+  villages of Fife, and their bailiffs stay with the lord of St Andrews. The steward of a town
+  and the constable of a castle are not changed: they answer to the lord of the seat, on church
+  land too.
+
+  What follows for a church bailiff's place:
+  - The Offices page reads "In the gift of the Bishop of ...". The petition asks favour with the
+    see (15) and costs favour with the see (7). Favour with the lay lord counts for nothing, and
+    a war with him does not bar the petition.
+  - The see pays the fee, out of what it earns: the charge is set against its farm and the rest
+    goes to its treasury. The lay lord of the village pays nothing.
+  - The bailiff serves at the see's pleasure. He can resign. Nobody takes the place back from
+    him, and it does not fall vacant when the village changes its lord or when his house goes to
+    war with that lord, since a see is at war with nobody.
+  - The lay lord no longer has the place in his gift: it is not listed under "Offices in your
+    gift" for a player who owns the town or castle, and he can neither give it nor take it back.
+  - A see appoints nobody unasked. So a church bailiff's place stays vacant until the player
+    petitions for it, as the sheriff's and the justice's places of a liberty do. No lord's house
+    is given one by the weekly round of offices.
+  - In a campaign already begun, a bailiff whom the lay lord appointed keeps his place. At the
+    first load he holds it of the see from then on: the page reads "By grant of the Bishop of
+    ...", the see pays him and the lay lord stops paying. The log line "Affinities mustered"
+    counts the officers the sees kept.
+- **Village liberties**: six more church shires are villages that the map gives no title of
+  their own, each bound to a lay lord's town or castle. A `VillageLiberty` entry in the same
+  file makes a church shire of each, with the villages it names for its only seats:
 
   | Liberty | See | Village | Taken out of |
   |---|---|---|---|
@@ -109,25 +139,33 @@ Every shire has a government and a balance of power.
   | Hexhamshire | the Archbishop of York | Hexham Abbey, bound to Newcastle upon Tyne | the East March |
   | Soke of Peterborough | the Abbot of Peterborough | Peterborough, bound to Fotheringhay | Northamptonshire |
   | Liberty of St Albans | the Abbot of St Albans | St Albans, bound to Berkhamsted | Essex and Hertford |
+  | Islandshire | the Bishop of Durham | Lindisfarne Priory, bound to Bamburgh | Northumberland, in the East March |
+  | Regality of Arbroath | the Abbot of Arbroath | Arbroath, bound to Dundee | Fife, Gowrie and Angus |
 
   A village is in one shire only, so the liberty's village is left out of the shire of the seat
   it is bound to. Its manors are church land. The see gives the sheriff's and the justice's place
   of the liberty, takes offerings at the village and keeps favour like any other patron. What it
   earns is small: the farm of a single village, 15% of that village's tax. The lord of the town
-  or castle still owns the village, draws its tax and gives its bailiff's place. None of the four
-  is a march or a palatinate, so Hexhamshire has no warden of its own. Their sheriffs read
-  "Sheriff of Ely", "Sheriff of Hexhamshire", "Sheriff of Peterborough" and "Sheriff of the
+  or castle still owns the village and draws its tax. Its bailiff's place is the see's to give.
+  None of the six is a march or a palatinate, so Hexhamshire and Islandshire have no warden of
+  their own. Islandshire was a detached part of the bishop of Durham's palatinate: it is under
+  the same see as Durham, `see_durham`, so one favour and one treasury serve both, but it reads
+  "Liberty of the Church" as the other village liberties do. Their sheriffs read
+  "Sheriff of Ely", "Sheriff of Hexhamshire", "Sheriff of Peterborough", "Sheriff of
+  Islandshire", "Sheriff of Arbroath" and "Sheriff of the
   Liberty of St Albans": a shire called a liberty keeps its whole name, so St Edmund's is the
   "Sheriff of the Liberty of St Edmund". A village the map does not have, or a settlement that
   is not a village, is logged once and left out; a liberty left with no village is not drawn,
   and neither is one whose id is already the id of a title.
 
   In a campaign already begun the new shires, their farm, their sees and their offices appear at
-  the next load. The village's bailiff moves to the liberty with whoever holds the place. The new
-  sheriff's and justice's places start vacant and are filled at the next round of offices. The
-  manors keep what they were when they were surveyed: those of Peterborough, St Albans and
-  Hexham Abbey stay lay land, and those of Ely Cathedral stay church land where the campaign
-  began with the Liberty of St Edmund, lay land where it began before it.
+  the next load. The village's bailiff moves to the liberty with whoever holds the place, and he
+  holds it of the see from that load on. The new sheriff's and justice's places start vacant and
+  stay so until the player petitions the see. The
+  manors keep what they were when they were surveyed: those of Peterborough, St Albans,
+  Hexham Abbey, Lindisfarne Priory and Arbroath stay lay land, and those of Ely Cathedral stay
+  church land where the campaign began with the Liberty of St Edmund, lay land where it began
+  before it.
 - **Power** is counted per house from its manors, offices, seats and palatine right, plus half
   the power of the houses it retains. A house with 35% of a shire and a clear lead dominates it
   and draws douceurs from the others, whoever holds the castle.
@@ -228,7 +266,8 @@ his gift vacant. He does both himself, from the ledger.
   retainer row says why: "no battle won at your side in the last 30 days, so no knighting yet",
   or "only a knight can make a knight". The weekly round never dubs for him.
 - **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
-  he governs. A vacant one shows up to three houses he could give it to, his retainers first, then
+  he governs. The bailiffs of villages on church land are not among them: they are the see's. A
+  vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
   row names that lord), under the same bars the lords apply. Giving an office to his own
   retainer raises his good lordship by 3. "Take back" empties an office he gave and costs him 4,
@@ -374,12 +413,25 @@ These are known and were left as they are. None is a fault found in play.
 - **A campaign already begun has no esquire's houses.** A save made before the rule was seeded
   without them and is not seeded again, so every house in it stays a knight's house or greater
   until one is staged with `affinities.set_house_rank`.
-- **A village liberty does not take the village itself.** The Isle of Ely, Hexhamshire, the Soke
-  of Peterborough and the Liberty of St Albans take the land, the farm and the shire offices. The
-  lay lord of the town or castle the village is bound to still owns the village: he draws its
-  tax, its bailiff answers to him, and it changes hands with his seat.
-- **Other church lands of the map are not yet liberties.** Islandshire, Arbroath, Ripon and the
-  other abbeys' lands are villages under a lay seat and stay lay land until an entry names them.
+- **A village liberty does not take the village itself.** A village liberty takes the land, the
+  farm, the shire offices and the bailiff's place. The lay lord of the town or castle the village
+  is bound to still owns the village: he draws its tax, and it changes hands with his seat.
+- **Other church lands of the map are not yet liberties.** Beverley, Battle, Glastonbury,
+  Westminster and the other abbeys' lands are villages under a lay seat and stay lay land until
+  an entry names them. Norham and Bedlington, the other detached parts of Durham, are not on the
+  map.
+- **A see fills no office unasked.** The sheriff's and the justice's places of a liberty and the
+  bailiffs' places of church land stay vacant until the player petitions for them. No lord's
+  house holds one unless it held it before the land came to the see.
+- **The steward and the constable of a church seat answer to its lay lord.** Only the bailiffs
+  of the villages went to the sees. The stewards of Bury St Edmunds, St Andrews and Glasgow and
+  the constables of Durham and Barnard Castle are in the gift of the houses that hold those
+  seats.
+- **In a campaign already begun, a village's bailiff and its manors can disagree.** The bailiff
+  follows the shires as they are drawn today; the manors keep what they were surveyed as. So the
+  bailiff of Peterborough answers to the abbot though its manors stay lay land in an old
+  campaign, and the bailiff of Cupar answers to the lord of St Andrews though its manors stay
+  church land in a campaign begun while St Andrews took them.
 - **The regality of Glasgow still takes in Bothwell and Strathaven.** They were lay lordships,
   and on the map they are villages bound to Glasgow, as Cupar and Dirleton are to St Andrews.
   They are left church land for now: Glasgow waits on the titles.

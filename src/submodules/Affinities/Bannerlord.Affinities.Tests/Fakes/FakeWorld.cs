@@ -17,7 +17,8 @@ namespace Bannerlord.Affinities.Tests.Fakes;
 /// </summary>
 public sealed class FakeWorld :
     IPurse, IHouseholds, IHostilities, ISeats, IPeerage, IRenown, IStandingHerald, IAttendance,
-    IVillageState, ISettlementRevenue, IRealms, IOverlords, IShireProvider, IBaronies, IFeuds, ISovereigns
+    IVillageState, ISettlementRevenue, IRealms, IOverlords, IShireProvider, IBaronies, IFeuds, ISovereigns,
+    IChurchLands
 {
     public Dictionary<string, int> Gold { get; } = new();
     public Dictionary<string, string> HeadByClan { get; } = new();
@@ -31,6 +32,7 @@ public sealed class FakeWorld :
     public HashSet<string> LordsWithoutCompany { get; } = new();
     public HashSet<string> Sovereigns { get; } = new();
     public HashSet<string> RavagedVillages { get; } = new();
+    public HashSet<string> ChurchVillages { get; } = new();
     public Dictionary<string, int> TaxBySettlement { get; } = new();
     public Dictionary<string, string> RealmByClan { get; } = new();
     public Dictionary<(string, string), int> Relations { get; } = new();
@@ -86,6 +88,8 @@ public sealed class FakeWorld :
 
     public string? LordClanOf(string settlementId) =>
         LordBySettlement.TryGetValue(settlementId, out string? clanId) ? clanId : null;
+
+    public bool IsChurchLand(string villageId) => ChurchVillages.Contains(villageId);
 
     public Dignity? PeerageOf(string clanId) =>
         PeerageByClan.TryGetValue(clanId, out Dignity dignity) ? dignity : null;

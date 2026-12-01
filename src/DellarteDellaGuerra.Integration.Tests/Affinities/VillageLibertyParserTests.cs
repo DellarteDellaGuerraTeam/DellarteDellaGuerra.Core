@@ -119,6 +119,8 @@ public sealed class VillageLibertyParserTests
     [InlineData("liberty_hexhamshire", "Hexhamshire", "see_york", "the Archbishop of York", "village_Hexham_Abbey")]
     [InlineData("liberty_soke_of_peterborough", "Soke of Peterborough", "see_peterborough", "the Abbot of Peterborough", "village_Peterborough")]
     [InlineData("liberty_st_albans", "Liberty of St Albans", "see_st_albans", "the Abbot of St Albans", "village_St_Albans")]
+    [InlineData("liberty_islandshire", "Islandshire", "see_durham", "the Bishop of Durham", "village_Lindisfarne_Priory")]
+    [InlineData("liberty_regality_of_arbroath", "Regality of Arbroath", "see_arbroath", "the Abbot of Arbroath", "dadg_sco_arbroath_abbey")]
     public void Parse_ReadsTheVillageLibertiesOfTheShippedConfiguration(
         string id, string name, string seeId, string seeName, string villageId)
     {
@@ -133,11 +135,23 @@ public sealed class VillageLibertyParserTests
     }
 
     [Fact]
-    public void Parse_ReadsFourVillageLiberties_InTheShippedConfiguration()
+    public void Parse_ReadsSixVillageLiberties_InTheShippedConfiguration()
     {
         using FileStream stream = File.OpenRead(_shippedConfigFiles.Jurisdictions());
 
-        Assert.Equal(4, _jurisdictionParser.Parse(stream).VillageLiberties.Count);
+        Assert.Equal(6, _jurisdictionParser.Parse(stream).VillageLiberties.Count);
+    }
+
+    [Fact]
+    public void Parse_GivesIslandshireTheSeeOfDurham_UnderTheNameThePalatinateGivesIt()
+    {
+        using FileStream stream = File.OpenRead(_shippedConfigFiles.Jurisdictions());
+
+        JurisdictionConfig config = _jurisdictionParser.Parse(stream);
+
+        Jurisdiction durham = config.Jurisdictions.Single(jurisdiction => jurisdiction.TitleId == "region_durham");
+        VillageLiberty islandshire = config.VillageLiberties.Single(liberty => liberty.Id == "liberty_islandshire");
+        Assert.Equal((durham.SeeId, durham.SeeName), (islandshire.SeeId, islandshire.SeeName));
     }
 
     [Fact]

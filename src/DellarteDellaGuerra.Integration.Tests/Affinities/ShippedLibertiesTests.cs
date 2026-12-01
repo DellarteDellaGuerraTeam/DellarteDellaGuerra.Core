@@ -40,6 +40,8 @@ public sealed class ShippedLibertiesTests
     [InlineData("liberty_hexhamshire", "Hexhamshire", "see_york", "village_Hexham_Abbey")]
     [InlineData("liberty_soke_of_peterborough", "Soke of Peterborough", "see_peterborough", "village_Peterborough")]
     [InlineData("liberty_st_albans", "Liberty of St Albans", "see_st_albans", "village_St_Albans")]
+    [InlineData("liberty_islandshire", "Islandshire", "see_durham", "village_Lindisfarne_Priory")]
+    [InlineData("liberty_regality_of_arbroath", "Regality of Arbroath", "see_arbroath", "dadg_sco_arbroath_abbey")]
     public void Execute_DrawsEachShippedVillageLibertyAsAChurchShire_OverTheShippedTitles(
         string id, string name, string seeId, string villageId)
     {
@@ -149,6 +151,27 @@ public sealed class ShippedLibertiesTests
                 Assert.Equal("Settlement." + _shireLayout.SeatGivingBack(villageId), (string?)village.Attribute("bound"));
                 Assert.Equal("Settlement.dadg_sco_st_andrews_town", (string?)village.Attribute("bound"));
             });
+    }
+
+    [Theory]
+    [Trait("Category", "DADG content integration")]
+    [InlineData("liberty_islandshire", "dadg_Bamburgh_castle", "shire_northumberland")]
+    [InlineData("liberty_regality_of_arbroath", "dadg_sco_dundee_town", "region_fife_gowrie_angus")]
+    public void IslandshireAndArbroath_TakeTheirVillageFromALaySeatOfALayShire(
+        string libertyId, string seatId, string layShireId)
+    {
+        string villageId = _jurisdictionConfig.VillageLiberties.Single(liberty => liberty.Id == libertyId).VillageIds.Single();
+        XElement village = XDocument.Load(_shippedConfigFiles.MapSettlements())
+            .Descendants("Settlement")
+            .Single(settlement => (string?)settlement.Attribute("id") == villageId)
+            .Descendants("Village")
+            .Single();
+
+        ShireSketch layShire = _shireLayout.Execute()
+            .Single(shire => shire.SeatedTitles.Any(title => title.SeatSettlementId == seatId));
+
+        Assert.Equal("Settlement." + seatId, (string?)village.Attribute("bound"));
+        Assert.Equal((layShireId, JurisdictionKind.Royal), (layShire.Id, layShire.Kind));
     }
 
     [Fact]

@@ -85,6 +85,7 @@ public sealed class PortRegistrations
     {
         services.AddSingleton<HostPrivateHostilities>();
         services.AddSingleton<HostChurchLands>();
+        services.AddSingleton<IChurchLands>(provider => provider.GetRequiredService<HostChurchLands>());
 
         services.AddSingleton<FiefShireProvider>();
         services.AddSingleton<HostShires>();

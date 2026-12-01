@@ -102,6 +102,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<OfficeCatalogue>();
         services.AddSingleton<OfficePatrons>();
         services.AddSingleton<OfficeSurvey>();
+        services.AddSingleton<SeesKeepOfficersUseCase>();
         services.AddSingleton<OfficeRegister>();
         services.AddSingleton<PetitionOfficeUseCase>();
         services.AddSingleton<ReviewOfficesUseCase>();
