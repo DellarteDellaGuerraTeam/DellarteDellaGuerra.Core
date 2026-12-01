@@ -18,6 +18,9 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 | Knight | Dubbed by a lord after a battle won at his side over another lord's men (40 favour; beating bandits does not count), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
 | Baron | Hold a barony: a lord's promise kept after a private war, or any grant | Peerage |
 
+Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in fees, or a fine of
+15,000 buys a year's peace.
+
 ## How to play it
 
 - **The ledger** (key `O` on the bare map, or "Consult your ledger" in any town, castle or
