@@ -10,8 +10,9 @@ namespace Bannerlord.Affinities.Cheats;
 
 /// <summary>
 /// Gets a test to a fight it could otherwise wait a campaign for: lists the battles in which a
-/// house of the map is fighting, puts the player's party beside a party, and leaves the campaign
-/// for the main menu so that a save can be loaded without the keyboard.
+/// house of the map is fighting, puts the player's party beside a party or a party beside the
+/// player's, and leaves the campaign for the main menu so that a save can be loaded without the
+/// keyboard.
 /// </summary>
 public sealed class FieldConsole
 {
@@ -45,6 +46,26 @@ public sealed class FieldConsole
         player.Position = party.Position;
 
         return "Your party stands beside " + party.Name + " (" + party.StringId + ").";
+    }
+
+    /// <summary>Puts a party of the map on the spot where the player's party stands.</summary>
+    public string Bring(List<string> args)
+    {
+        MobileParty? party = args.Count < 1 ? null : MobileParty.All.FirstOrDefault(each => each.StringId == args[0]);
+
+        if (party is null || party == MobileParty.MainParty)
+        {
+            return "Usage: affinities.bring <partyId>  (a party on the map other than your own)";
+        }
+
+        if (party.CurrentSettlement is not null || party.MapEvent is not null || party.Army is not null)
+        {
+            return "That party is in a settlement, a fight or an army: it stays where it is.";
+        }
+
+        party.Position = MobileParty.MainParty.Position;
+
+        return party.Name + " (" + party.StringId + ") stands beside your party.";
     }
 
     public string ToMainMenu()

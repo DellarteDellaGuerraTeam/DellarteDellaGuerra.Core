@@ -1221,3 +1221,53 @@ Feature: Rising from nobody to baron in a live DADG campaign
     Scenario: A fight the player starts that draws his own esquire retainer in
       # result (run 34): E NOT DONE - on the r22 save, after affinities.set_house_rank clan_berkeley Esquire and clan_harrington Esquire ("The head of clan_berkeley stands as Esquire; the house reads as Esquire's." and the same for Harrington) and 100 men added, 300 s of polling found no band not already fighting within 2.5 units of Maurice Berkeley's, Thomas de Berkeley's or James Harrington's party while it was neither in an army nor engaging (nearest 10.8 units, looters_4946 by dadg_lord_46_1_party_1); no attack was made
       # evidence (run 34) errors: alias dadg.log 0 E/F lines; rgl_log_4036 has no exception beyond the BetterExceptionWindow load lines; rgl_log_errors_4036.txt holds only the breakpad/Steam start lines. Game pid 4036 closed by me at 16:58:51.
+
+  Rule: Thirty-fifth run (2026-12-01) - corrected texts, knighthood by wealth paid, the Peterborough bailiff, the player as bait
+
+    Scenario: Corrected texts of the see's favour, the offering and the term
+      # result (run 35): X1 PASS; X2 PASS; X3 PASS; X4 PASS; X5 PASS
+      # evidence (run 35): build Bannerlord.Affinities.dll 2026-12-01 17:03:11, confirmed at 17:04:02 as its own step. Alias module, real exe, slot 2, no debugger, no build. No other Bannerlord or launcher ran; free commit 30.8 GB at 17:04, 22.2 GB at 17:12. Game pid 25296 launched 17:04:10, new campaign, closed by me at 17:23:34. No save made.
+      # evidence (run 35) X5: a commoner who never served (status "William, commoner, no lord's man"), Coventry menu: "Seek a grant of arms from the heralds (50000 denars)", tooltip "A grant of arms costs 50000 denars, which you do not have." (r35_town_50000.png).
+      # evidence (run 35) X4: go_to Thomas Scrope Junior's Party (dadg_lord_49_1_party_1, clan_lovell); enlist -> "OK: You take Thomas Scrope Junior's wages: 15 denars a day while you ride with him."; after the second day: "[1] In the company of Thomas Scrope Junior | 15 a day | 1 day served of a term of 21. He leads no company just now: your term waits, and you may take your leave without blame. | <Take your leave>". Leave -> "OK: You take your leave of Lovell. He keeps no company to hold you to your term."
+      # evidence (run 35) X2: at Peterborough village with 659 gold, the Shires-page button -> "REFUSED: An offering worth the see's notice is 1000 denars."; the village menu option (still lit from when the menu opened) -> on screen "An offering worth the see's notice is 1000 denars." (r35_offering_short.png).
+      # evidence (run 35) X3 before: Shires "[1] Government | Liberty of the Church | Governed by the Abbot of Peterborough. The see's treasury holds 442 denars. Your favour: 0. One offering a week earns favour. | <Make an offering (1000)>".
+      # evidence (run 35) X1 and X3 after: offering from the village menu (gold 200659 -> 199659); Service "[3] The Abbot of Peterborough | 5 / 100 | The see's favour opens the offices in its gift."; Shires "[1] Government | Liberty of the Church | Governed by the Abbot of Peterborough. The see's treasury holds 1442 denars. Your favour: 5. Your last offering is fresh in mind: another will be noticed in 7 days." with no button (r35_shires_no_offering_button.png).
+      Given a player at one of the church liberties
+      When he makes or fails to make an offering, and serves a single day
+      Then the favour row, the refusal, the Government row and the term read as corrected
+
+    Scenario: Knighthood by wealth taken with enough gold
+      # result (run 35): Y1 PASS
+      # evidence (run 35) Y1: affinities.set_rank Gentleman; grant_manor village_Stretton:demesne (4560) and village_Ellesmere:demesne (7560); +40000 gold. Standing "[3] Manor rents | 12120 a year | The king's officers press knighthood on you. Fees: 30000 denars. | <Take knighthood>". At Spring 6 the popup "Distraint of knighthood" ("... The fees come to 30000 denars. Or pay a fine of 15000 denars and be left in peace for a year.", r35_distraint.png); Take knighthood with 41015 gold -> 11015; rgl "You have risen from gentleman to knight." and "You pay the fees and are knighted by distraint." (17:10:01); status "William, knight, no lord's man".
+      Given a gentleman whose manors bring 12120 a year and who has 41015 denars
+      When he takes knighthood from the distraint popup
+      Then exactly 30000 leaves the purse and he is a knight
+
+    Scenario: The Bailiff of Peterborough on the console and the page
+      # result (run 35): Y2 PASS - read at the same moment (Spring 6, 1471, hour 23) they agree; run 34's reads were taken weeks apart (console at Spring 4, page at Summer 2)
+      # evidence (run 35) Y2: affinities.offices liberty_soke_of_peterborough "village_Peterborough:Bailiff | Bailiff of Peterborough | holder clan_scrope_of_bolton | by clan_york | term ends -"; Offices page "[5] Bailiff of Peterborough | 1600 a year | Held by Scrope of Bolton. In the gift of York. Your favour: 0. It asks favour of 35."
+
+    Scenario: The player as bait beside his esquire retainer
+      # result (run 35): Y3 NOT DONE - no band attacked the weak party beside the retainer in about 9 minutes of play (Spring 6 to Summer 12, 1471)
+      # evidence (run 35) Y3: campaign.join_kingdom_as_mercenary battania "Success"; "Good lordship of player_faction is now 100."; MacDonald of Keppoch retained ("OK: MacDonald of Keppoch take your fee of 2000 a year and wear your livery."; its party not in an army, GoToPoint, 88 men); party 15 men ("William's Party gained 14 of Coutillier français vétéran."); campaign.set_main_party_attackable 1 -> "Main party is attackable." Stayed beside Keppoch's party (go_to every 4 clock pulses, follow between): distance 4.06, 0.39, 0.45, 0.28, 0.56, 13.55, 0.31, 2.0, 0.0, 0.0 at the 10-pulse marks from Spring 8 to Summer 5; no encounter, conversation or menu opened. Keppoch's party fought in his realm's AI battles meanwhile (dadg.log 17:16:07 and 17:17:41 "Affinities: 10/11 retained houses won a battle at their lord's side (clan_macdonald_isles, clan_macneil, clan_macphee, clan_keppoch, ... beat clan_stewart, ...)", neither naming player_faction) and no longer existed from Summer 6 (party/get_party: not found). Affinity afterwards: "[3] MacDonald of Keppoch | 2000 a year | Retained since Spring 6, 1471. An esquire's house: no battle won at your side in the last 30 days, so no knighting yet." Set unattackable again: "Main party is NOT attackable."
+      # evidence (run 35) errors: alias dadg.log 0 E/F lines; rgl_log_25296 has no exception beyond the BetterExceptionWindow load lines; rgl_log_errors_25296.txt holds only the breakpad/Steam start lines.
+
+  Rule: Thirty-sixth run (2026-12-01) - a fight the player starts with his retainer brought beside him
+
+    Scenario: affinities.bring puts a retained esquire's party beside the player, and a fight he starts gives no knighting win
+      # result (run 36): PASS for case (a). The retainer is listed on the player's side and even leads the attack. No "retained houses won" line names player_faction or the retainer. The retainer's row keeps the "no battle won" note, and there is no Dub knight row. The settlement/army refusal was not tested, and the enemy-house mirror was not done.
+      # evidence (run 36) game: pid 18144 launched 17:25:33, closed by us 17:37:48; DLL 17:24:50, confirmed 17:25:25; alias DellarteDellaGuerra.Core.Affinities, GABS slot 2
+      # evidence (run 36) staging: new campaign Walter; "Main party is NOT attackable."; "You are now Knight."; mercenary of battania; 200000 denars; "Good lordship of player_faction is now 100."; retained MacDonald of Keppoch (E) and MacKinnon; 101 men
+      # evidence (run 36) refusals: "affinities.bring player_party" and "affinities.bring nosuchparty" both reply "Usage: affinities.bring <partyId>  (a party on the map other than your own)"
+      # evidence (run 36) try 1 (looters_110, no pulse): "Your party stands beside Bandits (looters_110)."; "Donald MacDonald's Party (dadg_sco_lord_clan_keppoch_party_1) stands beside your party."; all three at 723.73,337.71; the bandits surrendered in conversation (no battle); menu "Donald MacDonald's Party is leading the attack on the enemy. You'll be joining him with your troops."; "MacDonald of Keppoch saw you fight. Your favour with them is now 8."
+      # evidence (run 36) try 2 (forest_bandits_59, one short pulse after bring): the retainer engaged first; join menu "Help Donald MacDonald's Party." / "Help Forest Bandits."; Victory, Attacker Side 225 (Donald MacDonald's Party 126, Walter's Party 99); r36_enc2_join.png, r36_enc2_victory.png
+      # evidence (run 36) try 3 (forest_bandits_62, no pulse): top bar Donald MacDonald's Party 128, William Berkeley's Party 150, Walter's Party 100 (378) against Forest Bandits 33 and Forest Bandits 31 (64); Victory; r36_encounter.png, r36_enc3_score.png
+      # evidence (run 36) dadg.log: the only "retained houses won" line is 17:36:14 "1 retained houses won a battle at their lord's side (clan_scrope_of_bolton, clan_york, clan_greystoke beat clan_fitzhugh)", an AI fight; none names player_faction or clan_keppoch; 0 E/F lines; rgl_log_errors_18144.txt is empty, and rgl has no exception (2 matches are BetterExceptionWindow module loads)
+      # evidence (run 36) Affinity row: "MacDonald of Keppoch | 2000 a year | Retained since Spring 4, 1471. An esquire's house: no battle won at your side in the last 30 days, so no knighting yet."
+      # evidence (run 36) Standing: "A skirmish won, no lord's men beaten +8 Seen by MacDonald of Keppoch" (and seen by Berkeley), "The peace kept +3" seen by Lancaster and York
+      # note (run 36): the retainer "saw you fight" and gives favour to his own lord; vanilla shows the retainer as leading a fight the player started; a nearby York lord (Berkeley) also joined
+      Given a Knight mercenary of the Isles with good lordship 100 who retains MacDonald of Keppoch, an esquire's house not in an army
+      When the player goes to a bandit band, brings Keppoch's party beside him and attacks at once
+      Then Keppoch's party fights on the player's side
+      And no "retained houses won" line names player_faction
+      And Keppoch's row still says no battle won at your side, and no Dub knight row appears
