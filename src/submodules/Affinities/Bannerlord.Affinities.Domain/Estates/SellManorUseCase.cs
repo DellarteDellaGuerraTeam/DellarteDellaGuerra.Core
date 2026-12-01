@@ -7,18 +7,23 @@ public enum SaleResult
 {
     Sold,
     NotYours,
+    NoBuyer,
+    AtWarWithLord,
     LordCannotPay
 }
 
 /// <summary>
 /// A house sells a manor back to the lord of the village, for fewer years' purchase than it costs
 /// to buy one. The lord pays for it out of his own purse, so a lord without the gold cannot buy.
+/// There is no sale where the village has no lord, where the seller is its lord himself, or where
+/// the two are at war. The demesne, church land and a manor in livery or wardship are not sold.
 /// </summary>
 public sealed class SellManorUseCase
 {
     private readonly IManorRepository _manorRepository;
     private readonly IHouseholds _households;
     private readonly ISeats _seats;
+    private readonly IHostilities _hostilities;
     private readonly IPurse _purse;
     private readonly EstateRules _estateRules;
 
@@ -26,12 +31,14 @@ public sealed class SellManorUseCase
         IManorRepository manorRepository,
         IHouseholds households,
         ISeats seats,
+        IHostilities hostilities,
         IPurse purse,
         EstateRules estateRules)
     {
         _manorRepository = manorRepository;
         _households = households;
         _seats = seats;
+        _hostilities = hostilities;
         _purse = purse;
         _estateRules = estateRules;
     }
@@ -41,30 +48,55 @@ public sealed class SellManorUseCase
     public SaleResult Execute(string sellerClanId, string manorId)
     {
         Manor? manor = _manorRepository.Find(manorId);
-        string? sellerHeroId = _households.HeadOf(sellerClanId);
 
-        if (manor is null || sellerHeroId is null)
+        if (manor is null)
         {
             return SaleResult.NotYours;
         }
 
-        if (manor.IsDemesne || manor.Status != ManorStatus.Held || manor.HolderClanId != sellerClanId)
+        SaleResult? refusal = Refusal(sellerClanId, manor);
+
+        if (refusal is not null)
+        {
+            return refusal.Value;
+        }
+
+        // Refusal checked that the seller has a head, and the village a lord with a head who can pay.
+        string lordClanId = _seats.LordClanOf(manor.VillageId)!;
+        _purse.Take(_households.HeadOf(lordClanId)!, ProceedsOf(manor));
+        _purse.Give(_households.HeadOf(sellerClanId)!, ProceedsOf(manor));
+        _manorRepository.Save(manor with { HolderClanId = lordClanId, HostileSinceDay = null });
+
+        return SaleResult.Sold;
+    }
+
+    /// <summary>Why the house cannot sell the manor back today, or null when it can.</summary>
+    public SaleResult? Refusal(string sellerClanId, Manor manor)
+    {
+        if (_households.HeadOf(sellerClanId) is null || manor.HolderClanId != sellerClanId)
+        {
+            return SaleResult.NotYours;
+        }
+
+        if (manor.IsDemesne || manor.IsChurchLand || manor.Status != ManorStatus.Held)
         {
             return SaleResult.NotYours;
         }
 
         string? lordClanId = _seats.LordClanOf(manor.VillageId);
-        string? lordHeroId = lordClanId is null ? null : _households.HeadOf(lordClanId);
 
-        if (lordHeroId is null || lordClanId == sellerClanId || _purse.GoldOf(lordHeroId) < ProceedsOf(manor))
+        if (lordClanId is null || lordClanId == sellerClanId)
         {
-            return SaleResult.LordCannotPay;
+            return SaleResult.NoBuyer;
         }
 
-        _purse.Take(lordHeroId, ProceedsOf(manor));
-        _purse.Give(sellerHeroId, ProceedsOf(manor));
-        _manorRepository.Save(manor with { HolderClanId = lordClanId, HostileSinceDay = null });
+        if (_hostilities.AreHostile(sellerClanId, lordClanId))
+        {
+            return SaleResult.AtWarWithLord;
+        }
 
-        return SaleResult.Sold;
+        string? lordHeroId = _households.HeadOf(lordClanId);
+
+        return lordHeroId is null || _purse.GoldOf(lordHeroId) < ProceedsOf(manor) ? SaleResult.LordCannotPay : null;
     }
 }

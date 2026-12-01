@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Domain.Service.Port;
 
@@ -11,6 +12,7 @@ public enum PetitionResult
     OwnGift,
     AlreadyYours,
     RankTooLow,
+    AbovePatron,
     TooManyOffices,
     PatronHostile,
     FavourTooLow
@@ -18,7 +20,8 @@ public enum PetitionResult
 
 /// <summary>
 /// A hero asks a patron for an office. The patron wants the right degree and enough favour, and
-/// more favour still before he turns a sitting officer out. Part of the favour is spent.
+/// more favour still before he turns a sitting officer out. Part of the favour is spent. No house
+/// asks an office of a lesser one; a see has no degree, so the greatest may hold a see's office.
 /// </summary>
 public sealed class PetitionOfficeUseCase
 {
@@ -27,19 +30,22 @@ public sealed class PetitionOfficeUseCase
     private readonly OfficePatrons _officePatrons;
     private readonly OfficeRegister _officeRegister;
     private readonly OfficeCatalogue _officeCatalogue;
+    private readonly ShireMap _shireMap;
 
     public PetitionOfficeUseCase(
         IOfficeRepository officeRepository,
         IFavourLedger favourLedger,
         OfficePatrons officePatrons,
         OfficeRegister officeRegister,
-        OfficeCatalogue officeCatalogue)
+        OfficeCatalogue officeCatalogue,
+        ShireMap shireMap)
     {
         _officeRepository = officeRepository;
         _favourLedger = favourLedger;
         _officePatrons = officePatrons;
         _officeRegister = officeRegister;
         _officeCatalogue = officeCatalogue;
+        _shireMap = shireMap;
     }
 
     /// <summary>The favour the patron wants for the office as it stands, vacant or filled.</summary>
@@ -96,6 +102,11 @@ public sealed class PetitionOfficeUseCase
         if (!_officeRegister.IsOfRank(clanId, office.Kind))
         {
             return PetitionResult.RankTooLow;
+        }
+
+        if (!_shireMap.IsSee(patronId) && !_officeRegister.WouldServeUnder(clanId, patronId))
+        {
+            return PetitionResult.AbovePatron;
         }
 
         if (!_officeRegister.HasRoomFor(clanId))

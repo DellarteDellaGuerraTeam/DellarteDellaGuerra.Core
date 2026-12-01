@@ -141,6 +141,8 @@ public sealed class FakeOfficeRepository : IOfficeRepository
         _offices.Values.Where(office => office.HolderClanId == clanId).ToList();
 
     public void Save(Office office) => _offices[office.Id] = office;
+
+    public void Remove(string officeId) => _offices.Remove(officeId);
 }
 
 public sealed class FakeSeeTreasury : ISeeTreasury

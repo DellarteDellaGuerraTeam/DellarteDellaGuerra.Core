@@ -11,8 +11,9 @@ using Bannerlord.Affinities.Domain.Standing;
 namespace Bannerlord.Affinities.Cheats;
 
 /// <summary>
-/// Sets the stage among the houses of the map from the console: puts the head of a house on a
-/// rung, writes down a battle a house won at its lord's side, and lists the houses of a degree.
+/// Sets the stage among the houses of the map from the console: puts the player or the head of a
+/// house on a rung, writes down a battle a house won at its lord's side, and lists the houses of
+/// a degree.
 /// </summary>
 public sealed class HouseConsole
 {
@@ -42,6 +43,24 @@ public sealed class HouseConsole
         _dignityRoll = dignityRoll;
     }
 
+    /// <summary>
+    /// Puts the player on a rung of the ladder. The ladder ends at baron: the ranks above come
+    /// with titles, not with a place on it. A baron's rung is held with a title, so the answer
+    /// says that it lapses without one.
+    /// </summary>
+    public string SetRank(List<string> args)
+    {
+        if (args.Count < 1 || !IsADegree(args[0], out Dignity rank) || rank > Dignity.Baron)
+        {
+            return "Usage: affinities.set_rank <"
+                   + string.Join("|", Enum.GetNames(typeof(Dignity)).Take((int)Dignity.Baron + 1)) + ">";
+        }
+
+        _standingLadder.Place(_campaignLookup.PlayerHeroId!, rank, _campaignLookup.Today);
+
+        return "You are now " + _standingLadder.RankOf(_campaignLookup.PlayerHeroId!) + "." + LapseNote(rank);
+    }
+
     public string SetHouseRank(List<string> args)
     {
         string? headId = args.Count < 1 ? null : _households.HeadOf(args[0]);
@@ -49,13 +68,14 @@ public sealed class HouseConsole
         if (args.Count < 2 || headId is null || !IsADegree(args[1], out Dignity rank))
         {
             return "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
-                   + ">  (the house must have a head; a title it holds still counts above the rank)";
+                   + ">  (the house must have a head; a title it holds still counts above the rank; Baron or above"
+                   + " lapses to Knight at the next day unless the house holds a title)";
         }
 
         _standingLadder.Place(headId, rank, _campaignLookup.Today);
 
         return "The head of " + args[0] + " stands as " + _standingLadder.RankOf(headId) + "; the house reads as "
-               + _dignityRoll.Of(args[0]) + "'s.";
+               + _dignityRoll.Of(args[0]) + "'s." + LapseNote(rank);
     }
 
     /// <summary>Writes down that the house won a battle today at the side of the lord whose livery it wears.</summary>
@@ -86,7 +106,15 @@ public sealed class HouseConsole
                + string.Join("\n", houses.Select(clanId => clanId + " | lord " + (_affinity.LordOf(clanId) ?? "-")));
     }
 
-    // Enum.TryParse takes any number for a degree, so "99" must be turned away by name.
-    private bool IsADegree(string text, out Dignity rank) =>
-        Enum.TryParse(text, true, out rank) && Enum.IsDefined(typeof(Dignity), rank);
+    private string LapseNote(Dignity rank) =>
+        rank >= Dignity.Baron ? " Without a title the rank lapses to Knight at the next day." : string.Empty;
+
+    // Enum.TryParse takes any number for a degree, "4" as readily as "99", so a degree is known by its name.
+    private bool IsADegree(string text, out Dignity rank)
+    {
+        rank = default;
+
+        return Enum.GetNames(typeof(Dignity)).Contains(text, StringComparer.OrdinalIgnoreCase)
+               && Enum.TryParse(text, true, out rank);
+    }
 }

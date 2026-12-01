@@ -15,8 +15,8 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 | Commoner | You start here | Soldiering for a lord's wages |
 | Gentleman | 150 renown, or buy arms from the heralds in a town: 50000, less 500 for each day you have served a lord as a soldier, never below 5000 | Being retained; the office of bailiff |
 | Esquire | Seal an indenture with a lord (20 favour with him) | Buying manors; steward, constable, justice of the peace |
-| Knight | Dubbed by a lord after a battle won at his side over another lord's men (40 favour; beating bandits does not count), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
-| Baron | Hold a barony: a lord's promise kept after a private war, or any grant | Peerage |
+| Knight | Dubbed by a lord who is himself a knight or greater, after a battle won at his side over another lord's men (40 favour; beating bandits does not count), or distrained when your manors bring 12000 a year | Sheriff, warden of the marches |
+| Baron | Hold a barony: a lord's promise kept after a private war, or any grant. A baron whose house holds no title any more is a knight again at the next daily round | Peerage |
 
 Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in fees, or a fine of
 15,000 buys a year's peace.
@@ -35,9 +35,12 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
   office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
+  A deed is remembered for 30 days, the longest any rule looks back (the log takes the longer of
+  the dubbing window and the week between offerings from the rules), however many follow it.
   A fight won at his side against bandits alone, with no lord's men beaten, is a skirmish: it
   earns the same +8 and shows as "A skirmish won, no lord's men beaten", but it does not open
-  knighthood. Only a battle won over another house does.
+  knighthood. Only a battle won over another house does. A town or castle stormed is a battle
+  won over the house that owns it, though only its garrison fought.
 - **Soldiering**: daily wages by degree (15 to 90), a 21-day term, stay within reach of your lord
   or be struck off as a deserter after 5 days. Without a realm of your own you ride as his hired
   sword and share his wars. A lord who leads no men in the field keeps no company: nobody can
@@ -45,7 +48,9 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   on the term or the service roll, no favour, and no desertion however long it lasts. When the lord
   takes the field again the 5 days start from the last idle day. Leaving such a lord before the
   21 days are served is a release and costs no favour; a served term is still an honourable
-  discharge.
+  discharge. A soldier taken prisoner is idle in the same way until he is free. The company lets
+  a soldier go, without blame and with a message, when his lord dies, when the two houses are no
+  longer of one realm, or when they are at war.
 - **Arms by service**: every day served as a soldier, under any lord, takes 500 denars off the
   heralds' price of a grant of arms, from 50,000 down to a floor of 5,000 after 90 days. Only
   days that count on the service roll count here, so idle and absent days do not. The days are
@@ -55,13 +60,29 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
 - **Manors**: each village has one to three. A held manor pays rent every day (it comes out of
   the village lord's income, so no gold is minted), adds tenants to your party limit, and lets
   you call up tenants in the village (one man per 600 of a manor's yearly rent, 1 to 12 per
-  manor). Being at odds with the village's lord for 30 days forfeits it.
+  manor). Being at odds with the village's lord for 30 days forfeits it. A manor in a village
+  with no lord pays nothing, for nobody is there to pay it. Nobody buys into a village whose lord
+  he is at war with, and a holder at war with the lord cannot sell back to him. The Estates page
+  says why a manor pays no rent (ravaged, at war with its lord, no lord), and shows "Sell" only
+  when the sale would go through; otherwise the row says what stands in the way.
 - **Offices** pay a yearly fee from their patron and add to your weight in the shire. The Offices
   page opens on the shire you stand in. Under its offices, "The shires of your realm" lists every
   shire of your realm with its government and how many of its offices are held; "Show" turns the
   page to that shire and "Back" returns to where you stand. A petition is carried to
   the patron wherever you are, so the offices of a shire you are not in can be asked for too: his
-  favour decides, not the road.
+  favour decides, not the road. No house asks an office of a lesser house ("Your house stands
+  above its patron's"); a see has no degree, so a baron may hold a see's office. A house that
+  falls below the degree an office asks loses it at the next daily round, as when a knight's heir
+  takes the house as an esquire. An office the map no longer yields (the warden of a shire that
+  is no longer a march, the constable of a seat that is now a town, the offices of a shire that
+  is gone) is withdrawn at the next load, and its holder is told. Nothing is withdrawn when the
+  host could not read what it draws the shires from (in DADG, a jurisdictions file that is
+  missing, locked, broken or refused): the shires are then plain royal ones for that session, an
+  office missing from them may still be on the map, and the log says so once. For the same
+  reason the daily review takes no office for a changed patron in such a session: a see's
+  officers keep their places though the plain drawing gives them to the Crown or a lay lord. A
+  term that ran out, a house that is gone, a degree lost and war with the patron who gave the
+  office still vacate it.
 - **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
   the lord 20 days as a soldier. An heir under 18 is in wardship until he comes of age. The heir
   of a titled house starts as a baron; any other heir loses a knight's or baron's degree and starts
@@ -73,7 +94,11 @@ Every shire has a government and a balance of power.
 
 - **Government** decides who takes the farm of the shire (15% of its seats' taxes): the Crown in
   a royal shire, the palatine house in Lancaster and Chester, the see on church land, which no
-  layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`.
+  layman can buy. Configured in `src/technical-config/jurisdictions.config.xml`. A lord pays no
+  farm to a governor he is at war with, and no douceur to a dominant house he is at war with; a
+  see is at war with nobody, and a lord of another realm who is at peace pays as before. A
+  `titleId` written twice or left blank makes the file be refused whole, like a village named
+  twice: every shire is then royal, and the log says why.
 - **Church land**: nine sees are configured, over ten church shires. Durham is the one
   palatinate of the Church: the bishop holds his whole region as a county palatine, and the
   ledger calls it "Palatinate of the Church" (`palatinate="true"` on its entry). The other nine
@@ -116,7 +141,11 @@ Every shire has a government and a balance of power.
     see (15) and costs favour with the see (7). Favour with the lay lord counts for nothing, and
     a war with him does not bar the petition.
   - The see pays the fee, out of what it earns: the charge is set against its farm and the rest
-    goes to its treasury. The lay lord of the village pays nothing.
+    goes to its treasury. The lay lord of the village pays nothing. A see pays no more than the
+    day's takings and its treasury hold: when they fall short, every fee of that see is cut in
+    the same proportion that day, down to nothing, and the treasury never goes below nothing. The
+    Offices page then shows such a fee as "up to 1600 a year". A treasury an old save left in
+    debt is filled from the farm before fees are paid in full again.
   - The bailiff serves at the see's pleasure. He can resign. Nobody takes the place back from
     him, and it does not fall vacant when the village changes its lord or when his house goes to
     war with that lord, since a see is at war with nobody.
@@ -210,12 +239,14 @@ change lords; the house then takes the next best lord with room, or stays as it 
 none. Houses already beyond the limit when the campaign opens are not sent away.
 
 A lord's good lordship rises with battles and wars won and promises kept, and falls with defeats
-and broken words; below 25 his retainers leave him. A retainer whose house belongs to a realm also
+and broken words; below 25 his retainers leave him. A retainer whose house is sworn to a realm also
 leaves a lord who is not of that realm, or of none; this costs nobody his name, the offices the
 lord gave come back, and a promise of a barony does not hold the house (the promise itself
-stands). A retainer of no realm is left alone. A retainer who has come to stand above his lord in
-degree leaves him on the same terms, promise or no promise; a retainer of his lord's own degree
-stays, for a man his lord raised stays his man. At the same weekly review every indenture is
+stands). A retainer of no realm is left alone, and so is one who only serves a realm for pay: a
+soldier taken into his lord's realm as a mercenary keeps the indenture he has with a lord of
+another realm. A retainer who has come to stand above his lord in degree leaves him on the same
+terms, promise or no promise; a retainer of his lord's own degree stays, for a man his lord
+raised stays his man. At the same weekly review every indenture is
 re-rated to the fee of the retained house's present degree, up or down: a knight made a baron
 draws 5000 a year from then on. A lord cannot cast off a house while the head of that house holds
 his open promise of a barony; the house itself may still walk away. Each week a lord whose head cannot show one week of
@@ -223,12 +254,20 @@ all his retainers' fees in gold loses 3 points; no gold is taken for it, the fee
 drawn in the daily accounts. The lords' own battles move it by 2, a town
 or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner
 costs 5. A lord who gives an office to one of his own retainers is thought a better lord for it
-(3 points), though no more than three such gifts count in one week for any one lord; an office
+(3 points), though no more than three such gifts count in one week for any one lord, whether
+the weekly round or his own hand gives them; an office
 given to a house of the shire's gentry who is not his man earns nothing. Each week every name
 fades one step back towards the middle (50), so that a good name must be kept up by new deeds
 and a bad one can be lived down. The player's name fades with the rest, also while he is a
 mercenary or of no realm. Retained houses, the player included, follow their lord into his
 private wars.
+
+The player's own indenture is looked over with the rest. Whether his lord's name has sunk too low
+is his to judge, so that never ends it. It does end, with a message on the map, when he is sworn
+to a realm his lord is not of (serving a realm for pay, as a soldier does, is not being sworn to
+it), when he stands above his lord or rules a realm, and when his lord's house is no more. Any indenture ends, with nobody judged, when the retainer's house or the
+lord's is destroyed. A destroyed house also loses its offices at the next daily round, is passed
+over for new ones, and its manors go back to the lord of each village.
 
 ## The player as a lord
 
@@ -270,8 +309,9 @@ his gift vacant. He does both himself, from the ledger.
   vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
   row names that lord), under the same bars the lords apply. Giving an office to his own
-  retainer raises his good lordship by 3. "Take back" empties an office he gave and costs him 4,
-  so giving and taking back never raises his name.
+  retainer raises his good lordship by 3, for the first three offices his men are given in a week
+  (a week ago or less, the weekly round's gifts counted with his own). "Take back" empties an
+  office he gave and costs him 4, so giving and taking back never raises his name.
 - **Promising a barony** (Affinity page, while he leads a side of a private war): under his
   retainers, each knight's house of his livery gets a row that names the barony of his enemy's
   that he could award, with the button "Give your word". The word is given to the head of the house and no favour is asked
@@ -292,7 +332,16 @@ his gift vacant. He does both himself, from the ledger.
   low his name (another lord must stand at 40 or more). The head of the house is granted the
   barony and raised to baron, and the player's good lordship rises by 5. If the barony cannot be
   granted the promise is broken as above. If he loses, or the war ends with no winner, the promise
-  is void and nobody is judged. He is told the outcome of each promise he gave.
+  is void and nobody is judged. He is told the outcome of each promise he gave. A barony is
+  given only to a living man, and only while its seat is the lord's own or still held by the
+  house he beat. A promise that cannot be kept through no doing of the lord is void, with nobody
+  judged and no claim left: the promised man is dead with no heir holding the word, or a third
+  house holds the seat. The player is told so on either side ("cannot be given, through no fault
+  of yours"). A word is broken, with the judgement and the claim, only for a barony the lord
+  could give and did not. A promise follows the head of the house, so when the head dies his
+  heir holds it, the player's heir included. A private war that ends with nothing settled, as
+  when one of its lords goes over to another realm, voids its promises at the next daily round,
+  as a white peace does.
 - **The new baron** stays in his livery while he is of the player's own degree or lower: a man
   his lord raised stays his man. At the next weekly round his fee is re-rated to a baron's, 5000
   a year, and the player is told. A retainer who comes to stand above the player leaves him at
@@ -318,6 +367,10 @@ his gift vacant. He does both himself, from the ledger.
 ledger exactly as the screen does; `affinities.open_ledger [page]` opens the screen itself.
 `affinities.set_rank`, `set_favour`, `set_good_lordship`, `grant_manor`, `deed`, `victory`,
 `lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
+`set_rank` takes a degree by its name, Commoner to Baron; a Baron set this way is a knight again
+at the next daily round unless the house holds a title, and so is a head set to Baron or above
+with `set_house_rank`. Both commands say so in their answer. `grant_manor` refuses the lord's
+demesne and church land.
 `affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
 opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
 `affinities.add_days_served <lordClanId> <1-1000>` writes down days the player served that house
@@ -334,6 +387,9 @@ that party stands, so a test can join a real battle; `affinities.bring <partyId>
 where yours stands; `affinities.to_main_menu` leaves the
 campaign for the main menu without a key press, so a save can be loaded in the same game.
 `affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.
+Whatever the module tells the player, as a banner, a line in the game's log or a question, is
+also written to the mod's log at Information level as `Affinities tiding: <text>`, one line
+each, so a test can read what he was told.
 
 ## Sizes, as measured in play
 
@@ -440,6 +496,9 @@ These are known and were left as they are. None is a fault found in play.
   their rent and can be bought, as before, and church manors stay church land. So the manors of
   Cupar and Dirleton, in a campaign begun while St Andrews took them, stay church land that no
   layman holds or buys, though their shire is the Crown's again.
+- **A player knighted by an esquire's house before the rule stands above that lord.** Only a
+  knight makes a knight now. In a save where an esquire's house knighted the player, he outranks
+  his lord, and the indenture ends as outgrown at the first weekly review.
 - **A bandit fight written down before the rule stays a battle.** A save made earlier holds
   such a fight as a battle won and cannot tell it from a real one, so it still opens the
   player's knighting until it is 30 days old. Fights won from now on are told apart.
@@ -450,3 +509,9 @@ These are known and were left as they are. None is a fault found in play.
   offer first.
 - **The test command `affinities.settle_war` settles the promises of a war and leaves the war
   itself running.** It is a fixture for staging, not a way to end a war.
+- **A party that leaves a battle before it ends is still counted on its side.** The game raises
+  no event when a party leaves a battle, only when one joins, so the roll of a battle is closed
+  with the battle and not before.
+- **A lay patron with no gold still pays in the books.** The game keeps a hero's purse at nothing
+  or more, so a lay lord who cannot pay a fee or a rent stays at nothing while the other house is
+  credited in full. Only a see is held to what it has.

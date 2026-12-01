@@ -9,4 +9,7 @@ public interface IAttendance
     bool IsAttending(string heroId, string lordHeroId);
 
     bool KeepsCompany(string lordHeroId);
+
+    /// <summary>Whether the soldier is held a prisoner, and so can be with nobody.</summary>
+    bool IsHeld(string heroId);
 }

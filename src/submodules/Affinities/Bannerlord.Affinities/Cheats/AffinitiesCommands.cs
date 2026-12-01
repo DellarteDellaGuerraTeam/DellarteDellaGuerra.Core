@@ -31,7 +31,7 @@ public static class AffinitiesCommands
     public static string Lord(List<string> args) => With<LordConsole>(console => console.Ask(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("set_rank", "affinities")]
-    public static string SetRank(List<string> args) => With<FixtureConsole>(console => console.SetRank(args));
+    public static string SetRank(List<string> args) => With<HouseConsole>(console => console.SetRank(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("set_house_rank", "affinities")]
     public static string SetHouseRank(List<string> args) => With<HouseConsole>(console => console.SetHouseRank(args));

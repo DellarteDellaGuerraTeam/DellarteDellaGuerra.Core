@@ -9,4 +9,5 @@ public interface IOfficeRepository
     IReadOnlyList<Office> InShire(string shireId);
     IReadOnlyList<Office> HeldBy(string clanId);
     void Save(Office office);
+    void Remove(string officeId);
 }

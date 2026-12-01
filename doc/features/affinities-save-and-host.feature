@@ -161,19 +161,39 @@ Feature: Saved state, concluding a feud and the module wiring
       When the deeds of a stranger are asked for
       Then there are none
 
-    # test: DeedLogTests.Record_KeepsOnlyTheNewestSixtyDeeds
-    Scenario: Only the sixty most recent deeds are remembered
-      Given a hero who has done seventy-five deeds
-      When the deed log is read
-      Then sixty deeds are kept
-      And the fifteen oldest are forgotten
+    # test: DeedLogTests.Record_ForgetsADeedOlderThanTheDaysRemembered_WhenANewOneIsRecorded
+    Scenario: A deed more than thirty days old is forgotten when a new one is recorded
+      Given a deed of day 10
+      When a deed of day 40 and a half is recorded
+      Then the old deed has been forgotten and the new one is kept
 
-    # test: DeedLogTests.Record_ForgetsTheOldestDeedOfAnyHero_WhenTheLogIsFull
-    Scenario: The oldest deed is forgotten whoever did it
-      Given one old deed by one hero and then sixty deeds by another
-      When the deed log is read
-      Then the old deed has been forgotten
-      And the sixty recent deeds remain
+    # test: DeedLogTests.Record_KeepsADeedExactlyAsOldAsTheDaysRemembered
+    Scenario: A deed exactly thirty days old is still remembered
+      Given a deed of day 10
+      When a deed of day 40 is recorded
+      Then the old deed is still remembered
+
+    # test: DeedLogTests.Record_KeepsEveryDeedOfTheDaysRemembered_HoweverManyOthersFollow
+    Scenario: A busy month pushes no deed out
+      Given a battle won on day 0
+      When two hundred deeds of others are recorded over the next twenty days
+      Then the battle is still remembered, and so are all two hundred
+
+    # test: DeedLogTests.DaysRemembered_IsTheDubbingWindow_WhenItIsTheLongerOfTheTwo
+    Scenario: A deed is remembered for the dubbing window when that is the longer
+      Given rules by which a battle counts toward a dubbing for 45 days and a see notices an offering every 7
+      Then a deed is remembered for 45 days
+
+    # test: DeedLogTests.DaysRemembered_IsTheOfferingInterval_WhenItIsTheLongerOfTheTwo
+    Scenario: A deed is remembered for the offering interval when that is the longer
+      Given rules by which a battle counts toward a dubbing for 30 days and a see notices an offering every 60
+      Then a deed is remembered for 60 days
+
+    # test: DeedLogTests.Record_KeepsADeedForTheDaysTheRulesLookBack_WhenTheyLookBackFurther
+    Scenario: The log follows the rules when they look back further
+      Given rules by which a battle counts toward a dubbing for 45 days, and a deed of day 10
+      When another deed is recorded on day 50
+      Then the deed of day 10 is still remembered
 
     # test: DeedLogTests.Read_ReproducesTheState_AfterWrite
     Scenario: The deeds read back as they were written
@@ -730,6 +750,11 @@ Feature: Saved state, concluding a feud and the module wiring
         | field console   |
         | service console |
 
+    # test: HouseConsoleTests.SetHouseRank_SaysInItsUsage_ThatABaronsRankLapsesWithoutATitle
+    Scenario: The house console says that a baron's rank lapses without a title
+      When the house console is asked to set a house's rank with nothing given
+      Then its usage says that Baron or above lapses to Knight at the next day unless the house holds a title
+
     # test: HouseConsoleTests.SetHouseRank_AnswersWithItsUsageAndPlacesNobody_WhenTheRankIsNoDegree
     # test: HouseConsoleTests.Houses_AnswersWithItsUsage_WhenTheRankIsNoDegree
     Scenario Outline: The house console takes only a degree by its name
@@ -741,8 +766,56 @@ Feature: Saved state, concluding a feud and the module wiring
       Examples:
         | rank            |
         | 99              |
+        | 3               |
         | -1              |
         | Duke of Nowhere |
+
+    # test: FixtureConsoleTests.GrantManor_RefusesTheLordsDemesne
+    Scenario: The fixture console grants no demesne
+      Given the demesne of a village
+      When the fixture console is asked to grant it to the player
+      Then it answers that the lord's demesne cannot be granted, and the manor is as it was
+
+    # test: FixtureConsoleTests.GrantManor_RefusesChurchLand
+    Scenario: The fixture console grants no church land
+      Given a manor that is church land
+      When the fixture console is asked to grant it to the player
+      Then it answers that church land cannot be granted, and the manor is as it was
+
+    # test: FixtureConsoleTests.GrantManor_AnswersWithItsUsage_WhenThereIsNoSuchManor
+    Scenario: Granting a manor needs a manor
+      When the fixture console is asked to grant a manor that does not exist
+      Then it answers with its usage
+
+    # test: HouseConsoleTests.SetRank_AnswersWithItsUsage_WhenTheRankIsNoDegreeByName
+    Scenario Outline: The player's rank is set by the name of a degree
+      Given the player on a rung of the ladder
+      When the house console sets his rank to "<rank>"
+      Then it answers with its usage and he stays where he was
+
+      Examples:
+        | rank            |
+        | 99              |
+        | 4               |
+        | -1              |
+        | Duke of Nowhere |
+
+    # test: HouseConsoleTests.SetRank_AnswersWithItsUsage_WhenTheDegreeIsAboveBaron
+    Scenario Outline: The player's rank is set no higher than baron
+      Given the player on a rung of the ladder
+      When the house console sets his rank to "<rank>"
+      Then it answers with its usage and he stays where he was
+
+      Examples:
+        | rank |
+        | Earl |
+        | Duke |
+        | King |
+
+    # test: HouseConsoleTests.SetRank_AnswersWithItsUsage_WhenNoRankIsGiven
+    Scenario: Setting the player's rank needs a rank
+      When the house console sets the player's rank with no rank given
+      Then it answers with its usage
 
     # test: HouseConsoleTests.Houses_ListsTheHousesOfTheDegree_WhenTheRankIsNamed
     Scenario Outline: The house console lists the houses of a degree
@@ -796,3 +869,70 @@ Feature: Saved state, concluding a feud and the module wiring
     Scenario: The register the rules use is the register that is saved
       When the module is wired together
       Then the manors the rules work on are the very manors that are written into the save
+
+  Rule: The drawing of the shires is thrown away when another campaign is taken up
+
+    # test: HostShiresTests.IsAuthoritative_IsTrue_WhenNoHostDrawsTheShires
+    Scenario: The game's own fiefs are all the map yields
+      Given no host draws the shires
+      Then the drawing is taken to be all the map yields
+
+    # test: HostShiresTests.IsAuthoritative_IsTrue_WhenTheHostDoesNotSay
+    Scenario: A host that does not say is taken at its word
+      Given a host that draws the shires and does not say whether its drawing is all the map yields
+      Then the drawing is taken to be all the map yields
+
+    # test: HostShiresTests.IsAuthoritative_IsWhatTheHostSays_WhenItSays
+    Scenario Outline: A host that says whether its drawing is all the map yields is believed
+      Given a host that <read> what it draws the shires from
+      Then the drawing <is> taken to be all the map yields
+
+      Examples:
+        | read           | is     |
+        | read           | is     |
+        | could not read | is not |
+
+    # test: HostShiresTests.Forget_TellsTheHostToForgetItsDrawing_WhenTheHostKeepsOne
+    Scenario: A host that keeps its drawing is told to forget it
+      Given a host whose shires are drawn once and kept
+      When the shires are forgotten, as on a new game or a load
+      Then the host is told to forget its drawing
+
+    # test: HostShiresTests.Forget_LeavesAHostAlone_ThatKeepsNoDrawing
+    Scenario: A host that draws afresh every time is left alone
+      Given a host that keeps no drawing
+      When the shires are forgotten
+      Then nothing happens to it
+
+    # test: HostShiresTests.Forget_IsSafe_WhenNoHostDrawsTheShires
+    Scenario: Forgetting is safe without a host
+      Given no host draws the shires
+      When the shires are forgotten
+      Then nothing fails
+
+  Rule: Whatever the player is told is written to the module's log too
+
+    # test: NotifierTests.Log_WritesTheTidingToTheModulesLog_AtInformationLevel
+    Scenario: A tiding is written to the log
+      When the player is told "You are a knight again."
+      Then the log has the line "Affinities tiding: You are a knight again." at Information level
+
+    # test: NotifierTests.Announce_WritesTheTidingOnce_ThoughItIsShownTwice
+    Scenario: A tiding shown as a banner and as a line is written once
+      When a tiding is announced across the screen
+      Then the log has it once
+
+    # test: NotifierTests.Show_WritesTheOutcome_WhetherItSucceededOrNot
+    Scenario Outline: The answer to what the player did is written to the log
+      When the player is shown an answer that <outcome>
+      Then the log has the line "Affinities tiding: The company lets you go."
+
+      Examples:
+        | outcome   |
+        | succeeded |
+        | failed    |
+
+    # test: NotifierTests.Ask_WritesTheQuestionWithItsTitle
+    Scenario: A question put to the player is written to the log
+      When the player is asked "Will you take it?" under the title "Knighthood"
+      Then the log has the line "Affinities tiding: Knighthood: Will you take it?"

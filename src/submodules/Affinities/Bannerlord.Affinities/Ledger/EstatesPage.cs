@@ -66,6 +66,12 @@ public sealed class EstatesPage : ILedgerPage
         string where = "At " + _names.Settlement(manor.VillageId) + ". ";
         string rent = manor.AnnualRent + " a year";
 
+        if (manor.IsDemesne)
+        {
+            yield return new LedgerRow(manor.Name, where + "Your demesne: it goes with the lordship.", rent);
+            yield break;
+        }
+
         if (manor.Status == ManorStatus.InWardship)
         {
             yield return new LedgerRow(manor.Name, where + "In wardship until you come of age.", rent);
@@ -74,9 +80,15 @@ public sealed class EstatesPage : ILedgerPage
 
         if (manor.Status == ManorStatus.Held)
         {
-            yield return new LedgerRow(
-                manor.Name, where + "Yours, and paying rent.", rent,
-                "Sell (" + _estateAffairs.ProceedsOf(manor) + ")", () => _estateAffairs.Sell(manor.Id));
+            string standing = _estateAffairs.StandingOf(manor);
+            string? refusal = _estateAffairs.WhyNotSell(manor);
+
+            // The button is shown only when the sale would go through; otherwise the row says why not.
+            yield return refusal is null
+                ? new LedgerRow(
+                    manor.Name, where + standing, rent,
+                    "Sell (" + _estateAffairs.ProceedsOf(manor) + ")", () => _estateAffairs.Sell(manor.Id))
+                : new LedgerRow(manor.Name, where + standing + " " + refusal, rent);
             yield break;
         }
 

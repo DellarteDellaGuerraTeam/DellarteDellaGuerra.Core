@@ -1,6 +1,7 @@
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Inheritance;
+using Bannerlord.Affinities.Domain.Patronage;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 
@@ -9,13 +10,15 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// When the player's hero dies and an heir takes up the house, the heir comes into the estate as
 /// the rules of inheritance allow, and is told what he must do to have his father's lands. When
-/// another house changes its head, the new head takes the old one's place on the ladder.
+/// another house changes its head, the new head takes the old one's place on the ladder. Either
+/// way the open promise of a barony the old head held passes to the new one.
 /// </summary>
 public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly SuccessionUseCase _successionUseCase;
     private readonly PassOnStandingUseCase _passOnStandingUseCase;
+    private readonly PassOnPromisesUseCase _passOnPromisesUseCase;
     private readonly SoldierCompany _soldierCompany;
     private readonly Notifier _notifier;
 
@@ -23,12 +26,14 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
         CampaignLookup campaignLookup,
         SuccessionUseCase successionUseCase,
         PassOnStandingUseCase passOnStandingUseCase,
+        PassOnPromisesUseCase passOnPromisesUseCase,
         SoldierCompany soldierCompany,
         Notifier notifier)
     {
         _campaignLookup = campaignLookup;
         _successionUseCase = successionUseCase;
         _passOnStandingUseCase = passOnStandingUseCase;
+        _passOnPromisesUseCase = passOnPromisesUseCase;
         _soldierCompany = soldierCompany;
         _notifier = notifier;
     }
@@ -45,8 +50,15 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
 
     private void OnClanLeaderChanged(Hero oldLeader, Hero newLeader)
     {
+        if (oldLeader is null || newLeader is null)
+        {
+            return;
+        }
+
+        _passOnPromisesUseCase.Execute(oldLeader.StringId, newLeader.StringId);
+
         // The player's own succession is the fuller rule below.
-        if (oldLeader is null || newLeader is null || newLeader.Clan == Clan.PlayerClan)
+        if (newLeader.Clan == Clan.PlayerClan)
         {
             return;
         }

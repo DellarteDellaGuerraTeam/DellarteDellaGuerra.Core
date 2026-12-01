@@ -16,7 +16,7 @@ namespace DellarteDellaGuerra.Integration.Affinities;
 /// filled in from the campaign with their towns, castles and villages and with who governs them
 /// today. Redrawn once a day, since holders and owners change.
 /// </summary>
-public sealed class DadgShireProvider : IShireProvider
+public sealed class DadgShireProvider : IShireProvider, IShireDrawing, IShireAuthority
 {
     private static readonly IReadOnlyList<Shire> NoShires = Array.Empty<Shire>();
 
@@ -53,6 +53,10 @@ public sealed class DadgShireProvider : IShireProvider
 
         return _shires;
     }
+
+    public void Forget() => _drawnOnDay = int.MinValue;
+
+    public bool IsAuthoritative() => _shireLayout.IsAsWritten;
 
     /// <summary>A village is church land when a bishop governs its shire.</summary>
     public bool IsChurchLand(string villageId) =>
@@ -172,8 +176,7 @@ public sealed class DadgShireProvider : IShireProvider
 
         foreach (string titleId in _shireLayout.UnableToGiveBackTitleIds())
         {
-            yield return $"Jurisdiction '{titleId}' names lay villages, but it is not a seated title "
-                         + "carved out of a shire: they stay where they are";
+            yield return $"Jurisdiction '{titleId}' names lay villages, but it is not a seated title carved out of a shire: they stay where they are";
         }
 
         foreach (ShireSketch sketch in asConfigured)
@@ -181,10 +184,8 @@ public sealed class DadgShireProvider : IShireProvider
             foreach (string villageId in sketch.VillageIds.Where(villageId => !IsRightlyNamed(villageId)))
             {
                 yield return _shireLayout.SeatGivingBack(villageId) is { } seatId
-                    ? $"Lay village '{villageId}' is not a village bound to '{seatId}': "
-                      + $"it is not given back to '{sketch.Id}'"
-                    : $"Village liberty '{sketch.Id}' names '{villageId}', "
-                      + "which is not a village of the map: it is left out";
+                    ? $"Lay village '{villageId}' is not a village bound to '{seatId}': it is not given back to '{sketch.Id}'"
+                    : $"Village liberty '{sketch.Id}' names '{villageId}', which is not a village of the map: it is left out";
             }
         }
     }

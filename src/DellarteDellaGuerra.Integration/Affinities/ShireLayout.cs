@@ -33,7 +33,14 @@ public sealed class ShireLayout
         _jurisdictionByTitleId = _jurisdictions
             .ToDictionary(jurisdiction => jurisdiction.TitleId, StringComparer.Ordinal);
         _villageLiberties = jurisdictionConfig.VillageLiberties;
+        IsAsWritten = jurisdictionConfig.IsAsWritten;
     }
+
+    /// <summary>
+    /// Whether the shires are laid out from the jurisdictions file as written. They are not when
+    /// the file could not be read: every shire is then royal, and no liberty is drawn.
+    /// </summary>
+    public bool IsAsWritten { get; }
 
     public IReadOnlyList<ShireSketch> Execute()
     {

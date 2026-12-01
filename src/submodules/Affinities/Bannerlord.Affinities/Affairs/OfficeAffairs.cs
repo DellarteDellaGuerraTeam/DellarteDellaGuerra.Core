@@ -162,6 +162,7 @@ public sealed class OfficeAffairs
         result == PetitionResult.OwnGift ? "The office is in your own gift." :
         result == PetitionResult.AlreadyYours ? "You hold this office already." :
         result == PetitionResult.RankTooLow ? "It asks for " + _names.ADegree(_officeCatalogue.TermsOf(office.Kind).MinimumRank) + " or better." :
+        result == PetitionResult.AbovePatron ? "Your house stands above its patron's." :
         result == PetitionResult.TooManyOffices ? "You hold as many offices as one man may." :
         result == PetitionResult.PatronHostile ? "You are at war with its patron." :
         result == PetitionResult.FavourTooLow ? "It asks favour of " + FavourNeededFor(office) + "." :

@@ -1514,3 +1514,216 @@ Feature: Standing and service in the bastard feudalism ladder
       When a day of service passes
       Then the day is served
       And he has 4 days served
+
+  Rule: Only a knight or greater makes a knight
+
+    # test: DubKnightUseCaseTests.Execute_RefusesWithLordNotAKnight_WhenTheLordsHouseIsBelowAKnights
+    Scenario: An esquire's house cannot dub
+      Given an esquire with the favour and the battle a dubbing asks, and a lord whose house is an esquire's
+      When he asks the lord to dub him
+      Then he is refused because the lord is no knight
+      And he is still an esquire
+
+    # test: DubKnightUseCaseTests.Execute_SpendsNoFavour_WhenTheLordIsNoKnight
+    Scenario: A dubbing refused for the lord's degree costs no favour
+      Given an esquire with the favour and the battle a dubbing asks, and a lord whose house is an esquire's
+      When he asks the lord to dub him
+      Then his favour with the lord is unchanged
+
+    # test: DubKnightUseCaseTests.Execute_Dubs_WhenTheLordsHouseIsAKnightsOrGreater
+    Scenario Outline: A knight or greater dubs
+      Given an esquire with the favour and the battle a dubbing asks, and a lord whose house is a <degree>'s
+      When he asks the lord to dub him
+      Then he is dubbed a knight
+
+      Examples:
+        | degree |
+        | knight |
+        | baron  |
+
+    # test: DubKnightUseCaseTests.Refusal_IsNotAnEsquire_BeforeLordNotAKnight
+    Scenario: A man who is no esquire is told so first
+      Given a gentleman and a lord whose house is an esquire's
+      When the dubbing is weighed
+      Then the refusal is that he is not an esquire
+
+    # test: DubKnightUseCaseTests.Refusal_IsLordNotAKnight_BeforeFavourTooLow
+    Scenario: The lord's degree is weighed before the favour
+      Given an esquire with too little favour and a lord whose house is an esquire's
+      When the dubbing is weighed
+      Then the refusal is that the lord is no knight
+
+    # test: DubKnightUseCaseTests.MakesKnights_IsTrueOnlyForAKnightsHouseOrGreater
+    Scenario Outline: A lord offers to dub only when his house can make a knight
+      Given a lord whose house is a <degree>'s
+      Then he <offers> a dubbing in talk and after a victory
+
+      Examples:
+        | degree  | offers         |
+        | esquire | does not offer |
+        | knight  | offers         |
+
+  Rule: A baron whose house holds no title any more is a knight again
+
+    # test: LapseBaronyUseCaseTests.Execute_MakesABaronAKnightAgain_WhenHisHouseHoldsNoTitle
+    Scenario: A barony lapses with the title
+      Given a baron whose house holds no title
+      When the baronies are looked over
+      Then he is a knight
+
+    # test: LapseBaronyUseCaseTests.Execute_LeavesABaron_WhileHisHouseHoldsATitle
+    Scenario: A baron whose house holds a title stays a baron
+      Given a baron whose house holds a barony
+      When the baronies are looked over
+      Then he is still a baron
+
+    # test: LapseBaronyUseCaseTests.Execute_LeavesTheLowerRungsAlone_WhenTheHouseHoldsNoTitle
+    Scenario Outline: The lower rungs need no title
+      Given a <rank> whose house holds no title
+      When the baronies are looked over
+      Then he is still a <rank>
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+    # test: LapseBaronyUseCaseTests.Execute_LowersARankAboveBaronToo_WhenTheHouseHoldsNoTitle
+    Scenario: A rank above baron lapses the same way
+      Given a hero placed above a baron whose house holds no title
+      When the baronies are looked over
+      Then he is a knight
+
+    # test: LapseBaronyUseCaseTests.Execute_LeavesABaronOfNoHouseAsHeIs
+    Scenario: A baron of no house is left as he is
+      Given a baron who belongs to no house
+      When the baronies are looked over
+      Then he is still a baron
+
+    # test: LapseBaronyUseCaseTests.Execute_ProclaimsNothing_WhenABaronyLapses
+    Scenario: A lapsed barony is not proclaimed
+      Given a baron whose house holds no title
+      When the baronies are looked over
+      Then nothing is proclaimed
+
+    # test: LapseBaronyUseCaseTests.Execute_MakesTheHouseReadAsAKnights_OnceItsBaronyHasLapsed
+    Scenario: The house reads as a knight's again
+      Given a house whose head is a baron and which holds no title
+      When the baronies are looked over
+      Then the house is a knight's house
+
+    # test: LapseBaronyUseCaseTests.Execute_LeavesTheBaronAKeptPromiseJustMade_BecauseTheBaronyCameWithItsTitle
+    Scenario: A baron made by a kept promise is not undone
+      Given a knight raised to baron by a kept promise, whose house was given the barony with it
+      When the baronies are looked over
+      Then he is still a baron
+
+  Rule: A soldier held prisoner is neither paid nor counted absent
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReturnsIdle_WhenTheSoldierIsHeldAPrisoner
+    Scenario: A day in captivity is an idle day
+      Given a soldier who is held a prisoner
+      When a day of service passes
+      Then the day is idle
+
+    # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageAndCountsNoDay_WhileTheSoldierIsHeld
+    Scenario: A held soldier draws no wage and serves no day
+      Given a soldier who is held a prisoner
+      When a day of service passes
+      Then he is paid nothing and his days served are unchanged
+
+    # test: TickEnlistmentUseCaseTests.Execute_RecordsNoDesertion_HoweverLongTheSoldierIsHeld
+    Scenario: A held soldier is never struck off as a deserter
+      Given a soldier who has been held a prisoner far longer than the days a soldier may be away
+      When a day of service passes
+      Then no desertion is recorded and he is still enlisted
+
+    # test: TickEnlistmentUseCaseTests.Execute_StartsTheAbsenceCountFromTheLastDayHeld_WhenTheSoldierIsFreeAgain
+    Scenario: The days away are counted from his release
+      Given a soldier freed after a long captivity who has not yet rejoined his lord
+      When a day of service passes
+      Then he is absent, not a deserter
+
+  Rule: A company lets a soldier go without blame when the lord is dead, of another realm, or at war with him
+
+    # test: EnlistmentReleaseTests.Of_IsNull_WhileTheLordLivesAndTheHousesAreAtPeaceInOneRealm
+    Scenario: A soldier of a living lord of his own realm stays enlisted
+      Given a soldier and his lord, both of one realm and at peace, the lord alive
+      Then the company has no reason to let him go
+
+    # test: EnlistmentReleaseTests.Of_IsNull_WhenNeitherHouseIsOfARealm
+    Scenario: Two houses of no realm are of one mind
+      Given a soldier and his lord, neither of any realm
+      Then the company has no reason to let him go
+
+    # test: EnlistmentReleaseTests.Of_IsLordDied_WhenTheLordIsDead
+    Scenario: The lord is dead
+      Given a soldier whose lord has died
+      Then he is let go because the lord died
+
+    # test: EnlistmentReleaseTests.Of_IsAtWarWithLord_WhenTheTwoHousesAreHostile
+    Scenario: The two houses are at war
+      Given a soldier whose house is at war with his lord's
+      Then he is let go because he is at war with his lord
+
+    # test: EnlistmentReleaseTests.Of_IsLordOfAnotherRealm_WhenTheLordsHouseHasGoneOverToAnotherRealm
+    Scenario: The lord has gone over to another realm
+      Given a soldier whose lord's house has joined another realm
+      Then he is let go because his lord is of another realm
+
+    # test: EnlistmentReleaseTests.Of_IsLordOfAnotherRealm_WhenTheSoldiersHouseHasLeftTheLordsRealm
+    Scenario: The soldier's house has left the lord's realm
+      Given a soldier whose own house has left the realm of his lord
+      Then he is let go because his lord is of another realm
+
+    # test: EnlistmentReleaseTests.Of_IsNull_WhenTheSoldierServesHisLordsRealmForPay
+    Scenario: A soldier taken into his lord's realm for pay is held by the company
+      Given a soldier of no realm of his own, serving his lord's realm for pay
+      Then the company still holds him
+
+    # test: EnlistmentReleaseTests.Of_IsLordOfAnotherRealm_WhenTheSoldierNowServesAnotherRealmForPay
+    Scenario: A soldier who now serves another realm for pay is let go
+      Given a soldier who serves for pay a realm that is not his lord's
+      Then he is let go because his lord is of another realm
+
+    # test: EnlistmentReleaseTests.Of_IsAtWarWithLord_BeforeLordOfAnotherRealm
+    Scenario: War is the reason given before the realm
+      Given a soldier whose lord is of another realm and at war with his house
+      Then he is let go because he is at war with his lord
+
+    # test: EnlistmentReleaseTests.Of_IsLordDied_BeforeAnyOtherReason
+    Scenario: The lord's death is the reason given before any other
+      Given a soldier whose dead lord's house is of another realm and at war with his own
+      Then he is let go because the lord died
+
+    # test: EnlistmentReleaseTests.Of_IsNull_WhenTheSoldierIsOfNoHouse
+    Scenario: A soldier of no house is judged only by whether his lord lives
+      Given a soldier of no house whose lord is alive
+      Then the company has no reason to let him go
+
+    # test: TickEnlistmentUseCaseTests.Execute_EndsTheEnlistmentWithoutBlame_WhenTheCompanyCanHoldTheSoldierNoLonger
+    Scenario Outline: A release ends the enlistment and records no desertion
+      Given a soldier whose <reason>
+      When a day of service passes
+      Then the day is reported as a release for that reason
+      And he is enlisted no longer and no deed is recorded against him
+
+      Examples:
+        | reason                                 |
+        | lord has died                          |
+        | house is at war with his lord's        |
+        | lord's house has joined another realm  |
+
+    # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageForTheDay_WhenTheSoldierIsReleased
+    Scenario: The day of the release is not paid
+      Given a soldier who is with a lord whose house has joined another realm
+      When a day of service passes
+      Then he is paid nothing for the day
+
+    # test: TickEnlistmentUseCaseTests.Execute_ReleasesTheSoldierRatherThanStrikingHimOff_WhenTheLordIsDeadAndTheSoldierLongAway
+    Scenario: A soldier long away from a dead lord is released, not struck off
+      Given a soldier away for more days than a soldier may be, whose lord has died
+      When a day of service passes
+      Then he is released because the lord died and no desertion is recorded

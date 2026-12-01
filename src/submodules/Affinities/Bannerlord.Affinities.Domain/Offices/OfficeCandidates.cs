@@ -14,7 +14,7 @@ namespace Bannerlord.Affinities.Domain.Offices;
 /// who wear nobody's livery come before another lord's men; within each of the three the house with
 /// the fewest offices comes first, then the lowest id. A candidate is of the office's degree, has
 /// room for another office, is no greater than the patron and is not at war with him. A patron is
-/// never his own candidate. The weekly round and a patron who appoints by his own hand both ask
+/// never his own candidate, and neither is a house that is no more. The weekly round and a patron who appoints by his own hand both ask
 /// here, so they choose from the same houses.
 /// </summary>
 public sealed class OfficeCandidates
@@ -24,19 +24,22 @@ public sealed class OfficeCandidates
     private readonly Affinity _affinity;
     private readonly ShireMap _shireMap;
     private readonly ISeats _seats;
+    private readonly IExtantHouses _extantHouses;
 
     public OfficeCandidates(
         IOfficeRepository officeRepository,
         OfficeRegister officeRegister,
         Affinity affinity,
         ShireMap shireMap,
-        ISeats seats)
+        ISeats seats,
+        IExtantHouses extantHouses)
     {
         _officeRepository = officeRepository;
         _officeRegister = officeRegister;
         _affinity = affinity;
         _shireMap = shireMap;
         _seats = seats;
+        _extantHouses = extantHouses;
     }
 
     public IReadOnlyList<string> For(Office office, string patronId)
@@ -46,6 +49,7 @@ public sealed class OfficeCandidates
         return retainerClanIds.Concat(GentryOfTheShire(office))
             .Distinct()
             .Where(clanId => clanId != patronId)
+            .Where(_extantHouses.Stands)
             .Where(clanId => _officeRegister.IsOfRank(clanId, office.Kind))
             .Where(clanId => _officeRegister.HasRoomFor(clanId))
             .Where(clanId => _officeRegister.WouldServeUnder(clanId, patronId))

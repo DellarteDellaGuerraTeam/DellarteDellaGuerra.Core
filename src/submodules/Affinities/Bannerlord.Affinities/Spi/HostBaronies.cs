@@ -20,6 +20,8 @@ public sealed class HostBaronies : IBaronies, IFeuds
 
     public string? NameOf(string titleId) => _baronies?.NameOf(titleId);
 
+    public string? SeatHolderOf(string titleId) => _baronies?.SeatHolderOf(titleId);
+
     public bool Grant(string titleId, string heroId, float day) =>
         _baronies is not null && _baronies.Grant(titleId, heroId, day);
 
@@ -27,4 +29,6 @@ public sealed class HostBaronies : IBaronies, IFeuds
         _baronies?.GrantPromiseClaim(titleId, clanId, heroId);
 
     public Feud? FeudOf(string clanId) => _feuds?.FeudOf(clanId);
+
+    public bool IsWaged(string warId) => _feuds is not null && _feuds.IsWaged(warId);
 }

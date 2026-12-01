@@ -16,13 +16,14 @@ namespace Bannerlord.Affinities.Behaviours;
 /// Turns what the player does in the world into deeds: a battle fought beside a lord, bandits
 /// beaten in a shire, a tournament won in a lord's town. A victory beside a lord may also bring
 /// that lord's offer. Whether a fight won was a battle or a skirmish is for the domain to say: it
-/// is told which houses stood on the other side.
+/// is told which houses stood on the other side, the house of a stormed town or castle among them.
 /// </summary>
 public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly ShireMap _shireMap;
     private readonly Whereabouts _whereabouts;
+    private readonly BattleHouses _battleHouses;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly RecordBattleDeedUseCase _recordBattleDeedUseCase;
     private readonly PatronOffers _patronOffers;
@@ -33,6 +34,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
         CampaignLookup campaignLookup,
         ShireMap shireMap,
         Whereabouts whereabouts,
+        BattleHouses battleHouses,
         RecordDeedUseCase recordDeedUseCase,
         RecordBattleDeedUseCase recordBattleDeedUseCase,
         PatronOffers patronOffers,
@@ -42,6 +44,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
         _campaignLookup = campaignLookup;
         _shireMap = shireMap;
         _whereabouts = whereabouts;
+        _battleHouses = battleHouses;
         _recordDeedUseCase = recordDeedUseCase;
         _recordBattleDeedUseCase = recordBattleDeedUseCase;
         _patronOffers = patronOffers;
@@ -68,7 +71,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
 
         bool won = mapEvent.WinningSide == mapEvent.PlayerSide;
         List<string> lordClanIds = LordsBesideThePlayer(mapEvent);
-        List<string> enemyClanIds = HousesAgainstThePlayer(mapEvent);
+        List<string> enemyClanIds = _battleHouses.StandingOn(mapEvent, EnemySideOf(mapEvent));
 
         foreach (string lordClanId in lordClanIds)
         {
@@ -98,14 +101,6 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
         mapEvent.PartiesOnSide(mapEvent.PlayerSide)
             .Select(party => party.Party.LeaderHero?.Clan)
             .Where(clan => clan is not null && clan != Clan.PlayerClan && !clan.IsBanditFaction)
-            .Select(clan => clan!.StringId)
-            .Distinct()
-            .ToList();
-
-    private List<string> HousesAgainstThePlayer(MapEvent mapEvent) =>
-        mapEvent.PartiesOnSide(EnemySideOf(mapEvent))
-            .Select(party => party.Party.LeaderHero?.Clan)
-            .Where(clan => clan is not null && !clan.IsBanditFaction)
             .Select(clan => clan!.StringId)
             .Distinct()
             .ToList();

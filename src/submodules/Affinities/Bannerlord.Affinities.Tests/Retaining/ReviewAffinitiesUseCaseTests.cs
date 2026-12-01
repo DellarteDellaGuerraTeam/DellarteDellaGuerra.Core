@@ -2,6 +2,7 @@ using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
 
@@ -227,15 +228,15 @@ public class ReviewAffinitiesUseCaseTests
     }
 
     [Fact]
-    public void Execute_LeavesTheExemptHouseBound_WhenItsLordIsOfAnotherRealm()
+    public void Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItsLordIsOfAnotherRealm()
     {
         var rig = new Rig();
         ArrangeRetainerOfRealms(rig, "york", "lancaster");
 
         AffinityReview review = rig.ReviewAffinities.Execute("retainer");
 
-        Assert.Empty(review.RealmParted);
-        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+        Assert.Equal("retainer", Assert.Single(review.RealmParted).RetainerClanId);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
     }
 
     [Fact]
@@ -317,15 +318,108 @@ public class ReviewAffinitiesUseCaseTests
     }
 
     [Fact]
-    public void Execute_LeavesTheExemptHouseBound_WhenItStandsAboveItsLord()
+    public void Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItStandsAboveItsLord()
     {
         var rig = new Rig();
         ArrangeRetainerOfDegrees(rig, Dignity.Baron, Dignity.Knight);
 
         AffinityReview review = rig.ReviewAffinities.Execute("retainer");
 
-        Assert.Empty(review.Outgrown);
-        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+        Assert.Equal("retainer", Assert.Single(review.Outgrown).RetainerClanId);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndentureOfAHouseThatRulesARealm_UnderALordWhoDoesNot()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfDegrees(rig, Dignity.Knight, Dignity.Knight);
+        rig.World.Sovereigns.Add("retainer");
+        var underTheRulersPeerage = new ReviewAffinitiesUseCase(
+            rig.Indentures, rig.World, rig.World,
+            new DignityRoll(rig.Standings, rig.World, new SovereignPeerage(rig.World, rig.World)),
+            rig.GoodLordship, rig.RetainingRules, rig.OfficeRegister, rig.PromiseBond);
+
+        AffinityReview review = underTheRulersPeerage.Execute("retainer");
+
+        Assert.Equal("retainer", Assert.Single(review.Outgrown).RetainerClanId);
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndenture_WhenTheRetainersHouseIsNoMore()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.World.FallenHouses.Add("retainer");
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("retainer", Assert.Single(review.HouseGone).RetainerClanId);
+        Assert.Empty(rig.Indentures.GetAll());
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndenture_WhenTheLordsHouseIsNoMore()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.World.FallenHouses.Add("lord");
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("lord", Assert.Single(review.HouseGone).LordClanId);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItsLordsHouseIsNoMore()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("player", "lord");
+        rig.World.FallenHouses.Add("lord");
+
+        AffinityReview review = rig.ReviewAffinities.Execute("player");
+
+        Assert.Equal("player", Assert.Single(review.HouseGone).RetainerClanId);
+    }
+
+    [Fact]
+    public void Execute_JudgesNobody_WhenAHouseIsNoMore()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.World.FallenHouses.Add("retainer");
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Null(rig.GoodLordshipLedger.Find("lord"));
+        Assert.Null(rig.GoodLordshipLedger.Find("retainer"));
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesOfTheLordsGift_WhenTheLordsHouseIsNoMore()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.Offices.Save(new Office("o", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+        rig.World.FallenHouses.Add("lord");
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Null(rig.Offices.Find("o")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_CountsAHouseThatIsNoMoreOnce_WhenItsLordIsAlsoOfAnotherRealm()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "york", "lancaster");
+        rig.World.FallenHouses.Add("retainer");
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Single(review.HouseGone);
+        Assert.Empty(review.RealmParted);
     }
 
     [Fact]
@@ -339,6 +433,45 @@ public class ReviewAffinitiesUseCaseTests
 
         Assert.Equal("retainer", Assert.Single(review.Outgrown).RetainerClanId);
         Assert.Equal(PromiseStatus.Open, Assert.Single(rig.Promises.GetAll()).Status);
+    }
+
+    [Fact]
+    public void Execute_KeepsTheIndenture_WhenTheRetainerOnlyServesAnotherRealmForPay()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "lancaster", "york");
+        rig.World.Mercenaries.Add("retainer");
+
+        AffinityReview review = rig.ReviewAffinities.Execute("retainer");
+
+        Assert.Empty(review.RealmParted);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_LeavesTheOfficesOfTheLordsGift_WhenTheRetainerOnlyServesAnotherRealmForPay()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "lancaster", "york");
+        rig.World.Mercenaries.Add("retainer");
+        rig.Offices.Save(new Office("a", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+
+        rig.ReviewAffinities.Execute("retainer");
+
+        Assert.Equal("a", Assert.Single(rig.Offices.HeldBy("retainer")).Id);
+    }
+
+    [Fact]
+    public void Execute_KeepsTheIndenture_WhenTheLordServesHisRetainersRealmForPay()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "york", "york");
+        rig.World.Mercenaries.Add("lord");
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Empty(review.RealmParted);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
     }
 
     private static void ArrangeRetainerOfDegrees(Rig rig, Dignity retainerDegree, Dignity lordDegree)

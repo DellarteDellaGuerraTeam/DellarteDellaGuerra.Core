@@ -6,7 +6,8 @@ namespace Bannerlord.Affinities.Domain.Estates;
 
 /// <summary>
 /// The daily look over every manor. The demesne follows whoever lords over the village. Any other
-/// manor whose holder stays at war with that lord for too long is forfeit to him.
+/// manor whose holder stays at war with that lord for too long is forfeit to him, and a manor
+/// whose holder's house is no more goes back to him.
 /// </summary>
 public sealed class ReviewManorsUseCase
 {
@@ -14,17 +15,20 @@ public sealed class ReviewManorsUseCase
     private readonly ISeats _seats;
     private readonly EstateIncome _estateIncome;
     private readonly EstateRules _estateRules;
+    private readonly IExtantHouses _extantHouses;
 
     public ReviewManorsUseCase(
         IManorRepository manorRepository,
         ISeats seats,
         EstateIncome estateIncome,
-        EstateRules estateRules)
+        EstateRules estateRules,
+        IExtantHouses extantHouses)
     {
         _manorRepository = manorRepository;
         _seats = seats;
         _estateIncome = estateIncome;
         _estateRules = estateRules;
+        _extantHouses = extantHouses;
     }
 
     /// <summary>Returns the manors that were forfeited today, as they stood before the forfeiture.</summary>
@@ -42,6 +46,12 @@ public sealed class ReviewManorsUseCase
             if (manor.IsDemesne)
             {
                 FollowTheLord(manor);
+                continue;
+            }
+
+            if (manor.HolderClanId is not null && !_extantHouses.Stands(manor.HolderClanId))
+            {
+                ReturnToTheLord(manor);
                 continue;
             }
 
@@ -88,6 +98,13 @@ public sealed class ReviewManorsUseCase
             return false;
         }
 
+        ReturnToTheLord(manor);
+
+        return true;
+    }
+
+    private void ReturnToTheLord(Manor manor)
+    {
         _manorRepository.Save(manor with
         {
             HolderClanId = _seats.LordClanOf(manor.VillageId),
@@ -95,7 +112,5 @@ public sealed class ReviewManorsUseCase
             GuardianClanId = null,
             HostileSinceDay = null
         });
-
-        return true;
     }
 }

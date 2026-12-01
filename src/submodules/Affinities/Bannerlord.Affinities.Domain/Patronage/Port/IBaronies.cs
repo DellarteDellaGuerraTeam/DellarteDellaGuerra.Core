@@ -11,6 +11,9 @@ public interface IBaronies
 
     string? NameOf(string titleId);
 
+    /// <summary>The house that holds the seat of the title today, or null when nobody does.</summary>
+    string? SeatHolderOf(string titleId);
+
     /// <summary>Makes the hero the holder of the title. Returns false when it cannot be granted.</summary>
     bool Grant(string titleId, string heroId, float day);
 

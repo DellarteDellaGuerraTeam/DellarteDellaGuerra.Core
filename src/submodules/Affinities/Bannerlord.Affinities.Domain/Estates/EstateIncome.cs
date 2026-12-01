@@ -5,6 +5,14 @@ using Bannerlord.Affinities.Domain.Standing.Port;
 
 namespace Bannerlord.Affinities.Domain.Estates;
 
+/// <summary>Why a manor held outright brings its holder no rent.</summary>
+public enum RentBar
+{
+    Ravaged,
+    AtWarWithLord,
+    NoLord
+}
+
 /// <summary>
 /// Who draws a manor's rents, and whether they come in at all. A manor in livery or wardship pays
 /// its guardian; a ravaged village pays nobody, and neither does a manor whose holder is at war
@@ -49,6 +57,25 @@ public sealed class EstateIncome : IEstateIncome
         }
 
         return IsAtOddsWithLord(manor) ? null : manor.HolderClanId;
+    }
+
+    /// <summary>
+    /// Why a manor held outright brings its holder no rent today, or null when it does. A manor in
+    /// the holder's own village is no charge on anyone, so nothing bars it.
+    /// </summary>
+    public RentBar? WhyNoRent(Manor manor)
+    {
+        if (_villageState.IsRavaged(manor.VillageId))
+        {
+            return RentBar.Ravaged;
+        }
+
+        if (IsAtOddsWithLord(manor))
+        {
+            return RentBar.AtWarWithLord;
+        }
+
+        return _seats.LordClanOf(manor.VillageId) is null ? RentBar.NoLord : null;
     }
 
     /// <summary>Whether the holder of a manor is at war with the lord of its village.</summary>

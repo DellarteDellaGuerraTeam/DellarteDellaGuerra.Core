@@ -21,6 +21,7 @@ public sealed class OfficesPage : ILedgerPage
     private readonly ServiceAffairs _serviceAffairs;
     private readonly OfficesInGiftSection _officesInGiftSection;
     private readonly RealmShiresSection _realmShiresSection;
+    private readonly SeeFeeRelief _seeFeeRelief;
     private readonly Names _names;
 
     public OfficesPage(
@@ -31,6 +32,7 @@ public sealed class OfficesPage : ILedgerPage
         ServiceAffairs serviceAffairs,
         OfficesInGiftSection officesInGiftSection,
         RealmShiresSection realmShiresSection,
+        SeeFeeRelief seeFeeRelief,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -40,6 +42,7 @@ public sealed class OfficesPage : ILedgerPage
         _serviceAffairs = serviceAffairs;
         _officesInGiftSection = officesInGiftSection;
         _realmShiresSection = realmShiresSection;
+        _seeFeeRelief = seeFeeRelief;
         _names = names;
     }
 
@@ -111,5 +114,12 @@ public sealed class OfficesPage : ILedgerPage
             : new LedgerRow(_names.Office(office), holder + ". " + gift + " " + refusal, Fee(office));
     }
 
-    private string Fee(Office office) => _officeCatalogue.TermsOf(office.Kind).AnnualFee + " a year";
+    /// <summary>The yearly fee, as the most the office pays when its see could not pay in full at the last accounts.</summary>
+    private string Fee(Office office)
+    {
+        string fee = _officeCatalogue.TermsOf(office.Kind).AnnualFee + " a year";
+        string? patronId = office.GrantedByPatronId ?? _officeAffairs.PatronOf(office);
+
+        return patronId is not null && _seeFeeRelief.IsShort(patronId) ? "up to " + fee : fee;
+    }
 }

@@ -171,16 +171,14 @@ public sealed class EstateAccountsTests
     }
 
     [Fact]
-    public void Draw_CreditsOnlyTheHolder_WhenTheVillageHasNoLord()
+    public void Draw_MovesNothing_WhenTheVillageHasNoLord()
     {
         var rig = SceneWithManor(4200);
         rig.World.LordBySettlement.Remove(ManorScene.Village);
 
         IReadOnlyList<AccountLine> lines = rig.EstateAccounts.Draw();
 
-        AccountLine credit = Assert.Single(lines);
-        Assert.Equal(ManorScene.Holder, credit.PartyId);
-        Assert.Equal(50, credit.Amount);
+        Assert.Empty(lines);
     }
 
     [Fact]

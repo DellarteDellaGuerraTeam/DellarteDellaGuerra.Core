@@ -31,13 +31,20 @@ public sealed class DadgBaronies : IBaronies
 
     public string? NameOf(string titleId) => _titleRepository.GetTitle(titleId)?.Name;
 
+    public string? SeatHolderOf(string titleId)
+    {
+        Title? title = _titleRepository.GetTitle(titleId);
+
+        return title is null ? null : Settlement.Find(title.SeatSettlementId)?.OwnerClan?.StringId;
+    }
+
     public bool Grant(string titleId, string heroId, float day)
     {
         Title? title = _titleRepository.GetTitle(titleId);
         Settlement? seat = title is null ? null : Settlement.Find(title.SeatSettlementId);
         Hero? hero = Campaign.Current?.CampaignObjectManager.Find<Hero>(heroId);
 
-        if (seat is null || hero?.Clan is null)
+        if (seat is null || hero?.Clan is null || !hero.IsAlive)
         {
             return false;
         }

@@ -470,11 +470,11 @@ Feature: Estates and inheritance
       Then the lord cannot pay
       And its hostile clock is still running
 
-    # test: SellManorUseCaseTests.Execute_ReturnsLordCannotPay_WhenTheVillageHasNoLord
-    Scenario: A village with no lord cannot buy the manor back
+    # test: SellManorUseCaseTests.Execute_ReturnsNoBuyer_WhenTheVillageHasNoLord
+    Scenario: A village with no lord has nobody to buy the manor back
       Given the village has no lord
       When "holder" sells his manor there
-      Then the lord cannot pay
+      Then there is no buyer
       And the manor stays with "holder" and no gold moves
 
     # test: SellManorUseCaseTests.Execute_ReturnsLordCannotPay_WhenTheLordHouseHasNoHead
@@ -484,11 +484,11 @@ Feature: Estates and inheritance
       Then the lord cannot pay
       And the manor stays with "holder" and no gold moves
 
-    # test: SellManorUseCaseTests.Execute_ReturnsLordCannotPay_WhenTheSellerIsTheLordOfTheVillage
+    # test: SellManorUseCaseTests.Execute_ReturnsNoBuyer_WhenTheSellerIsTheLordOfTheVillage
     Scenario: A lord cannot sell a manor to himself
       Given "lord" holds a lesser manor in his own village
       When "lord" sells it
-      Then the lord cannot pay
+      Then there is no buyer
       And the manor stays with "lord" and no gold moves
 
     # test: SellManorUseCaseTests.Execute_ReturnsTheManorToTheLordOfTheVillage_WhenTheManorIsSold
@@ -1098,11 +1098,11 @@ Feature: Estates and inheritance
       When the day's accounts are drawn
       Then the two rent lines are back
 
-    # test: EstateAccountsTests.Draw_CreditsOnlyTheHolder_WhenTheVillageHasNoLord
+    # test: EstateAccountsTests.Draw_MovesNothing_WhenTheVillageHasNoLord
     Scenario: A village with no lord has nobody to pay the holder out of
       Given the village has no lord
       When the day's accounts are drawn
-      Then only the holder is credited
+      Then no rent is drawn, for the holder or anyone
 
     # test: EstateAccountsTests.Draw_IsEmpty_WhenThereAreNoManors
     Scenario: No manors, no accounts
@@ -1621,3 +1621,142 @@ Feature: Estates and inheritance
       Given a house that holds no manors
       When its head comes of age
       Then nothing is released
+
+  Rule: The manor market stops at a lord of the village who is an enemy
+
+    # test: ManorMarketHostilityTests.Execute_ReturnsLordHostile_WhenTheBuyerIsAtWarWithTheLordOfTheVillage
+    Scenario: Nobody buys into the village of a lord he is at war with
+      Given a buyer with gold to spare who is at war with the lord of the village
+      When he buys a manor another house holds there
+      Then he is refused because the lord is his enemy
+      And the manor stays with its holder and no gold moves
+
+    # test: ManorMarketHostilityTests.Refusal_IsSellerHostile_BeforeLordHostile
+    Scenario: War with the seller is the reason given first
+      Given a buyer at war with the holder and with the lord of the village
+      When the purchase is weighed
+      Then the refusal is that the seller is his enemy
+
+    # test: ManorMarketHostilityTests.Refusal_IsLordHostile_BeforeCannotAfford
+    Scenario: War with the lord is the reason given before the price
+      Given a buyer with no gold who is at war with the lord of the village
+      When the purchase is weighed
+      Then the refusal is that the lord is his enemy
+
+    # test: ManorMarketHostilityTests.Execute_Buys_WhenTheVillageHasNoLordToBeAtWarWith
+    Scenario: A village with no lord bars no buyer
+      Given a buyer with gold to spare and a village that has no lord
+      When he buys a manor another house holds there
+      Then the manor is bought
+
+    # test: ManorMarketHostilityTests.Execute_BuysNothingInAVillage_WhoseLordTheBuyingLordIsAtWarWith
+    Scenario: A lord with gold to spare buys nothing under an enemy lord
+      Given a rich house at war with the lord of the only village with a manor for sale
+      When the lords buy manors
+      Then nothing is bought
+
+    # test: ManorMarketHostilityTests.Execute_BuysTheManorOfAnotherVillageInstead_WhenTheLordOfTheDearerOneIsAnEnemy
+    Scenario: A lord passes over the dearer manor under an enemy lord
+      Given a rich house at war with the lord of the village of the dearest manor, and a cheaper manor under another lord
+      When the lords buy manors
+      Then the house buys the cheaper manor
+
+    # test: ManorMarketHostilityTests.Execute_ReturnsAtWarWithLord_WhenTheSellerIsAtWarWithTheLordOfTheVillage
+    Scenario: A holder at war with the lord cannot sell to him
+      Given "holder" is at war with the lord of the village, who has the gold
+      When "holder" sells his manor
+      Then he is refused because he is at war with the lord
+      And the manor stays with "holder" and no gold moves
+
+    # test: ManorMarketHostilityTests.Refusal_IsAtWarWithLord_BeforeLordCannotPay
+    Scenario: War with the lord is the reason given before his purse
+      Given "holder" is at war with a lord of the village who has no gold
+      When the sale is weighed
+      Then the refusal is that he is at war with the lord
+
+    # test: ManorMarketHostilityTests.Refusal_IsNull_WhenTheSaleWouldGoThrough
+    Scenario: A sale that would go through is not refused
+      Given "holder" at peace with a lord of the village who has the gold
+      When the sale is weighed
+      Then nothing stands in its way
+
+    # test: ManorMarketHostilityTests.Refusal_IsLordCannotPay_WhenTheLordIsShortOfTheProceeds
+    Scenario: A lord one gold short is the bar to the sale
+      Given a lord of the village with 7199 gold and a manor worth 7200 to sell back
+      When the sale is weighed
+      Then the refusal is that the lord cannot pay
+
+    # test: ManorMarketHostilityTests.Execute_ReturnsNotYours_ForChurchLandALaymanHolds
+    Scenario: Church land is not sold, whoever has it
+      Given church land that a lay house holds
+      When that house sells it
+      Then it is refused as not his to sell and the manor does not move
+
+  Rule: A manor of a house that is no more goes back to the lord of its village
+
+    # test: ReviewManorsHouseGoneTests.Execute_ReturnsTheManorToTheLordOfTheVillage_WhenItsHoldersHouseIsNoMore
+    Scenario: The manor of a destroyed house falls to the lord
+      Given a manor whose holder's house has been destroyed
+      When the manors are reviewed
+      Then the lord of the village holds it outright, with no hostile clock
+
+    # test: ReviewManorsHouseGoneTests.Execute_ReturnsAManorInTheLordsHandsToHimOutright_WhenItsHoldersHouseIsNoMore
+    Scenario Outline: A manor already in the lord's hands becomes his outright
+      Given a manor <status> whose holder's house has been destroyed
+      When the manors are reviewed
+      Then the lord of the village holds it outright and is its guardian no longer
+
+      Examples:
+        | status      |
+        | in livery   |
+        | in wardship |
+
+    # test: ReviewManorsHouseGoneTests.Execute_DoesNotCountAManorOfAHouseThatIsNoMoreAsForfeit
+    Scenario: Such a manor is not reported as forfeit
+      Given a manor whose holder's house has been destroyed
+      When the manors are reviewed
+      Then no manor is reported as forfeited
+
+    # test: ReviewManorsHouseGoneTests.Execute_LeavesTheManorWithNoHolder_WhenTheHouseIsNoMoreAndTheVillageHasNoLord
+    Scenario: With no lord to fall to, the manor is left without a holder
+      Given a manor whose holder's house has been destroyed, in a village with no lord
+      When the manors are reviewed
+      Then the manor has no holder
+
+    # test: ReviewManorsHouseGoneTests.Execute_LeavesTheManorWithItsHolder_WhileTheHouseStands
+    Scenario: A house that still stands keeps its manor
+      Given a manor whose holder's house still stands
+      When the manors are reviewed
+      Then the manor is still its holder's
+
+  Rule: A holder is told why a manor brings him no rent
+
+    # test: WhyNoRentTests.WhyNoRent_IsNull_WhenTheLordOfTheVillagePaysTheRent
+    Scenario: Nothing bars the rent the lord of the village pays
+      Given a manor held in a village with a lord, at peace and unravaged
+      Then nothing bars its rent
+
+    # test: WhyNoRentTests.WhyNoRent_IsRavaged_WhenTheVillageIsRavaged
+    Scenario: A ravaged village pays no rent
+      Given a manor in a ravaged village
+      Then its rent is barred because the village is ravaged
+
+    # test: WhyNoRentTests.WhyNoRent_IsAtWarWithLord_WhenTheHolderIsAtWarWithTheLordOfTheVillage
+    Scenario: An enemy lord pays no rent
+      Given a manor whose holder is at war with the lord of the village
+      Then its rent is barred because of the war with the lord
+
+    # test: WhyNoRentTests.WhyNoRent_IsNoLord_WhenTheVillageHasNoLord
+    Scenario: A village with no lord pays no rent
+      Given a manor in a village with no lord
+      Then its rent is barred because there is no lord to pay it
+
+    # test: WhyNoRentTests.WhyNoRent_IsNull_ForAManorInTheHoldersOwnVillage
+    Scenario: A manor in the holder's own village is barred by nothing
+      Given a lesser manor held by the lord of its village
+      Then nothing bars its rent
+
+    # test: WhyNoRentTests.WhyNoRent_IsRavaged_BeforeTheWarWithTheLord
+    Scenario: The ravaging is the reason given first
+      Given a manor in a ravaged village whose holder is at war with its lord
+      Then its rent is barred because the village is ravaged

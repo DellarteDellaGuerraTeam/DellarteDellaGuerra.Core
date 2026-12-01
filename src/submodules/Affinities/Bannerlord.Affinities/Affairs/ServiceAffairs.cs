@@ -130,10 +130,25 @@ public sealed class ServiceAffairs
             return "You have been struck off " + _names.Patron(enlistment.LordClanId) + "'s roll as a deserter.";
         }
 
+        string? release = Release(day, _names.Patron(enlistment.LordClanId));
+
+        if (release is not null)
+        {
+            _soldierCompany.Leave();
+            return release;
+        }
+
         return day == EnlistmentDay.Absent
             ? "You are away from " + _names.Patron(enlistment.LordClanId) + "'s company. Return, or be counted a deserter."
             : null;
     }
+
+    /// <summary>What the player is told when the company lets him go without blame, or null when it did not.</summary>
+    private string? Release(EnlistmentDay day, string house) =>
+        day == EnlistmentDay.LordDied ? "The lord you soldiered for is dead. You are released from " + house + "'s company." :
+        day == EnlistmentDay.AtWarWithLord ? "Your house is at war with " + house + ". You are released from their company." :
+        day == EnlistmentDay.LordOfAnotherRealm ? house + " are not of your realm any more. You are released from their company." :
+        null;
 
     private static string Refusal(EnlistResult result) =>
         result == EnlistResult.AlreadyEnlisted ? "You already serve in a lord's company." :

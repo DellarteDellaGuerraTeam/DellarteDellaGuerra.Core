@@ -71,6 +71,35 @@ public sealed class JurisdictionParserTests
             () => ParseText("<Jurisdictions><Jurisdiction kind=\"Palatine\" /></Jurisdictions>"));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Parse_Throws_WhenTitleIdIsBlank(string titleId)
+    {
+        Assert.Throws<InvalidOperationException>(
+            () => ParseText("<Jurisdictions><Jurisdiction titleId=\"" + titleId + "\" kind=\"Palatine\" /></Jurisdictions>"));
+    }
+
+    [Fact]
+    public void Parse_Throws_WhenTwoJurisdictionsHaveTheSameTitleId()
+    {
+        Assert.Throws<InvalidOperationException>(
+            () => ParseText(
+                "<Jurisdictions><Jurisdiction titleId=\"a\" kind=\"Palatine\" /><Jurisdiction titleId=\"b\" /><Jurisdiction titleId=\"a\" march=\"true\" /></Jurisdictions>"));
+    }
+
+    [Fact]
+    public void Parse_GivesAConfigurationTheShiresAreDrawnFrom_WhenEveryTitleIdIsWrittenOnce()
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            "<Jurisdictions><Jurisdiction titleId=\"a\" kind=\"Palatine\" /><Jurisdiction titleId=\"b\" march=\"true\" /></Jurisdictions>"));
+        JurisdictionConfig config = _jurisdictionParser.Parse(stream);
+
+        var shireLayout = new ShireLayout(new FakeFeudalStructure(), new FakeTitleRepository(), config);
+
+        Assert.Empty(shireLayout.Execute());
+    }
+
     [Fact]
     public void Parse_Throws_WhenKindIsUnknown()
     {

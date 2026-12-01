@@ -288,6 +288,132 @@ public class SettlePromisesUseCaseTests
         Assert.Equal(new Indenture("knight", "patron", 1000, 0f), rig.Indentures.FindByRetainer("knight"));
     }
 
+    [Fact]
+    public void Execute_VoidsThePromiseAndJudgesNobody_WhenTheHeroIsDead()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.DeadHeroes.Add("hero");
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.Proclamations);
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_KeepsThePromise_WhenAHouseThatWasBeatenStillHoldsTheSeat()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "enemy";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+        Assert.Equal(("barony-1", "hero", 30f), Assert.Single(rig.World.Grants));
+    }
+
+    [Fact]
+    public void Execute_KeepsThePromise_WhenThePatronHoldsTheSeatHimself()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "patron";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromiseAndJudgesNobody_WhenAThirdHouseHoldsTheSeat()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "stranger";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Empty(rig.World.Grants);
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromise_WhenNobodyHoldsTheSeat()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Empty(rig.World.Grants);
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromiseOfTheExemptHouseToo_WhenAThirdHouseHoldsTheSeat()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "stranger";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, "patron", new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_VoidsTheWordOfAFaithlessLordUnjudged_WhenAThirdHouseHoldsTheSeat()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 39);
+        rig.World.SeatHolders["barony-1"] = "stranger";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(39, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_StillBreaksTheWordOfAFaithlessLord_WhenTheSeatIsHisToGive()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.GoodLordshipLedger.Set("patron", 39);
+        rig.World.SeatHolders["barony-1"] = "enemy";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null, new[] { "enemy" });
+
+        Assert.Equal(PromiseStatus.Broken, Assert.Single(settled).Status);
+        Assert.Equal(("barony-1", "clan", "hero"), Assert.Single(rig.World.PromiseClaims));
+        Assert.Equal(24, rig.GoodLordship.ScoreOf("patron"));
+    }
+
+    [Fact]
+    public void Execute_DoesNotAskWhoHoldsTheSeat_WhenTheLosersAreNotTold()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "stranger";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null);
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+    }
+
     private static void ArrangePromise(Rig rig)
     {
         rig.StandingLadder.Place("hero", Dignity.Knight, 0f);

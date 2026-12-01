@@ -75,7 +75,7 @@ public sealed class AffinitiesApi : IAffinitiesApi
         IReadOnlyList<Promise> settled = Service<ConcludeFeudUseCase>().Execute(
             warId, winnerClanIds, loserClanIds, campaignLookup.Today, campaignLookup.PlayerClanId);
 
-        Service<PromiseTidings>().Tell(settled);
+        Service<PromiseTidings>().Tell(settled, winnerClanIds);
     }
 
     private TService Service<TService>() where TService : class

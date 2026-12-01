@@ -271,6 +271,93 @@ public class DubKnightUseCaseTests
         Assert.Equal(DubbingResult.NotAnEsquire, refusal);
     }
 
+    [Theory]
+    [InlineData(Dignity.Commoner)]
+    [InlineData(Dignity.Gentleman)]
+    [InlineData(Dignity.Esquire)]
+    public void Execute_RefusesWithLordNotAKnight_WhenTheLordsHouseIsBelowAKnights(Dignity lordRank)
+    {
+        Rig rig = ReadyEsquire(60);
+        LordOfRank(rig, lordRank);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.LordNotAKnight, result);
+        Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_SpendsNoFavour_WhenTheLordIsNoKnight()
+    {
+        Rig rig = ReadyEsquire(60);
+        LordOfRank(rig, Dignity.Esquire);
+
+        rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(60, rig.Favour.FavourWith("hero", "lord"));
+    }
+
+    [Theory]
+    [InlineData(Dignity.Knight)]
+    [InlineData(Dignity.Baron)]
+    public void Execute_Dubs_WhenTheLordsHouseIsAKnightsOrGreater(Dignity lordRank)
+    {
+        Rig rig = ReadyEsquire(60);
+        LordOfRank(rig, lordRank);
+
+        DubbingResult result = rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.Dubbed, result);
+    }
+
+    [Fact]
+    public void Refusal_IsNotAnEsquire_BeforeLordNotAKnight()
+    {
+        Rig rig = ReadyEsquire(60);
+        rig.StandingLadder.Place("hero", Dignity.Gentleman, 1f);
+        LordOfRank(rig, Dignity.Esquire);
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.NotAnEsquire, refusal);
+    }
+
+    [Fact]
+    public void Refusal_IsLordNotAKnight_BeforeFavourTooLow()
+    {
+        Rig rig = ReadyEsquire(0);
+        LordOfRank(rig, Dignity.Esquire);
+
+        DubbingResult? refusal = rig.DubKnight.Refusal("hero", "lord", 100f);
+
+        Assert.Equal(DubbingResult.LordNotAKnight, refusal);
+    }
+
+    [Theory]
+    [InlineData(Dignity.Esquire, false)]
+    [InlineData(Dignity.Knight, true)]
+    public void MakesKnights_IsTrueOnlyForAKnightsHouseOrGreater(Dignity lordRank, bool expected)
+    {
+        var rig = new Rig();
+        LordOfRank(rig, lordRank);
+
+        Assert.Equal(expected, rig.DubKnight.MakesKnights("lord"));
+    }
+
+    private static void LordOfRank(Rig rig, Dignity rank)
+    {
+        rig.World.AddHouse("lord", "lord-head");
+
+        if (rank >= Dignity.Baron)
+        {
+            rig.World.PeerageByClan["lord"] = rank;
+        }
+        else
+        {
+            rig.StandingLadder.Place("lord-head", rank, 0f);
+        }
+    }
+
     private static Rig ReadyEsquire(int favour, float? victoryDay = 90f)
     {
         var rig = new Rig();

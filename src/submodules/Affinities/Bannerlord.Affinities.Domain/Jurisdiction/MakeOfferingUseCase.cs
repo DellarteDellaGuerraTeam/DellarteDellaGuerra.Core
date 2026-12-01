@@ -27,24 +27,27 @@ public sealed class MakeOfferingUseCase
     private readonly ISeeTreasury _seeTreasury;
     private readonly IDeedLog _deedLog;
     private readonly RecordDeedUseCase _recordDeedUseCase;
+    private readonly ServiceRules _serviceRules;
 
     public MakeOfferingUseCase(
         ShireMap shireMap,
         IPurse purse,
         ISeeTreasury seeTreasury,
         IDeedLog deedLog,
-        RecordDeedUseCase recordDeedUseCase)
+        RecordDeedUseCase recordDeedUseCase,
+        ServiceRules serviceRules)
     {
         _shireMap = shireMap;
         _purse = purse;
         _seeTreasury = seeTreasury;
         _deedLog = deedLog;
         _recordDeedUseCase = recordDeedUseCase;
+        _serviceRules = serviceRules;
     }
 
     public int Cost => 1000;
 
-    public float IntervalDays => 7f;
+    public float IntervalDays => _serviceRules.OfferingIntervalDays;
 
     /// <summary>The days until the see will notice another offering of the hero's; zero when it would today.</summary>
     public int DaysToWait(string heroId, string seeId, float day)

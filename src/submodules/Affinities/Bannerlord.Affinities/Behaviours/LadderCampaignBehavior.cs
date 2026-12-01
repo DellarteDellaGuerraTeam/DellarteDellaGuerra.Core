@@ -7,7 +7,7 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// The player's daily round on the ladder and in his company: a day of soldiering, arms earned by
-/// renown, a barony recognised, a ward come of age, and the king's officers pressing knighthood
+/// renown, a barony recognised or lapsed, a ward come of age, and the king's officers pressing knighthood
 /// on a man whose manors are rich enough.
 /// </summary>
 public sealed class LadderCampaignBehavior : CampaignBehaviorBase
@@ -63,6 +63,11 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
         }
 
         _ladderAffairs.RecogniseStanding();
+
+        if (_ladderAffairs.LapseBaronies())
+        {
+            _notifier.Announce("Your house holds no title any more. You are a knight again.");
+        }
 
         if (_comeOfAgeUseCase.Execute(_campaignLookup.PlayerClanId!, Hero.MainHero.Age) > 0)
         {

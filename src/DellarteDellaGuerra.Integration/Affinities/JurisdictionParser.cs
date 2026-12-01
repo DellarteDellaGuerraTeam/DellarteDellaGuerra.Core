@@ -11,9 +11,9 @@ namespace DellarteDellaGuerra.Integration.Affinities;
 public sealed class JurisdictionParser
 {
     /// <exception cref="InvalidOperationException">
-    /// An entry is missing its title, names an unknown kind, or is a see without an id. A village
-    /// liberty has no id, no see or no village, or shares its id with another. A village is named
-    /// twice, whether by village liberties or among the villages a carved liberty gives back.
+    /// An entry is missing its title or shares it with another, names an unknown kind, or is a see
+    /// without an id. A village liberty has no id, no see or no village, or shares its id with
+    /// another. A village is named twice, whether by village liberties or among the villages a carved liberty gives back.
     /// </exception>
     public JurisdictionConfig Parse(Stream stream)
     {
@@ -29,7 +29,7 @@ public sealed class JurisdictionParser
 
     private Jurisdiction Read(XElement element)
     {
-        string titleId = (string?)element.Attribute("titleId")
+        string titleId = Written(element, "titleId")
             ?? throw new InvalidOperationException("A jurisdiction has no titleId");
         string kindName = (string?)element.Attribute("kind") ?? nameof(JurisdictionKind.Royal);
 
@@ -75,6 +75,14 @@ public sealed class JurisdictionParser
     private void RefuseWhatIsWrittenTwice(
         IReadOnlyList<Jurisdiction> jurisdictions, IReadOnlyList<VillageLiberty> villageLiberties)
     {
+        // The shires are drawn with one entry to a title, so a title written twice has no meaning.
+        string? sharedTitleId = FirstRepeated(jurisdictions.Select(jurisdiction => jurisdiction.TitleId));
+
+        if (sharedTitleId is not null)
+        {
+            throw new InvalidOperationException($"Two jurisdictions have the titleId '{sharedTitleId}'");
+        }
+
         string? sharedId = FirstRepeated(villageLiberties.Select(liberty => liberty.Id));
 
         if (sharedId is not null)
