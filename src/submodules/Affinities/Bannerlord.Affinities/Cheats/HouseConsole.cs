@@ -69,7 +69,7 @@ public sealed class HouseConsole
         {
             return "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
                    + ">  (the house must have a head; a title it holds still counts above the rank; Baron or above"
-                   + " lapses to Knight at the next day unless the house holds a title)";
+                   + " lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title)";
         }
 
         _standingLadder.Place(headId, rank, _campaignLookup.Today);
@@ -106,8 +106,11 @@ public sealed class HouseConsole
                + string.Join("\n", houses.Select(clanId => clanId + " | lord " + (_affinity.LordOf(clanId) ?? "-")));
     }
 
+    // The game's day turns every 24 hours counted from the hour the campaign began, not at midnight.
     private string LapseNote(Dignity rank) =>
-        rank >= Dignity.Baron ? " Without a title the rank lapses to Knight at the next day." : string.Empty;
+        rank >= Dignity.Baron
+            ? " Without a title the rank lapses to Knight at the next daily tick: within 24 hours, not at midnight."
+            : string.Empty;
 
     // Enum.TryParse takes any number for a degree, "4" as readily as "99", so a degree is known by its name.
     private bool IsADegree(string text, out Dignity rank)

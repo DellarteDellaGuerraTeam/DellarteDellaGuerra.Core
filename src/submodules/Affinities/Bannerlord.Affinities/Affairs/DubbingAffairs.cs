@@ -72,7 +72,7 @@ public sealed class DubbingAffairs
 
         int nameAfter = _goodLordship.ScoreOf(playerClanId);
 
-        return new Outcome(true, "You dub " + head + " a knight. " + _names.Patron(clanId) + " are a knight's house now"
+        return new Outcome(true, "You dub " + head + " a knight. " + _names.Patron(clanId) + " is a knight's house now"
                                  + (nameAfter > nameBefore
                                      ? ", and your name for good lordship rises from " + nameBefore + " to " + nameAfter + "."
                                      : "."));

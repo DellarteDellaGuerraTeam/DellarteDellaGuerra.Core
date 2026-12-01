@@ -123,8 +123,8 @@ public sealed class LordshipAffairs
             return new Outcome(false, Refusal(result));
         }
 
-        return new Outcome(true, _names.Patron(clanId) + " take your fee of " + FeeOf(clanId)
-                                 + " a year and wear your livery." + GivenBack(oldLordClanId, officesOfOldLord));
+        return new Outcome(true, _names.Patron(clanId) + " takes your fee of " + FeeOf(clanId)
+                                 + " a year and wears your livery." + GivenBack(oldLordClanId, officesOfOldLord));
     }
 
     private string GivenBack(string? oldLordClanId, int offices)

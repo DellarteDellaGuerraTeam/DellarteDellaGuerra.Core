@@ -753,7 +753,7 @@ Feature: Saved state, concluding a feud and the module wiring
     # test: HouseConsoleTests.SetHouseRank_SaysInItsUsage_ThatABaronsRankLapsesWithoutATitle
     Scenario: The house console says that a baron's rank lapses without a title
       When the house console is asked to set a house's rank with nothing given
-      Then its usage says that Baron or above lapses to Knight at the next day unless the house holds a title
+      Then its usage says that Baron or above lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title
 
     # test: HouseConsoleTests.SetHouseRank_AnswersWithItsUsageAndPlacesNobody_WhenTheRankIsNoDegree
     # test: HouseConsoleTests.Houses_AnswersWithItsUsage_WhenTheRankIsNoDegree

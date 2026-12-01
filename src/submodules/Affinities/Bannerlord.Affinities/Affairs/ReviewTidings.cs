@@ -37,7 +37,7 @@ public sealed class ReviewTidings
         {
             if (indenture.LordClanId == playerClanId)
             {
-                _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leave your service" + asTheLord);
+                _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leaves your service" + asTheLord);
             }
             else if (indenture.RetainerClanId == playerClanId)
             {
