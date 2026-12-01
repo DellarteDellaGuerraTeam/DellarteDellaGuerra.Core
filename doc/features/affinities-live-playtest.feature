@@ -1161,3 +1161,18 @@ Feature: Rising from nobody to baron in a live DADG campaign
       Given a knight who retains an esquire's house whose lord's party fights a bandit band
       When the player joins on that house's side and the band is beaten
       Then no shared victory is recorded, the house's row still says no battle was won at his side, and no "Dub knight" row appears
+
+  Rule: Thirty-third run (2026-12-01) - a fight the player starts beside his esquire retainer
+
+    Scenario: A realmless knight cannot retain a house
+      # result (run 33): the Affinity page refuses a realmless player's fee; the player had to join a realm as a mercenary
+      # evidence (run 33): build Bannerlord.Affinities.dll 2026-12-01 14:53:52, confirmed at 15:41:21 before launch as its own step. Alias module, real exe, slot 2, no debugger, no build. No other Bannerlord or launcher ran; free commit 31.9 GB. Game pid 28540 launched 15:41:28, closed by me at 15:54:11. No save made.
+      # evidence (run 33) staging (new campaign): "Main party is NOT attackable.", "You are now Knight.", "John's denars changed by 200000.", "Good lordship of player_faction is now 100."; with no realm the Affinity page read "[5] No house would take your fee | | You belong to no realm. A house takes the fee of a lord of its own realm." Then campaign.join_kingdom_as_mercenary battania -> "Success"; "OK: MacAlister take your fee of 2000 a year and wear your livery."; "OK: MacKinnon take your fee of 2000 a year and wear your livery."; 101 men.
+      Given a knight who belongs to no realm
+      When he opens the Affinity page
+      Then no house would take his fee, because a house takes the fee of a lord of its own realm
+
+    Scenario: A fight the player starts on his retainer's spot draws the retainer in
+      # result (run 33): NOT DONE - no clean attempt in the box: both retainers rode in John MacDonald's army (EscortParty) and no free band came within 5 map units of either between Spring 4 and Summer 3, 1471
+      # evidence (run 33) hunt: 280 s of polling (clock in 1.2 s stretches) for a band not already in a fight within 5 units of a retainer that was neither engaging nor in an army: none (nearest seen 12.9 to 22.9 units). One loose try at 15:52 (Summer 3): affinities.go_to dadg_sco_lord_clan_macalister_party_1 -> "Your party stands beside Charles MacAlister's Party (dadg_sco_lord_clan_macalister_party_1)."; the nearest free band, looters_1358 (Bandits, 14), was 14.7 units off ("Pursuing Bandits (distance: 15)"); MacAlister stayed with the army. By the time the player reached the band (Summer 11) MacAlister's party no longer existed (party/get_party: not found) and MacKinnon's party was 134 units away; the encounter opened with "You best back off. There's dozens more of us hiding, just waiting for our signal." with no retainer near, so it proves nothing about drawing E in, and I closed the game without fighting. In the same span MacAlister fought in four AI battles of his realm, each logged, e.g. "[2026-12-01 15:47:44 | I | ...GoodLordshipCampaignBehavior] Affinities: 2 retained houses won a battle at their lord's side (clan_macdonald_isles, clan_macalister, clan_macneil, clan_munro, clan_macleod_lewis beat clan_douglas ...". None of the 10 such lines names player_faction.
+      # evidence (run 33) errors: alias dadg.log 0 E/F lines; rgl_log_28540 has no exception beyond the BetterExceptionWindow load lines.

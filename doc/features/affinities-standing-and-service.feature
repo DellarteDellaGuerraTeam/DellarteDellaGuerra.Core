@@ -343,7 +343,7 @@ Feature: Standing and service in the bastard feudalism ladder
       When the lord dubs him
       Then the lord says the favour is too low
 
-  Rule: A gentleman or esquire whose manors bring in 12000 a year must take knighthood for 3000 or pay a 1500 fine that buys a year of peace
+  Rule: A gentleman or esquire whose manors bring in 12000 a year must take knighthood for 30000 or pay a 15000 fine that buys a year of peace
 
     # test: DistraintUseCaseTests.IsDue_ReturnsTrue_WhenAGentlemanOrEsquireHasEnoughIncome
     Scenario Outline: Distraint falls due on a landed gentleman or esquire
@@ -411,54 +411,54 @@ Feature: Standing and service in the bastard feudalism ladder
       Then it is due
 
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsKnightedAndTakesTheFee_WhenGoldIsExactlyTheFee
-    Scenario: Exactly 3000 gold pays for knighthood
-      Given a rich esquire with 3000 gold
+    Scenario: Exactly 30000 gold pays for knighthood
+      Given a rich esquire with 30000 gold
       When the hero takes knighthood
       Then the hero is knighted
       And the hero has 0 gold
 
     # test: DistraintUseCaseTests.TakeKnighthood_RaisesToKnightAndProclaimsIt_WhenKnighted
     Scenario: Taking knighthood makes a proclaimed knight
-      Given a rich gentleman with 4000 gold
+      Given a rich gentleman with 31000 gold
       When the hero takes knighthood
       Then the hero is a knight
       And the hero has 1000 gold
       And the proclamation says from gentleman to knight
 
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsCannotAfford_WhenGoldIsOneBelowTheFee
-    Scenario: 2999 gold does not pay for knighthood
-      Given a rich esquire with 2999 gold
+    Scenario: 29999 gold does not pay for knighthood
+      Given a rich esquire with 29999 gold
       When the hero takes knighthood
       Then the hero cannot afford it
-      And the hero still has 2999 gold
+      And the hero still has 29999 gold
       And the hero is still an esquire
       And nothing is proclaimed
 
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenIncomeIsBelowTheThreshold
     Scenario: Knighthood is not forced on a poorer esquire
-      Given an esquire whose house draws 11999 a year and who has 9000 gold
+      Given an esquire whose house draws 11999 a year and who has 90000 gold
       When the hero takes knighthood
       Then distraint is not due
-      And the hero still has 9000 gold
+      And the hero still has 90000 gold
       And the hero is still an esquire
 
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenTheHeroIsAlreadyAKnight
     Scenario: A knight is not distrained again
-      Given a knight whose house draws 50000 a year and who has 9000 gold
+      Given a knight whose house draws 50000 a year and who has 90000 gold
       When the hero takes knighthood
       Then distraint is not due
-      And the hero still has 9000 gold
+      And the hero still has 90000 gold
 
     # test: DistraintUseCaseTests.PayFine_ReturnsFinedAndTakesTheFine_WhenGoldIsExactlyTheFine
-    Scenario: Exactly 1500 gold pays the fine
-      Given a rich esquire with 1500 gold
+    Scenario: Exactly 15000 gold pays the fine
+      Given a rich esquire with 15000 gold
       When the hero pays the fine
       Then the hero is fined
       And the hero has 0 gold
 
     # test: DistraintUseCaseTests.PayFine_KeepsTheRankAndSilencesTheQuestionUntilAYearLater_WhenFined
     Scenario: The fine buys a year without losing rank
-      Given a rich esquire with 2000 gold
+      Given a rich esquire with 15500 gold
       When the hero pays the fine on day 10
       Then the fine runs until day 94
       And the hero is still an esquire
@@ -474,40 +474,40 @@ Feature: Standing and service in the bastard feudalism ladder
 
     # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenTheFineAlreadyHolds
     Scenario: A second fine is refused while the first holds
-      Given a rich esquire with 3000 gold who paid the fine on day 10
+      Given a rich esquire with 30000 gold who paid the fine on day 10
       When the hero tries to pay the fine on day 50
       Then distraint is not due
-      And the hero has 1500 gold
+      And the hero has 15000 gold
 
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsNotDue_WhenTheFineAlreadyHolds
     Scenario: Knighthood cannot be forced while a fine holds
-      Given a rich esquire with 5000 gold who paid the fine on day 10
+      Given a rich esquire with 50000 gold who paid the fine on day 10
       When the hero takes knighthood on day 50
       Then distraint is not due
       And the hero is still an esquire
-      And the hero has 3500 gold
+      And the hero has 35000 gold
 
     # test: DistraintUseCaseTests.PayFine_ReturnsCannotAfford_WhenGoldIsOneBelowTheFine
-    Scenario: 1499 gold does not pay the fine
-      Given a rich esquire with 1499 gold
+    Scenario: 14999 gold does not pay the fine
+      Given a rich esquire with 14999 gold
       When the hero pays the fine
       Then the hero cannot afford it
-      And the hero still has 1499 gold
+      And the hero still has 14999 gold
       And no fine is recorded
 
     # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenIncomeIsBelowTheThreshold
     Scenario: No fine is owed by a poorer gentleman
-      Given a gentleman whose house draws 11999 a year and who has 9000 gold
+      Given a gentleman whose house draws 11999 a year and who has 90000 gold
       When the hero pays the fine
       Then distraint is not due
-      And the hero still has 9000 gold
+      And the hero still has 90000 gold
 
     # test: DistraintUseCaseTests.PayFine_ReturnsNotDue_WhenTheHeroIsACommoner
     Scenario: A commoner owes no fine however rich his house
-      Given a commoner with 9000 gold whose house draws 20000 a year
+      Given a commoner with 90000 gold whose house draws 20000 a year
       When the hero pays the fine
       Then distraint is not due
-      And the hero still has 9000 gold
+      And the hero still has 90000 gold
 
   Rule: A house counts as the higher of its head's gentry rank and its feudal title, and a lord born counts as a knight
 

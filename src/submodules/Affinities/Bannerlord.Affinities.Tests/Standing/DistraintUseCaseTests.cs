@@ -112,7 +112,7 @@ public class DistraintUseCaseTests
     public void TakeKnighthood_ReturnsKnightedAndTakesTheFee_WhenGoldIsExactlyTheFee()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 3000;
+        rig.World.Gold["hero"] = 30000;
 
         DistraintResult result = rig.Distraint.TakeKnighthood("hero", "house", 10f);
 
@@ -124,7 +124,7 @@ public class DistraintUseCaseTests
     public void TakeKnighthood_RaisesToKnightAndProclaimsIt_WhenKnighted()
     {
         Rig rig = Landed(Dignity.Gentleman, 12000);
-        rig.World.Gold["hero"] = 4000;
+        rig.World.Gold["hero"] = 31000;
 
         rig.Distraint.TakeKnighthood("hero", "house", 10f);
 
@@ -137,12 +137,12 @@ public class DistraintUseCaseTests
     public void TakeKnighthood_ReturnsCannotAfford_WhenGoldIsOneBelowTheFee()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 2999;
+        rig.World.Gold["hero"] = 29999;
 
         DistraintResult result = rig.Distraint.TakeKnighthood("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.CannotAfford, result);
-        Assert.Equal(2999, rig.World.GoldOf("hero"));
+        Assert.Equal(29999, rig.World.GoldOf("hero"));
         Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
         Assert.Empty(rig.World.Proclamations);
     }
@@ -151,12 +151,12 @@ public class DistraintUseCaseTests
     public void TakeKnighthood_ReturnsNotDue_WhenIncomeIsBelowTheThreshold()
     {
         Rig rig = Landed(Dignity.Esquire, 11999);
-        rig.World.Gold["hero"] = 9000;
+        rig.World.Gold["hero"] = 90000;
 
         DistraintResult result = rig.Distraint.TakeKnighthood("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.NotDue, result);
-        Assert.Equal(9000, rig.World.GoldOf("hero"));
+        Assert.Equal(90000, rig.World.GoldOf("hero"));
         Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
     }
 
@@ -164,19 +164,19 @@ public class DistraintUseCaseTests
     public void TakeKnighthood_ReturnsNotDue_WhenTheHeroIsAlreadyAKnight()
     {
         Rig rig = Landed(Dignity.Knight, 50000);
-        rig.World.Gold["hero"] = 9000;
+        rig.World.Gold["hero"] = 90000;
 
         DistraintResult result = rig.Distraint.TakeKnighthood("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.NotDue, result);
-        Assert.Equal(9000, rig.World.GoldOf("hero"));
+        Assert.Equal(90000, rig.World.GoldOf("hero"));
     }
 
     [Fact]
     public void PayFine_ReturnsFinedAndTakesTheFine_WhenGoldIsExactlyTheFine()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 1500;
+        rig.World.Gold["hero"] = 15000;
 
         DistraintResult result = rig.Distraint.PayFine("hero", "house", 10f);
 
@@ -188,7 +188,7 @@ public class DistraintUseCaseTests
     public void PayFine_KeepsTheRankAndSilencesTheQuestionUntilAYearLater_WhenFined()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 2000;
+        rig.World.Gold["hero"] = 15500;
 
         rig.Distraint.PayFine("hero", "house", 10f);
 
@@ -202,7 +202,7 @@ public class DistraintUseCaseTests
     public void PayFine_MakesTheQuestionDueAgainExactlyOneYearLater_WhenFined()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 1500;
+        rig.World.Gold["hero"] = 15000;
         rig.Distraint.PayFine("hero", "house", 10f);
 
         bool dueAfter83Days = rig.Distraint.IsDue("hero", "house", 93f);
@@ -216,39 +216,39 @@ public class DistraintUseCaseTests
     public void PayFine_ReturnsNotDue_WhenTheFineAlreadyHolds()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 3000;
+        rig.World.Gold["hero"] = 30000;
         rig.Distraint.PayFine("hero", "house", 10f);
 
         DistraintResult result = rig.Distraint.PayFine("hero", "house", 50f);
 
         Assert.Equal(DistraintResult.NotDue, result);
-        Assert.Equal(1500, rig.World.GoldOf("hero"));
+        Assert.Equal(15000, rig.World.GoldOf("hero"));
     }
 
     [Fact]
     public void TakeKnighthood_ReturnsNotDue_WhenTheFineAlreadyHolds()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 5000;
+        rig.World.Gold["hero"] = 50000;
         rig.Distraint.PayFine("hero", "house", 10f);
 
         DistraintResult result = rig.Distraint.TakeKnighthood("hero", "house", 50f);
 
         Assert.Equal(DistraintResult.NotDue, result);
         Assert.Equal(Dignity.Esquire, rig.StandingLadder.RankOf("hero"));
-        Assert.Equal(3500, rig.World.GoldOf("hero"));
+        Assert.Equal(35000, rig.World.GoldOf("hero"));
     }
 
     [Fact]
     public void PayFine_ReturnsCannotAfford_WhenGoldIsOneBelowTheFine()
     {
         Rig rig = Landed(Dignity.Esquire, 12000);
-        rig.World.Gold["hero"] = 1499;
+        rig.World.Gold["hero"] = 14999;
 
         DistraintResult result = rig.Distraint.PayFine("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.CannotAfford, result);
-        Assert.Equal(1499, rig.World.GoldOf("hero"));
+        Assert.Equal(14999, rig.World.GoldOf("hero"));
         Assert.Null(rig.Standings.Find("hero")!.DistraintFinedUntilDay);
     }
 
@@ -256,25 +256,25 @@ public class DistraintUseCaseTests
     public void PayFine_ReturnsNotDue_WhenIncomeIsBelowTheThreshold()
     {
         Rig rig = Landed(Dignity.Gentleman, 11999);
-        rig.World.Gold["hero"] = 9000;
+        rig.World.Gold["hero"] = 90000;
 
         DistraintResult result = rig.Distraint.PayFine("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.NotDue, result);
-        Assert.Equal(9000, rig.World.GoldOf("hero"));
+        Assert.Equal(90000, rig.World.GoldOf("hero"));
     }
 
     [Fact]
     public void PayFine_ReturnsNotDue_WhenTheHeroIsACommoner()
     {
         var rig = new Rig();
-        rig.World.AddHouse("house", "hero", 9000);
+        rig.World.AddHouse("house", "hero", 90000);
         rig.Manors.Save(new Manor("manor-1", "First", "village-1", "house", 20000, false));
 
         DistraintResult result = rig.Distraint.PayFine("hero", "house", 10f);
 
         Assert.Equal(DistraintResult.NotDue, result);
-        Assert.Equal(9000, rig.World.GoldOf("hero"));
+        Assert.Equal(90000, rig.World.GoldOf("hero"));
     }
 
     private static Rig Landed(Dignity rank, int annualRent)

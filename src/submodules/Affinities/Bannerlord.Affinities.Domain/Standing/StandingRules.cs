@@ -11,5 +11,5 @@ public record StandingRules(
     int FavourSpentOnDubbing = 20,
     float DubbingBattleWindowDays = 30f,
     int DistraintAnnualIncome = 12000,
-    int KnightingFee = 3000,
-    int DistraintFine = 1500);
+    int KnightingFee = 30000,
+    int DistraintFine = 15000);
