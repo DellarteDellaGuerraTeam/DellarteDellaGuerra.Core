@@ -644,6 +644,8 @@ Feature: Offices, jurisdiction and the daily accounts
       When I ask whose gift a seat office is
       Then it is the lord of the seat's, not the governor's
 
+      # In a church shire this holds for the steward and the constable. The bailiff of a village
+      # on church land is the see's: see the next rule.
       Examples:
         | kind of shire   |
         | royal shire     |
@@ -655,6 +657,133 @@ Feature: Offices, jurisdiction and the daily accounts
       Given a town with no lord
       When I ask whose gift its steward's office is
       Then nobody's
+
+  Rule: The bailiff of a village on church land is in the gift of the see of its shire, not of the village's lord
+
+    # Church land is what the manor survey takes it to be: the host says which villages are church
+    # land, and the manors and the bailiff of a village are asked of the same answer.
+
+    # test: ChurchBailiffTests.PatronOf_IsTheSee_ForTheBailiffOfAVillageOnChurchLand
+    Scenario: The see appoints the bailiff of a village on church land
+      Given a church shire held by the see of Ely, with a village on church land whose lord is a house
+      When I ask whose gift the village's bailiff is
+      Then it is the see's, not the lord of the village's
+
+    # test: ChurchBailiffTests.PatronOf_IsTheLordOfTheVillage_ForTheBailiffOfALayVillageInAChurchShire
+    # test: ChurchBailiffTests.PatronOf_IsTheLordOfTheVillage_WhenChurchLandLiesInAShireThatIsNotTheChurchs
+    # test: ChurchBailiffTests.PatronOf_IsTheLordOfTheVillage_WhenTheChurchShireNamesNoSee
+    Scenario Outline: Without church land under a see, the bailiff stays with the lord of the village
+      Given <a village> whose lord is a house
+      When I ask whose gift the village's bailiff is
+      Then it is the lord of the village's
+
+      Examples:
+        | a village                                                    |
+        | a village of a church shire that is not church land          |
+        | a village the host calls church land, in a royal shire       |
+        | a village on church land in a church shire that names no see |
+
+    # test: ChurchBailiffTests.PatronOf_IsTheLordOfTheSeat_ForAStewardOrAConstable_EvenWhereTheSeatIsCalledChurchLand
+    Scenario: The steward of a town and the constable of a castle stay with their lord
+      Given a church shire with a town and a castle that the host calls church land
+      When I ask whose gift the steward's and the constable's offices are
+      Then each is the lord of its seat's
+
+    # test: ChurchBailiffTests.Petition_AppointsUnderTheSee_WhenTheFavourIsWithTheSee
+    # test: ChurchBailiffTests.Petition_RefusesWithFavourTooLow_WhenTheFavourIsOnlyWithTheLordOfTheVillage
+    # test: ChurchBailiffTests.Petition_SpendsFavourWithTheSee_AndNoneWithTheLordOfTheVillage
+    Scenario: A church bailiff's place is asked of the see, and costs favour with the see
+      Given a vacant bailiff's place of a village on church land
+      When a hero with favour of 15 with the see petitions for it
+      Then he is appointed by grant of the see
+      And with favour of 20 with the see and 20 with the lord of the village he is left 13 and 20
+      And favour of 100 with the lord of the village alone does not win it
+
+    # test: ChurchBailiffTests.Petition_IsNotRefusedAsHostile_WhenTheHouseIsAtWarWithTheLordOfTheVillage
+    Scenario: A war with the lord of the village does not bar the petition
+      Given a house at war with the lord of a village on church land
+      When its head petitions the see for the village's bailiff's place, with favour enough
+      Then he is appointed
+
+    # test: ChurchBailiffTests.Accounts_ChargeTheSeeAndNotTheLordOfTheVillage_ForABailiffTheSeeAppointed
+    Scenario: The see pays its bailiff, and the lord of the village pays nothing
+      Given a bailiff of a village on church land, appointed by the see
+      When the day's office fees are drawn
+      Then he is paid 19, the see is charged 19 and the lord of the village is charged nothing
+
+    # test: ChurchBailiffTests.Grant_RefusesWithNotYourGift_WhenTheLordOfTheVillageGivesItsChurchBailiff
+    # test: ChurchBailiffTests.TakeBack_RefusesTheLordOfTheVillage_WhenTheSeeGaveTheBailiffsPlace
+    Scenario: The lord of the village neither gives a church bailiff's place nor takes it back
+      Given the lord of a village on church land, with a retainer who could serve
+      When he gives the vacant bailiff's place to his retainer
+      Then he is refused: the office is not in his gift
+      And he cannot take the place back from a bailiff the see appointed
+
+    # test: ChurchBailiffTests.FillVacancies_LeavesAChurchBailiffVacant_EvenWhenTheLordOfTheVillageHasRetainers
+    Scenario: A see appoints nobody unasked, so a church bailiff's place waits for a petition
+      Given a vacant bailiff's place of a village on church land, whose lord has a retainer
+      When the patrons fill their vacant offices
+      Then the place stays vacant
+
+    # test: ChurchBailiffTests.Review_KeepsAChurchBailiff_WhenTheVillageChangesItsLord
+    # test: ChurchBailiffTests.Review_KeepsAChurchBailiff_WhenHisHouseIsAtWarWithTheLordOfTheVillage
+    Scenario: A church bailiff answers to the see, whatever becomes of the lord of the village
+      Given a bailiff of a village on church land, appointed by the see
+      When the village passes to a new lord, or the bailiff's house goes to war with its lord
+      Then the day's review leaves him in his place
+
+  Rule: An officer whose office comes into a see's gift keeps it, and holds it of the see from then on
+
+    # An office comes to a see when its village is made church land, or under a save made before
+    # the bailiffs of church land answered to the sees. This is settled when the campaign is
+    # mustered at each load, before the first review of the day.
+
+    # test: ChurchBailiffTests.Review_VacatesAChurchBailiffALayLordGave_WhenNoSeeHasKeptHim
+    Scenario: Left as he stood, the review would turn him out as an officer whose gift has passed
+      Given a bailiff of a village on church land who was appointed by the lord of the village
+      When the offices are reviewed and no see has kept him
+      Then he leaves because of a new patron
+
+    # test: SeesKeepOfficersUseCaseTests.Execute_HandsTheOfficerToTheSee_WhenALayLordGaveThePlaceOfAChurchBailiff
+    # test: SeesKeepOfficersUseCaseTests.Execute_LeavesTheHolderAndTheDayHeTookThePlace_WhenItHandsHimToTheSee
+    # test: SeesKeepOfficersUseCaseTests.Execute_HandsOverAnOfficerWhoseGrantWasNeverRecorded
+    Scenario: The see keeps the bailiff a lay lord appointed
+      Given a bailiff of a village on church land who was appointed by the lord of the village on day 3
+      When the sees keep their officers
+      Then he holds the place by grant of the see
+      And he is still the holder, since day 3
+      And a bailiff with no grant on record is kept the same way
+
+    # test: SeesKeepOfficersUseCaseTests.Execute_HandsOverAShireOfficer_WhenHisShireHasComeUnderASee
+    Scenario: A shire officer is kept too when his shire comes under a see
+      Given a sheriff the Crown appointed, in a shire that is now church land under a see
+      When the sees keep their officers
+      Then he holds the place by grant of the see
+
+    # test: SeesKeepOfficersUseCaseTests.Execute_LeavesALayBailiffWithHisLord
+    # test: SeesKeepOfficersUseCaseTests.Execute_LeavesTheOfficeForTheReview_WhenItsGiftPassedToAnotherHouse
+    # test: SeesKeepOfficersUseCaseTests.Execute_LeavesAVacantChurchOfficeVacant
+    Scenario: Only a held office that has come to a see is touched
+      Given a lay bailiff appointed by his lord, a lay bailiff whose village has a new lord, and a vacant church bailiff's place
+      When the sees keep their officers
+      Then none of the three is changed
+      And the second is left for the review to empty
+
+    # test: SeesKeepOfficersUseCaseTests.Execute_ReturnsHowManyOfficersTheSeesKept
+    # test: SeesKeepOfficersUseCaseTests.Execute_KeepsNobodyAgain_WhenRunASecondTime
+    Scenario: The officers kept are counted, once
+      Given a church bailiff appointed by the lord of the village and a lay bailiff
+      When the sees keep their officers
+      Then one officer is counted
+      And none is counted when it is done again
+
+    # test: SeesKeepOfficersUseCaseTests.Review_KeepsTheOfficer_OnceTheSeeHasKeptHim
+    # test: SeesKeepOfficersUseCaseTests.Accounts_ChargeTheSeeAndNoLongerTheLayLord_OnceTheSeeHasKeptTheOfficer
+    Scenario: Once kept, he stays through the review and the see pays him
+      Given a church bailiff appointed by the lord of the village, whom the see has kept
+      When the offices are reviewed and the day's office fees are drawn
+      Then he keeps his place
+      And the see is charged 19 and the lord of the village nothing
 
   Rule: A shire office is in the gift of whoever governs the shire
 
@@ -809,6 +938,8 @@ Feature: Offices, jurisdiction and the daily accounts
         | Isle of Ely          | Sheriff of Ely                      |
         | Hexhamshire          | Sheriff of Hexhamshire              |
         | Soke of Peterborough | Sheriff of Peterborough             |
+        | Islandshire          | Sheriff of Islandshire              |
+        | Regality of Arbroath | Sheriff of Arbroath                 |
 
     # test: PlaceNamesTests.Of_WritesTheArticleSmall_WhenTheNameCarriesItsOwn
     # test: PlaceNamesTests.MarchOf_IsThePlaceItself_WhenThePlaceIsCalledAMarch

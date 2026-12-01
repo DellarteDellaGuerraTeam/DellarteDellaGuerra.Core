@@ -169,7 +169,7 @@ public sealed class Rig
         ShireFarm = new ShireFarm(ShireMap, World, World, Offices, RegionalPower, PowerRules);
         MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed);
 
-        OfficePatrons = new OfficePatrons(World, ShireMap);
+        OfficePatrons = new OfficePatrons(World, ShireMap, World);
         OfficeSurvey = new OfficeSurvey(Offices);
         PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue);
         ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister);

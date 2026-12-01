@@ -167,19 +167,27 @@ Feature: How the affinities module reads DADG's feudal world
         | two village liberties with the same id         |
 
     # test: VillageLibertyParserTests.Parse_ReadsTheVillageLibertiesOfTheShippedConfiguration
-    # test: VillageLibertyParserTests.Parse_ReadsFourVillageLiberties_InTheShippedConfiguration
-    Scenario Outline: The file shipped with the mod names four village liberties
+    # test: VillageLibertyParserTests.Parse_ReadsSixVillageLiberties_InTheShippedConfiguration
+    Scenario Outline: The file shipped with the mod names six village liberties
       Given the jurisdictions file that ships with the mod
       When the file is read
       Then the village liberty "<id>" is called "<name>", under the see "<see>" named "<see name>", with the village "<village>"
-      And there are four village liberties in all
+      And there are six village liberties in all
 
       Examples:
-        | id                           | name                 | see              | see name                  | village               |
-        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | the Bishop of Ely         | village_Ely_Cathedral |
-        | liberty_hexhamshire          | Hexhamshire          | see_york         | the Archbishop of York    | village_Hexham_Abbey  |
-        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | the Abbot of Peterborough | village_Peterborough  |
-        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | the Abbot of St Albans    | village_St_Albans     |
+        | id                           | name                 | see              | see name                  | village                    |
+        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | the Bishop of Ely         | village_Ely_Cathedral      |
+        | liberty_hexhamshire          | Hexhamshire          | see_york         | the Archbishop of York    | village_Hexham_Abbey       |
+        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | the Abbot of Peterborough | village_Peterborough       |
+        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | the Abbot of St Albans    | village_St_Albans          |
+        | liberty_islandshire          | Islandshire          | see_durham       | the Bishop of Durham      | village_Lindisfarne_Priory |
+        | liberty_regality_of_arbroath | Regality of Arbroath | see_arbroath     | the Abbot of Arbroath     | dadg_sco_arbroath_abbey    |
+
+    # test: VillageLibertyParserTests.Parse_GivesIslandshireTheSeeOfDurham_UnderTheNameThePalatinateGivesIt
+    Scenario: Islandshire is under the see of Durham, by the name the palatinate gives it
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then Islandshire has the see id and the see name of the entry for "region_durham"
 
     # test: VillageLibertyParserTests.TheDeployedCopy_HasTheSameText_AsTheShippedConfiguration
     Scenario: The copy of the file the game reads is the same as the one that is edited
@@ -526,11 +534,13 @@ Feature: How the affinities module reads DADG's feudal world
       And it holds no title and is not a palatinate
 
       Examples:
-        | id                           | name                 | see              | village               |
-        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | village_Ely_Cathedral |
-        | liberty_hexhamshire          | Hexhamshire          | see_york         | village_Hexham_Abbey  |
-        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | village_Peterborough  |
-        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | village_St_Albans     |
+        | id                           | name                 | see              | village                    |
+        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | village_Ely_Cathedral      |
+        | liberty_hexhamshire          | Hexhamshire          | see_york         | village_Hexham_Abbey       |
+        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | village_Peterborough       |
+        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | village_St_Albans          |
+        | liberty_islandshire          | Islandshire          | see_durham       | village_Lindisfarne_Priory |
+        | liberty_regality_of_arbroath | Regality of Arbroath | see_arbroath     | dadg_sco_arbroath_abbey    |
 
     # test: ShippedLibertiesTests.RefusedLibertyIds_IsEmpty_OverTheShippedTitles
     # test: ShippedLibertiesTests.Execute_DrawsEveryShireIdOnce_OverTheShippedTitles
@@ -570,6 +580,18 @@ Feature: How the affinities module reads DADG's feudal world
       Given the jurisdictions file that ships with the mod and the settlements of the map module
       When each village of a village liberty is looked up on the map
       Then every one of them is a settlement there, and a village
+
+    # test: ShippedLibertiesTests.IslandshireAndArbroath_TakeTheirVillageFromALaySeatOfALayShire
+    Scenario Outline: Islandshire and Arbroath take their village from a lay seat of a lay shire
+      Given the jurisdictions file and the titles file that ship with the mod, and the settlements of the map module
+      When the village of "<liberty>" is looked up on the map
+      Then it is bound to "<seat>"
+      And the shire of that seat is "<lay shire>", which stays a royal shire
+
+      Examples:
+        | liberty                      | seat                 | lay shire                |
+        | liberty_islandshire          | dadg_Bamburgh_castle | shire_northumberland     |
+        | liberty_regality_of_arbroath | dadg_sco_dundee_town | region_fife_gowrie_angus |
 
   Rule: A house's peerage is the rank of the highest title it holds
 

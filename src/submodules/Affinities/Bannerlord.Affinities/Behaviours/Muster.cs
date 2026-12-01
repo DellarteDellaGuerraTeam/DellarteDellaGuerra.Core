@@ -28,6 +28,7 @@ public sealed class Muster : ISavedState
     private readonly HostChurchLands _hostChurchLands;
     private readonly ManorSurvey _manorSurvey;
     private readonly OfficeSurvey _officeSurvey;
+    private readonly SeesKeepOfficersUseCase _seesKeepOfficersUseCase;
     private readonly SeedStandingsUseCase _seedStandingsUseCase;
     private readonly SeedAffinitiesUseCase _seedAffinitiesUseCase;
     private readonly FillVacanciesUseCase _fillVacanciesUseCase;
@@ -44,6 +45,7 @@ public sealed class Muster : ISavedState
         HostChurchLands hostChurchLands,
         ManorSurvey manorSurvey,
         OfficeSurvey officeSurvey,
+        SeesKeepOfficersUseCase seesKeepOfficersUseCase,
         SeedStandingsUseCase seedStandingsUseCase,
         SeedAffinitiesUseCase seedAffinitiesUseCase,
         FillVacanciesUseCase fillVacanciesUseCase,
@@ -56,6 +58,7 @@ public sealed class Muster : ISavedState
         _hostChurchLands = hostChurchLands;
         _manorSurvey = manorSurvey;
         _officeSurvey = officeSurvey;
+        _seesKeepOfficersUseCase = seesKeepOfficersUseCase;
         _seedStandingsUseCase = seedStandingsUseCase;
         _seedAffinitiesUseCase = seedAffinitiesUseCase;
         _fillVacanciesUseCase = fillVacanciesUseCase;
@@ -80,6 +83,7 @@ public sealed class Muster : ISavedState
         _ladderAffairs.EnrolPlayer();
         int manors = _manorSurvey.Execute(Villages());
         int offices = _officeSurvey.Execute(shires);
+        int kept = _seesKeepOfficersUseCase.Execute();
         _surveyedThisSession = true;
 
         if (!_seeded)
@@ -97,8 +101,9 @@ public sealed class Muster : ISavedState
 
         _closeDayUseCase.DrawUp();
         _logger.LogInformation(
-            "Affinities mustered: {Shires} shires, {Manors} new manors, {Offices} new offices.",
-            shires.Count, manors, offices);
+            "Affinities mustered: {Shires} shires, {Manors} new manors, {Offices} new offices, "
+            + "{Kept} officers kept by the sees their offices passed to.",
+            shires.Count, manors, offices, kept);
     }
 
     public List<string> Write() => new() { _seeded ? "1" : "0" };
