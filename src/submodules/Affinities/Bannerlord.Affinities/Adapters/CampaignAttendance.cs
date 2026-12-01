@@ -27,6 +27,8 @@ public sealed class CampaignAttendance : IAttendance
         return lord is not null && lord.IsAlive && !lord.IsPrisoner && lord.PartyBelongedTo is not null;
     }
 
+    public bool IsHeld(string heroId) => _campaignLookup.Hero(heroId)?.IsPrisoner == true;
+
     public bool IsAttending(string heroId, string lordHeroId)
     {
         Hero? hero = _campaignLookup.Hero(heroId);

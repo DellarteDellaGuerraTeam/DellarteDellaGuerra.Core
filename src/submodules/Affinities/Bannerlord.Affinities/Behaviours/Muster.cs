@@ -5,6 +5,7 @@ using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Accounts;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Domain.Jurisdiction.Port;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
@@ -25,6 +26,7 @@ public sealed class Muster : ISavedState
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly ShireMap _shireMap;
+    private readonly IShireAuthority _shireAuthority;
     private readonly HostChurchLands _hostChurchLands;
     private readonly ManorSurvey _manorSurvey;
     private readonly OfficeSurvey _officeSurvey;
@@ -34,6 +36,7 @@ public sealed class Muster : ISavedState
     private readonly FillVacanciesUseCase _fillVacanciesUseCase;
     private readonly CloseDayUseCase _closeDayUseCase;
     private readonly LadderAffairs _ladderAffairs;
+    private readonly OfficeTidings _officeTidings;
     private readonly ILogger<Muster> _logger;
 
     private bool _seeded;
@@ -42,6 +45,7 @@ public sealed class Muster : ISavedState
     public Muster(
         CampaignLookup campaignLookup,
         ShireMap shireMap,
+        IShireAuthority shireAuthority,
         HostChurchLands hostChurchLands,
         ManorSurvey manorSurvey,
         OfficeSurvey officeSurvey,
@@ -51,10 +55,12 @@ public sealed class Muster : ISavedState
         FillVacanciesUseCase fillVacanciesUseCase,
         CloseDayUseCase closeDayUseCase,
         LadderAffairs ladderAffairs,
+        OfficeTidings officeTidings,
         ILogger<Muster> logger)
     {
         _campaignLookup = campaignLookup;
         _shireMap = shireMap;
+        _shireAuthority = shireAuthority;
         _hostChurchLands = hostChurchLands;
         _manorSurvey = manorSurvey;
         _officeSurvey = officeSurvey;
@@ -64,6 +70,7 @@ public sealed class Muster : ISavedState
         _fillVacanciesUseCase = fillVacanciesUseCase;
         _closeDayUseCase = closeDayUseCase;
         _ladderAffairs = ladderAffairs;
+        _officeTidings = officeTidings;
         _logger = logger;
     }
 
@@ -83,8 +90,21 @@ public sealed class Muster : ISavedState
         _ladderAffairs.EnrolPlayer();
         int manors = _manorSurvey.Execute(Villages());
         int offices = _officeSurvey.Execute(shires);
+        IReadOnlyList<Office> withdrawn = _officeSurvey.Withdraw(shires);
         int kept = _seesKeepOfficersUseCase.Execute();
         _surveyedThisSession = true;
+
+        foreach (Office office in withdrawn)
+        {
+            _officeTidings.Tell(new Vacancy(office, VacancyReason.Withdrawn));
+        }
+
+        if (!_shireAuthority.IsAuthoritative())
+        {
+            _logger.LogWarning(
+                "Affinities: no office is withdrawn. The host could not read what it draws the shires from, "
+                + "so an office missing from this drawing may not be missing from the map.");
+        }
 
         if (!_seeded)
         {
@@ -102,8 +122,9 @@ public sealed class Muster : ISavedState
         _closeDayUseCase.DrawUp();
         _logger.LogInformation(
             "Affinities mustered: {Shires} shires, {Manors} new manors, {Offices} new offices, "
-            + "{Kept} officers kept by the sees their offices passed to.",
-            shires.Count, manors, offices, kept);
+            + "{Kept} officers kept by the sees their offices passed to, "
+            + "{Withdrawn} offices withdrawn that no shire yields any more.",
+            shires.Count, manors, offices, kept, withdrawn.Count);
     }
 
     public List<string> Write() => new() { _seeded ? "1" : "0" };

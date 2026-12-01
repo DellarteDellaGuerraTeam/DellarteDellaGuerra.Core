@@ -1,4 +1,5 @@
 using Bannerlord.Affinities.Domain.Service;
+using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Registry;
 using Xunit;
 
@@ -11,7 +12,7 @@ public class DeedLogTests
     [Fact]
     public void DeedsOf_ReturnsOnlyThatHeroesDeeds_InTheOrderTheyWereRecorded()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
         log.Record(new Deed("a", "p", DeedKind.BattleWon, 1f));
         log.Record(new Deed("b", "p", DeedKind.BattleLost, 2f));
         log.Record(new Deed("a", "p", DeedKind.Offering, 3f));
@@ -24,51 +25,86 @@ public class DeedLogTests
     [Fact]
     public void DeedsOf_ReturnsNothing_ForAnUnknownHero()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
 
         Assert.Empty(log.DeedsOf("nobody"));
     }
 
     [Fact]
-    public void Record_KeepsOnlyTheNewestSixtyDeeds()
+    public void Record_ForgetsADeedOlderThanTheDaysRemembered_WhenANewOneIsRecorded()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
+        log.Record(new Deed("old", "p", DeedKind.BattleWon, 10f));
 
-        for (int day = 0; day < 75; day++)
-        {
-            log.Record(new Deed("a", "p", DeedKind.WeekOfService, day));
-        }
+        log.Record(new Deed("new", "p", DeedKind.BattleWon, 40.5f));
 
-        var deeds = log.DeedsOf("a");
-
-        Assert.Equal(60, deeds.Count);
-        Assert.Equal(15f, deeds[0].Day);
-        Assert.Equal(74f, deeds[59].Day);
+        Assert.Empty(log.DeedsOf("old"));
+        Assert.Single(log.DeedsOf("new"));
     }
 
     [Fact]
-    public void Record_ForgetsTheOldestDeedOfAnyHero_WhenTheLogIsFull()
+    public void Record_KeepsADeedExactlyAsOldAsTheDaysRemembered()
     {
-        var log = new DeedLog(_saveLine);
-        log.Record(new Deed("old", "p", DeedKind.BattleWon, 0f));
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
+        log.Record(new Deed("old", "p", DeedKind.BattleWon, 10f));
 
-        for (int day = 1; day <= 60; day++)
+        log.Record(new Deed("new", "p", DeedKind.BattleWon, 40f));
+
+        Assert.Single(log.DeedsOf("old"));
+    }
+
+    [Fact]
+    public void Record_KeepsEveryDeedOfTheDaysRemembered_HoweverManyOthersFollow()
+    {
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
+        log.Record(new Deed("knight", "p", DeedKind.BattleWon, 0f));
+
+        for (int deed = 0; deed < 200; deed++)
         {
-            log.Record(new Deed("new", "p", DeedKind.BattleWon, day));
+            log.Record(new Deed("busy", "p", DeedKind.SkirmishWon, 1f + deed / 10));
         }
 
-        Assert.Empty(log.DeedsOf("old"));
-        Assert.Equal(60, log.DeedsOf("new").Count);
+        Assert.Single(log.DeedsOf("knight"));
+        Assert.Equal(200, log.DeedsOf("busy").Count);
+    }
+
+    [Fact]
+    public void DaysRemembered_IsTheDubbingWindow_WhenItIsTheLongerOfTheTwo()
+    {
+        var log = new DeedLog(
+            _saveLine, new StandingRules(DubbingBattleWindowDays: 45f), new ServiceRules(OfferingIntervalDays: 7f));
+
+        Assert.Equal(45f, log.DaysRemembered);
+    }
+
+    [Fact]
+    public void DaysRemembered_IsTheOfferingInterval_WhenItIsTheLongerOfTheTwo()
+    {
+        var log = new DeedLog(
+            _saveLine, new StandingRules(DubbingBattleWindowDays: 30f), new ServiceRules(OfferingIntervalDays: 60f));
+
+        Assert.Equal(60f, log.DaysRemembered);
+    }
+
+    [Fact]
+    public void Record_KeepsADeedForTheDaysTheRulesLookBack_WhenTheyLookBackFurther()
+    {
+        var log = new DeedLog(_saveLine, new StandingRules(DubbingBattleWindowDays: 45f), new ServiceRules());
+        log.Record(new Deed("old", "p", DeedKind.BattleWon, 10f));
+
+        log.Record(new Deed("new", "p", DeedKind.BattleWon, 50f));
+
+        Assert.Single(log.DeedsOf("old"));
     }
 
     [Fact]
     public void Read_ReproducesTheState_AfterWrite()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
         log.Record(new Deed("a", "house", DeedKind.TournamentWon, 4.5f));
         log.Record(new Deed("b", "see", DeedKind.Desertion, 6f));
 
-        var restored = new DeedLog(_saveLine);
+        var restored = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
         restored.Read(log.Write());
 
         Assert.Equal(log.DeedsOf("a"), restored.DeedsOf("a"));
@@ -78,7 +114,7 @@ public class DeedLogTests
     [Fact]
     public void Read_ClearsThePreviousState_WhenTheListIsEmpty()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
         log.Record(new Deed("a", "p", DeedKind.BattleWon, 1f));
 
         log.Read(new List<string>());
@@ -89,7 +125,7 @@ public class DeedLogTests
     [Fact]
     public void Read_SkipsMalformedLinesAndKeepsTheValidOnes()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
         var lines = new List<string>
         {
             "a|p|BattleWon|1",
@@ -107,7 +143,7 @@ public class DeedLogTests
     [Fact]
     public void Read_TakesDayZero_WhenTheDayIsNotANumber()
     {
-        var log = new DeedLog(_saveLine);
+        var log = new DeedLog(_saveLine, new StandingRules(), new ServiceRules());
 
         log.Read(new List<string> { "a|p|BattleWon|oops" });
 

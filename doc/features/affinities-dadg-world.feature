@@ -783,3 +783,38 @@ Feature: How the affinities module reads DADG's feudal world
       When its private war is asked for
       Then the war that comes first by id is reported
       And its enemy is the house on the other side of it
+
+  Rule: A title is given one jurisdiction, and a blank title is no title
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenTitleIdIsBlank
+    Scenario Outline: A blank titleId counts as missing
+      Given a jurisdiction whose titleId is written as <titleId>
+      When the configuration is read
+      Then it is refused, and every shire falls back to royal with a line in the log
+
+      Examples:
+        | titleId          |
+        | the empty text   |
+        | two blank spaces |
+
+    # test: JurisdictionParserTests.Parse_Throws_WhenTwoJurisdictionsHaveTheSameTitleId
+    Scenario: A titleId written twice is refused
+      Given two jurisdictions that both name the title "a"
+      When the configuration is read
+      Then it is refused, as a village named twice is
+
+    # test: DadgShireAuthorityTests.IsAuthoritative_IsTrue_WhenTheJurisdictionsAreAsTheFileHasThem
+    Scenario: Shires drawn from the file as written are all the map yields
+      Given a jurisdictions file that was read
+      Then DADG's shires say that they are all the map yields
+
+    # test: DadgShireAuthorityTests.IsAuthoritative_IsFalse_WhenNothingStandsInForAFileThatCouldNotBeRead
+    Scenario: Shires drawn without the file are not vouched for
+      Given a jurisdictions file that could not be read, so that every shire is royal
+      Then DADG's shires say that they are not all the map yields, and no office is withdrawn for being missing
+
+    # test: JurisdictionParserTests.Parse_GivesAConfigurationTheShiresAreDrawnFrom_WhenEveryTitleIdIsWrittenOnce
+    Scenario: A configuration that is read can always be drawn from
+      Given jurisdictions that each name a different title
+      When the configuration is read and the shire layout is built from it
+      Then the layout is built without failing

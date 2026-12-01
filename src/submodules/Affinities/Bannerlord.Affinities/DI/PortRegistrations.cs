@@ -67,6 +67,8 @@ public sealed class PortRegistrations
         services.AddSingleton<IRealms>(provider => provider.GetRequiredService<CampaignHouseholds>());
         services.AddSingleton<IRenown>(provider => provider.GetRequiredService<CampaignHouseholds>());
         services.AddSingleton<ISovereigns>(provider => provider.GetRequiredService<CampaignHouseholds>());
+        services.AddSingleton<IExtantHouses>(provider => provider.GetRequiredService<CampaignHouseholds>());
+        services.AddSingleton<ILivingHeroes>(provider => provider.GetRequiredService<CampaignHouseholds>());
 
         services.AddSingleton<CampaignSettlements>();
         services.AddSingleton<ISeats>(provider => provider.GetRequiredService<CampaignSettlements>());
@@ -90,6 +92,8 @@ public sealed class PortRegistrations
         services.AddSingleton<FiefShireProvider>();
         services.AddSingleton<HostShires>();
         services.AddSingleton<IShireProvider>(provider => provider.GetRequiredService<HostShires>());
+        services.AddSingleton<IShireDrawing>(provider => provider.GetRequiredService<HostShires>());
+        services.AddSingleton<IShireAuthority>(provider => provider.GetRequiredService<HostShires>());
 
         services.AddSingleton<HostPeerage>();
         services.AddSingleton<IPeerage>(provider => new SovereignPeerage(

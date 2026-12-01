@@ -8,7 +8,8 @@ namespace DellarteDellaGuerra.Integration.Affinities;
 
 /// <summary>
 /// Reads "jurisdictions.config.xml" from the mod's config folder. A missing or broken file leaves
-/// every shire royal and draws no village liberty, which is logged.
+/// every shire royal and draws no village liberty, which is logged, and what is handed back says
+/// that it is not the file as written.
 /// </summary>
 public sealed class JurisdictionConfigReader
 {
@@ -46,5 +47,5 @@ public sealed class JurisdictionConfigReader
     }
 
     private JurisdictionConfig NothingConfigured() =>
-        new(Array.Empty<Jurisdiction>(), Array.Empty<VillageLiberty>());
+        new(Array.Empty<Jurisdiction>(), Array.Empty<VillageLiberty>(), IsAsWritten: false);
 }

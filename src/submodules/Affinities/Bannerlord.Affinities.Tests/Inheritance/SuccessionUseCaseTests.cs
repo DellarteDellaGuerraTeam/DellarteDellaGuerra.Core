@@ -2,6 +2,7 @@ using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Inheritance;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Tests.EstatesTests;
@@ -448,6 +449,30 @@ public sealed class SuccessionUseCaseTests
         Assert.Equal(Lord, rig.Manors.Find("m1")!.GuardianClanId);
         Assert.Equal("lord2", rig.Manors.Find("m2")!.GuardianClanId);
         Assert.Equal("lord2", rig.Manors.Find("m3")!.GuardianClanId);
+    }
+
+    [Fact]
+    public void Execute_PassesTheOpenPromiseOfABaronyToTheHeir()
+    {
+        var rig = SceneWithDeadKnight();
+        rig.Promises.Save(new Promise("war-1:dad", Lord, Dad, House, "barony-1", "war-1", 5f));
+
+        rig.Succession.Execute(Dad, House, Son, 25f, 100f);
+
+        Promise promise = Assert.Single(rig.Promises.GetAll());
+        Assert.Equal(Son, promise.HeroId);
+        Assert.Equal(PromiseStatus.Open, promise.Status);
+    }
+
+    [Fact]
+    public void Execute_LeavesThePromiseWithTheDeadMan_WhenThereIsNoHeir()
+    {
+        var rig = SceneWithDeadKnight();
+        rig.Promises.Save(new Promise("war-1:dad", Lord, Dad, House, "barony-1", "war-1", 5f));
+
+        rig.Succession.Execute(Dad, House, null, 0f, 100f);
+
+        Assert.Equal(Dad, Assert.Single(rig.Promises.GetAll()).HeroId);
     }
 
     [Fact]

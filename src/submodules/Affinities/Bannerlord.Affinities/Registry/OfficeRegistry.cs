@@ -53,6 +53,17 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
         _offices[office.Id] = office;
     }
 
+    public void Remove(string officeId)
+    {
+        if (!_offices.TryGetValue(officeId, out Office? office))
+        {
+            return;
+        }
+
+        _officeIdsByShireId[office.ShireId].Remove(officeId);
+        _offices.Remove(officeId);
+    }
+
     private void ListUnderItsShire(Office office)
     {
         if (!_officeIdsByShireId.TryGetValue(office.ShireId, out List<string>? officeIds))

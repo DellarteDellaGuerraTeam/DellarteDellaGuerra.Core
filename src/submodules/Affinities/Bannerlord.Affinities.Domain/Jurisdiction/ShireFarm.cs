@@ -13,12 +13,14 @@ namespace Bannerlord.Affinities.Domain.Jurisdiction;
 /// farm from every lord's town and village there: the Crown in a royal shire, the palatine lord
 /// in a county palatine, the bishop's see in a palatinate of the Church. The sheriff keeps part of
 /// the farm he collects. The house whose affinity dominates the shire takes douceurs from lords
-/// who are not of it, which is how a magnate profits from a country he does not own.
+/// who are not of it, which is how a magnate profits from a country he does not own. A lord pays
+/// neither to a house he is at war with; a see is at war with nobody.
 /// </summary>
 public sealed class ShireFarm : IAccountSource
 {
     private readonly ShireMap _shireMap;
     private readonly ISeats _seats;
+    private readonly IHostilities _hostilities;
     private readonly ISettlementRevenue _settlementRevenue;
     private readonly IOfficeRepository _officeRepository;
     private readonly RegionalPower _regionalPower;
@@ -27,6 +29,7 @@ public sealed class ShireFarm : IAccountSource
     public ShireFarm(
         ShireMap shireMap,
         ISeats seats,
+        IHostilities hostilities,
         ISettlementRevenue settlementRevenue,
         IOfficeRepository officeRepository,
         RegionalPower regionalPower,
@@ -34,6 +37,7 @@ public sealed class ShireFarm : IAccountSource
     {
         _shireMap = shireMap;
         _seats = seats;
+        _hostilities = hostilities;
         _settlementRevenue = settlementRevenue;
         _officeRepository = officeRepository;
         _regionalPower = regionalPower;
@@ -74,7 +78,7 @@ public sealed class ShireFarm : IAccountSource
     {
         int farm = (int)(tax * _powerRules.FarmRate);
 
-        if (governorId is null || governorId == lordClanId || farm <= 0)
+        if (governorId is null || governorId == lordClanId || farm <= 0 || _hostilities.AreHostile(lordClanId, governorId))
         {
             return;
         }
@@ -99,6 +103,11 @@ public sealed class ShireFarm : IAccountSource
         int douceur = (int)(tax * _powerRules.DouceurRate);
 
         if (dominantClanId is null || dominantClanId == lordClanId || dominantClanId == governorId || douceur <= 0)
+        {
+            return;
+        }
+
+        if (_hostilities.AreHostile(lordClanId, dominantClanId))
         {
             return;
         }

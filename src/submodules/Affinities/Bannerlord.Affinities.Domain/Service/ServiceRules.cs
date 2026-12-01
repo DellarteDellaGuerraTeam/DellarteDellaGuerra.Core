@@ -11,7 +11,8 @@ public record ServiceRules(
     float DesertionAfterDays = 5f,
     int MinimumTermDays = 21,
     int DaysPerFavourReward = 7,
-    int MaximumFavour = 100)
+    int MaximumFavour = 100,
+    float OfferingIntervalDays = 7f)
 {
     public int DailyWageFor(Dignity rank) =>
         rank >= Dignity.Knight ? KnightDailyWage :

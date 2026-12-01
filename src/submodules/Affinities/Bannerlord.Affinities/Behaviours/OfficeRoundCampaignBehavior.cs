@@ -20,6 +20,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly Notifier _notifier;
     private readonly Names _names;
+    private readonly OfficeTidings _officeTidings;
     private readonly ILogger<OfficeRoundCampaignBehavior> _logger;
 
     public OfficeRoundCampaignBehavior(
@@ -30,6 +31,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         RecordDeedUseCase recordDeedUseCase,
         Notifier notifier,
         Names names,
+        OfficeTidings officeTidings,
         ILogger<OfficeRoundCampaignBehavior> logger)
     {
         _campaignLookup = campaignLookup;
@@ -39,6 +41,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         _recordDeedUseCase = recordDeedUseCase;
         _notifier = notifier;
         _names = names;
+        _officeTidings = officeTidings;
         _logger = logger;
     }
 
@@ -81,13 +84,9 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
 
     private void TellThePlayer(Vacancy vacancy)
     {
-        string office = _names.Office(vacancy.Office);
-
         if (vacancy.Reason != VacancyReason.TermEnded)
         {
-            _notifier.Announce(vacancy.Reason == VacancyReason.NewPatron
-                ? "You are no longer " + office + ": the office is in another's gift now."
-                : "You are no longer " + office + ": you are at war with its patron.");
+            _officeTidings.Tell(vacancy);
             return;
         }
 
@@ -98,6 +97,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
                 DeedKind.OfficeServed, _campaignLookup.Today);
         }
 
-        _notifier.Announce("Your term as " + office + " has ended. It was served well, and is remembered.");
+        _notifier.Announce(
+            "Your term as " + _names.Office(vacancy.Office) + " has ended. It was served well, and is remembered.");
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Standing;
@@ -15,6 +16,7 @@ public sealed class LadderAffairs
     private readonly ArmsPrice _armsPrice;
     private readonly DistraintUseCase _distraintUseCase;
     private readonly EnnobleUseCase _ennobleUseCase;
+    private readonly LapseBaronyUseCase _lapseBaronyUseCase;
     private readonly StandingRules _standingRules;
 
     public LadderAffairs(
@@ -25,6 +27,7 @@ public sealed class LadderAffairs
         ArmsPrice armsPrice,
         DistraintUseCase distraintUseCase,
         EnnobleUseCase ennobleUseCase,
+        LapseBaronyUseCase lapseBaronyUseCase,
         StandingRules standingRules)
     {
         _campaignLookup = campaignLookup;
@@ -34,6 +37,7 @@ public sealed class LadderAffairs
         _armsPrice = armsPrice;
         _distraintUseCase = distraintUseCase;
         _ennobleUseCase = ennobleUseCase;
+        _lapseBaronyUseCase = lapseBaronyUseCase;
         _standingRules = standingRules;
     }
 
@@ -102,6 +106,13 @@ public sealed class LadderAffairs
     /// <summary>Returns whether the player was raised to baron just now.</summary>
     public bool Ennoble() =>
         _ennobleUseCase.Execute(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+    /// <summary>
+    /// Makes knights again of the barons whose houses hold no title any more, whoever they are.
+    /// Returns whether the player is one of them.
+    /// </summary>
+    public bool LapseBaronies() =>
+        _lapseBaronyUseCase.Execute(_campaignLookup.Today).Contains(_campaignLookup.PlayerHeroId!);
 
     public bool IsDistraintDue =>
         _distraintUseCase.IsDue(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);

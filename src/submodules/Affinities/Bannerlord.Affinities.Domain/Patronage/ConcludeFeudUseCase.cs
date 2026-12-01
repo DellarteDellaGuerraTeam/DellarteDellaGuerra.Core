@@ -41,6 +41,6 @@ public sealed class ConcludeFeudUseCase
             _goodLordship.Judge(clanId, LordshipEvent.WarLost);
         }
 
-        return _settlePromisesUseCase.Execute(warId, winnerClanIds, day, exemptClanId);
+        return _settlePromisesUseCase.Execute(warId, winnerClanIds, day, exemptClanId, loserClanIds);
     }
 }

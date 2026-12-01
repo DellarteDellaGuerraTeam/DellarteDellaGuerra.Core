@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices.Port;
-using Bannerlord.Affinities.Domain.Retaining;
 
 namespace Bannerlord.Affinities.Domain.Offices;
 
 /// <summary>
 /// Patrons fill their vacant offices with their own men first: the retainer of the right degree
 /// who holds the fewest offices gets it, and the patron is thought a better lord for rewarding
-/// him (counted a few times a round at most). A patron with no such man turns to the gentry of the
+/// him (counted a few times a week at most, with the offices he gives by his own hand). A patron with no such man turns to the gentry of the
 /// shire, the houses that lord over its seats, but never to one greater than himself. A see
 /// appoints nobody unasked, so its offices stay open to whoever petitions. One house can be left
 /// out, the player's: it is given no office unasked, so that he has to ask for what he wants, and
@@ -21,36 +20,29 @@ public sealed class FillVacanciesUseCase
     private readonly OfficePatrons _officePatrons;
     private readonly OfficeRegister _officeRegister;
     private readonly OfficeCandidates _officeCandidates;
-    private readonly Affinity _affinity;
     private readonly ShireMap _shireMap;
-    private readonly GoodLordship _goodLordship;
-    private readonly RetainingRules _retainingRules;
+    private readonly OfficeRewards _officeRewards;
 
     public FillVacanciesUseCase(
         IOfficeRepository officeRepository,
         OfficePatrons officePatrons,
         OfficeRegister officeRegister,
         OfficeCandidates officeCandidates,
-        Affinity affinity,
         ShireMap shireMap,
-        GoodLordship goodLordship,
-        RetainingRules retainingRules)
+        OfficeRewards officeRewards)
     {
         _officeRepository = officeRepository;
         _officePatrons = officePatrons;
         _officeRegister = officeRegister;
         _officeCandidates = officeCandidates;
-        _affinity = affinity;
         _shireMap = shireMap;
-        _goodLordship = goodLordship;
-        _retainingRules = retainingRules;
+        _officeRewards = officeRewards;
     }
 
     /// <summary>Returns the offices as filled.</summary>
     public IReadOnlyList<Office> Execute(float day, string? exemptClanId)
     {
         var filled = new List<Office>();
-        var rewardsByPatron = new Dictionary<string, int>();
 
         foreach (Office office in _officeRepository.GetAll())
         {
@@ -75,23 +67,10 @@ public sealed class FillVacanciesUseCase
             }
 
             _officeRegister.Appoint(office, chosenClanId, patronId, day);
-            RewardOwnMan(chosenClanId, patronId, rewardsByPatron);
+            _officeRewards.Reward(patronId, chosenClanId, day);
             filled.Add(office with { HolderClanId = chosenClanId, GrantedByPatronId = patronId });
         }
 
         return filled;
-    }
-
-    private void RewardOwnMan(string chosenClanId, string patronId, Dictionary<string, int> rewardsByPatron)
-    {
-        rewardsByPatron.TryGetValue(patronId, out int rewards);
-
-        if (_affinity.LordOf(chosenClanId) != patronId || rewards >= _retainingRules.OfficeRewardsCountedPerRound)
-        {
-            return;
-        }
-
-        _goodLordship.Judge(patronId, LordshipEvent.RetainerRewarded);
-        rewardsByPatron[patronId] = rewards + 1;
     }
 }

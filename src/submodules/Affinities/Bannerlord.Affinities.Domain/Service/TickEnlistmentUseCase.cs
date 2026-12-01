@@ -10,13 +10,18 @@ public enum EnlistmentDay
     Served,
     Absent,
     Deserted,
-    Idle
+    Idle,
+    LordDied,
+    AtWarWithLord,
+    LordOfAnotherRealm
 }
 
 /// <summary>
 /// One day of soldiering. A soldier found with the lord is paid and the day counts; a soldier who
-/// stays away too long is struck off as a deserter. While the lord keeps no company the term
-/// waits: no day counts, none is paid, and nobody deserts.
+/// stays away too long is struck off as a deserter. While the lord keeps no company, or the
+/// soldier is held a prisoner, the term waits: no day counts, none is paid, and nobody deserts.
+/// When the lord is dead, at war with the soldier's house or of another realm, the soldier is let
+/// go without blame.
 /// </summary>
 public sealed class TickEnlistmentUseCase
 {
@@ -27,6 +32,7 @@ public sealed class TickEnlistmentUseCase
     private readonly StandingLadder _standingLadder;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly ServiceRules _serviceRules;
+    private readonly EnlistmentRelease _enlistmentRelease;
 
     public TickEnlistmentUseCase(
         IEnlistmentRepository enlistmentRepository,
@@ -35,7 +41,8 @@ public sealed class TickEnlistmentUseCase
         IPurse purse,
         StandingLadder standingLadder,
         RecordDeedUseCase recordDeedUseCase,
-        ServiceRules serviceRules)
+        ServiceRules serviceRules,
+        EnlistmentRelease enlistmentRelease)
     {
         _enlistmentRepository = enlistmentRepository;
         _attendance = attendance;
@@ -44,6 +51,7 @@ public sealed class TickEnlistmentUseCase
         _standingLadder = standingLadder;
         _recordDeedUseCase = recordDeedUseCase;
         _serviceRules = serviceRules;
+        _enlistmentRelease = enlistmentRelease;
     }
 
     public EnlistmentDay Execute(string heroId, float day)
@@ -55,7 +63,16 @@ public sealed class TickEnlistmentUseCase
             return EnlistmentDay.NotEnlisted;
         }
 
-        if (!_attendance.KeepsCompany(enlistment.LordHeroId))
+        EnlistmentDay? release = _enlistmentRelease.Of(enlistment);
+
+        if (release is not null)
+        {
+            _enlistmentRepository.Remove(heroId);
+
+            return release.Value;
+        }
+
+        if (!_attendance.KeepsCompany(enlistment.LordHeroId) || _attendance.IsHeld(heroId))
         {
             _enlistmentRepository.Save(enlistment with { LastAttendedDay = day });
 

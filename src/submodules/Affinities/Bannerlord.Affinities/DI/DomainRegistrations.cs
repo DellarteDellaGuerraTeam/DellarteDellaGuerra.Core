@@ -34,6 +34,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<DubKnightUseCase>();
         services.AddSingleton<DistraintUseCase>();
         services.AddSingleton<EnnobleUseCase>();
+        services.AddSingleton<LapseBaronyUseCase>();
         services.AddSingleton<SeedStandingsUseCase>();
 
         services.AddSingleton(new ServiceRules());
@@ -42,6 +43,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<RecordBattleDeedUseCase>();
         services.AddSingleton<EnlistUseCase>();
         services.AddSingleton<DischargeUseCase>();
+        services.AddSingleton<EnlistmentRelease>();
         services.AddSingleton<TickEnlistmentUseCase>();
     }
 
@@ -75,6 +77,8 @@ public sealed class DomainRegistrations
         services.AddSingleton<GiveWordUseCase>();
         services.AddSingleton<BreakWordUseCase>();
         services.AddSingleton<SettlePromisesUseCase>();
+        services.AddSingleton<VoidStrandedPromisesUseCase>();
+        services.AddSingleton<PassOnPromisesUseCase>();
         services.AddSingleton<ConcludeFeudUseCase>();
     }
 
@@ -102,6 +106,8 @@ public sealed class DomainRegistrations
         services.AddSingleton<OfficeCatalogue>();
         services.AddSingleton<OfficePatrons>();
         services.AddSingleton<OfficeSurvey>();
+        services.AddSingleton<OfficeRewards>();
+        services.AddSingleton<SeeFeeRelief>();
         services.AddSingleton<SeesKeepOfficersUseCase>();
         services.AddSingleton<OfficeRegister>();
         services.AddSingleton<PetitionOfficeUseCase>();

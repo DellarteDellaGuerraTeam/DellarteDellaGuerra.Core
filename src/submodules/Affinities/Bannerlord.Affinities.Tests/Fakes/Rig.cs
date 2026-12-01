@@ -121,7 +121,7 @@ public sealed class Rig
         DignityRoll = new DignityRoll(Standings, World, World);
         EstateIncome = new EstateIncome(Manors, World, World, World);
         GrantArms = new GrantArmsUseCase(StandingLadder, World, World, new ArmsPrice(ServiceRoll, StandingRules), StandingRules);
-        DubKnight = new DubKnightUseCase(StandingLadder, Favour, DeedLog, StandingRules);
+        DubKnight = new DubKnightUseCase(StandingLadder, DignityRoll, Favour, DeedLog, StandingRules);
         Distraint = new DistraintUseCase(StandingLadder, Standings, EstateIncome, World, StandingRules);
         Ennoble = new EnnobleUseCase(StandingLadder, World);
         SeedStandings = new SeedStandingsUseCase(LesserGentry, World, Standings, StandingLadder);
@@ -130,7 +130,7 @@ public sealed class Rig
         Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder);
         Discharge = new DischargeUseCase(Enlistments, World, RecordDeed, ServiceRules);
         TickEnlistment = new TickEnlistmentUseCase(
-            Enlistments, World, ServiceRoll, World, StandingLadder, RecordDeed, ServiceRules);
+            Enlistments, World, ServiceRoll, World, StandingLadder, RecordDeed, ServiceRules, new EnlistmentRelease(World, World, World, World));
 
         Affinity = new Affinity(Indentures);
         GoodLordship = new GoodLordship(GoodLordshipLedger, RetainingRules);
@@ -139,7 +139,7 @@ public sealed class Rig
         PromiseBond = new PromiseBond(Promises, World, Affinity);
         BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, Favour, PromiseBond);
         ReviewAffinities = new ReviewAffinitiesUseCase(
-            Indentures, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
+            Indentures, World, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
         ReRateFees = new ReRateFeesUseCase(Indentures, SealIndenture);
         RecordSharedVictories = new RecordSharedVictoriesUseCase(Affinity, VictoryRoll);
         DubRetainer = new DubRetainerUseCase(
@@ -156,9 +156,9 @@ public sealed class Rig
         Retinue = new Retinue(DignityRoll, Manors, Affinity);
 
         ManorSurvey = new ManorSurvey(Manors, World, EstateRules);
-        PurchaseManor = new PurchaseManorUseCase(Manors, World, World, World, DignityRoll, EstateRules);
-        SellManor = new SellManorUseCase(Manors, World, World, World, EstateRules);
-        ReviewManors = new ReviewManorsUseCase(Manors, World, EstateIncome, EstateRules);
+        PurchaseManor = new PurchaseManorUseCase(Manors, World, World, World, World, DignityRoll, EstateRules);
+        SellManor = new SellManorUseCase(Manors, World, World, World, World, EstateRules);
+        ReviewManors = new ReviewManorsUseCase(Manors, World, EstateIncome, EstateRules, World);
         TenantLevy = new TenantLevyUseCase(Manors, EstateIncome, EstateRules);
         LordsBuyManors = new LordsBuyManorsUseCase(Manors, World, World, PurchaseManor, EstateRules);
         EstateAccounts = new EstateAccounts(Manors, World, EstateIncome, DailyRate);
@@ -166,33 +166,33 @@ public sealed class Rig
         ShireMap = new ShireMap(World);
         RealmShires = new RealmShires(ShireMap, World);
         RegionalPower = new RegionalPower(Manors, Offices, World, OfficeCatalogue, Affinity, PowerRules);
-        ShireFarm = new ShireFarm(ShireMap, World, World, Offices, RegionalPower, PowerRules);
-        MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed);
+        ShireFarm = new ShireFarm(ShireMap, World, World, World, Offices, RegionalPower, PowerRules);
+        MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed, ServiceRules);
 
         OfficePatrons = new OfficePatrons(World, ShireMap, World);
-        OfficeSurvey = new OfficeSurvey(Offices);
-        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue);
-        ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister);
-        OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World);
-        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, OfficeCandidates, Affinity, ShireMap, GoodLordship, RetainingRules);
-        GrantOffice = new GrantOfficeUseCase(Offices, OfficePatrons, OfficeCandidates, OfficeRegister, Affinity, GoodLordship);
+        OfficeSurvey = new OfficeSurvey(Offices, World);
+        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap);
+        ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister, World, World);
+        OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World, World);
+        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, OfficeCandidates, ShireMap, new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules));
+        GrantOffice = new GrantOfficeUseCase(Offices, OfficePatrons, OfficeCandidates, OfficeRegister, new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules));
         TakeBackOffice = new TakeBackOfficeUseCase(Offices, OfficeRegister, GoodLordship);
         OfficeAccounts = new OfficeAccounts(Offices, OfficeCatalogue, DailyRate);
 
         CloseDay = new CloseDayUseCase(
             new IAccountSource[] { EstateAccounts, RetainingAccounts, OfficeAccounts, ShireFarm },
-            AccountBook, ShireMap, SeeTreasury);
+            AccountBook, ShireMap, SeeTreasury, new SeeFeeRelief(Offices, OfficeCatalogue, DailyRate, ShireMap, SeeTreasury));
 
         SeekIndenture = new SeekIndentureUseCase(Favour, SealIndenture, StandingLadder, PatronageRules);
         PetitionManor = new PetitionManorUseCase(Manors, Favour, Affinity, GoodLordship, PatronageRules);
         MakePromise = new MakePromiseUseCase(Promises, World, Favour, StandingLadder, Affinity, PatronageRules);
-        SettlePromises = new SettlePromisesUseCase(Promises, World, GoodLordship, StandingLadder, PatronageRules);
+        SettlePromises = new SettlePromisesUseCase(Promises, World, World, GoodLordship, StandingLadder, PatronageRules);
         GiveWord = new GiveWordUseCase(Promises, World, World, World, Affinity, DignityRoll);
         BreakWord = new BreakWordUseCase(Promises, World, GoodLordship);
 
         Succession = new SuccessionUseCase(
             Standings, Manors, Indentures, Enlistments, Favour, ServiceRoll, World, World,
-            StandingLadder, OfficeRegister, InheritanceRules);
+            StandingLadder, OfficeRegister, InheritanceRules, new PassOnPromisesUseCase(Promises));
         SueLivery = new SueLiveryUseCase(Manors, World, World, ServiceRoll, InheritanceRules);
         ComeOfAge = new ComeOfAgeUseCase(Manors, InheritanceRules);
         PassOnStanding = new PassOnStandingUseCase(Standings, StandingLadder, InheritanceRules);

@@ -18,4 +18,7 @@ public interface IFeuds
 {
     /// <summary>The private war the house leads a side of, or null when it is at peace.</summary>
     Feud? FeudOf(string clanId);
+
+    /// <summary>Whether the private war is still being fought.</summary>
+    bool IsWaged(string warId);
 }

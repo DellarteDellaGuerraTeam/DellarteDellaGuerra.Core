@@ -571,7 +571,7 @@ public class FillVacanciesUseCaseTests
     }
 
     [Fact]
-    public void Execute_CountsTheRewardsAfresh_WhenItRunsAgain()
+    public void Execute_CountsTheRewardsAfresh_WhenItRunsAgainAWeekLater()
     {
         foreach (string clan in new[] { "clan_a", "clan_b", "clan_c", "clan_d", "clan_e", "clan_f", "clan_g", "clan_h" })
         {
@@ -590,7 +590,7 @@ public class FillVacanciesUseCaseTests
             Vacant("second" + index, OfficeKind.JusticeOfThePeace);
         }
 
-        _rig.FillVacancies.Execute(6f, null);
+        _rig.FillVacancies.Execute(12f, null);
 
         Assert.Equal(68, _rig.GoodLordship.ScoreOf(Crown));
     }

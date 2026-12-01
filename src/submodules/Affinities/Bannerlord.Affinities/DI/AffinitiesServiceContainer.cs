@@ -49,8 +49,10 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<PromiseAffairs>();
         services.AddSingleton<DubbingAffairs>();
         services.AddSingleton<PromiseTidings>();
+        services.AddSingleton<ReviewTidings>();
         services.AddSingleton<EstateAffairs>();
         services.AddSingleton<OfficeAffairs>();
+        services.AddSingleton<OfficeTidings>();
     }
 
     private void AddLedger(IServiceCollection services)
@@ -85,6 +87,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<Muster>());
 
         services.AddSingleton<BattleRoll>();
+        services.AddSingleton<BattleHouses>();
         services.AddSingleton<SavedStateCampaignBehavior>();
         services.AddSingleton<EstateRoundCampaignBehavior>();
         services.AddSingleton<OfficeRoundCampaignBehavior>();
@@ -93,6 +96,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<DeedsCampaignBehavior>();
         services.AddSingleton<GoodLordshipCampaignBehavior>();
         services.AddSingleton<SuccessionCampaignBehavior>();
+        services.AddSingleton<PromiseRoundCampaignBehavior>();
         services.AddSingleton<AccountsCampaignBehavior>();
         services.AddSingleton<LedgerAccessCampaignBehavior>();
         services.AddSingleton<SettlementAffairsCampaignBehavior>();

@@ -1,3 +1,5 @@
+using Bannerlord.Affinities.Domain.Service;
+using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Registry;
 using Xunit;
 
@@ -12,7 +14,7 @@ public class SavedStateKeyTests
         ISavedState[] states =
         {
             new StandingRegistry(saveLine),
-            new DeedLog(saveLine),
+            new DeedLog(saveLine, new StandingRules(), new ServiceRules()),
             new FavourLedger(saveLine),
             new ServiceRoll(saveLine),
             new EnlistmentRegistry(saveLine),

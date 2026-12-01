@@ -11,7 +11,7 @@ namespace Bannerlord.Affinities.Spi;
 /// The shires when no host draws them: every town and castle is the head of a royal shire made of
 /// itself and the villages bound to it. The list is rebuilt once a day, since a crown can change.
 /// </summary>
-public sealed class FiefShireProvider : IShireProvider
+public sealed class FiefShireProvider : IShireProvider, IShireDrawing
 {
     private IReadOnlyList<Shire> _shires = new List<Shire>();
     private int _builtOnDay = -1;
@@ -33,6 +33,8 @@ public sealed class FiefShireProvider : IShireProvider
 
         return _shires;
     }
+
+    public void Forget() => _builtOnDay = -1;
 
     private static Shire ShireOf(Settlement fortification)
     {

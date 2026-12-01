@@ -12,18 +12,21 @@ public enum PurchaseResult
     AlreadyYours,
     RankTooLow,
     SellerHostile,
+    LordHostile,
     CannotAfford
 }
 
 /// <summary>
 /// A house buys a manor from its holder at so many years' purchase. The lord's demesne, church
-/// land and a manor in livery or wardship are not for sale.
+/// land and a manor in livery or wardship are not for sale. Nobody buys into a village whose lord
+/// he is at war with.
 /// </summary>
 public sealed class PurchaseManorUseCase
 {
     private readonly IManorRepository _manorRepository;
     private readonly IHouseholds _households;
     private readonly IHostilities _hostilities;
+    private readonly ISeats _seats;
     private readonly IPurse _purse;
     private readonly DignityRoll _dignityRoll;
     private readonly EstateRules _estateRules;
@@ -32,6 +35,7 @@ public sealed class PurchaseManorUseCase
         IManorRepository manorRepository,
         IHouseholds households,
         IHostilities hostilities,
+        ISeats seats,
         IPurse purse,
         DignityRoll dignityRoll,
         EstateRules estateRules)
@@ -39,6 +43,7 @@ public sealed class PurchaseManorUseCase
         _manorRepository = manorRepository;
         _households = households;
         _hostilities = hostilities;
+        _seats = seats;
         _purse = purse;
         _dignityRoll = dignityRoll;
         _estateRules = estateRules;
@@ -99,6 +104,13 @@ public sealed class PurchaseManorUseCase
         if (manor.HolderClanId is not null && _hostilities.AreHostile(buyerClanId, manor.HolderClanId))
         {
             return PurchaseResult.SellerHostile;
+        }
+
+        string? lordClanId = _seats.LordClanOf(manor.VillageId);
+
+        if (lordClanId is not null && _hostilities.AreHostile(buyerClanId, lordClanId))
+        {
+            return PurchaseResult.LordHostile;
         }
 
         string? buyerHeroId = _households.HeadOf(buyerClanId);

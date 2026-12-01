@@ -18,7 +18,7 @@ namespace Bannerlord.Affinities.Tests.Fakes;
 public sealed class FakeWorld :
     IPurse, IHouseholds, IHostilities, ISeats, IPeerage, IRenown, IStandingHerald, IAttendance,
     IVillageState, ISettlementRevenue, IRealms, IOverlords, IShireProvider, IBaronies, IFeuds, ISovereigns,
-    IChurchLands
+    IChurchLands, IExtantHouses, ILivingHeroes, IShireAuthority
 {
     public Dictionary<string, int> Gold { get; } = new();
     public Dictionary<string, string> HeadByClan { get; } = new();
@@ -33,8 +33,13 @@ public sealed class FakeWorld :
     public HashSet<string> Sovereigns { get; } = new();
     public HashSet<string> RavagedVillages { get; } = new();
     public HashSet<string> ChurchVillages { get; } = new();
+    public HashSet<string> FallenHouses { get; } = new();
+    public HashSet<string> DeadHeroes { get; } = new();
+    public HashSet<string> HeldHeroes { get; } = new();
     public Dictionary<string, int> TaxBySettlement { get; } = new();
     public Dictionary<string, string> RealmByClan { get; } = new();
+    public HashSet<string> Mercenaries { get; } = new();
+    public bool ShiresAreAuthoritative { get; set; } = true;
     public Dictionary<(string, string), int> Relations { get; } = new();
     public Dictionary<string, string> OverlordByClan { get; } = new();
     public List<string> Houses { get; } = new();
@@ -42,6 +47,7 @@ public sealed class FakeWorld :
     public Dictionary<(string PatronClanId, string EnemyClanId), string> PromisableBaronies { get; } = new();
     public Dictionary<string, Feud> Feuds { get; } = new();
     public HashSet<string> UngrantableTitles { get; } = new();
+    public Dictionary<string, string> SeatHolders { get; } = new();
     public List<(string TitleId, string HeroId, float Day)> Grants { get; } = new();
     public List<(string TitleId, string ClanId, string HeroId)> PromiseClaims { get; } = new();
 
@@ -91,6 +97,12 @@ public sealed class FakeWorld :
 
     public bool IsChurchLand(string villageId) => ChurchVillages.Contains(villageId);
 
+    public bool Stands(string clanId) => !FallenHouses.Contains(clanId);
+
+    public bool IsAlive(string heroId) => !DeadHeroes.Contains(heroId);
+
+    public bool IsHeld(string heroId) => HeldHeroes.Contains(heroId);
+
     public Dignity? PeerageOf(string clanId) =>
         PeerageByClan.TryGetValue(clanId, out Dignity dignity) ? dignity : null;
 
@@ -112,6 +124,8 @@ public sealed class FakeWorld :
 
     public string? RealmOf(string clanId) => RealmByClan.TryGetValue(clanId, out string? realmId) ? realmId : null;
 
+    public string? SwornRealmOf(string clanId) => Mercenaries.Contains(clanId) ? null : RealmOf(clanId);
+
     public int RelationBetween(string clanId, string otherClanId) =>
         Relations.TryGetValue((clanId, otherClanId), out int relation) ? relation :
         Relations.TryGetValue((otherClanId, clanId), out relation) ? relation :
@@ -124,12 +138,19 @@ public sealed class FakeWorld :
 
     public IReadOnlyList<Shire> GetShires() => Shires;
 
+    public bool IsAuthoritative() => ShiresAreAuthoritative;
+
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         PromisableBaronies.TryGetValue((patronClanId, enemyClanId), out string? titleId) ? titleId : null;
 
     public Feud? FeudOf(string clanId) => Feuds.TryGetValue(clanId, out Feud feud) ? feud : null;
 
+    public bool IsWaged(string warId) => Feuds.Values.Any(feud => feud.WarId == warId);
+
     public string? NameOf(string titleId) => "Barony of " + titleId;
+
+    public string? SeatHolderOf(string titleId) =>
+        SeatHolders.TryGetValue(titleId, out string? clanId) ? clanId : null;
 
     public bool Grant(string titleId, string heroId, float day)
     {

@@ -748,6 +748,24 @@ Feature: Retaining and patronage in the affinities
       When the retainers judge their lords
       Then nothing ends for the realm and he still serves his lord
 
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenTheRetainerOnlyServesAnotherRealmForPay
+    Scenario: A retainer who serves another realm only for pay is left alone
+      Given the player's house bound to a lord of York, and serving Lancaster for pay, as a soldier in a lord's company does
+      When the retainers judge their lords
+      Then nothing ends for the realm and he still serves his lord
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheOfficesOfTheLordsGift_WhenTheRetainerOnlyServesAnotherRealmForPay
+    Scenario: A retainer who serves another realm for pay keeps the offices his lord gave him
+      Given a retainer bound to a lord of York who gave him an office, and serving Lancaster for pay
+      When the retainers judge their lords
+      Then he still holds the office
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenTheLordServesHisRetainersRealmForPay
+    Scenario: A lord who serves his retainer's realm for pay is still of that realm
+      Given a retainer sworn to York, bound to a lord who serves York for pay
+      When the retainers judge their lords
+      Then nothing ends for the realm and he still serves his lord
+
     # test: ReviewAffinitiesUseCaseTests.Execute_KeepsTheIndenture_WhenLordAndRetainerAreOfOneRealm
     Scenario: Lord and retainer of one realm stay together
       Given a retainer and his lord, both of the realm of York
@@ -766,11 +784,11 @@ Feature: Retaining and patronage in the affinities
       When the retainers judge their lords
       Then he keeps only the office he holds of the Crown
 
-    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheExemptHouseBound_WhenItsLordIsOfAnotherRealm
-    Scenario: The player's own indenture outlives the realm
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItsLordIsOfAnotherRealm
+    Scenario: The player's own indenture ends with the realm too
       Given the player's house, of York, bound to a lord of Lancaster
-      When the retainers judge their lords, leaving the player's house out
-      Then nothing ends and the player still serves his lord
+      When the retainers judge their lords, leaving the judging of the lord's name to the player
+      Then the player's indenture ends for the realm
 
     # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureAcrossRealms_ThoughTheLordsWordOfABaronyStands
     Scenario: An open promise does not hold a house across realms
@@ -809,11 +827,17 @@ Feature: Retaining and patronage in the affinities
       When the retainers judge their lords
       Then the house keeps only the office it holds of the Crown
 
-    # test: ReviewAffinitiesUseCaseTests.Execute_LeavesTheExemptHouseBound_WhenItStandsAboveItsLord
-    Scenario: The player's own indenture stands though he has outgrown his lord
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItStandsAboveItsLord
+    Scenario: The player's own indenture ends when he has outgrown his lord
       Given the player's baron's house bound to a knight
-      When the retainers judge their lords, leaving the player's house out
-      Then nothing ends and the player still serves his lord
+      When the retainers judge their lords, leaving the judging of the lord's name to the player
+      Then the player's indenture ends as outgrown
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfAHouseThatRulesARealm_UnderALordWhoDoesNot
+    Scenario: A house that rules a realm serves no lord
+      Given a house that has come to rule a realm, still bound to a baron
+      When the retainers judge their lords
+      Then the indenture ends as outgrown
 
     # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfARetainerAboveHisLord_ThoughTheLordsWordOfABaronyStands
     Scenario: An open promise does not hold a house that stands above its lord
@@ -2660,3 +2684,204 @@ Feature: Retaining and patronage in the affinities
       Given an answer with the words "sheriff", "this", "History" and "hermit"
       When it is said of a lady
       Then it reads as written
+
+  Rule: An indenture ends without blame when the retainer's house or the lord's is no more
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheRetainersHouseIsNoMore
+    Scenario: A destroyed house is retained no longer
+      Given a retainer whose house has been destroyed
+      When the retainers judge their lords
+      Then the indenture ends, reported as a house gone and for no other reason
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndenture_WhenTheLordsHouseIsNoMore
+    Scenario: The retainers of a destroyed house are free
+      Given a retainer whose lord's house has been destroyed
+      When the retainers judge their lords
+      Then the indenture ends, reported as a house gone
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenItsLordsHouseIsNoMore
+    Scenario: The player's own indenture ends when his lord's house is no more
+      Given the player's house bound to a lord whose house has been destroyed
+      When the retainers judge their lords, leaving the judging of the lord's name to the player
+      Then the player's indenture ends as a house gone
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_JudgesNobody_WhenAHouseIsNoMore
+    Scenario: A house that is no more costs nobody his name
+      Given a retainer whose lord's house has been destroyed, neither of them judged
+      When the retainers judge their lords
+      Then both are still unjudged
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_GivesBackTheOfficesOfTheLordsGift_WhenTheLordsHouseIsNoMore
+    Scenario: The offices a destroyed house gave fall vacant
+      Given a retainer who is bailiff by gift of his lord, whose house has been destroyed, and sheriff by gift of the Crown
+      When the retainers judge their lords
+      Then he keeps only the office he holds of the Crown
+
+    # test: ReviewAffinitiesUseCaseTests.Execute_CountsAHouseThatIsNoMoreOnce_WhenItsLordIsAlsoOfAnotherRealm
+    Scenario: A house gone is the reason given when the realm would end the indenture too
+      Given a retainer of York whose house has been destroyed, bound to a lord of Lancaster
+      When the retainers judge their lords
+      Then the indenture is reported once, as a house gone
+
+  Rule: A promise is void when its private war is over and nobody settled it
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_VoidsAnOpenPromise_WhenItsWarIsNoLongerWaged
+    Scenario: A war that ended with nothing settled voids the promise made on it
+      Given an open promise made on a private war that is no longer fought
+      When the promises are looked over
+      Then the promise is void
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_LeavesAnOpenPromise_WhileItsWarIsStillWaged
+    Scenario: A promise stands while its war is fought
+      Given an open promise made on a private war that is still fought
+      When the promises are looked over
+      Then the promise stays open
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_VoidsOnlyThePromisesOfTheWarThatIsOver_WhenAnotherIsStillWaged
+    Scenario: Only the promises of the war that is over are void
+      Given an open promise on a war that is over and another on a war still fought
+      When the promises are looked over
+      Then only the first is void
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_JudgesNobodyAndLeavesNoClaim_WhenItVoidsAPromise
+    Scenario: A stranded promise is void as after a white peace
+      Given an open promise made on a private war that is no longer fought
+      When the promises are looked over
+      Then the lord is not judged, no claim is left and no barony is given
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_LeavesASettledPromiseAlone_ThoughItsWarIsOver
+    Scenario Outline: A promise already settled is left as it was settled
+      Given a promise that was <status>, made on a private war that is no longer fought
+      When the promises are looked over
+      Then it is still <status>
+
+      Examples:
+        | status |
+        | kept   |
+        | broken |
+        | void   |
+
+    # test: VoidStrandedPromisesUseCaseTests.Execute_FreesTheHouseFromTheLordItWasHeldTo_OnceTheStrandedWordIsVoid
+    Scenario: A stranded promise holds a house to its lord no longer
+      Given a house held to its lord by his open promise, made on a private war that is no longer fought
+      When the promises are looked over
+      Then the promise holds the house no longer
+
+  Rule: A barony is given only to a living man, out of a seat the patron or a house he beat still holds; a promise that cannot be kept through no doing of the patron is void
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromiseAndJudgesNobody_WhenTheHeroIsDead
+    Scenario: A promise to a dead man is void
+      Given a winning patron at 50 whose promise is held by a dead man
+      When the promises of the war are settled
+      Then the promise is void and no claim is left
+      And no barony is given and nobody is proclaimed a baron
+      And the patron stands at 50
+
+    # test: SettlePromisesUseCaseTests.Execute_KeepsThePromise_WhenAHouseThatWasBeatenStillHoldsTheSeat
+    Scenario: A barony whose seat the beaten house still holds is given
+      Given a winning patron of good name, and the seat of the promised barony still held by the house he beat
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is kept and the barony given
+
+    # test: SettlePromisesUseCaseTests.Execute_KeepsThePromise_WhenThePatronHoldsTheSeatHimself
+    Scenario: A barony whose seat the patron holds himself is given
+      Given a winning patron of good name who holds the seat of the promised barony himself
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is kept
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromiseAndJudgesNobody_WhenAThirdHouseHoldsTheSeat
+    Scenario: A seat that a third house holds is not the patron's to give
+      Given a winning patron at 50, and the seat of the promised barony held by a house that was not in the war
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is void, no claim is left and no barony is given
+      And the hero is still a knight
+      And the patron stands at 50
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromise_WhenNobodyHoldsTheSeat
+    Scenario: A seat nobody holds cannot be given
+      Given a winning patron of good name, and a promised barony whose seat nobody holds
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is void, no claim is left and no barony is given
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromiseOfTheExemptHouseToo_WhenAThirdHouseHoldsTheSeat
+    Scenario: The player's word is void too when a third house holds the seat
+      Given the player as the winning patron at 50, and the seat of the promised barony held by a house that was not in the war
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is void and no claim is left
+      And the player stands at 50
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsTheWordOfAFaithlessLordUnjudged_WhenAThirdHouseHoldsTheSeat
+    Scenario: A lord of poor name is not judged for a seat that was never his to give
+      Given a winning patron at 39, and the seat of the promised barony held by a house that was not in the war
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is void and no claim is left
+      And the patron stands at 39
+
+    # test: SettlePromisesUseCaseTests.Execute_StillBreaksTheWordOfAFaithlessLord_WhenTheSeatIsHisToGive
+    Scenario: A lord of poor name still breaks his word when the seat is his to give
+      Given a winning patron at 39, and the seat of the promised barony still held by the house he beat
+      When the promises of the war are settled, the beaten houses named
+      Then the promise is broken and a claim is left
+      And the patron stands at 24
+
+    # test: SettlePromisesUseCaseTests.Execute_DoesNotAskWhoHoldsTheSeat_WhenTheLosersAreNotTold
+    Scenario: The seat is not asked after when the beaten houses are not named
+      Given a winning patron of good name, and the seat of the promised barony held by a house that was not in the war
+      When the promises of the war are settled with only the winners named
+      Then the promise is kept
+
+    # test: ConcludeFeudUseCaseTests.Execute_VoidsThePromise_WhenTheSeatIsHeldByAHouseThatWasNotBeatenInTheWar
+    Scenario: A private war that ends names its beaten houses to the settling of promises
+      Given a private war won by a patron, and the seat of the barony he promised held by a house that was not in the war
+      When the war is concluded with its winners and losers
+      Then the promise is void, no claim is left and no barony is given
+
+  Rule: A lord's open promise follows the head of the house
+
+    # test: PassOnPromisesUseCaseTests.Execute_GivesTheNewHeadTheOpenPromiseOfTheFormerHead
+    Scenario: The new head holds the promise the old head held
+      Given an open promise held by the head of a house
+      When a new head takes the house
+      Then the promise is the new head's, and nothing else of it changes
+
+    # test: PassOnPromisesUseCaseTests.Execute_LeavesASettledPromiseWithTheFormerHead
+    Scenario Outline: A settled promise stays with the man it was settled with
+      Given a promise that was <status>, held by the head of a house
+      When a new head takes the house
+      Then the promise is still the former head's
+
+      Examples:
+        | status |
+        | kept   |
+        | broken |
+        | void   |
+
+    # test: PassOnPromisesUseCaseTests.Execute_LeavesThePromiseOfAnotherManAlone
+    Scenario: Another man's promise is left alone
+      Given an open promise held by a man of another house
+      When a new head takes the house
+      Then that promise is still his
+
+    # test: PassOnPromisesUseCaseTests.Execute_KeepsTheHouseBoundToItsLord_OnceTheNewHeadHoldsThePromise
+    Scenario: The promise holds the house to its lord under the new head
+      Given a retained house whose old head held its lord's open promise, and a new head
+      When the promise passes to the new head
+      Then the promise holds the house to its lord again
+
+    # test: PassOnPromisesUseCaseTests.Execute_LetsTheLordKeepHisWordToTheNewHead_WhenTheWarIsWon
+    Scenario: The lord keeps his word to the heir
+      Given an open promise held by a head who died, passed to his heir, an esquire
+      When the lord wins the war and the promises are settled
+      Then the promise is kept, the barony is given to the heir and he is a baron
+
+    # test: SuccessionUseCaseTests.Execute_PassesTheOpenPromiseOfABaronyToTheHeir
+    Scenario: The player's heir inherits the promise of a barony
+      Given a dead knight who held a lord's open promise, and an heir
+      When the heir succeeds
+      Then the promise is the heir's and still open
+
+    # test: SuccessionUseCaseTests.Execute_LeavesThePromiseWithTheDeadMan_WhenThereIsNoHeir
+    Scenario: With no heir the promise stays with the dead man
+      Given a dead knight who held a lord's open promise, and no heir
+      When the house dies out
+      Then the promise is still the dead man's

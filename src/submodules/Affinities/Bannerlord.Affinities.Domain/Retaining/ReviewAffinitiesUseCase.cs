@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining.Port;
@@ -8,24 +9,32 @@ namespace Bannerlord.Affinities.Domain.Retaining;
 
 /// <summary>
 /// The indentures a review ended: those of lords whose name sank too low, those of lords who are
-/// no longer of their retainer's realm, and those of retainers who now stand above their lord.
+/// no longer of their retainer's realm, those of retainers who now stand above their lord, and
+/// those in which the lord's house or the retainer's is no more.
 /// </summary>
 public record AffinityReview(
-    IReadOnlyList<Indenture> NameSunk, IReadOnlyList<Indenture> RealmParted, IReadOnlyList<Indenture> Outgrown);
+    IReadOnlyList<Indenture> NameSunk,
+    IReadOnlyList<Indenture> RealmParted,
+    IReadOnlyList<Indenture> Outgrown,
+    IReadOnlyList<Indenture> HouseGone);
 
 /// <summary>
-/// Retainers judge their lords. A house of a realm leaves a lord who is not of that realm, and a
-/// house that has come to stand above its lord in degree leaves him, whatever his name and
-/// whatever he promised it; a house of no realm is not asked about the realm, and a house of its
-/// lord's own degree stays. A house whose lord has lost his name for good lordship leaves his
-/// service too, unless his word of a barony stands. Whatever the reason, it gives back the offices
-/// he gave it, and nobody is judged. One house can be left out, so that the player's own
-/// indenture is the player's to end.
+/// Retainers judge their lords. An indenture ends when either house is no more. A house sworn
+/// to a realm leaves a lord who is not of that realm, and a house that has come to stand above
+/// its lord in degree leaves him, whatever his name and whatever he promised it; a house of no
+/// realm is not asked about the realm, nor is one that only serves a realm for pay, as a soldier
+/// in a lord's company does; and a house of its lord's own degree stays. A house whose lord
+/// has lost his name for good lordship leaves his service too, unless his word of a barony
+/// stands. Whatever the reason, it gives back the offices he gave it, and nobody is judged. One
+/// house can be left out of the judgement of its lord's name, the player's: whether a lord's name
+/// is good enough for him is the player's to say. The other reasons end his indenture as they
+/// end any other.
 /// </summary>
 public sealed class ReviewAffinitiesUseCase
 {
     private readonly IIndentureRepository _indentureRepository;
     private readonly IRealms _realms;
+    private readonly IExtantHouses _extantHouses;
     private readonly DignityRoll _dignityRoll;
     private readonly GoodLordship _goodLordship;
     private readonly RetainingRules _retainingRules;
@@ -35,6 +44,7 @@ public sealed class ReviewAffinitiesUseCase
     public ReviewAffinitiesUseCase(
         IIndentureRepository indentureRepository,
         IRealms realms,
+        IExtantHouses extantHouses,
         DignityRoll dignityRoll,
         GoodLordship goodLordship,
         RetainingRules retainingRules,
@@ -43,6 +53,7 @@ public sealed class ReviewAffinitiesUseCase
     {
         _indentureRepository = indentureRepository;
         _realms = realms;
+        _extantHouses = extantHouses;
         _dignityRoll = dignityRoll;
         _goodLordship = goodLordship;
         _retainingRules = retainingRules;
@@ -50,21 +61,24 @@ public sealed class ReviewAffinitiesUseCase
         _promiseBond = promiseBond;
     }
 
-    /// <summary>Returns the indentures that ended, by the reason they ended for.</summary>
-    public AffinityReview Execute(string? exemptRetainerClanId)
+    /// <summary>
+    /// Returns the indentures that ended, by the reason they ended for. The house that judges its
+    /// own lord's name is never among those that left for a name sunk.
+    /// </summary>
+    public AffinityReview Execute(string? ownJudgeClanId)
     {
         var nameSunk = new List<Indenture>();
         var realmParted = new List<Indenture>();
         var outgrown = new List<Indenture>();
+        var houseGone = new List<Indenture>();
 
         foreach (Indenture indenture in _indentureRepository.GetAll())
         {
-            if (indenture.RetainerClanId == exemptRetainerClanId)
+            if (IsWithAHouseThatIsGone(indenture))
             {
-                continue;
+                End(indenture, houseGone);
             }
-
-            if (IsOfAnotherRealm(indenture))
+            else if (IsOfAnotherRealm(indenture))
             {
                 End(indenture, realmParted);
             }
@@ -72,18 +86,21 @@ public sealed class ReviewAffinitiesUseCase
             {
                 End(indenture, outgrown);
             }
-            else if (HasLostHisName(indenture))
+            else if (indenture.RetainerClanId != ownJudgeClanId && HasLostHisName(indenture))
             {
                 End(indenture, nameSunk);
             }
         }
 
-        return new AffinityReview(nameSunk, realmParted, outgrown);
+        return new AffinityReview(nameSunk, realmParted, outgrown, houseGone);
     }
+
+    private bool IsWithAHouseThatIsGone(Indenture indenture) =>
+        !_extantHouses.Stands(indenture.RetainerClanId) || !_extantHouses.Stands(indenture.LordClanId);
 
     private bool IsOfAnotherRealm(Indenture indenture)
     {
-        string? retainerRealmId = _realms.RealmOf(indenture.RetainerClanId);
+        string? retainerRealmId = _realms.SwornRealmOf(indenture.RetainerClanId);
 
         return retainerRealmId is not null && _realms.RealmOf(indenture.LordClanId) != retainerRealmId;
     }

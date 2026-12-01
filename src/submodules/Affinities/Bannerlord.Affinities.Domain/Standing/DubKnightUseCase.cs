@@ -9,6 +9,7 @@ public enum DubbingResult
 {
     Dubbed,
     NotAnEsquire,
+    LordNotAKnight,
     FavourTooLow,
     NoRecentVictory
 }
@@ -16,22 +17,25 @@ public enum DubbingResult
 /// <summary>
 /// A lord dubs an esquire who stands high in his favour and lately won a battle at his side. The
 /// battle is one in which a house of the map was beaten: a skirmish with bandits earns favour and
-/// no knighthood.
+/// no knighthood. Only a knight makes a knight: the lord's house must be a knight's or greater.
 /// </summary>
 public sealed class DubKnightUseCase
 {
     private readonly StandingLadder _standingLadder;
+    private readonly DignityRoll _dignityRoll;
     private readonly IFavourLedger _favourLedger;
     private readonly IDeedLog _deedLog;
     private readonly StandingRules _standingRules;
 
     public DubKnightUseCase(
         StandingLadder standingLadder,
+        DignityRoll dignityRoll,
         IFavourLedger favourLedger,
         IDeedLog deedLog,
         StandingRules standingRules)
     {
         _standingLadder = standingLadder;
+        _dignityRoll = dignityRoll;
         _favourLedger = favourLedger;
         _deedLog = deedLog;
         _standingRules = standingRules;
@@ -61,6 +65,11 @@ public sealed class DubKnightUseCase
             return DubbingResult.NotAnEsquire;
         }
 
+        if (!MakesKnights(lordClanId))
+        {
+            return DubbingResult.LordNotAKnight;
+        }
+
         int favour = _favourLedger.FavourWith(heroId, lordClanId);
 
         if (favour < _standingRules.FavourForDubbing)
@@ -75,4 +84,7 @@ public sealed class DubKnightUseCase
 
         return wonLately ? null : DubbingResult.NoRecentVictory;
     }
+
+    /// <summary>Whether the house is a knight's or greater, and so could dub anyone at all.</summary>
+    public bool MakesKnights(string lordClanId) => _dignityRoll.Of(lordClanId) >= Dignity.Knight;
 }

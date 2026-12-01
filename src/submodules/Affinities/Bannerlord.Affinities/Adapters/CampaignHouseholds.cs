@@ -5,8 +5,11 @@ using TaleWorlds.CampaignSystem;
 
 namespace Bannerlord.Affinities.Adapters;
 
-/// <summary>Reads houses off the game's clans: their heads, realms, relations and renown, and which of them rule.</summary>
-public sealed class CampaignHouseholds : IHouseholds, IRealms, IRenown, ISovereigns
+/// <summary>
+/// Reads houses off the game's clans: their heads, realms, relations and renown, which of them
+/// rule, which still stand, and which heroes still live.
+/// </summary>
+public sealed class CampaignHouseholds : IHouseholds, IRealms, IRenown, ISovereigns, IExtantHouses, ILivingHeroes
 {
     private readonly CampaignLookup _campaignLookup;
 
@@ -19,7 +22,23 @@ public sealed class CampaignHouseholds : IHouseholds, IRealms, IRenown, ISoverei
 
     public string? ClanOf(string heroId) => _campaignLookup.Hero(heroId)?.Clan?.StringId;
 
+    public bool Stands(string clanId)
+    {
+        Clan? clan = _campaignLookup.Clan(clanId);
+
+        return clan is not null && !clan.IsEliminated;
+    }
+
+    public bool IsAlive(string heroId) => _campaignLookup.Hero(heroId)?.IsAlive == true;
+
     public string? RealmOf(string clanId) => _campaignLookup.Clan(clanId)?.Kingdom?.StringId;
+
+    public string? SwornRealmOf(string clanId)
+    {
+        Clan? clan = _campaignLookup.Clan(clanId);
+
+        return clan is null || clan.IsUnderMercenaryService ? null : clan.Kingdom?.StringId;
+    }
 
     public bool RulesARealm(string clanId)
     {

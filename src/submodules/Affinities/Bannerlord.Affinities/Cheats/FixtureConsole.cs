@@ -64,18 +64,6 @@ public sealed class FixtureConsole
         _successionUseCase = successionUseCase;
     }
 
-    public string SetRank(List<string> args)
-    {
-        if (args.Count < 1 || !Enum.TryParse(args[0], true, out Dignity rank))
-        {
-            return "Usage: affinities.set_rank <" + string.Join("|", Enum.GetNames(typeof(Dignity))) + ">";
-        }
-
-        _standingLadder.Place(_campaignLookup.PlayerHeroId!, rank, _campaignLookup.Today);
-
-        return "You are now " + _standingLadder.RankOf(_campaignLookup.PlayerHeroId!) + ".";
-    }
-
     public string SetFavour(List<string> args)
     {
         if (args.Count < 2 || !int.TryParse(args[1], out int favour))
@@ -109,6 +97,11 @@ public sealed class FixtureConsole
             return "Usage: affinities.grant_manor <manorId> [Held|InLivery|InWardship]  (see affinities.manors <villageId>)";
         }
 
+        if (manor.IsDemesne || manor.IsChurchLand)
+        {
+            return manor.Name + " is " + (manor.IsDemesne ? "the lord's demesne" : "church land") + ": it cannot be granted.";
+        }
+
         ManorStatus status = ManorStatus.Held;
 
         if (args.Count > 1 && !Enum.TryParse(args[1], true, out status))
@@ -120,7 +113,6 @@ public sealed class FixtureConsole
         {
             HolderClanId = _campaignLookup.PlayerClanId,
             Status = status,
-            IsDemesne = false,
             HostileSinceDay = null
         });
 
@@ -168,10 +160,11 @@ public sealed class FixtureConsole
             return "Usage: affinities.settle_war <warId> <winnerClanId> [winnerClanId...]";
         }
 
+        List<string> winnerClanIds = args.Skip(1).ToList();
         IReadOnlyList<Promise> settled = _settlePromisesUseCase.Execute(
-            args[0], args.Skip(1).ToList(), _campaignLookup.Today, _campaignLookup.PlayerClanId);
+            args[0], winnerClanIds, _campaignLookup.Today, _campaignLookup.PlayerClanId);
 
-        _promiseTidings.Tell(settled);
+        _promiseTidings.Tell(settled, winnerClanIds);
 
         return settled.Count + " promises settled: "
                + string.Join(", ", settled.Select(promise => promise.TitleId + " " + promise.Status));

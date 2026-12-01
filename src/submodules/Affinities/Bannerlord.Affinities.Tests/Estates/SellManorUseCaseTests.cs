@@ -149,14 +149,14 @@ public sealed class SellManorUseCaseTests
     }
 
     [Fact]
-    public void Execute_ReturnsLordCannotPay_WhenTheVillageHasNoLord()
+    public void Execute_ReturnsNoBuyer_WhenTheVillageHasNoLord()
     {
         var rig = SceneWithHeldManor();
         rig.World.LordBySettlement.Remove(ManorScene.Village);
 
         SaleResult result = rig.SellManor.Execute(ManorScene.Holder, "m1");
 
-        Assert.Equal(SaleResult.LordCannotPay, result);
+        Assert.Equal(SaleResult.NoBuyer, result);
         Assert.Equal(ManorScene.Holder, rig.Manors.Find("m1")!.HolderClanId);
         Assert.Equal(100, rig.World.GoldOf(ManorScene.HolderHero));
     }
@@ -175,14 +175,14 @@ public sealed class SellManorUseCaseTests
     }
 
     [Fact]
-    public void Execute_ReturnsLordCannotPay_WhenTheSellerIsTheLordOfTheVillage()
+    public void Execute_ReturnsNoBuyer_WhenTheSellerIsTheLordOfTheVillage()
     {
         var rig = ManorScene.Create(holderGold: 100, lordGold: 100000);
         rig.Manors.Save(ManorScene.Lesser("m1", ManorScene.Lord, 3600));
 
         SaleResult result = rig.SellManor.Execute(ManorScene.Lord, "m1");
 
-        Assert.Equal(SaleResult.LordCannotPay, result);
+        Assert.Equal(SaleResult.NoBuyer, result);
         Assert.Equal(ManorScene.Lord, rig.Manors.Find("m1")!.HolderClanId);
         Assert.Equal(100000, rig.World.GoldOf(ManorScene.LordHero));
     }

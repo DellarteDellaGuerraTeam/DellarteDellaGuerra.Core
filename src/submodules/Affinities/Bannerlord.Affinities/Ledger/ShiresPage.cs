@@ -71,8 +71,9 @@ public sealed class ShiresPage : ILedgerPage
         }
 
         string seeId = shire.SeeId;
-        string treasury = governor + " The see's treasury holds " + _seeTreasury.BalanceOf(seeId)
-                          + " denars. Your favour: " + _serviceAffairs.FavourWith(seeId) + ".";
+        int balance = _seeTreasury.BalanceOf(seeId);
+        string treasury = governor + " The see's treasury holds " + balance + (balance == 1 ? " denar" : " denars")
+                          + ". Your favour: " + _serviceAffairs.FavourWith(seeId) + ".";
         int daysToWait = _officeAffairs.OfferingWait(seeId);
 
         // An offering made too soon is refused, so the button is left out until it would be noticed.
@@ -80,7 +81,8 @@ public sealed class ShiresPage : ILedgerPage
         {
             return new LedgerRow(
                 "Government",
-                treasury + " Your last offering is fresh in mind: another will be noticed in " + daysToWait + " days.",
+                treasury + " Your last offering is fresh in mind: another will be noticed in "
+                         + (daysToWait == 1 ? "1 day." : daysToWait + " days."),
                 _names.Government(shire));
         }
 

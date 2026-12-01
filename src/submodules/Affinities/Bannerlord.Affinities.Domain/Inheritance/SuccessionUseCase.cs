@@ -3,6 +3,7 @@ using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Estates.Port;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
@@ -31,7 +32,8 @@ public readonly struct SuccessionOutcome
 
 /// <summary>
 /// The head of a house that climbed the ladder dies. His degree passes on as far as blood carries
-/// it, or all the way when the house still holds a title, and half his credit with each patron. What was his in person ends: his offices, his
+/// it, or all the way when the house still holds a title, and half his credit with each patron. A
+/// lord's open promise of a barony passes to the heir. What was his in person ends: his offices, his
 /// indenture, his enlistment. His manors fall in to the lord of each village: a grown heir must
 /// sue out livery to have them, a child's lands are held in wardship, and with no heir they
 /// escheat. A manor in a village the house itself lords over stays where it is.
@@ -49,6 +51,7 @@ public sealed class SuccessionUseCase
     private readonly StandingLadder _standingLadder;
     private readonly OfficeRegister _officeRegister;
     private readonly InheritanceRules _inheritanceRules;
+    private readonly PassOnPromisesUseCase _passOnPromisesUseCase;
 
     public SuccessionUseCase(
         IStandingRepository standingRepository,
@@ -61,7 +64,8 @@ public sealed class SuccessionUseCase
         IPeerage peerage,
         StandingLadder standingLadder,
         OfficeRegister officeRegister,
-        InheritanceRules inheritanceRules)
+        InheritanceRules inheritanceRules,
+        PassOnPromisesUseCase passOnPromisesUseCase)
     {
         _standingRepository = standingRepository;
         _manorRepository = manorRepository;
@@ -74,6 +78,7 @@ public sealed class SuccessionUseCase
         _standingLadder = standingLadder;
         _officeRegister = officeRegister;
         _inheritanceRules = inheritanceRules;
+        _passOnPromisesUseCase = passOnPromisesUseCase;
     }
 
     /// <summary>The heir is null when the house has nobody left to inherit.</summary>
@@ -130,6 +135,7 @@ public sealed class SuccessionUseCase
         if (heirHeroId is not null)
         {
             _standingLadder.Place(heirHeroId, heirRank, day);
+            _passOnPromisesUseCase.Execute(deceasedHeroId, heirHeroId);
 
             foreach (string patronId in _favourLedger.PatronsOf(deceasedHeroId))
             {

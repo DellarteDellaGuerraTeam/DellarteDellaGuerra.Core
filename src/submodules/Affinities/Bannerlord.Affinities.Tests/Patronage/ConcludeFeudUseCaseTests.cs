@@ -176,11 +176,26 @@ public class ConcludeFeudUseCaseTests
         Assert.Equal(15, rig.GoodLordship.ScoreOf("patron"));
     }
 
+    [Fact]
+    public void Execute_VoidsThePromise_WhenTheSeatIsHeldByAHouseThatWasNotBeatenInTheWar()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig, "war-1:hero", "patron", "hero", "war-1");
+        rig.World.SeatHolders["barony-1"] = "stranger";
+
+        var settled = Conclude(rig).Execute("war-1", Winners, Losers, 30f, null);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Empty(rig.World.Grants);
+    }
+
     private static ConcludeFeudUseCase Conclude(Rig rig) => new(rig.GoodLordship, rig.SettlePromises);
 
     private static void ArrangePromise(Rig rig, string id, string patronClanId, string heroId, string warId)
     {
         rig.StandingLadder.Place(heroId, Dignity.Knight, 0f);
         rig.Promises.Save(new Promise(id, patronClanId, heroId, "clan", "barony-1", warId, 5f));
+        rig.World.SeatHolders["barony-1"] = "enemy";
     }
 }

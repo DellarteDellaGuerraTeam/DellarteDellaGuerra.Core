@@ -17,6 +17,7 @@ public sealed class EstateAffairs
     private readonly SellManorUseCase _sellManorUseCase;
     private readonly TenantLevyUseCase _tenantLevyUseCase;
     private readonly SueLiveryUseCase _sueLiveryUseCase;
+    private readonly EstateIncome _estateIncome;
     private readonly EstateRules _estateRules;
 
     public EstateAffairs(
@@ -26,6 +27,7 @@ public sealed class EstateAffairs
         SellManorUseCase sellManorUseCase,
         TenantLevyUseCase tenantLevyUseCase,
         SueLiveryUseCase sueLiveryUseCase,
+        EstateIncome estateIncome,
         EstateRules estateRules)
     {
         _campaignLookup = campaignLookup;
@@ -34,6 +36,7 @@ public sealed class EstateAffairs
         _sellManorUseCase = sellManorUseCase;
         _tenantLevyUseCase = tenantLevyUseCase;
         _sueLiveryUseCase = sueLiveryUseCase;
+        _estateIncome = estateIncome;
         _estateRules = estateRules;
     }
 
@@ -64,17 +67,33 @@ public sealed class EstateAffairs
             : new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
     }
 
+    /// <summary>How a manor the player holds outright stands today, worded from who collects its rent.</summary>
+    public string StandingOf(Manor manor)
+    {
+        RentBar? bar = _estateIncome.WhyNoRent(manor);
+
+        return bar == RentBar.Ravaged ? "Yours, but the village is ravaged and pays no rent." :
+            bar == RentBar.AtWarWithLord ? "Yours, but you are at war with its lord and it pays no rent." :
+            bar == RentBar.NoLord ? "Yours, but the village has no lord to pay its rent." :
+            "Yours, and paying rent.";
+    }
+
+    /// <summary>Why the player cannot sell the manor back today, or null when he can.</summary>
+    public string? WhyNotSell(Manor manor)
+    {
+        SaleResult? refusal = _sellManorUseCase.Refusal(_campaignLookup.PlayerClanId!, manor);
+
+        return refusal is null ? null : Refusal(refusal.Value);
+    }
+
     public Outcome Sell(string manorId)
     {
         Manor? manor = _manorRepository.Find(manorId);
-
         SaleResult result = _sellManorUseCase.Execute(_campaignLookup.PlayerClanId!, manorId);
 
         return result == SaleResult.Sold
             ? new Outcome(true, "You sell " + manor!.Name + " back to the lord for " + ProceedsOf(manor) + " denars.")
-            : result == SaleResult.LordCannotPay
-                ? new Outcome(false, "The lord of the village cannot find the money to buy it back.")
-                : new Outcome(false, "That manor is not yours to sell.");
+            : new Outcome(false, Refusal(result));
     }
 
     public int TenantsAvailable(string villageId) =>
@@ -133,6 +152,13 @@ public sealed class EstateAffairs
         result == PurchaseResult.AlreadyYours ? "That manor is already yours." :
         result == PurchaseResult.RankTooLow ? "Land is sold to an " + _estateRules.MinimumRankToBuy.ToString().ToLowerInvariant() + " or better." :
         result == PurchaseResult.SellerHostile ? "You are at war with its holder." :
+        result == PurchaseResult.LordHostile ? "You are at war with the lord of the village." :
         result == PurchaseResult.CannotAfford ? "It costs " + PriceOf(manor) + " denars, which you do not have." :
         "There is no such manor.";
+
+    private string Refusal(SaleResult result) =>
+        result == SaleResult.NoBuyer ? "There is no other lord to sell it back to." :
+        result == SaleResult.AtWarWithLord ? "You are at war with the lord of the village." :
+        result == SaleResult.LordCannotPay ? "The lord of the village cannot find the money to buy it back." :
+        "That manor is not yours to sell.";
 }

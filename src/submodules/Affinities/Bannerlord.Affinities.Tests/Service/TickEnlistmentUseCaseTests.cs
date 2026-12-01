@@ -314,6 +314,118 @@ public class TickEnlistmentUseCaseTests
         Assert.Equal(4, rig.Enlistments.Find("hero")!.DaysServed);
     }
 
+    [Fact]
+    public void Execute_ReturnsIdle_WhenTheSoldierIsHeldAPrisoner()
+    {
+        Rig rig = HeldSince(lastAttendedDay: 1f);
+
+        EnlistmentDay result = rig.TickEnlistment.Execute("hero", 20f);
+
+        Assert.Equal(EnlistmentDay.Idle, result);
+        Assert.NotNull(rig.Enlistments.Find("hero"));
+    }
+
+    [Fact]
+    public void Execute_PaysNoWageAndCountsNoDay_WhileTheSoldierIsHeld()
+    {
+        Rig rig = HeldSince(lastAttendedDay: 1f);
+
+        rig.TickEnlistment.Execute("hero", 2f);
+
+        Assert.Equal(0, rig.World.GoldOf("hero"));
+        Assert.Equal(0, rig.Enlistments.Find("hero")!.DaysServed);
+        Assert.Equal(0, rig.ServiceRoll.DaysServed("hero", "lord-house"));
+    }
+
+    [Fact]
+    public void Execute_RecordsNoDesertion_HoweverLongTheSoldierIsHeld()
+    {
+        Rig rig = HeldSince(lastAttendedDay: 1f);
+
+        rig.TickEnlistment.Execute("hero", 60f);
+
+        Assert.Empty(rig.DeedLog.DeedsOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_StartsTheAbsenceCountFromTheLastDayHeld_WhenTheSoldierIsFreeAgain()
+    {
+        Rig rig = HeldSince(lastAttendedDay: 1f);
+        rig.TickEnlistment.Execute("hero", 30f);
+        rig.World.HeldHeroes.Remove("hero");
+
+        EnlistmentDay result = rig.TickEnlistment.Execute("hero", 35f);
+
+        Assert.Equal(EnlistmentDay.Absent, result);
+    }
+
+    [Theory]
+    [InlineData(EnlistmentDay.LordDied)]
+    [InlineData(EnlistmentDay.AtWarWithLord)]
+    [InlineData(EnlistmentDay.LordOfAnotherRealm)]
+    public void Execute_EndsTheEnlistmentWithoutBlame_WhenTheCompanyCanHoldTheSoldierNoLonger(EnlistmentDay reason)
+    {
+        Rig rig = Attending(daysServed: 3, lastAttendedDay: 1f);
+        Part(rig, reason);
+
+        EnlistmentDay result = rig.TickEnlistment.Execute("hero", 2f);
+
+        Assert.Equal(reason, result);
+        Assert.Null(rig.Enlistments.Find("hero"));
+        Assert.Empty(rig.DeedLog.DeedsOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_PaysNoWageForTheDay_WhenTheSoldierIsReleased()
+    {
+        Rig rig = Attending(daysServed: 3, lastAttendedDay: 1f);
+        Part(rig, EnlistmentDay.LordDied);
+
+        rig.TickEnlistment.Execute("hero", 2f);
+
+        Assert.Equal(0, rig.World.GoldOf("hero"));
+    }
+
+    [Fact]
+    public void Execute_ReleasesTheSoldierRatherThanStrikingHimOff_WhenTheLordIsDeadAndTheSoldierLongAway()
+    {
+        Rig rig = Attending(daysServed: 3, lastAttendedDay: 1f);
+        rig.World.Attending.Clear();
+        Part(rig, EnlistmentDay.LordDied);
+
+        EnlistmentDay result = rig.TickEnlistment.Execute("hero", 60f);
+
+        Assert.Equal(EnlistmentDay.LordDied, result);
+    }
+
+    private static Rig HeldSince(float lastAttendedDay)
+    {
+        var rig = new Rig();
+        rig.Enlistments.Save(new Enlistment("hero", "lord", "lord-house", 1f, lastAttendedDay, 0));
+        rig.World.HeldHeroes.Add("hero");
+
+        return rig;
+    }
+
+    private static void Part(Rig rig, EnlistmentDay reason)
+    {
+        rig.World.AddHouse("hero-house", "hero");
+
+        if (reason == EnlistmentDay.LordDied)
+        {
+            rig.World.DeadHeroes.Add("lord");
+        }
+        else if (reason == EnlistmentDay.AtWarWithLord)
+        {
+            rig.World.SetAtWar("hero-house", "lord-house");
+        }
+        else
+        {
+            rig.World.RealmByClan["hero-house"] = "york";
+            rig.World.RealmByClan["lord-house"] = "lancaster";
+        }
+    }
+
     private static Rig Attending(int daysServed, float lastAttendedDay)
     {
         var rig = new Rig();

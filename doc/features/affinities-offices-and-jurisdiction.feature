@@ -1388,10 +1388,10 @@ Feature: Offices, jurisdiction and the daily accounts
       When vacancies are filled
       Then the patron's good lordship is 56
 
-    # test: FillVacanciesUseCaseTests.Execute_CountsTheRewardsAfresh_WhenItRunsAgain
-    Scenario: The count starts afresh in the next round
+    # test: FillVacanciesUseCaseTests.Execute_CountsTheRewardsAfresh_WhenItRunsAgainAWeekLater
+    Scenario: The count starts afresh a week later
       Given a patron who appointed four of his men in one round and has four more vacant offices
-      When vacancies are filled again
+      When vacancies are filled again a week later
       Then his good lordship is 68
 
     # test: FillVacanciesUseCaseTests.Execute_ChangesNoGoodLordship_WhenTheHouseAppointedIsGentryOfTheShireAndNotHisRetainer
@@ -1990,3 +1990,347 @@ Feature: Offices, jurisdiction and the daily accounts
       When the day is closed with every source of accounts
       Then the see's treasury holds 150 of farm less 30 of fee, which is 120
       And the justice is booked 30
+
+  Rule: A lord pays no farm and no douceur to a house he is at war with
+
+    # test: ShireFarmHostilityTests.Draw_TakesNoFarm_FromALordAtWarWithTheGovernor
+    Scenario: No farm goes to an enemy governor
+      Given a royal shire whose Crown is at war with the lord of its town
+      When the day's accounts are drawn
+      Then no farm is paid and none is received
+
+    # test: ShireFarmHostilityTests.Draw_GivesTheSheriffNoCut_WhenTheLordPaysNoFarmToAnEnemyGovernor
+    Scenario: The sheriff has no cut of a farm that is not paid
+      Given a royal shire with a sheriff, whose Crown is at war with the lord of its town
+      When the day's accounts are drawn
+      Then the sheriff has no profits
+
+    # test: ShireFarmHostilityTests.Draw_StillTakesTheFarm_FromALordOfAnotherRealmAtPeaceWithTheGovernor
+    Scenario: A lord of another realm at peace still pays the farm
+      Given a royal shire whose town is held by a lord of another realm, at peace with its Crown
+      When the day's accounts are drawn
+      Then he pays 150 of 1000 in farm and the Crown receives it
+
+    # test: ShireFarmHostilityTests.Draw_TakesTheFarmForASee_FromALordAtWarWithTheCrown
+    Scenario: A see is at war with nobody
+      Given a church shire whose see governs it, and a lord of its town at war with the Crown
+      When the day's accounts are drawn
+      Then the see receives its 150 in farm
+
+    # test: ShireFarmHostilityTests.Draw_TakesNoDouceur_FromALordAtWarWithTheDominantHouse
+    Scenario: No douceur goes to an enemy
+      Given a shire dominated by a house that is at war with the lord of its town
+      When the day's accounts are drawn
+      Then no douceur is paid and none is received
+
+    # test: ShireFarmHostilityTests.Draw_StillTakesTheFarm_FromALordAtWarWithTheDominantHouseOnly
+    Scenario: War with the dominant house does not stop the farm
+      Given a shire dominated by a house that is at war with the lord of its town
+      When the day's accounts are drawn
+      Then the lord still pays the Crown its 150 in farm
+
+    # test: ShireFarmHostilityTests.Draw_StillTakesDouceurs_FromALordAtWarWithTheGovernorOnly
+    Scenario: War with the governor does not stop the douceurs
+      Given a shire dominated by one house, whose Crown is at war with the lord of its town
+      When the day's accounts are drawn
+      Then the lord pays the dominant house 50 in douceurs and no farm
+
+  Rule: A see pays its officers out of the day's takings and its treasury, and no more
+
+    # test: SeeFeeReliefTests.Execute_PaysTheFeeInFull_WhenTheDaysFarmCoversIt
+    Scenario: A see with the means pays in full
+      Given a see with an empty treasury, a farm of 150 and a justice at 30 a day
+      When the day is closed
+      Then the justice is paid 30 and the see keeps 120
+
+    # test: SeeFeeReliefTests.Execute_PaysNoFee_WhenTheSeeHasNeitherFarmNorTreasure
+    Scenario: A see with nothing pays nothing
+      Given a see with an empty treasury and no farm, and a justice at 30 a day
+      When the day is closed
+      Then the justice is paid nothing and the treasury stays at nothing
+
+    # test: SeeFeeReliefTests.Execute_CutsEveryFeeOfTheSeeInTheSameProportion_WhenItCannotPayThemAll
+    Scenario: Every fee is cut in the same proportion
+      Given a see with a farm of 60 and fees of 30 and 143 a day to pay
+      When the day is closed
+      Then the justice is paid 10 and the warden 49
+
+    # test: SeeFeeReliefTests.Execute_ChargesTheSeeOnlyWhatItPaid_WhenTheFeesAreCut
+    Scenario: The see is charged only what it paid
+      Given a see with a farm of 60 and fees of 30 and 143 a day to pay
+      When the day is closed
+      Then the see has paid 59 in fees and keeps 1
+
+    # test: SeeFeeReliefTests.Execute_SpendsTheTreasuryDownToNothingAndNoFurther_WhenThereIsNoFarm
+    Scenario: The treasury is spent down to nothing and no further
+      Given a see with 50 in its treasury and no farm, and a justice at 30 a day
+      When three days are closed
+      Then the justice is paid 30, then 20, then nothing
+      And the treasury stands at nothing
+
+    # test: SeeFeeReliefTests.Execute_PaysNoFee_WhileTheTreasuryIsStillInDebtAfterTheDaysFarm
+    Scenario: A treasury in debt is filled before any fee is paid
+      Given a see 100 in debt, from an old save, with a farm of 60 and a justice at 30 a day
+      When the day is closed
+      Then the justice is paid nothing and the debt falls to 40
+
+    # test: SeeFeeReliefTests.Execute_PaysTheFeesInFullAgain_OnceTheFarmHasClearedTheDebt
+    Scenario: Fees are paid in full again once the debt is cleared
+      Given a see 100 in debt with a farm of 60 and a justice at 30 a day
+      When three days are closed
+      Then on the second day the justice is paid 20 and the treasury stands at nothing
+      And on the third he is paid 30 and the treasury holds 30
+
+    # test: SeeFeeReliefTests.Execute_LeavesTheFeeALayPatronPaysAsItIs_ThoughHeHasNoGold
+    Scenario: A lay patron's fees are left to the game's own finances
+      Given a steward who holds of a lay lord with no gold
+      When the day is closed
+      Then the steward is credited his 48 and the lord is charged it
+
+    # test: SeeFeeReliefTests.Draw_TakesBackNothing_ForAnOfficeOfTheSeeThatStandsVacant
+    Scenario: A vacant office is owed no fee
+      Given a see with a justice at 30 a day, a vacant wardenship and takings of 30
+      When the fees the see cannot pay are worked out
+      Then nothing is taken back
+
+    # test: SeeFeeReliefTests.IsShort_IsTrue_ForASeeThatCouldNotPayInFullAtTheLastAccounts
+    Scenario: A see that could not pay in full is known to be short
+      Given a see with takings of 10 and a fee of 30 to pay
+      When the accounts are drawn up
+      Then the see is short, and its offices are shown as paying "up to" their yearly fee
+
+    # test: SeeFeeReliefTests.IsShort_IsFalse_OnceTheSeePaysInFullAgain
+    Scenario: A see that pays in full again is short no longer
+      Given a see that was short at the last accounts
+      When the accounts are drawn up with takings that cover its fees
+      Then the see is not short
+
+  Rule: An office is lost with the house, or with the degree it asks
+
+    # test: ReviewOfficesStandingTests.Execute_VacatesTheOffice_WhenTheHoldersHouseIsNoMore
+    Scenario: The office of a destroyed house falls vacant
+      Given a steward whose house has been destroyed
+      When the offices are reviewed
+      Then the office is vacant, the house gone given as the reason
+
+    # test: ReviewOfficesStandingTests.Execute_GivesTheHouseGoneAsTheReason_BeforeATermThatHasRunOut
+    Scenario: The house gone is the reason given before a term that ran out
+      Given an officer whose term has run out and whose house has been destroyed
+      When the offices are reviewed
+      Then the reason given is the house gone
+
+    # test: ReviewOfficesStandingTests.Execute_KeepsTheOffice_WhileTheHolderIsOfTheDegreeItAsks
+    Scenario: An esquire keeps a steward's place
+      Given a steward whose house is an esquire's
+      When the offices are reviewed
+      Then he keeps the office
+
+    # test: ReviewOfficesStandingTests.Execute_VacatesTheOffice_WhenTheHolderIsNoLongerOfTheDegreeItAsks
+    Scenario: A house fallen below the degree loses the office
+      Given a steward whose house is now a gentleman's
+      When the offices are reviewed
+      Then the office is vacant, the degree lost given as the reason
+
+    # test: ReviewOfficesStandingTests.Execute_VacatesAKnightsOffice_WhenTheNewHeadOfTheHouseIsAnEsquire
+    Scenario: A knight's office does not pass to an esquire heir
+      Given a sheriff, a knight, who dies and whose heir takes the house as an esquire
+      When the offices are reviewed
+      Then the shrievalty is vacant, the degree lost given as the reason
+
+    # test: ReviewOfficesStandingTests.Execute_GivesWarWithThePatronAsTheReason_BeforeTheDegree
+    Scenario: War with the patron is the reason given before the degree
+      Given a steward below the degree who is at war with his patron
+      When the offices are reviewed
+      Then the reason given is the war with the patron
+
+    # test: OfficeCandidatesStandingTests.For_NamesTheRetainerAndTheGentryOfTheShire_WhileTheirHousesStand
+    Scenario: Standing houses are candidates
+      Given a patron with a retainer and a gentry house of the shire, both standing
+      When the candidates for a vacant justice's place are named
+      Then the retainer and then the gentry house are named
+
+    # test: OfficeCandidatesStandingTests.For_LeavesOutAGentryHouseThatIsNoMore
+    Scenario: A destroyed gentry house is no candidate
+      Given the gentry house of the shire has been destroyed
+      When the candidates are named
+      Then only the retainer is named
+
+    # test: OfficeCandidatesStandingTests.For_LeavesOutARetainerWhoseHouseIsNoMore
+    Scenario: A destroyed retainer is no candidate
+      Given the patron's retainer has been destroyed
+      When the candidates are named
+      Then only the gentry house is named
+
+    # test: OfficeCandidatesStandingTests.Execute_GivesNoOfficeToAHouseThatIsNoMore_WhenThePatronsFillTheirVacancies
+    Scenario: The weekly round passes over a destroyed house
+      Given a vacant justice's place whose patron's retainer has been destroyed
+      When the patrons fill their vacancies
+      Then the gentry house of the shire is appointed
+
+  Rule: An office no shire yields any more is withdrawn
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesTheWarden_WhenTheShireIsNoLongerAMarch
+    Scenario: The wardenship goes when the shire is no longer a march
+      Given a march surveyed with its warden, now drawn as an ordinary shire
+      When the offices no shire yields are withdrawn
+      Then the wardenship is removed and returned
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesTheConstable_WhenTheSeatIsNowATown
+    Scenario: The constable goes when the castle is now a town
+      Given a castle surveyed with its constable, now drawn as a town with a steward
+      When the offices no shire yields are withdrawn
+      Then the constable's office is removed and the steward's stays
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesEveryOfficeOfAShireThatIsGone
+    Scenario: A shire that is gone takes its offices with it
+      Given two shires surveyed, of which one is no longer drawn
+      When the offices no shire yields are withdrawn
+      Then the sheriff, the justice and the bailiff of the vanished shire are removed
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_LeavesTheOfficesTheShiresStillYield
+    Scenario: Offices the shires still yield stay
+      Given a march surveyed and drawn again unchanged
+      When the offices no shire yields are withdrawn
+      Then nothing is removed
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_ReturnsTheOfficeAsItStood_WithTheHouseThatHeldIt
+    Scenario: A withdrawn office is returned with its holder, so that he can be told
+      Given a warden appointed in a march that is now drawn as an ordinary shire
+      When the offices no shire yields are withdrawn
+      Then the wardenship is returned with its holder and patron
+      And the house holds no office
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesNothing_WhenTheDrawingIsNotAllTheMapYields
+    Scenario: A drawing made without the host's configuration removes nothing
+      Given the offices of a royal shire and of a march, surveyed
+      And a host that could not read what it draws the shires from, and draws only the royal shire
+      When the offices no shire yields are withdrawn
+      Then nothing is removed and all seven offices stand
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesWhatIsMissing_OnceTheDrawingIsAllTheMapYieldsAgain
+    Scenario: The offices are withdrawn once the host can read its configuration again
+      Given a wardenship kept through a drawing the host could not vouch for
+      When the host draws the shire as no march and vouches for the drawing
+      Then the wardenship is removed and returned
+
+    # test: OfficeSurveyWithdrawTests.Withdraw_RemovesNothing_WhenNoShireIsDrawn
+    Scenario: An empty drawing removes nothing
+      Given offices surveyed, and a map that is not loaded yet
+      When the offices no shire yields are withdrawn
+      Then nothing is removed
+
+  Rule: No office is taken for a changed patron while the shires are drawn without the host's configuration
+
+    # test: ReviewOfficesDrawingTests.Execute_VacatesTheOfficeForItsNewPatron_WhenTheDrawingIsAllTheMapYields
+    Scenario: An office whose gift passed to another patron is vacated on a drawing that can be trusted
+      Given a stewardship a see gave, in a town whose lord is its patron as the shires are drawn
+      When the offices are reviewed
+      Then the office is vacated, for it is in another's gift
+
+    # test: ReviewOfficesDrawingTests.Execute_KeepsTheOfficeOfAChangedPatron_WhileTheDrawingIsNotAllTheMapYields
+    Scenario: A changed patron takes no office while the host could not read its configuration
+      Given a stewardship a see gave, in a town whose lord is its patron as the shires are drawn
+      And a host that could not read what it draws the shires from
+      When the offices are reviewed
+      Then the steward keeps his office, and it is still of the see's gift
+
+    # test: ReviewOfficesDrawingTests.Execute_VacatesTheOfficeForItsNewPatron_OnceTheDrawingIsAllTheMapYieldsAgain
+    Scenario: The changed patron counts again once the host can vouch for its drawing
+      Given a stewardship kept through a review on a drawing the host could not vouch for
+      When the host vouches for its drawing and the offices are reviewed again
+      Then the office is vacated, for it is in another's gift
+
+    # test: ReviewOfficesDrawingTests.Execute_StillEndsATermThatHasRunOut_WhileTheDrawingIsNotAllTheMapYields
+    # test: ReviewOfficesDrawingTests.Execute_StillVacatesTheOfficeOfAHouseThatIsNoMore_WhileTheDrawingIsNotAllTheMapYields
+    # test: ReviewOfficesDrawingTests.Execute_StillVacatesForADegreeLost_WhileTheDrawingIsNotAllTheMapYields
+    # test: ReviewOfficesDrawingTests.Execute_StillVacatesForWarWithThePatronWhoGaveTheOffice_WhileTheDrawingIsNotAllTheMapYields
+    Scenario Outline: The other reasons still vacate an office on a drawing the host could not vouch for
+      Given a stewardship whose patron changed in the drawing, and a host that could not read its configuration
+      And <what happened>
+      When the offices are reviewed
+      Then the office is vacated because <reason>
+
+      Examples:
+        | what happened                                           | reason                                  |
+        | its term has run out                                    | the term ended                          |
+        | the house that holds it is no more                      | the house is gone                       |
+        | the head of the house is now a gentleman                | the house lost the degree it asks       |
+        | the house is at war with the patron who gave the office | it is at war with its patron            |
+
+    # test: ReviewOfficesDrawingTests.Execute_KeepsTheOffice_WhenTheHolderIsAtWarOnlyWithThePatronOfTheDrawing
+    Scenario: War with the patron of an untrusted drawing takes no office
+      Given a stewardship a see gave, and a host that could not read its configuration
+      And the steward's house at war with the lord the drawing makes its patron
+      When the offices are reviewed
+      Then the steward keeps his office
+
+  Rule: A patron's name rises for the first three offices his men are given in a week, by his hand or by the round
+
+    # test: OfficeRewardsTests.Execute_RaisesThePatronsNameForTheFirstThreeOfficesHeGivesHisMenInAWeek_AndNoFurther
+    Scenario: The fourth office given by hand in a week raises no name
+      Given a patron at 50 who gives four of his men an office each within three days
+      Then all four hold their offices
+      And his good lordship is 59
+
+    # test: OfficeRewardsTests.Execute_RaisesThePatronsNameAgain_OnceAWeekHasPassedSinceTheOthers
+    Scenario: A week later the hand-given office counts again
+      Given a patron who gave three of his men an office on day 5
+      When he gives a fourth an office on day 12
+      Then his good lordship is 62
+
+    # test: OfficeRewardsTests.Execute_CountsTheOfficesTheWeeklyRoundGave_WhenThePatronThenGivesOneByHand
+    Scenario: The round's appointments count against the hand
+      Given a patron whose weekly round gave three of his men an office on day 5
+      When he gives a fourth an office by hand on day 6
+      Then his good lordship stays at 59
+
+    # test: OfficeRewardsTests.Execute_GivesTheWeeklyRoundNoFurtherReward_WhenThePatronGaveThreeByHandThatWeek
+    Scenario: The hand's appointments count against the round
+      Given a patron who gave three of his men an office by hand on day 5
+      When the weekly round fills a fourth with his man on day 6
+      Then the office is filled and his good lordship stays at 59
+
+    # test: OfficeRewardsTests.Execute_RewardsNoMore_WhenTheWeeklyRoundRunsAgainWithinTheWeek
+    Scenario: A round run again within the week adds nothing
+      Given a patron whose round gave three of his men an office on day 5
+      When the round fills a fourth on day 6
+      Then his good lordship stays at 59
+
+    # test: OfficeRewardsTests.Reward_DoesNotCountAnOfficeGivenToAHouseThatIsNotThePatronsMan
+    Scenario: An office given to a stranger raises no name
+      Given an office given to a house that is not the patron's man
+      When the patron is judged for it
+      Then his name does not rise and nothing is recorded
+
+  Rule: A house asks no office of a lesser one, but a see has no degree
+
+    # test: PetitionAbovePatronTests.Execute_ReturnsAbovePatron_WhenThePetitionersHouseStandsAboveThePatrons
+    Scenario: A knight does not petition an esquire
+      Given a knight with favour of 100 with an esquire's house that has a bailiff's place in its gift
+      When he petitions for it
+      Then he is refused because his house stands above the patron's
+      And the office stays vacant and no favour is spent
+
+    # test: PetitionAbovePatronTests.Execute_Appoints_WhenThePetitionerIsOfThePatronsOwnDegree
+    Scenario: An esquire may petition an esquire
+      Given an esquire with favour of 100 with an esquire's house that has a bailiff's place in its gift
+      When he petitions for it
+      Then he is appointed
+
+    # test: PetitionAbovePatronTests.Execute_AppointsABaronToASeesOffice_BecauseASeeHasNoDegree
+    Scenario: A baron may hold a see's office
+      Given a baron with favour of 100 with a see that has a justice's place in its gift
+      When he petitions for it
+      Then he is appointed
+
+    # test: PetitionAbovePatronTests.Refusal_IsRankTooLow_BeforeAbovePatron
+    Scenario: The degree the office asks is weighed first
+      Given a gentleman who asks a steward's place of a commoner's house
+      When the petition is weighed
+      Then the refusal is that his rank is too low
+
+    # test: PetitionAbovePatronTests.Refusal_IsAbovePatron_BeforeFavourTooLow
+    Scenario: Standing above the patron is weighed before favour
+      Given a knight with no favour with an esquire's house that has a bailiff's place in its gift
+      When the petition is weighed
+      Then the refusal is that his house stands above the patron's

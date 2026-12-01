@@ -59,6 +59,7 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<DeedsCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<GoodLordshipCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SuccessionCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<PromiseRoundCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<AccountsCampaignBehavior>());
 
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<LedgerAccessCampaignBehavior>());

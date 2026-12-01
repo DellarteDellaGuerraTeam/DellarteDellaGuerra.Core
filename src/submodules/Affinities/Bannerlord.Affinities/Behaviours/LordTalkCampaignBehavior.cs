@@ -77,7 +77,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
             () => _patronageAffairs.SeekIndenture(LordClanId));
         Ask(starter, "dubbing", "{=!}I have fought at your side. I ask knighthood at your hand. (Needs "
             + _standingRules.FavourForDubbing + " favour, spends " + _standingRules.FavourSpentOnDubbing + ")",
-            () => IsHeadOfHouse && _ladderAffairs.Rank == Dignity.Esquire,
+            () => IsHeadOfHouse && _ladderAffairs.Rank == Dignity.Esquire && _patronageAffairs.MakesKnights(LordClanId),
             () => _patronageAffairs.AskDubbing(LordClanId));
         Ask(starter, "manor", "{=!}Your man asks a manor of you, to hold of your gift. (Needs "
             + _patronageRules.FavourForManor + " favour, spends " + _patronageRules.FavourSpentOnManor + ")",

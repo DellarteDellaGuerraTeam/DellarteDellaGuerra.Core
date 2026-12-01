@@ -15,6 +15,9 @@ public sealed class DadgFeuds : IFeuds
         _privateWarsApi = privateWarsApi;
     }
 
+    public bool IsWaged(string warId) =>
+        _privateWarsApi.GetAllWars().Any(war => war.Id == warId && war.Status == PrivateWarStatus.Active);
+
     public Feud? FeudOf(string clanId)
     {
         PrivateWarInfo? war = _privateWarsApi.GetWarsByClan(clanId)

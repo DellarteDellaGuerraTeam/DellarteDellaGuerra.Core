@@ -113,6 +113,9 @@ public sealed class PatronageAffairs
     public bool WouldDubNow(string lordClanId) =>
         _dubKnightUseCase.Refusal(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today) is null;
 
+    /// <summary>Whether the lord's house is a knight's or greater: a lesser house dubs nobody.</summary>
+    public bool MakesKnights(string lordClanId) => _dubKnightUseCase.MakesKnights(lordClanId);
+
     public Outcome AskDubbing(string lordClanId)
     {
         DubbingResult result = _dubKnightUseCase.Execute(
@@ -123,6 +126,8 @@ public sealed class PatronageAffairs
                                 + _standingRules.FavourSpentOnDubbing + " of his favour.")
             : result == DubbingResult.NotAnEsquire
                 ? new Outcome(false, "Only an esquire is dubbed knight.")
+            : result == DubbingResult.LordNotAKnight
+                ? new Outcome(false, "Only a knight can make a knight, and his is not a knight's house.")
                 : result == DubbingResult.FavourTooLow
                     ? new Outcome(false, "He wants favour of " + _standingRules.FavourForDubbing + " before he dubs you.")
                     : new Outcome(false, "He dubs men on the field. Win a battle at his side against another lord's "

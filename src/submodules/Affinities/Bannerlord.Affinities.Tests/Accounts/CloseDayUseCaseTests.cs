@@ -26,7 +26,8 @@ public class CloseDayUseCaseTests
     {
         ShireFixtures.Govern(_rig, ShireFixtures.Ecclesiastical("ely", "york", "see_ely", "Ely"));
 
-        return new CloseDayUseCase(sources, _rig.AccountBook, _rig.ShireMap, _rig.SeeTreasury);
+        return new CloseDayUseCase(sources, _rig.AccountBook, _rig.ShireMap, _rig.SeeTreasury,
+            new SeeFeeRelief(_rig.Offices, _rig.OfficeCatalogue, _rig.DailyRate, _rig.ShireMap, _rig.SeeTreasury));
     }
 
     [Fact]
