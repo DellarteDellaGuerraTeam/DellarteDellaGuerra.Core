@@ -101,6 +101,57 @@ public sealed class ShippedLibertiesTests
     }
 
     [Fact]
+    public void Execute_GivesCuparAndDirletonBackToTheSheriffdomOfFife_OverTheShippedTitles()
+    {
+        var shires = _shireLayout.Execute();
+
+        ShireSketch fife = shires.Single(shire => shire.Id == "shire_fife");
+        ShireSketch stAndrews = shires.Single(shire => shire.Id == "county_fife");
+        Assert.Equal(new[] { "dadg_sco_cupar_village", "dadg_sco_dirleton_castle" }, fife.VillageIds);
+        Assert.Equal(JurisdictionKind.Royal, fife.Kind);
+        Assert.Null(fife.SeeId);
+        Assert.Empty(stAndrews.VillageIds);
+    }
+
+    [Fact]
+    public void UnableToGiveBackTitleIds_IsEmpty_OverTheShippedTitles()
+    {
+        Assert.Empty(_shireLayout.UnableToGiveBackTitleIds());
+    }
+
+    [Fact]
+    public void OnlyTheSheriffdomOfFife_TakesVillagesBack_OverTheShippedTitles()
+    {
+        IEnumerable<ShireSketch> takingVillagesBack = _shireLayout.Execute()
+            .Where(shire => shire.SeatedTitles.Count > 0 && shire.VillageIds.Count > 0);
+
+        Assert.Equal("shire_fife", Assert.Single(takingVillagesBack).Id);
+    }
+
+    [Fact]
+    [Trait("Category", "DADG content integration")]
+    public void EveryShippedLayVillage_IsAVillageOfTheMap_BoundToTheSeatOfItsLiberty()
+    {
+        Dictionary<string, XElement> settlements = XDocument.Load(_shippedConfigFiles.MapSettlements())
+            .Descendants("Settlement")
+            .ToDictionary(settlement => (string)settlement.Attribute("id")!, StringComparer.Ordinal);
+        List<string> layVillageIds = _jurisdictionConfig.Jurisdictions
+            .SelectMany(jurisdiction => jurisdiction.LayVillageIds)
+            .ToList();
+
+        Assert.Equal(2, layVillageIds.Count);
+        Assert.All(
+            layVillageIds,
+            villageId =>
+            {
+                Assert.True(settlements.ContainsKey(villageId), villageId + " is not a settlement of the map");
+                XElement village = Assert.Single(settlements[villageId].Descendants("Village"));
+                Assert.Equal("Settlement." + _shireLayout.SeatGivingBack(villageId), (string?)village.Attribute("bound"));
+                Assert.Equal("Settlement.dadg_sco_st_andrews_town", (string?)village.Attribute("bound"));
+            });
+    }
+
+    [Fact]
     [Trait("Category", "DADG content integration")]
     public void EveryShippedVillageLiberty_NamesVillagesOfTheMap()
     {
