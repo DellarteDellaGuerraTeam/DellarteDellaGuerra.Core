@@ -153,7 +153,7 @@ public sealed class OfficeAffairs
             : result == OfferingResult.TooSoon
                 ? new Outcome(false, "Your last offering is fresh in mind. Another will be noticed in " + OfferingWait(seeId) + " days.")
             : result == OfferingResult.CannotAfford
-                ? new Outcome(false, "An offering worth the bishop's notice is " + OfferingCost + " denars.")
+                ? new Outcome(false, "An offering worth the see's notice is " + OfferingCost + " denars.")
                 : new Outcome(false, "There is no see here to make an offering to.");
     }
 

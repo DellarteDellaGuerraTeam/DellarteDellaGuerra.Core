@@ -238,6 +238,18 @@ Feature: Saved state, concluding a feud and the module wiring
       Then the days are counted per house
       And a stranger has served no days
 
+    # test: TallyLedgerTests.ServiceRoll_TotalsTheDaysOfAHeroOverEveryHouse
+    Scenario: The days of a hero are totalled over every house he served
+      Given a hero who soldiers two days for one house and one day for another, and a fellow who soldiers one day
+      When the service roll is asked for each man's days in all
+      Then the hero has served three days, the fellow one, and a stranger none
+
+    # test: TallyLedgerTests.ServiceRoll_Read_KeepsTheTotalOfAHero_AfterWrite
+    Scenario: A hero's days in all read back as they were written
+      Given a hero who soldiered a day for each of two houses
+      When the roll is saved and loaded into a fresh game
+      Then he has still served two days in all
+
     # test: TallyLedgerTests.ServiceRoll_Read_ReproducesTheState_AfterWrite
     Scenario: Days of service read back as they were written
       Given a hero who soldiered two days for a house
@@ -715,6 +727,8 @@ Feature: Saved state, concluding a feud and the module wiring
         | survey console  |
         | lord console    |
         | house console   |
+        | field console   |
+        | service console |
 
     # test: HouseConsoleTests.SetHouseRank_AnswersWithItsUsageAndPlacesNobody_WhenTheRankIsNoDegree
     # test: HouseConsoleTests.Houses_AnswersWithItsUsage_WhenTheRankIsNoDegree
@@ -740,6 +754,27 @@ Feature: Saved state, concluding a feud and the module wiring
         | rank    |
         | Esquire |
         | esquire |
+
+    # test: ServiceConsoleTests.AddDaysServed_AnswersWithItsUsage_WhenTheDaysAreNoWholeNumberFromOneToAThousand
+    # test: ServiceConsoleTests.AddDaysServed_AnswersWithItsUsage_WhenTheDaysAreLeftOut
+    Scenario Outline: The service console takes only a whole number of days from 1 to 1000
+      When the service console is told to add "<days>" days served under a house
+      Then it answers with its usage
+
+      Examples:
+        | days       |
+        | 0          |
+        | -5         |
+        | 1001       |
+        | ten        |
+        | 2.5        |
+        | (empty)    |
+        | (left out) |
+
+    # test: ServiceConsoleTests.AddDaysServed_NamesTheHouse_WhenNoSuchHouseIsKnown
+    Scenario: The service console refuses a house nobody knows
+      When the service console is told to add 5 days served under a house called "nobody"
+      Then it answers that there is no house called "nobody"
 
     # test: AffinitiesServiceContainerTests.Build_ResolvesTheConcludeFeudUseCase
     Scenario: Concluding a feud is available to the host

@@ -123,6 +123,60 @@ public class GrantArmsUseCaseTests
     }
 
     [Fact]
+    public void Purchase_TakesTheReducedPrice_WhenTheHeroHasServedAsASoldier()
+    {
+        var rig = new Rig();
+        rig.ServiceRoll.Set("hero", "house", 10);
+        rig.World.Gold["hero"] = 45000;
+
+        ArmsGrantResult result = rig.GrantArms.Purchase("hero", 10f);
+
+        Assert.Equal(ArmsGrantResult.Granted, result);
+        Assert.Equal(0, rig.World.GoldOf("hero"));
+        Assert.Equal(Dignity.Gentleman, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Purchase_ReturnsCannotAfford_WhenGoldIsOneBelowTheReducedPrice()
+    {
+        var rig = new Rig();
+        rig.ServiceRoll.Set("hero", "house", 10);
+        rig.World.Gold["hero"] = 44999;
+
+        ArmsGrantResult result = rig.GrantArms.Purchase("hero", 10f);
+
+        Assert.Equal(ArmsGrantResult.CannotAfford, result);
+        Assert.Equal(44999, rig.World.GoldOf("hero"));
+        Assert.Equal(Dignity.Commoner, rig.StandingLadder.RankOf("hero"));
+    }
+
+    [Fact]
+    public void Purchase_TakesTheFloorPrice_WhenTheHeroServedBeyondNinetyDays()
+    {
+        var rig = new Rig();
+        rig.ServiceRoll.Set("hero", "house-a", 80);
+        rig.ServiceRoll.Set("hero", "house-b", 120);
+        rig.World.Gold["hero"] = 6000;
+
+        ArmsGrantResult result = rig.GrantArms.Purchase("hero", 10f);
+
+        Assert.Equal(ArmsGrantResult.Granted, result);
+        Assert.Equal(1000, rig.World.GoldOf("hero"));
+    }
+
+    [Fact]
+    public void EarnByRenown_AsksNoServiceAndNoGold_WhenTheHeroNeverServed()
+    {
+        var rig = new Rig();
+        rig.World.RenownByHero["hero"] = 150f;
+
+        ArmsGrantResult result = rig.GrantArms.EarnByRenown("hero", 10f);
+
+        Assert.Equal(ArmsGrantResult.Granted, result);
+        Assert.Equal(0, rig.World.GoldOf("hero"));
+    }
+
+    [Fact]
     public void Purchase_ProclaimsTheNewRank_WhenGranted()
     {
         var rig = new Rig();

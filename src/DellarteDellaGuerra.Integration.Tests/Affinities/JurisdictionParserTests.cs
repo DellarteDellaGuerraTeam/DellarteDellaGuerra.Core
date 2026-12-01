@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Xml;
 using Bannerlord.Affinities.Domain.Jurisdiction;
@@ -9,6 +8,7 @@ namespace DellarteDellaGuerra.Integration.Tests.Affinities;
 public sealed class JurisdictionParserTests
 {
     private readonly JurisdictionParser _jurisdictionParser = new();
+    private readonly ShippedConfigFiles _shippedConfigFiles = new();
 
     [Fact]
     public void Parse_ReadsEveryField_WhenEntryIsComplete()
@@ -107,9 +107,9 @@ public sealed class JurisdictionParserTests
     [Fact]
     public void Parse_ReadsShippedConfiguration_WhenGivenTheRealFile()
     {
-        using FileStream stream = File.OpenRead(FindShippedFile());
+        using FileStream stream = File.OpenRead(_shippedConfigFiles.Jurisdictions());
 
-        var jurisdictions = _jurisdictionParser.Parse(stream).ToDictionary(jurisdiction => jurisdiction.TitleId);
+        var jurisdictions = _jurisdictionParser.Parse(stream).Jurisdictions.ToDictionary(jurisdiction => jurisdiction.TitleId);
 
         Assert.Equal(JurisdictionKind.Ecclesiastical, jurisdictions["region_durham"].Kind);
         Assert.Equal("see_durham", jurisdictions["region_durham"].SeeId);
@@ -125,9 +125,9 @@ public sealed class JurisdictionParserTests
     [InlineData("county_hamilton", "see_glasgow", "the Bishop of Glasgow")]
     public void Parse_ReadsTheChurchLibertiesOfTheShippedConfiguration(string titleId, string seeId, string seeName)
     {
-        using FileStream stream = File.OpenRead(FindShippedFile());
+        using FileStream stream = File.OpenRead(_shippedConfigFiles.Jurisdictions());
 
-        Jurisdiction liberty = _jurisdictionParser.Parse(stream).Single(jurisdiction => jurisdiction.TitleId == titleId);
+        Jurisdiction liberty = _jurisdictionParser.Parse(stream).Jurisdictions.Single(jurisdiction => jurisdiction.TitleId == titleId);
 
         Assert.Equal(JurisdictionKind.Ecclesiastical, liberty.Kind);
         Assert.Equal(seeId, liberty.SeeId);
@@ -138,9 +138,9 @@ public sealed class JurisdictionParserTests
     [Fact]
     public void Parse_ReadsDurhamAsTheOnePalatinateOfTheShippedConfiguration()
     {
-        using FileStream stream = File.OpenRead(FindShippedFile());
+        using FileStream stream = File.OpenRead(_shippedConfigFiles.Jurisdictions());
 
-        Jurisdiction palatinate = _jurisdictionParser.Parse(stream).Single(jurisdiction => jurisdiction.IsPalatinate);
+        Jurisdiction palatinate = _jurisdictionParser.Parse(stream).Jurisdictions.Single(jurisdiction => jurisdiction.IsPalatinate);
 
         Assert.Equal("region_durham", palatinate.TitleId);
     }
@@ -149,33 +149,6 @@ public sealed class JurisdictionParserTests
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
 
-        return _jurisdictionParser.Parse(stream);
-    }
-
-    private static string FindShippedFile([CallerFilePath] string sourcePath = "")
-    {
-        string? fromBinaries = WalkUpToConfig(AppContext.BaseDirectory);
-
-        // The build may write its binaries outside the repository; the source file's own folder is a sure anchor.
-        string? found = fromBinaries ?? WalkUpToConfig(Path.GetDirectoryName(sourcePath));
-
-        return found ?? throw new FileNotFoundException("technical-config/jurisdictions.config.xml was not found");
-    }
-
-    private static string? WalkUpToConfig(string? start)
-    {
-        for (DirectoryInfo? directory = start is null ? null : new DirectoryInfo(start);
-             directory is not null;
-             directory = directory.Parent)
-        {
-            string candidate = Path.Combine(directory.FullName, "technical-config", "jurisdictions.config.xml");
-
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-        }
-
-        return null;
+        return _jurisdictionParser.Parse(stream).Jurisdictions;
     }
 }

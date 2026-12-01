@@ -77,7 +77,7 @@ public sealed class StandingPage : ILedgerPage
 
     private string NextStep(Dignity rank) =>
         rank == Dignity.Commoner
-            ? "Next: bear arms. Earn " + _standingRules.RenownForArms + " renown, or buy a grant of arms."
+            ? RoadsToArms()
             : rank == Dignity.Gentleman
                 ? "Next: esquire. Win a lord's favour and seal an indenture with him."
                 : rank == Dignity.Esquire
@@ -86,6 +86,21 @@ public sealed class StandingPage : ILedgerPage
                     : rank == Dignity.Knight
                         ? "Next: baron. Hold a barony, by a lord's promise kept or by grant."
                         : "You sit among the peers of the realm.";
+
+    /// <summary>The three roads to the first rung: renown, the purse, and service under arms that lightens the purse's road.</summary>
+    private string RoadsToArms()
+    {
+        int days = _ladderAffairs.DaysUnderArms;
+
+        return "Next: bear arms. Earn " + _standingRules.RenownForArms + " renown, or pay the heralds "
+               + _ladderAffairs.ArmsPriceToday + " denars. Each day served as a lord's soldier takes "
+               + _standingRules.ArmsDiscountPerDayServed + " off their price, down to "
+               + _standingRules.ArmsGrantFloor + "."
+               + (days > 0
+                   ? " You have served " + days + (days == 1 ? " day" : " days") + ", worth "
+                     + _ladderAffairs.ArmsPriceSaved + " denars."
+                   : "");
+    }
 
     private LedgerRow Renown(string heroId, Dignity rank)
     {
@@ -96,7 +111,7 @@ public sealed class StandingPage : ILedgerPage
                 "Renown",
                 "The heralds grant arms unasked at " + _standingRules.RenownForArms + " renown.",
                 renown,
-                "Buy arms (" + _standingRules.ArmsGrantCost + ")",
+                "Buy arms (" + _ladderAffairs.ArmsPriceToday + ")",
                 _ladderAffairs.BuyArms)
             : new LedgerRow("Renown", "Your name as it stands in the realm.", renown);
     }

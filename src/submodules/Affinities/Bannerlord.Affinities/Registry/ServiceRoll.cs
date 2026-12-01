@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Bannerlord.Affinities.Domain.Service.Port;
 
 namespace Bannerlord.Affinities.Registry;
@@ -16,6 +17,9 @@ public sealed class ServiceRoll : IServiceRoll, ISavedState
     public string Key => "AffinitiesServiceRoll";
 
     public int DaysServed(string heroId, string lordClanId) => _pairTally.Get(heroId, lordClanId);
+
+    public int TotalDaysServed(string heroId) =>
+        _pairTally.SecondIdsOf(heroId).Sum(lordClanId => DaysServed(heroId, lordClanId));
 
     public void AddDay(string heroId, string lordClanId) =>
         _pairTally.Set(heroId, lordClanId, DaysServed(heroId, lordClanId) + 1);

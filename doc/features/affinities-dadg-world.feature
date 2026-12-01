@@ -105,6 +105,88 @@ Feature: How the affinities module reads DADG's feudal world
       When the file is read
       Then the region of Durham is the only entry marked a palatinate
 
+  Rule: The jurisdictions file also names the church liberties that are villages with no title
+
+    # test: VillageLibertyParserTests.Parse_ReadsEveryFieldOfAVillageLiberty_WhenTheEntryIsComplete
+    Scenario: A fully described village liberty is read as written
+      Given a village liberty "liberty_ely" called "Isle of Ely", under the see "see_ely" named "the Bishop of Ely", with the village "village_ely"
+      When the file is read
+      Then the liberty has that id, that name, that see, that see's name and that one village
+
+    # test: VillageLibertyParserTests.Parse_ReadsSeveralVillages_WhenTheyAreWrittenWithCommasBetweenThem
+    Scenario: A village liberty may name several villages, with commas between them
+      Given a village liberty whose villages are written "village_a, village_b ,village_c"
+      When the file is read
+      Then the liberty has the three villages, in that order, with no spaces around their ids
+
+    # test: VillageLibertyParserTests.Parse_NamesAVillageLibertyByItsId_WhenNoNameIsWritten
+    Scenario: A village liberty with no name is called by its id
+      Given a village liberty with an id, a see and a village, and no name
+      When the file is read
+      Then the liberty is called by its id
+      And its see has no name
+
+    # test: VillageLibertyParserTests.Parse_ReadsNoVillageLiberty_WhenTheFileHasOnlyOrdinaryEntries
+    # test: VillageLibertyParserTests.Parse_KeepsTheOrdinaryEntries_WhenAVillageLibertyIsWrittenBesideThem
+    Scenario: Ordinary entries and village liberties are read side by side
+      Given a file with only ordinary entries
+      When the file is read
+      Then there is no village liberty and the ordinary entries are read
+      And a village liberty written between two ordinary entries leaves both of them as they are
+
+    # test: VillageLibertyParserTests.Parse_Throws_WhenAVillageLibertyHasNoId
+    # test: VillageLibertyParserTests.Parse_Throws_WhenAVillageLibertyHasNoSee
+    # test: VillageLibertyParserTests.Parse_Throws_WhenAVillageLibertyNamesNoVillage
+    Scenario Outline: A village liberty that lacks its id, its see or its villages is refused
+      Given a village liberty <written>
+      When the file is read
+      Then reading fails
+
+      Examples:
+        | written                                  |
+        | with no id                               |
+        | with an empty id                         |
+        | with no see                              |
+        | with a blank see                         |
+        | with no villages                         |
+        | with an empty list of villages           |
+        | whose villages are only commas and space |
+
+    # test: VillageLibertyParserTests.Parse_Throws_WhenTwoVillageLibertiesNameTheSameVillage
+    # test: VillageLibertyParserTests.Parse_Throws_WhenOneVillageLibertyNamesAVillageTwice
+    # test: VillageLibertyParserTests.Parse_Throws_WhenTwoVillageLibertiesHaveTheSameId
+    Scenario Outline: A village or an id written twice among the village liberties is refused
+      Given <what is written twice>
+      When the file is read
+      Then reading fails
+
+      Examples:
+        | what is written twice                          |
+        | two village liberties that name one village    |
+        | one village liberty that names a village twice |
+        | two village liberties with the same id         |
+
+    # test: VillageLibertyParserTests.Parse_ReadsTheVillageLibertiesOfTheShippedConfiguration
+    # test: VillageLibertyParserTests.Parse_ReadsFourVillageLiberties_InTheShippedConfiguration
+    Scenario Outline: The file shipped with the mod names four village liberties
+      Given the jurisdictions file that ships with the mod
+      When the file is read
+      Then the village liberty "<id>" is called "<name>", under the see "<see>" named "<see name>", with the village "<village>"
+      And there are four village liberties in all
+
+      Examples:
+        | id                           | name                 | see              | see name                  | village               |
+        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | the Bishop of Ely         | village_Ely_Cathedral |
+        | liberty_hexhamshire          | Hexhamshire          | see_york         | the Archbishop of York    | village_Hexham_Abbey  |
+        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | the Abbot of Peterborough | village_Peterborough  |
+        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | the Abbot of St Albans    | village_St_Albans     |
+
+    # test: VillageLibertyParserTests.TheDeployedCopy_HasTheSameText_AsTheShippedConfiguration
+    Scenario: The copy of the file the game reads is the same as the one that is edited
+      Given the jurisdictions file under "technical-config" and its copy under "config"
+      When the two are compared
+      Then they hold the same text
+
   Rule: Every seated title belongs to a shire drawn from the title tree
 
     # test: ShireLayoutTests.Execute_PutsSeatedTitleInNearestSeatlessGroup_WhenGroupsStackAbove
@@ -245,6 +327,133 @@ Feature: How the affinities module reads DADG's feudal world
       Given a region marked a palatinate of the Church and a seated county in it with church land of its own, unmarked
       When the shires are drawn
       Then the region is a palatinate and the county's liberty is not
+
+  Rule: A village liberty is a church shire of its own, made of its villages and of no title
+
+    # test: VillageLibertyLayoutTests.Execute_DrawsAVillageLibertyAsAChurchShireOfItsOwn_WhenOneIsConfigured
+    # test: VillageLibertyLayoutTests.Execute_GivesAVillageLibertyNoTitle_WhenItIsDrawn
+    Scenario: A village liberty is drawn as church land under its see
+      Given a shire drawn from titles
+      And a village liberty "Isle of Ely" under the see "see_ely", with two villages
+      When the shires are drawn
+      Then the liberty is a shire of its own, called "Isle of Ely", church land under the see "see_ely"
+      And it names its two villages and holds no title
+
+    # test: VillageLibertyLayoutTests.Execute_MakesAVillageLibertyNeitherAMarchNorAPalatinate_WhenItIsDrawn
+    Scenario: A village liberty is neither a march nor a palatinate
+      Given a shire that is a march and a village liberty
+      When the shires are drawn
+      Then the liberty is not a march and not a palatinate
+
+    # test: VillageLibertyLayoutTests.Execute_LeavesTheShiresDrawnFromTitlesAsTheyWere_WhenAVillageLibertyIsConfigured
+    Scenario: The shires drawn from titles stay as they were
+      Given a shire group with a seated county carved out as church land and a seated barony
+      And a village liberty
+      When the shires are drawn
+      Then the carved county is still a liberty of its own under its own see, holding that one title
+      And the shire group still holds the barony and is royal land
+      And neither names a village
+
+    # test: VillageLibertyLayoutTests.Execute_ListsAVillageLibertyAmongTheShiresInOrderOfTheirIds_WhenItIsDrawn
+    Scenario: Village liberties are listed among the shires in order of their ids
+      Given a shire drawn from titles and two village liberties
+      When the shires are drawn
+      Then all three come out in alphabetical order of their ids
+
+    # test: VillageLibertyLayoutTests.Execute_DrawsNoVillageLiberty_WhenNoTitleIsDrawnYet
+    Scenario: No village liberty is drawn before the titles are
+      Given a village liberty and no title at all
+      When the shires are drawn
+      Then nothing is drawn
+
+    # test: VillageLibertyLayoutTests.Execute_LeavesOutAVillageLiberty_WhenATitleAlreadyHasItsId
+    # test: VillageLibertyLayoutTests.Execute_LeavesOutAVillageLiberty_WhenAGroupOfTitlesAlreadyHasItsId
+    # test: VillageLibertyLayoutTests.RefusedLibertyIds_NamesTheVillageLiberty_WhenATitleAlreadyHasItsId
+    # test: VillageLibertyLayoutTests.RefusedLibertyIds_IsEmpty_WhenNoVillageLibertySharesATitleId
+    Scenario: A village liberty whose id is already the id of a title is refused
+      Given a village liberty with the id of a seated county, or of a group of titles
+      When the shires are drawn
+      Then the liberty is not drawn and the shires drawn from titles are as they were
+      And the liberty is named among the refused, where a liberty with an id of its own is not
+
+  Rule: A village a liberty has claimed is in no other shire
+
+    # test: VillageClaimsTests.Unclaimed_LeavesOutTheVillageALibertyNames_WhenItIsBoundToASeat
+    # test: VillageClaimsTests.Unclaimed_LeavesOutEveryVillageOfEveryLiberty_WhenSeveralAreDrawn
+    Scenario: The seat a claimed village is bound to does not bring it into its own shire
+      Given a town with three bound villages, one of which a village liberty names
+      When the town's villages are taken into its shire
+      Then only the other two are taken
+      And with several liberties drawn, every village any of them names is left out
+
+    # test: VillageClaimsTests.Unclaimed_KeepsEveryVillageInTheOrderGiven_WhenNoLibertyIsDrawn
+    # test: VillageClaimsTests.Unclaimed_IsEmpty_WhenEveryBoundVillageIsClaimed
+    Scenario: Villages no liberty names stay with their seat
+      Given no village liberty is drawn
+      When a seat's villages are taken into its shire
+      Then all of them are taken, in the order given
+      And a seat whose only village a liberty names brings none
+
+    # test: VillageClaimsTests.Unclaimed_KeepsTheVillageInItsOldShire_WhenItsLibertyIsRefusedForSharingATitleId
+    Scenario: The village of a refused liberty stays in its old shire
+      Given a village liberty that is refused because a title has its id
+      When the villages of the seat its village is bound to are taken into the seat's shire
+      Then the village is taken with the others
+
+  Rule: The village liberties shipped with the mod fit the titles and the map shipped with it
+
+    # test: ShippedLibertiesTests.Execute_DrawsEachShippedVillageLibertyAsAChurchShire_OverTheShippedTitles
+    Scenario Outline: Each shipped village liberty is drawn over the shipped titles
+      Given the jurisdictions file and the titles file that ship with the mod
+      When the shires are drawn
+      Then "<id>" is a shire called "<name>", church land under the see "<see>", made of the village "<village>"
+      And it holds no title and is not a palatinate
+
+      Examples:
+        | id                           | name                 | see              | village               |
+        | liberty_isle_of_ely          | Isle of Ely          | see_ely          | village_Ely_Cathedral |
+        | liberty_hexhamshire          | Hexhamshire          | see_york         | village_Hexham_Abbey  |
+        | liberty_soke_of_peterborough | Soke of Peterborough | see_peterborough | village_Peterborough  |
+        | liberty_st_albans            | Liberty of St Albans | see_st_albans    | village_St_Albans     |
+
+    # test: ShippedLibertiesTests.RefusedLibertyIds_IsEmpty_OverTheShippedTitles
+    # test: ShippedLibertiesTests.Execute_DrawsEveryShireIdOnce_OverTheShippedTitles
+    Scenario: No shipped village liberty shares an id with a title
+      Given the jurisdictions file and the titles file that ship with the mod
+      When the shires are drawn
+      Then no village liberty is refused
+      And every shire id is drawn once
+
+    # test: ShippedLibertiesTests.Execute_KeepsTheChurchLandDrawnFromTitles_BesideTheVillageLiberties
+    Scenario Outline: The church land drawn from titles stands beside the village liberties
+      Given the jurisdictions file and the titles file that ship with the mod
+      When the shires are drawn
+      Then "<shire>" is still church land under the see "<see>", holds titles and names no village
+
+      Examples:
+        | shire           | see                 |
+        | county_suffolk  | see_bury_st_edmunds |
+        | county_fife     | see_st_andrews      |
+        | county_hamilton | see_glasgow         |
+        | region_durham   | see_durham          |
+
+    # test: ShippedLibertiesTests.EveryShippedJurisdiction_NamesATitleOfTheShippedTitles
+    Scenario: Every ordinary entry of the shipped file names a title that exists
+      Given the jurisdictions file and the titles file that ship with the mod
+      When each ordinary entry is looked up among the titles
+      Then every one of them is found
+
+    # test: ShippedLibertiesTests.NoShippedVillageLiberty_NamesTheSeatOfATitle
+    Scenario: No shipped village liberty names the seat of a title
+      Given the jurisdictions file and the titles file that ship with the mod
+      When each village of a village liberty is looked up among the seats of the titles
+      Then none of them is a seat
+
+    # test: ShippedLibertiesTests.EveryShippedVillageLiberty_NamesVillagesOfTheMap
+    Scenario: Every village of a shipped village liberty is a village of the map
+      Given the jurisdictions file that ships with the mod and the settlements of the map module
+      When each village of a village liberty is looked up on the map
+      Then every one of them is a settlement there, and a village
 
   Rule: A house's peerage is the rank of the highest title it holds
 

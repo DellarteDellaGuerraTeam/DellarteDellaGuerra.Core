@@ -49,6 +49,7 @@ public sealed class ServicePage : ILedgerPage
     {
         string heroId = _campaignLookup.PlayerHeroId!;
         var rows = new List<LedgerRow> { LedgerRow.Heading("Soldiering"), Company() };
+        rows.AddRange(ArmsByService());
 
         rows.Add(LedgerRow.Heading("Favour"));
         List<string> patronIds = _favourLedger.PatronsOf(heroId)
@@ -63,7 +64,7 @@ public sealed class ServicePage : ILedgerPage
         foreach (string patronId in patronIds)
         {
             int favour = _favourLedger.FavourWith(heroId, patronId);
-            rows.Add(new LedgerRow(_names.Patron(patronId), Opens(patronId, favour), favour + " / 100"));
+            rows.Add(new LedgerRow(Capitalised(_names.Patron(patronId)), Opens(patronId, favour), favour + " / 100"));
         }
 
         return rows;
@@ -82,10 +83,28 @@ public sealed class ServicePage : ILedgerPage
 
         return new LedgerRow(
             "In the company of " + _names.Hero(enlistment.LordHeroId),
-            enlistment.DaysServed + " days served of a term of " + _serviceAffairs.MinimumTermDays + ". " + Absence(enlistment),
+            (enlistment.DaysServed == 1 ? "1 day" : enlistment.DaysServed + " days") + " served of a term of "
+            + _serviceAffairs.MinimumTermDays + ". " + Absence(enlistment),
             _serviceAffairs.DailyWage + " a day",
             "Take your leave",
             _serviceAffairs.Discharge);
+    }
+
+    /// <summary>A commoner's soldiering brings the grant of arms nearer, so the page says what a day is worth.</summary>
+    private IEnumerable<LedgerRow> ArmsByService()
+    {
+        if (_serviceAffairs.Current is null || _ladderAffairs.Rank != Dignity.Commoner)
+        {
+            return new List<LedgerRow>();
+        }
+
+        int price = _ladderAffairs.ArmsPriceToday;
+        string detail = price > _standingRules.ArmsGrantFloor
+            ? "Each day served takes " + _standingRules.ArmsDiscountPerDayServed
+              + " denars off the heralds' price of a grant of arms."
+            : "Your service has brought the heralds' price of a grant of arms as low as it goes.";
+
+        return new List<LedgerRow> { new("Arms by service", detail, price + " denars") };
     }
 
     /// <summary>Only days spent with the lord are paid and counted, so the page says when the player is away.</summary>
@@ -108,7 +127,7 @@ public sealed class ServicePage : ILedgerPage
     {
         if (_names.IsSee(patronId))
         {
-            return "A bishop's favour opens the offices in his gift.";
+            return "The see's favour opens the offices in its gift.";
         }
 
         if (_patronageAffairs.LordClanId != patronId)
@@ -143,6 +162,10 @@ public sealed class ServicePage : ILedgerPage
                + " would not retain you. " + _patronageAffairs.WhyNotRetained(patronId)
                + (officesOpen ? " Favour still opens the offices in his gift." : "");
     }
+
+    /// <summary>A see is named "the Bishop of Durham"; at the head of a row it takes a capital.</summary>
+    private static string Capitalised(string name) =>
+        name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
 
     private string NextReward(int favour, string lordClanId)
     {

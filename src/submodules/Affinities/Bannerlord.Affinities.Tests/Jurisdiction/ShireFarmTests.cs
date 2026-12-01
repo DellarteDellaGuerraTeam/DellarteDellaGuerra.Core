@@ -83,6 +83,22 @@ public class ShireFarmTests
     }
 
     [Fact]
+    public void Draw_TakesTheFarmOfItsOneVillageForTheSee_InAChurchShireMadeOfAVillage()
+    {
+        Shire liberty = ShireFixtures.Ecclesiastical(
+            "liberty_ely", "york", "see_ely", "the Bishop of Ely", ShireFixtures.Village("v1"));
+        ShireFixtures.Govern(_rig, liberty);
+        _rig.World.LordBySettlement["v1"] = "clan_a";
+        _rig.World.TaxBySettlement["v1"] = 200;
+
+        IReadOnlyList<AccountLine> lines = _rig.ShireFarm.Draw();
+
+        Assert.Equal(30, ShireFixtures.Amount(lines, "see_ely", AccountKind.ShireFarm));
+        Assert.Equal(-30, ShireFixtures.Amount(lines, "clan_a", AccountKind.ShireFarmPaid));
+        Assert.Equal(0, ShireFixtures.Amount(lines, "york", AccountKind.ShireFarm));
+    }
+
+    [Fact]
     public void Draw_RoundsTheFarmDown_WhenTheTaxDoesNotDivideEvenly()
     {
         IReadOnlyList<AccountLine> lines = DrawWithTownOf(TownShire("york"), "clan_a", 999);

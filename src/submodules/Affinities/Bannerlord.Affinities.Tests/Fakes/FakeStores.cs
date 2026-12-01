@@ -69,6 +69,8 @@ public sealed class FakeServiceRoll : IServiceRoll
     public int DaysServed(string heroId, string lordClanId) =>
         _days.TryGetValue((heroId, lordClanId), out int days) ? days : 0;
 
+    public int TotalDaysServed(string heroId) => _days.Where(entry => entry.Key.Item1 == heroId).Sum(entry => entry.Value);
+
     public void AddDay(string heroId, string lordClanId) =>
         _days[(heroId, lordClanId)] = DaysServed(heroId, lordClanId) + 1;
 

@@ -1,6 +1,7 @@
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Tests.Fakes;
 using Bannerlord.Affinities.Tests.JurisdictionTests;
 using Xunit;
@@ -46,5 +47,36 @@ public class NamesTests
         Shire kent = ShireFixtures.Royal("kent", "york") with { IsPalatinate = true };
 
         Assert.Equal("Royal shire", _names.Government(kent));
+    }
+
+    [Theory]
+    [InlineData("Liberty of St Edmund", "Sheriff of the Liberty of St Edmund")]
+    [InlineData("Liberty of St Albans", "Sheriff of the Liberty of St Albans")]
+    [InlineData("Isle of Ely", "Sheriff of Ely")]
+    [InlineData("Hexhamshire", "Sheriff of Hexhamshire")]
+    [InlineData("Soke of Peterborough", "Sheriff of Peterborough")]
+    public void Office_NamesTheSheriffOfAChurchLiberty_AfterTheLibertyOrItsPlace(string shireName, string expected)
+    {
+        var rig = new Rig();
+        var names = new Names(new CampaignLookup(), rig.ShireMap, new PlaceNames());
+        ShireFixtures.Govern(rig, ShireFixtures.Ecclesiastical("liberty", "york", "see", "the Abbot") with { Name = shireName });
+
+        string sheriff = names.Office(new Office("liberty:Sheriff", OfficeKind.Sheriff, "liberty", "liberty"));
+
+        Assert.Equal(expected, sheriff);
+    }
+
+    [Fact]
+    public void Office_NamesTheJusticeOfAChurchLiberty_AfterTheLiberty()
+    {
+        var rig = new Rig();
+        var names = new Names(new CampaignLookup(), rig.ShireMap, new PlaceNames());
+        ShireFixtures.Govern(
+            rig, ShireFixtures.Ecclesiastical("liberty", "york", "see", "the Abbot") with { Name = "Liberty of St Edmund" });
+
+        string justice = names.Office(
+            new Office("liberty:JusticeOfThePeace", OfficeKind.JusticeOfThePeace, "liberty", "liberty"));
+
+        Assert.Equal("Justice of the Peace of the Liberty of St Edmund", justice);
     }
 }

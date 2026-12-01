@@ -13,6 +13,17 @@
          palatinate="true" where the see holds the land as a county palatine, as Durham did:
          it reads "Palatinate of the Church". Without it the land is a "Liberty of the Church".
   march  true where a Warden of the Marches keeps the border.
+
+  A VillageLiberty is a church liberty that the map shows only as villages, bound to a lay lord's
+  town or castle, with no title of its own. It is a shire by itself: church land under its see,
+  made of the villages it names. Those villages are left out of the shire of the seat they are
+  bound to. The lord of that seat still owns them and still gives their bailiffs' places.
+
+  id        the shire id of the liberty. It must not be the id of a title.
+  name      the name the player reads.
+  seeId     the patron id of the see, and seeName the name the player reads.
+  villages  the settlement ids of its villages, with commas between them. A village belongs to
+            one liberty only.
 -->
 <Jurisdictions>
   <Jurisdiction titleId="region_durham" kind="Ecclesiastical" seeId="see_durham" seeName="the Bishop of Durham" palatinate="true" />
@@ -23,4 +34,8 @@
   <Jurisdiction titleId="region_chester" kind="Palatine" />
   <Jurisdiction titleId="region_east_march" march="true" />
   <Jurisdiction titleId="region_west_march" march="true" />
+  <VillageLiberty id="liberty_isle_of_ely" name="Isle of Ely" seeId="see_ely" seeName="the Bishop of Ely" villages="village_Ely_Cathedral" />
+  <VillageLiberty id="liberty_hexhamshire" name="Hexhamshire" seeId="see_york" seeName="the Archbishop of York" villages="village_Hexham_Abbey" />
+  <VillageLiberty id="liberty_soke_of_peterborough" name="Soke of Peterborough" seeId="see_peterborough" seeName="the Abbot of Peterborough" villages="village_Peterborough" />
+  <VillageLiberty id="liberty_st_albans" name="Liberty of St Albans" seeId="see_st_albans" seeName="the Abbot of St Albans" villages="village_St_Albans" />
 </Jurisdictions>

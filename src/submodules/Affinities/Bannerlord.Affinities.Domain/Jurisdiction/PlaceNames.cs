@@ -4,7 +4,8 @@ namespace Bannerlord.Affinities.Domain.Jurisdiction;
 /// The place a jurisdiction is named for, as it stands after "of": "Gower" for the "Lordship of
 /// Gower", "the Cinque Ports" for the "Cinque Ports". A name that ends in a common noun takes
 /// "the"; a proper name does not, and neither does a pair of places joined by "and". An article
-/// the name already carries is written small.
+/// the name already carries is written small. A liberty keeps its whole name, "the Liberty of St
+/// Edmund", since it is called after a saint or an abbey and not after a place.
 /// </summary>
 public sealed class PlaceNames
 {
@@ -12,6 +13,11 @@ public sealed class PlaceNames
 
     public string Of(string jurisdictionName)
     {
+        if (jurisdictionName.StartsWith("Liberty of ", System.StringComparison.Ordinal))
+        {
+            return "the " + jurisdictionName;
+        }
+
         int of = jurisdictionName.LastIndexOf(" of ", System.StringComparison.Ordinal);
 
         if (of >= 0)

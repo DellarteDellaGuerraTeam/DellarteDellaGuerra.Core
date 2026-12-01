@@ -399,6 +399,13 @@ Feature: Offices, jurisdiction and the daily accounts
       When the day's farm is drawn
       Then the Crown takes 30
 
+    # test: ShireFarmTests.Draw_TakesTheFarmOfItsOneVillageForTheSee_InAChurchShireMadeOfAVillage
+    Scenario: A see farms a church liberty that is a single village
+      Given a church shire made of one village, whose lay lord draws 200 tax a day from it
+      When the day's farm is drawn
+      Then the see takes 30 and the lord pays 30
+      And the Crown takes nothing
+
     # test: ShireFarmTests.Draw_RoundsTheFarmDown_WhenTheTaxDoesNotDivideEvenly
     # test: ShireFarmTests.Draw_TakesNoFarm_WhenTheTaxIsTooSmallForAWholeCoin
     # test: ShireFarmTests.Draw_TakesAWholeCoin_WhenTheTaxIsJustEnoughForOne
@@ -785,6 +792,23 @@ Feature: Offices, jurisdiction and the daily accounts
       Given the shires "Kent", "Lordship of Gower" and "Cinque Ports"
       When their sheriffs are named
       Then they are the Sheriff of Kent, the Sheriff of Gower and the Sheriff of the Cinque Ports
+
+    # test: PlaceNamesTests.Of_KeepsTheWholeName_WhenTheJurisdictionIsCalledALiberty
+    # test: NamesTests.Office_NamesTheSheriffOfAChurchLiberty_AfterTheLibertyOrItsPlace
+    # test: NamesTests.Office_NamesTheJusticeOfAChurchLiberty_AfterTheLiberty
+    Scenario Outline: The officers of a church liberty are named after the liberty or its place
+      Given the church shire "<shire>"
+      When its sheriff is named
+      Then he is the "<sheriff>"
+      And the justice of the Liberty of St Edmund is the "Justice of the Peace of the Liberty of St Edmund"
+
+      Examples:
+        | shire                | sheriff                             |
+        | Liberty of St Edmund | Sheriff of the Liberty of St Edmund |
+        | Liberty of St Albans | Sheriff of the Liberty of St Albans |
+        | Isle of Ely          | Sheriff of Ely                      |
+        | Hexhamshire          | Sheriff of Hexhamshire              |
+        | Soke of Peterborough | Sheriff of Peterborough             |
 
     # test: PlaceNamesTests.Of_WritesTheArticleSmall_WhenTheNameCarriesItsOwn
     # test: PlaceNamesTests.MarchOf_IsThePlaceItself_WhenThePlaceIsCalledAMarch
