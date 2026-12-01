@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <Version>1.2.0</Version>
@@ -9,7 +9,7 @@
         <Nullable>enable</Nullable>
         <BuildForWindows>true</BuildForWindows>
         <BuildForWindowsStore>true</BuildForWindowsStore>
-        <ModuleId>DellarteDellaGuerra.Core</ModuleId>
+        <ModuleId>DellarteDellaGuerra</ModuleId>
         <ModuleName>Dell'Arte Della Guerra Core</ModuleName>
 
         <!-- only for SubModule.xml -->
