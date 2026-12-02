@@ -224,6 +224,8 @@ namespace DellarteDellaGuerra.Tournament.Jousting.Api.Missions.MissionLogic
                 }
 
                 int num = 0;
+                int i = 0;
+                Vec3[] agentPositions = new Vec3[2];
                 foreach (var agent in _currentTournamentAgents)
                 {
                     var action = agent.GetCurrentAction(0);
@@ -237,10 +239,13 @@ namespace DellarteDellaGuerra.Tournament.Jousting.Api.Missions.MissionLogic
                     }
 
                     var target = GetSpawnPointForTeam(agent.Team.TeamIndex, false);
-                    if (agent.Position.DistanceSquared(target.GlobalPosition) < 5 && !agent.HasMount) num++;
+                    agentPositions[i] = agent.Position;
+
+                    if (!agent.HasMount) num++;
+                    i++;
                 }
 
-                if (num == 2)
+                if (num == 2 && agentPositions[0].DistanceSquared(agentPositions[1]) < 250)
                 {
                     foreach (var agent in _currentTournamentAgents)
                         if (!agent.IsPlayerControlled)
