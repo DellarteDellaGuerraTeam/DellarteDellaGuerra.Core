@@ -60,6 +60,7 @@ namespace DellarteDellaGuerra.Titles.Api.Campaign
         private readonly IPrivateWarDeclaration _privateWarDeclaration;
         private readonly ICadetBranch _cadetBranch;
         private readonly IPersonalBondPolicy _personalBondPolicy;
+        private readonly IClaimWarDeclarationToggle _claimWarDeclarationToggle;
         private readonly ILogger _logger;
 
         private Dictionary<string, float> _nextEvaluationDayByPair = new();
@@ -81,6 +82,7 @@ namespace DellarteDellaGuerra.Titles.Api.Campaign
             IPrivateWarDeclaration privateWarDeclaration,
             ICadetBranch cadetBranch,
             IPersonalBondPolicy personalBondPolicy,
+            IClaimWarDeclarationToggle claimWarDeclarationToggle,
             ILoggerFactory loggerFactory)
         {
             _titleRepository = titleRepository;
@@ -96,6 +98,7 @@ namespace DellarteDellaGuerra.Titles.Api.Campaign
             _privateWarDeclaration = privateWarDeclaration;
             _cadetBranch = cadetBranch;
             _personalBondPolicy = personalBondPolicy;
+            _claimWarDeclarationToggle = claimWarDeclarationToggle;
             _logger = loggerFactory.CreateLogger<ClaimPressureCampaignBehavior>();
 
             // Subscribed here and not in RegisterEvents, which runs once per campaign started
@@ -133,6 +136,13 @@ namespace DellarteDellaGuerra.Titles.Api.Campaign
         private void OnDailyTick()
         {
             EndVoidClaimWars();
+
+            // Wars already running still end and award their claims; only new declarations stop.
+            if (!_claimWarDeclarationToggle.IsClaimWarDeclarationEnabled)
+            {
+                return;
+            }
+
             PressClaims(onlyClaimantClanId: null, trace: null);
         }
 

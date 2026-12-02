@@ -1,44 +1,34 @@
 using DellarteDellaGuerra.Infrastructure.Configuration.Models;
-using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 using DellarteDellaGuerra.Infrastructure.PrivateWars;
+using DellarteDellaGuerra.Infrastructure.Tests.Configuration;
 
 namespace DellarteDellaGuerra.Infrastructure.Tests.PrivateWars;
 
 public class PrivateWarsFeatureToggleConfigTests
 {
     [Fact]
-    public void PrivateWarsAreOffWhenTheConfigurationIsMissing()
+    public void PrivateWarsAreOnWhenTheConfigurationIsMissing()
     {
         var toggle = new PrivateWarsFeatureToggleConfig(new FixedConfiguration(null));
-
-        Assert.False(toggle.IsPrivateWarsEnabled);
-    }
-
-    [Fact]
-    public void PrivateWarsAreOffWhenTheConfigurationDoesNotMentionThem()
-    {
-        var toggle = new PrivateWarsFeatureToggleConfig(new FixedConfiguration(new DadgConfig()));
-
-        Assert.False(toggle.IsPrivateWarsEnabled);
-    }
-
-    [Fact]
-    public void PrivateWarsAreOnWhenTheConfigurationTurnsThemOn()
-    {
-        var config = new DadgConfig { PrivateWarConfig = new PrivateWarConfig { EnablePrivateWars = true } };
-
-        var toggle = new PrivateWarsFeatureToggleConfig(new FixedConfiguration(config));
 
         Assert.True(toggle.IsPrivateWarsEnabled);
     }
 
-    private sealed class FixedConfiguration : IConfigurationProvider<DadgConfig>
+    [Fact]
+    public void PrivateWarsAreOnWhenTheConfigurationDoesNotMentionThem()
     {
-        public FixedConfiguration(DadgConfig? config)
-        {
-            Config = config;
-        }
+        var toggle = new PrivateWarsFeatureToggleConfig(new FixedConfiguration(new DadgConfig()));
 
-        public DadgConfig? Config { get; }
+        Assert.True(toggle.IsPrivateWarsEnabled);
+    }
+
+    [Fact]
+    public void PrivateWarsAreOffWhenTheConfigurationTurnsThemOff()
+    {
+        var config = new DadgConfig { PrivateWarConfig = new PrivateWarConfig { EnablePrivateWars = false } };
+
+        var toggle = new PrivateWarsFeatureToggleConfig(new FixedConfiguration(config));
+
+        Assert.False(toggle.IsPrivateWarsEnabled);
     }
 }

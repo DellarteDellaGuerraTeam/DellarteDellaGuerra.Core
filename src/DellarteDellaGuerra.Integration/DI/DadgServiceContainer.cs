@@ -217,6 +217,8 @@ public class DadgServiceContainer
             () => sp.GetRequiredService<XmlFeudalStructure>()
                     .BuildInitialTitles(sp.GetRequiredService<IGenealogy>()),
             () => sp.GetRequiredService<XmlFeudalStructure>().BuildInitialClaims()));
+        services.AddSingleton<IClaimWarDeclarationToggle>(sp =>
+            new ClaimWarDeclarationToggleConfig(sp.GetRequiredService<DadgConfigWatcher>()));
         services.AddSingleton<ClaimPressureCampaignBehavior>();
     }
 

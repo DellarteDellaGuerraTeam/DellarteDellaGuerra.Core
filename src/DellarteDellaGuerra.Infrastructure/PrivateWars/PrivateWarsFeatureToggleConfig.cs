@@ -11,7 +11,7 @@ namespace DellarteDellaGuerra.Infrastructure.PrivateWars
     /// </summary>
     public class PrivateWarsFeatureToggleConfig : IPrivateWarsFeatureToggle
     {
-        private const bool DefaultEnabled = false;
+        private const bool DefaultEnabled = true;
 
         public PrivateWarsFeatureToggleConfig(IConfigurationProvider<DadgConfig> configProvider)
         {

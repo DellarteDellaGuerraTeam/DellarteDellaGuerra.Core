@@ -4,9 +4,14 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Models
 {
     public class PrivateWarConfig
     {
-        // Off unless dadg.config.xml turns it on: private wars are disabled while they are unstable.
+        // Whether the private-war mechanism is wired at all. Off, a save's ongoing wars are dropped.
         [XmlElement(ElementName = "EnablePrivateWars")]
-        public bool EnablePrivateWars { get; set; }
+        public bool EnablePrivateWars { get; set; } = true;
+
+        // Whether claim pressure declares new private wars. Off unless dadg.config.xml turns it on:
+        // wars already running still conclude and award their claims.
+        [XmlElement(ElementName = "EnableClaimWarDeclarations")]
+        public bool EnableClaimWarDeclarations { get; set; }
 
         // ARGB hex string for nameplates belonging to a private-war enemy of the player.
         // Null when absent from dadg.config.xml; the domain use case then applies the default

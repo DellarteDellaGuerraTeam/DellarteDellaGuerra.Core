@@ -10,6 +10,7 @@
     <EnableCombatOverhaul>true</EnableCombatOverhaul>
   </CombatConfig>
   <PrivateWarConfig>
-    <EnablePrivateWars>false</EnablePrivateWars>
+    <EnablePrivateWars>true</EnablePrivateWars>
+    <EnableClaimWarDeclarations>false</EnableClaimWarDeclarations>
   </PrivateWarConfig>
 </DadgConfiguration>
