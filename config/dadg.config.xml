@@ -9,4 +9,7 @@
   <CombatConfig>
     <EnableCombatOverhaul>true</EnableCombatOverhaul>
   </CombatConfig>
+  <PrivateWarConfig>
+    <EnablePrivateWars>false</EnablePrivateWars>
+  </PrivateWarConfig>
 </DadgConfiguration>

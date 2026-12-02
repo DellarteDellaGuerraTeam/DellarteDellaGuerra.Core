@@ -191,6 +191,7 @@ public class DadgServiceContainer
         services.AddSingleton<IPrivateWarDeclaration>(sp => new PrivateWarDeclarationAdapter(
             sp.GetRequiredService<IPrivateWarsApi>(),
             new MainGoalSelector()));
+        services.AddSingleton<PrivateWarsFeatureInstaller>();
 
         // Domain use cases
         services.AddSingleton<IAssignTitleUseCase, AssignTitleUseCase>();

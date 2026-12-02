@@ -30,11 +30,9 @@ using DellarteDellaGuerra.Integration.Initialisation;
 using DellarteDellaGuerra.Integration.SiegeEngines;
 using DellarteDellaGuerra.Integration.SiegeEngines.Campaign;
 using DellarteDellaGuerra.Integration.SiegeEngines.Mission;
-using Bannerlord.PrivateWars.Api;
 using DellarteDellaGuerra.Domain.Titles.Port;
 using DellarteDellaGuerra.Domain.Titles;
 using DellarteDellaGuerra.Domain.Tournament.Jousting.Port;
-using DellarteDellaGuerra.Infrastructure.Titles;
 using DellarteDellaGuerra.Integration.Titles;
 using DellarteDellaGuerra.Integration.Titles.UI;
 using DellarteDellaGuerra.PoliticalMap.Api.Campaign;
@@ -136,20 +134,7 @@ namespace DellarteDellaGuerra.Integration
                 _serviceProvider,
                 campaignGameStarter.Models.OfType<HeroCreationModel>().Last()));
             campaignGameStarter.AddModel(_serviceProvider.GetRequiredService<DadgCampaignTimeModel>());
-            // Supply the private-war mechanism with DADG's feudal hierarchy and configured nameplate
-            // tints. The Bannerlord.PrivateWars module has self-wired its own behaviours, models, and
-            // patches by this point; DADG only feeds it the two consumer-provided collaborators.
-            var privateWarsApi = _serviceProvider.GetRequiredService<IPrivateWarsApi>();
-            var feudalHierarchy = new FeudalHierarchyAdapter(
-                _serviceProvider.GetRequiredService<SuzeraintyPolicy>(),
-                _serviceProvider.GetRequiredService<InMemoryTitleRegistry>(),
-                _serviceProvider.GetRequiredService<XmlFeudalStructure>());
-            campaignGameStarter.AddBehavior(feudalHierarchy);
-            privateWarsApi.SetSuzerainProvider(feudalHierarchy);
-            var privateWarConfig = _serviceProvider.GetRequiredService<DadgConfigWatcher>().Config?.PrivateWarConfig;
-            privateWarsApi.SetNameplateColors(
-                privateWarConfig?.PrivateWarEnemyNameplateColorArgb,
-                privateWarConfig?.PrivateWarAllyNameplateColorArgb);
+            _serviceProvider.GetRequiredService<PrivateWarsFeatureInstaller>().InstallCampaign(campaignGameStarter);
 
             campaignGameStarter.AddModel(new DadgMapWeatherModel(
                 campaignGameStarter.Models.OfType<MapWeatherModel>().Last()));

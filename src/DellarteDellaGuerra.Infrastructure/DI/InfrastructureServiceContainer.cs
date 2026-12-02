@@ -1,6 +1,9 @@
 using System;
 using Bannerlord.Cannons.Api;
 using Bannerlord.PrivateWars.Api;
+using DellarteDellaGuerra.Domain.PrivateWars.Port;
+using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
+using DellarteDellaGuerra.Infrastructure.PrivateWars;
 using DellarteDellaGuerra.Infrastructure.SiegeEngines;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,8 +39,12 @@ public static class InfrastructureServiceContainer
 
     private static IServiceCollection AddPrivateWarsInfrastructure(this IServiceCollection services)
     {
+        services.AddSingleton<IPrivateWarsFeatureToggle>(sp =>
+            new PrivateWarsFeatureToggleConfig(sp.GetRequiredService<DadgConfigWatcher>()));
         services.AddSingleton(sp =>
-            PrivateWarsApiFactory.Create(sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+            PrivateWarsApiFactory.Create(
+                sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>(),
+                sp.GetRequiredService<IPrivateWarsFeatureToggle>().IsPrivateWarsEnabled));
         return services;
     }
 }
