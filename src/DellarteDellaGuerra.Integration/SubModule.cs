@@ -222,7 +222,10 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipRudderVisualMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<NavalRaidSailMissionLogic>());
             if (mission.MissionBehaviors.Any(b => b.GetType().FullName == "NavalDLC.Missions.MissionLogics.NavalShipsLogic"))
+            {
                 mission.AddMissionBehavior(new FleetSailOrderMissionLogic());
+                mission.AddMissionBehavior(new SinkingShipRammingMissionLogic());
+            }
             if (_serviceProvider.GetRequiredService<CombatFeatureInstaller>().IsEnabled)
                 mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CombatBalanceMissionLogic>());
         }

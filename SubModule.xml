@@ -16,6 +16,7 @@
     <DependedModule Id="Sandbox" DependentVersion="v1.5.7"/>
     <DependedModule Id="CustomBattle" DependentVersion="v1.5.7"/>
     <DependedModule Id="StoryMode" DependentVersion="v1.5.7"/>
+    <DependedModule Id="NavalDLC" DependentVersion="v1.3.7" Optional="true"/>
   </DependedModules>
   <!-- Community Dependency Metadata -->
   <!-- https://github.com/BUTR/Bannerlord.BLSE#community-dependency-metadata -->
@@ -27,6 +28,8 @@
     <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="v1.5.7.*"/>
     <DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" version="v1.5.7.*"/>
     <DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" version="v1.5.7.*"/>
+    <!-- War Sails is optional, but when present it must load before DADG: DADG's item and naval XML assume it. -->
+    <DependedModuleMetadata id="NavalDLC" order="LoadBeforeThis" version="v1.3.7.*" optional="true"/>
   </DependedModuleMetadatas>
   <SubModules>
     <SubModule>
