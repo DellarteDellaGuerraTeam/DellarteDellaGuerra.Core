@@ -92,8 +92,6 @@ namespace DellarteDellaGuerra.Integration
             PoliticalMap.UI.PoliticalMapToolbar.RegisterIcon(_logger);
             ShipThumbnailBrushes.Register();
             if (CampaignNavigationSelector.IsActive) WaterPartyShips.ApplyPatches();
-            // Rounded horse neck: Harmony patches applied here, not in OnSubModuleLoad (see HorseNeckMenuPatches).
-            HorseNeckFeature.ApplyMenuPatches();
             InfoPrinter.Display("DADG loaded");
             var currentModule = TaleWorlds.MountAndBlade.Module.CurrentModule;
             _serviceProvider.GetRequiredService<DadgCampaignStartButtonAdder>().AddDadgCampaignStartButton(currentModule);
@@ -110,8 +108,9 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<DadgScriptComponentRegistrar>()
                 .RegisterLoadedDadgTypes();
 
-            _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
+            // Read before ApplyPatches: the rounded horse neck patches check these settings.
             HorseNeckFeature.LoadConfig();
+            _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
 
             _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterAndEnable();
             LandingNameplates.DisableIconsWithNavalDLC(_serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>());

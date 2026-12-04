@@ -35,6 +35,7 @@ using DellarteDellaGuerra.Infrastructure.Events;
 using DellarteDellaGuerra.Infrastructure.Firearm.Patches;
 using DellarteDellaGuerra.Infrastructure.Heraldry.Patches;
 using DellarteDellaGuerra.Integration.Heraldry;
+using DellarteDellaGuerra.Integration.HorseNeck;
 using DellarteDellaGuerra.Infrastructure.Logging;
 using DellarteDellaGuerra.Infrastructure.MainMenu.Patches;
 using DellarteDellaGuerra.Infrastructure.Steam.Patches;
@@ -278,6 +279,12 @@ public class DadgServiceContainer
         services.AddSingleton<IPatch, HideBookmarkedMapTrackersPatch>();
         // Visor
         services.AddSingleton<IPatch, MapConversationTableauTickPatch>();
+        // Rounded horse neck: campaign map, menus, portraits and character creation
+        services.AddSingleton<IPatch, HorseNeckAgentVisualsCreatePatch>();
+        services.AddSingleton<IPatch, HorseNeckBasicCharacterTableauPatch>();
+        services.AddSingleton<IPatch, HorseNeckCharacterCreationOptionsPatch>();
+        services.AddSingleton<IPatch, HorseNeckCharacterCreationReviewPatch>();
+        services.AddSingleton<IPatch, HorseNeckCharacterCreationNarrativePatch>();
         // Naval: navmesh diagnostics in the mod log
         services.AddSingleton<IPatch, CountPathSearchesPatch>();
         // Naval: the generated no-War-Sails campaign map

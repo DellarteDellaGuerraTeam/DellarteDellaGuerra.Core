@@ -1,6 +1,4 @@
 #nullable disable
-using System;
-using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
 namespace DellarteDellaGuerra.Integration.HorseNeck
@@ -13,30 +11,13 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
     /// </summary>
     public static class HorseNeckFeature
     {
-        private static bool _menuPatchesApplied;
-
-        /// <summary>From OnSubModuleLoad: reads the settings. No Harmony patch here.</summary>
+        /// <summary>
+        /// From OnSubModuleLoad, before the DI patcher applies the patches: the map / menu patches
+        /// (see <see cref="HorseNeckMenuPatches"/>) read these settings.
+        /// </summary>
         public static void LoadConfig()
         {
             HorseNeckConfig.Load();
-        }
-
-        /// <summary>From OnBeforeInitialModuleScreenSetAsRoot, once the game (animations included) is loaded.</summary>
-        public static void ApplyMenuPatches()
-        {
-            if (_menuPatchesApplied) return;
-            _menuPatchesApplied = true;
-            string error;
-            try
-            {
-                error = HorseNeckMenuPatches.Apply(HorseNeckConfig.Current);
-            }
-            catch (Exception ex)
-            {
-                error = ex.Message;
-            }
-            if (error != null)
-                InformationManager.DisplayMessage(new InformationMessage("[DADG horse neck] Map / menus: " + error));
         }
 
         /// <summary>From OnBeforeMissionBehaviorInitialize. Settings are re-read for every mission.</summary>

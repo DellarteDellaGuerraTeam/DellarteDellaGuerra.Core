@@ -4,13 +4,14 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Xml;
+using DellarteDellaGuerra.Infrastructure.Utils;
 using TaleWorlds.Library;
 
 namespace DellarteDellaGuerra.Integration.HorseNeck
 {
     /// <summary>
-    /// Settings of the rounded horse neck feature, read from
-    /// Modules/DellarteDellaGuerra.Core/ModuleData/horse_neck.xml.
+    /// Settings of the rounded horse neck feature, read from ModuleData/CustomXml/horse_neck.xml
+    /// (found among DADG's modules, see <see cref="ResourceLocator.GetHorseNeckXmlFilePath"/>).
     /// The file is re-read when it changes, so angles can be tuned without restarting the game.
     /// </summary>
     public sealed class HorseNeckConfig
@@ -29,7 +30,8 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
         public float GallopFactor = 0.45f;
         public float Smoothing = 4f;   // transition speed (per second)
 
-        // Campaign map, menus and portraits (needs the Harmony patches below).
+        // Campaign map, menus and portraits (Harmony patches registered in DadgServiceContainer.RegisterPatches,
+        // read once when the patches are applied).
         public bool OutsideMissions = true;
         public bool PatchAgentVisualsCreate = true; // campaign map, inventory, party, clan
         public bool PatchBasicTableau = true;       // save menu, encyclopedia
@@ -48,7 +50,7 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
 
         private static string ConfigPath()
         {
-            return System.IO.Path.Combine(ModuleDirectory(), "ModuleData", "horse_neck.xml");
+            return ResourceLocator.GetHorseNeckXmlFilePath();
         }
 
         /// <summary>Re-reads the settings file if it was modified since the last read.</summary>
@@ -56,7 +58,9 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
         {
             try
             {
-                DateTime w = File.GetLastWriteTimeUtc(ConfigPath());
+                string path = ConfigPath();
+                if (path == null) return Current;
+                DateTime w = File.GetLastWriteTimeUtc(path);
                 if (w != _lastWrite)
                 {
                     _lastWrite = w;
@@ -76,7 +80,7 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
             try
             {
                 string path = ConfigPath();
-                if (File.Exists(path))
+                if (path != null && File.Exists(path))
                 {
                     var doc = new XmlDocument();
                     doc.Load(path);
