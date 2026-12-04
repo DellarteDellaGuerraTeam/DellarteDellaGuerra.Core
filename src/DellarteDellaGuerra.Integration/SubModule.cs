@@ -18,6 +18,7 @@ using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
 using DellarteDellaGuerra.Integration.Hideouts;
+using DellarteDellaGuerra.Integration.HorseNeck;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.PrivateWars;
@@ -105,6 +106,8 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<DadgScriptComponentRegistrar>()
                 .RegisterLoadedDadgTypes();
 
+            // Read before ApplyPatches: the rounded horse neck patches check these settings.
+            HorseNeckFeature.LoadConfig();
             _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
 
             _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterAndEnable();
@@ -218,6 +221,7 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<VisorToggleMissionLogic>());
+            HorseNeckFeature.AddMissionLogic(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipSwivelGunCrewMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipRudderVisualMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<NavalRaidSailMissionLogic>());
