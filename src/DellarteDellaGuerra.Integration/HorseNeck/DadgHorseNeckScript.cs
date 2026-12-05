@@ -10,6 +10,8 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
     /// evaluated and before rendering, so the neck correction works with every horse animation.
     /// The bones are rotated around the horse's side axis: raised neck base, arched neck, head
     /// brought towards the vertical. Same API as NavalDLC SailVisual.
+    /// Outside missions only: on a mission agent's skeleton, a script-driven post-integrate callback makes the
+    /// agent impossible to hit, so battles use <see cref="HorseNeckMirror"/> instead.
     /// </summary>
     public class DadgHorseNeckScript : ScriptComponentBehavior
     {

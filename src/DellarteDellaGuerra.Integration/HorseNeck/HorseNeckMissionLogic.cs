@@ -8,13 +8,14 @@ using TaleWorlds.MountAndBlade;
 namespace DellarteDellaGuerra.Integration.HorseNeck
 {
     /// <summary>
-    /// Battles and scenes: attaches the neck script to every mount that has the neck bones,
-    /// weakens the effect with speed and switches it off when the horse dies (ragdoll untouched).
+    /// Battles and scenes: gives every mount that has the neck bones a visual double with an arched neck
+    /// (<see cref="HorseNeckMirror"/>), weakens the effect with speed and gives the meshes back when the horse dies
+    /// (ragdoll untouched). The horse's own skeleton is left alone, so hits work as in the base game.
     /// </summary>
     public class HorseNeckMissionLogic : MissionLogic
     {
         private readonly HorseNeckConfig _cfg;
-        private readonly Dictionary<Agent, DadgHorseNeckScript> _horses = new Dictionary<Agent, DadgHorseNeckScript>();
+        private readonly Dictionary<Agent, HorseNeckMirror> _horses = new Dictionary<Agent, HorseNeckMirror>();
         private int _failures;
         private string _lastError;
         private bool _reported;
@@ -29,15 +30,13 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
             if (!_cfg.Enabled || agent == null || !agent.IsMount) return;
             try
             {
-                MBAgentVisuals visuals = agent.AgentVisuals;
-                if (visuals == null) return;
-                DadgHorseNeckScript script = HorseNeckAttacher.TryAttach(visuals.GetEntity(), visuals.GetSkeleton(), _cfg, out string err);
+                HorseNeckMirror mirror = HorseNeckMirror.TryCreate(agent, _cfg, out string err);
                 if (err != null)
                 {
                     _failures++;
                     _lastError = err;
                 }
-                if (script != null) _horses[agent] = script;
+                if (mirror != null) _horses[agent] = mirror;
             }
             catch (Exception ex)
             {
@@ -48,9 +47,9 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
 
         public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow)
         {
-            if (affectedAgent != null && _horses.TryGetValue(affectedAgent, out DadgHorseNeckScript s))
+            if (affectedAgent != null && _horses.TryGetValue(affectedAgent, out HorseNeckMirror m))
             {
-                s.Active = false;
+                m.Restore();
                 _horses.Remove(affectedAgent);
             }
         }
@@ -68,21 +67,30 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
 
             float range = Math.Max(0.1f, _cfg.SpeedFull - _cfg.SpeedStart);
             float k = Math.Min(1f, dt * _cfg.Smoothing);
-            foreach (KeyValuePair<Agent, DadgHorseNeckScript> kv in _horses)
+            foreach (KeyValuePair<Agent, HorseNeckMirror> kv in _horses)
             {
                 Agent a = kv.Key;
                 if (!a.IsActive()) continue;
-                float speed = a.MovementVelocity.Length;
-                float t = Math.Max(0f, Math.Min(1f, (speed - _cfg.SpeedStart) / range));
-                float target = 1f + (_cfg.GallopFactor - 1f) * t;
-                DadgHorseNeckScript s = kv.Value;
-                s.Factor += (target - s.Factor) * k;
+                try
+                {
+                    float speed = a.MovementVelocity.Length;
+                    float t = Math.Max(0f, Math.Min(1f, (speed - _cfg.SpeedStart) / range));
+                    float target = 1f + (_cfg.GallopFactor - 1f) * t;
+                    DadgHorseNeckMirrorScript s = kv.Value.Script;
+                    s.Factor += (target - s.Factor) * k;
+                    kv.Value.CopyPose(dt);
+                }
+                catch (Exception ex)
+                {
+                    _failures++;
+                    _lastError = ex.Message;
+                }
             }
         }
 
         protected override void OnEndMission()
         {
-            foreach (DadgHorseNeckScript s in _horses.Values) s.Active = false;
+            foreach (HorseNeckMirror m in _horses.Values) m.Script.Active = false;
             _horses.Clear();
         }
     }
