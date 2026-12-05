@@ -19,6 +19,7 @@ using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
 using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.HorseNeck;
+using DellarteDellaGuerra.Integration.Stirrups;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.PrivateWars;
@@ -106,8 +107,9 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<DadgScriptComponentRegistrar>()
                 .RegisterLoadedDadgTypes();
 
-            // Read before ApplyPatches: the rounded horse neck patches check these settings.
+            // Read before ApplyPatches: the rounded horse neck and stirrups patches check these settings.
             HorseNeckFeature.LoadConfig();
+            StirrupsFeature.LoadConfig();
             _serviceProvider.GetRequiredService<IHarmonyPatcher>().ApplyPatches();
 
             _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterAndEnable();
@@ -199,6 +201,7 @@ namespace DellarteDellaGuerra.Integration
             PoliticalMap.UI.MapBarPoliticalMapMixin.TickInput();
             Campaign.Current?.GetCampaignBehavior<PoliticalMapOverlayCampaignBehavior>()?.Tick(dt);
             Campaign.Current?.GetCampaignBehavior<PoliticalMapLabelsCampaignBehavior>()?.Tick(dt);
+            StirrupsFeature.Tick(dt);
         }
 
         public override void OnGameInitializationFinished(Game game)
@@ -222,6 +225,7 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<VisorToggleMissionLogic>());
             HorseNeckFeature.AddMissionLogic(mission);
+            StirrupsFeature.AddMissionLogic(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipSwivelGunCrewMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<ShipRudderVisualMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<NavalRaidSailMissionLogic>());
