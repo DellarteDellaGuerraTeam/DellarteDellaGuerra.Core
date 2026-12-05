@@ -148,6 +148,34 @@ namespace DellarteDellaGuerra.Infrastructure.Utils
 
         /**
          * <summary>
+         * Gets the path to the stirrups.xml file in the ModuleData/CustomXml folder.
+         * Its existence is checked.
+         * </summary>
+         * <returns>
+         * The first found among all of the mod's modules or null if not found.
+         * </returns>
+         */
+        public static string? GetStirrupsXmlFilePath()
+        {
+            return GetCustomXmlFile("stirrups.xml");
+        }
+
+        /**
+         * <summary>
+         * Gets the path to the Textures/Stirrups folder (stirrup and strap textures).
+         * Its existence is checked.
+         * </summary>
+         * <returns>
+         * The first found among all of the mod's modules or null if not found.
+         * </returns>
+         */
+        public static string? GetStirrupsTexturesFolderPath()
+        {
+            return GetResourceFromModModules(Path.Combine("Textures", "Stirrups"));
+        }
+
+        /**
+         * <summary>
          * Gets the path to the dadg_battle_scenes.xml file in the ModuleData folder.
          * Its existence is checked.
          * </summary>
