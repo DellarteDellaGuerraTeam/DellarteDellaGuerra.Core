@@ -12,11 +12,13 @@ namespace Bannerlord.Affinities.Ledger;
 /// <summary>
 /// The part of the Offices page that lists the offices in the player's own gift: who holds each,
 /// with a way to take it back, and for a vacant one the houses he could give it to, best first.
-/// It has no rows when nothing is in his gift.
+/// A vacant office is named once, on the row of its first candidate; the rows of the others read
+/// as other choices for the same office. It has no rows when nothing is in his gift.
 /// </summary>
 public sealed class OfficesInGiftSection
 {
     private const int CandidatesShown = 3;
+    private const string AnotherChoice = "Or give it to another house";
 
     private readonly CampaignLookup _campaignLookup;
     private readonly IOfficeRepository _officeRepository;
@@ -44,9 +46,11 @@ public sealed class OfficesInGiftSection
         _names = names;
     }
 
-    public IReadOnlyList<LedgerRow> Rows()
+    public IReadOnlyList<LedgerRow> Rows() => RowsFor(_campaignLookup.PlayerClanId!);
+
+    /// <summary>The rows as the house would read them, were it the player's.</summary>
+    public IReadOnlyList<LedgerRow> RowsFor(string clanId)
     {
-        string clanId = _campaignLookup.PlayerClanId!;
         var rows = new List<LedgerRow>();
         List<Office> inHisGift = _officeRepository.GetAll()
             .Where(office => _officeAffairs.PatronOf(office) == clanId)
@@ -113,10 +117,11 @@ public sealed class OfficesInGiftSection
             };
         }
 
-        return candidateClanIds.Take(CandidatesShown).Select(candidateClanId => new LedgerRow(
-            _names.Office(office),
-            "Vacant. " + Candidate(candidateClanId, clanId),
-            Fee(office),
+        // Only the first row carries the office's name and fee, so that one office does not read as three.
+        return candidateClanIds.Take(CandidatesShown).Select((candidateClanId, place) => new LedgerRow(
+            place == 0 ? _names.Office(office) : AnotherChoice,
+            (place == 0 ? "Vacant. " : "") + Candidate(candidateClanId, clanId),
+            place == 0 ? Fee(office) : "",
             "Grant to " + _names.Patron(candidateClanId),
             () => _officeAffairs.Grant(office.Id, candidateClanId)));
     }

@@ -67,10 +67,11 @@ public sealed class LordshipAffairs
     public int FeeOf(string clanId) => _sealIndentureUseCase.AnnualFeeOf(clanId);
 
     /// <summary>Why no house would take the player's fee today.</summary>
-    public string WhyNoSuitors()
-    {
-        string playerClanId = _campaignLookup.PlayerClanId!;
+    public string WhyNoSuitors() => WhyNoSuitorsOf(_campaignLookup.PlayerClanId!);
 
+    /// <summary>Why no house would take the fee of the house today, as its head would be told.</summary>
+    public string WhyNoSuitorsOf(string playerClanId)
+    {
         if (_realms.RealmOf(playerClanId) is null)
         {
             return "You belong to no realm. A house takes the fee of a lord of its own realm.";
@@ -101,8 +102,23 @@ public sealed class LordshipAffairs
                    + " too ill of you to take your fee.";
         }
 
-        return "No house of lesser degree in your realm would take your fee today. A house that serves a lord "
-               + "leaves him only for one whose name for good lordship stands clearly higher.";
+        return WhereTheNameStands(playerClanId, name);
+    }
+
+    /// <summary>
+    /// Where the player's name stands, the name that would win him a house today when a better
+    /// name alone would, and what raises a name.
+    /// </summary>
+    private string WhereTheNameStands(string playerClanId, int name)
+    {
+        int? winningName = _suitors.LowestNameThatWinsAHouse(playerClanId);
+        string standing = winningName is null
+            ? "No house of lesser degree in your realm would take your fee today. Your name for good lordship stands at "
+              + name + "."
+            : "Your name for good lordship stands at " + name
+              + ": a house that serves a lord would leave him for you at " + winningName + ".";
+
+        return standing + " A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded.";
     }
 
     public Outcome Retain(string clanId)

@@ -1,0 +1,74 @@
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Jurisdiction;
+using Bannerlord.Affinities.Tests.Fakes;
+using Bannerlord.Affinities.Tests.RetainingTests;
+using Xunit;
+
+namespace Bannerlord.Affinities.Tests.AffairsTests;
+
+public class LordshipAffairsTests
+{
+    private const string HowANameRises =
+        " A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded.";
+
+    private readonly Rig _rig = new();
+    private readonly LordshipAffairs _lordshipAffairs;
+
+    public LordshipAffairsTests()
+    {
+        var campaignLookup = new CampaignLookup();
+        _lordshipAffairs = new LordshipAffairs(
+            campaignLookup, _rig.World, _rig.Offices, _rig.Affinity, _rig.Suitors, _rig.GoodLordship, _rig.DignityRoll,
+            _rig.RetainingRules, _rig.SealIndenture, _rig.RetainSuitor, _rig.BreakIndenture, _rig.PromiseBond,
+            new Names(campaignLookup, _rig.ShireMap, new PlaceNames()));
+        ArrangeRealm("baron", Dignity.Baron);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_SaysWhereTheNameStandsAndTheNameThatWouldWinAHouse_WhenOnlyALordsBetterNameKeepsItAway()
+    {
+        ArrangeRealm("old-lord", Dignity.Earl);
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+        new HouseBuilder(_rig).Retain("gentleman", "old-lord");
+        _rig.GoodLordshipLedger.Set("old-lord", 52);
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("baron");
+
+        Assert.Equal(
+            "Your name for good lordship stands at 50: a house that serves a lord would leave him for you at 62."
+            + HowANameRises,
+            why);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_SaysWhereTheNameStandsAndHowANameRises_WhenNoNameWouldWinAHouseToday()
+    {
+        _rig.GoodLordshipLedger.Set("baron", 57);
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("baron");
+
+        Assert.Equal(
+            "No house of lesser degree in your realm would take your fee today. Your name for good lordship stands at 57."
+            + HowANameRises,
+            why);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_StillGivesTheNearerReasonFirst_WhenTheNameIsBelowTwentyFive()
+    {
+        _rig.GoodLordshipLedger.Set("baron", 24);
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("baron");
+
+        Assert.Equal(
+            "Your name for good lordship stands at 24. No house takes the fee of a lord whose name is below 25.", why);
+    }
+
+    private void ArrangeRealm(string clanId, Dignity dignity)
+    {
+        new HouseBuilder(_rig).House(clanId, dignity);
+        _rig.World.RealmByClan[clanId] = "realm";
+    }
+}

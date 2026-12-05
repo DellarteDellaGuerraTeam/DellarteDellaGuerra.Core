@@ -1023,6 +1023,30 @@ Feature: Standing and service in the bastard feudalism ladder
       When each daily wage is asked
       Then the wages are 1, 2, 3 and 4
 
+    # test: ServiceRulesTests.LeadsOwnCompany_IsFalse_ForEveryGentryRung
+    Scenario Outline: A man of the gentry may take a lord's wages
+      When the service rules are asked whether a <rank> leads men of his own
+      Then he does not
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+    # test: ServiceRulesTests.LeadsOwnCompany_IsTrue_ForEveryPeerageRank
+    Scenario Outline: A peer leads men of his own
+      When the service rules are asked whether a <rank> leads men of his own
+      Then he does
+
+      Examples:
+        | rank  |
+        | baron |
+        | earl  |
+        | duke  |
+        | king  |
+
     # test: ServiceRulesTests.Defaults_AreTheDocumentedNumbers_WhenNothingIsOverridden
     Scenario: The default numbers of service
       Given the default service rules
@@ -1381,7 +1405,6 @@ Feature: Standing and service in the bastard feudalism ladder
         | gentleman | 130  |
         | esquire   | 150  |
         | knight    | 190  |
-        | baron     | 190  |
 
     # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageAndCountsNoDay_WhenTheSoldierIsAbsent
     Scenario: An absent soldier is not paid and nothing is counted
@@ -1646,7 +1669,7 @@ Feature: Standing and service in the bastard feudalism ladder
       When a day of service passes
       Then he is absent, not a deserter
 
-  Rule: A company lets a soldier go without blame when the lord is dead, of another realm, or at war with him
+  Rule: A company lets a soldier go without blame when the lord is dead, of another realm, or at war with him, or when the soldier rises to lead men of his own
 
     # test: EnlistmentReleaseTests.Of_IsNull_WhileTheLordLivesAndTheHousesAreAtPeaceInOneRealm
     Scenario: A soldier of a living lord of his own realm stays enlisted
@@ -1715,6 +1738,7 @@ Feature: Standing and service in the bastard feudalism ladder
         | lord has died                          |
         | house is at war with his lord's        |
         | lord's house has joined another realm  |
+        | own rise has made him a baron          |
 
     # test: TickEnlistmentUseCaseTests.Execute_PaysNoWageForTheDay_WhenTheSoldierIsReleased
     Scenario: The day of the release is not paid
@@ -1727,3 +1751,60 @@ Feature: Standing and service in the bastard feudalism ladder
       Given a soldier away for more days than a soldier may be, whose lord has died
       When a day of service passes
       Then he is released because the lord died and no desertion is recorded
+
+    # test: EnlistmentReleaseTests.Of_IsLeadsOwnCompany_WhenTheSoldierHasRisenToADegreeThatCouldNotEnlist
+    Scenario Outline: A soldier who rises to a degree that could not enlist is let go
+      Given a soldier who has become a <rank> since he enlisted
+      Then he is let go because he leads men of his own
+
+      Examples:
+        | rank  |
+        | baron |
+        | earl  |
+        | duke  |
+        | king  |
+
+    # test: EnlistmentReleaseTests.Of_IsNull_WhenTheSoldierHasRisenButCouldStillEnlist
+    Scenario Outline: A soldier who rises to a degree that could still enlist stays in the company
+      Given a soldier who has become a <rank> since he enlisted
+      Then the company has no reason to let him go
+
+      Examples:
+        | rank      |
+        | gentleman |
+        | esquire   |
+        | knight    |
+
+    # test: EnlistmentReleaseTests.Of_IsLeadsOwnCompany_ForExactlyTheDegreesEnlistingRefusesAsTooGreat
+    Scenario: The degrees let go are exactly the degrees refused a place
+      Given a soldier of each degree in turn
+      Then he is let go as one who leads men of his own exactly when enlisting would refuse him as too great
+
+    # test: EnlistmentReleaseTests.Of_IsLeadsOwnCompany_BeforeWarOrRealm
+    Scenario: His own rise is the reason given before war or the realm
+      Given a soldier become a baron whose lord is of another realm and at war with his house
+      Then he is let go because he leads men of his own
+
+    # test: EnlistmentReleaseTests.Of_IsLordDied_BeforeLeadsOwnCompany
+    Scenario: The lord's death is the reason given before the soldier's rise
+      Given a soldier become a baron whose lord has died
+      Then he is let go because the lord died
+
+    # test: TickEnlistmentRiseTests.Execute_ReleasesTheSoldierRatherThanStrikingHimOff_WhenHeBecameABaronWhileLongAway
+    Scenario: A soldier who became a baron while long away is released, not struck off
+      Given a soldier with 60 favour, away for more days than a soldier may be, who has become a baron
+      When a day of service passes
+      Then he is released because he leads men of his own
+      And no desertion is recorded and his favour is still 60
+
+    # test: TickEnlistmentRiseTests.Execute_RecordsNoDesertionOnAnyLaterDay_OnceTheSoldierHasBecomeABaron
+    Scenario: No desertion is ever recorded after the rise
+      Given a soldier with 60 favour who is away from his lord and becomes a baron
+      When every day of the next five weeks passes without him returning
+      Then no desertion is recorded and his favour is still 60
+
+    # test: TickEnlistmentRiseTests.Execute_PaysNoWage_OnTheDayASoldierWithHisLordIsReleasedAsABaron
+    Scenario: A baron draws no soldier's wage on the day he is released
+      Given a soldier who is with his lord and has become a baron
+      When a day of service passes
+      Then he is paid nothing and no day is added to the service roll

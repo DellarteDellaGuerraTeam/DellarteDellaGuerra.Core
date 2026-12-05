@@ -19,4 +19,10 @@ public record ServiceRules(
         rank == Dignity.Esquire ? EsquireDailyWage :
         rank == Dignity.Gentleman ? GentlemanDailyWage :
         CommonerDailyWage;
+
+    /// <summary>
+    /// Whether one of this degree leads men of his own. Such a man takes no lord's wages: he is
+    /// refused a place in a company, and a soldier who rises to it is let go.
+    /// </summary>
+    public bool LeadsOwnCompany(Dignity rank) => rank >= Dignity.Baron;
 }

@@ -46,19 +46,19 @@ public static class AffinitiesCommands
     public static string AddDaysServed(List<string> args) => With<ServiceConsole>(console => console.AddDaysServed(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("set_favour", "affinities")]
-    public static string SetFavour(List<string> args) => With<FixtureConsole>(console => console.SetFavour(args));
+    public static string SetFavour(List<string> args) => With<FavourConsole>(console => console.SetFavour(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("set_good_lordship", "affinities")]
-    public static string SetGoodLordship(List<string> args) => With<FixtureConsole>(console => console.SetGoodLordship(args));
+    public static string SetGoodLordship(List<string> args) => With<FavourConsole>(console => console.SetGoodLordship(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("grant_manor", "affinities")]
     public static string GrantManor(List<string> args) => With<FixtureConsole>(console => console.GrantManor(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("deed", "affinities")]
-    public static string Deed(List<string> args) => With<FixtureConsole>(console => console.Deed(args));
+    public static string Deed(List<string> args) => With<FavourConsole>(console => console.Deed(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("victory", "affinities")]
-    public static string Victory(List<string> args) => With<FixtureConsole>(console => console.Victory(args));
+    public static string Victory(List<string> args) => With<FavourConsole>(console => console.Victory(args));
 
     [CommandLineFunctionality.CommandLineArgumentFunction("draw_accounts", "affinities")]
     public static string DrawAccounts(List<string> args) => With<FixtureConsole>(console => console.DrawAccounts());

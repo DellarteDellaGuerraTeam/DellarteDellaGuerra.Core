@@ -39,6 +39,14 @@ public sealed class Names
     public string Settlement(string settlementId) =>
         _campaignLookup.Settlement(settlementId)?.Name.ToString().Replace("·", "").Trim() ?? settlementId;
 
+    /// <summary>The town or castle a village is bound to, by its plain name, or null when it is bound to none.</summary>
+    public string? SeatOf(string villageId)
+    {
+        string? seatId = _campaignLookup.Settlement(villageId)?.Village?.Bound?.StringId;
+
+        return seatId is null ? null : Settlement(seatId);
+    }
+
     public string Shire(string shireId) => _shireMap.Find(shireId)?.Name ?? shireId;
 
     public string Hero(string heroId) => _campaignLookup.Hero(heroId)?.Name.ToString() ?? heroId;

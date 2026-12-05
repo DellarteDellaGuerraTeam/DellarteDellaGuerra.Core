@@ -59,7 +59,6 @@ public class TickEnlistmentUseCaseTests
     [InlineData(Dignity.Gentleman, 30)]
     [InlineData(Dignity.Esquire, 50)]
     [InlineData(Dignity.Knight, 90)]
-    [InlineData(Dignity.Baron, 90)]
     public void Execute_PaysTheDailyWageOfTheRank_WhenTheSoldierIsServed(Dignity rank, int wage)
     {
         Rig rig = Attending(daysServed: 0, lastAttendedDay: 1f);
@@ -363,6 +362,7 @@ public class TickEnlistmentUseCaseTests
     [InlineData(EnlistmentDay.LordDied)]
     [InlineData(EnlistmentDay.AtWarWithLord)]
     [InlineData(EnlistmentDay.LordOfAnotherRealm)]
+    [InlineData(EnlistmentDay.LeadsOwnCompany)]
     public void Execute_EndsTheEnlistmentWithoutBlame_WhenTheCompanyCanHoldTheSoldierNoLonger(EnlistmentDay reason)
     {
         Rig rig = Attending(daysServed: 3, lastAttendedDay: 1f);
@@ -418,6 +418,10 @@ public class TickEnlistmentUseCaseTests
         else if (reason == EnlistmentDay.AtWarWithLord)
         {
             rig.World.SetAtWar("hero-house", "lord-house");
+        }
+        else if (reason == EnlistmentDay.LeadsOwnCompany)
+        {
+            rig.StandingLadder.Place("hero", Dignity.Baron, 1f);
         }
         else
         {

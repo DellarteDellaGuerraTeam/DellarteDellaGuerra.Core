@@ -60,6 +60,10 @@ public sealed class ServiceAffairs
     public bool IsWithLord =>
         Current is { } enlistment && _attendance.IsAttending(enlistment.HeroId, enlistment.LordHeroId);
 
+    /// <summary>Whether one of the player's degree takes a lord's wages at all: a baron leads men of his own.</summary>
+    public bool MaySoldier =>
+        !_serviceRules.LeadsOwnCompany(_standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? ""));
+
     public int DailyWage => _serviceRules.DailyWageFor(_standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? ""));
 
     public int MinimumTermDays => _serviceRules.MinimumTermDays;
@@ -151,6 +155,7 @@ public sealed class ServiceAffairs
         day == EnlistmentDay.LordDied ? "The lord you soldiered for is dead. You are released from " + house + "'s company." :
         day == EnlistmentDay.AtWarWithLord ? "Your house is at war with " + house + ". You are released from their company." :
         day == EnlistmentDay.LordOfAnotherRealm ? house + " is not of your realm any more. You are released from their company." :
+        day == EnlistmentDay.LeadsOwnCompany ? "You lead men of your own now. You are released from " + house + "'s company." :
         null;
 
     private static string Refusal(EnlistResult result) =>

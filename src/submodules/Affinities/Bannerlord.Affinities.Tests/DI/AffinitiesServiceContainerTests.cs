@@ -62,6 +62,7 @@ public class AffinitiesServiceContainerTests
     [Theory]
     [InlineData(typeof(LedgerConsole))]
     [InlineData(typeof(FixtureConsole))]
+    [InlineData(typeof(FavourConsole))]
     [InlineData(typeof(SurveyConsole))]
     [InlineData(typeof(LordConsole))]
     [InlineData(typeof(HouseConsole))]

@@ -19,12 +19,15 @@ public sealed class ServiceConsole
     private readonly CampaignLookup _campaignLookup;
     private readonly IServiceRoll _serviceRoll;
     private readonly ArmsPrice _armsPrice;
+    private readonly KnownIds _knownIds;
 
-    public ServiceConsole(CampaignLookup campaignLookup, IServiceRoll serviceRoll, ArmsPrice armsPrice)
+    public ServiceConsole(
+        CampaignLookup campaignLookup, IServiceRoll serviceRoll, ArmsPrice armsPrice, KnownIds knownIds)
     {
         _campaignLookup = campaignLookup;
         _serviceRoll = serviceRoll;
         _armsPrice = armsPrice;
+        _knownIds = knownIds;
     }
 
     public string AddDaysServed(List<string> args)
@@ -34,9 +37,9 @@ public sealed class ServiceConsole
             return Usage;
         }
 
-        if (_campaignLookup.Clan(args[0]) is null)
+        if (!_knownIds.IsHouse(args[0]))
         {
-            return "No house called '" + args[0] + "'.\n" + Usage;
+            return _knownIds.NoHouse(args[0]) + "\n" + Usage;
         }
 
         string heroId = _campaignLookup.PlayerHeroId!;

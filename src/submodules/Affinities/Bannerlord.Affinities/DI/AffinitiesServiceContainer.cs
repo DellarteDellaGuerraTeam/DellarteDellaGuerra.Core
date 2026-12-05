@@ -72,8 +72,10 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<LedgerOpener>();
         services.AddSingleton<LedgerHotKey>();
 
+        services.AddSingleton<KnownIds>();
         services.AddSingleton<LedgerConsole>();
         services.AddSingleton<FixtureConsole>();
+        services.AddSingleton<FavourConsole>();
         services.AddSingleton<SurveyConsole>();
         services.AddSingleton<LordConsole>();
         services.AddSingleton<HouseConsole>();

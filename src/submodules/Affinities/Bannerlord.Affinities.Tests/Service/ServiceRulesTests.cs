@@ -50,6 +50,30 @@ public class ServiceRulesTests
         Assert.Equal(new[] { 1, 2, 3, 4 }, wages);
     }
 
+    [Theory]
+    [InlineData(Dignity.Commoner)]
+    [InlineData(Dignity.Gentleman)]
+    [InlineData(Dignity.Esquire)]
+    [InlineData(Dignity.Knight)]
+    public void LeadsOwnCompany_IsFalse_ForEveryGentryRung(Dignity rank)
+    {
+        var rules = new ServiceRules();
+
+        Assert.False(rules.LeadsOwnCompany(rank));
+    }
+
+    [Theory]
+    [InlineData(Dignity.Baron)]
+    [InlineData(Dignity.Earl)]
+    [InlineData(Dignity.Duke)]
+    [InlineData(Dignity.King)]
+    public void LeadsOwnCompany_IsTrue_ForEveryPeerageRank(Dignity rank)
+    {
+        var rules = new ServiceRules();
+
+        Assert.True(rules.LeadsOwnCompany(rank));
+    }
+
     [Fact]
     public void Defaults_AreTheDocumentedNumbers_WhenNothingIsOverridden()
     {

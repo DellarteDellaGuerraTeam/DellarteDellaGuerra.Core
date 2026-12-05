@@ -87,6 +87,24 @@ public sealed class Suitors
                              && _retainerWillingness.WouldServe(clanId, lordClanId, _retainingRules.WillingnessRelation))
             .ToList();
 
+    /// <summary>
+    /// The lowest name for good lordship that would bring the lord a house today: the least asked
+    /// by any house that only its present lord's name keeps from his fee. Null when there is no
+    /// such house.
+    /// </summary>
+    public int? LowestNameThatWinsAHouse(string lordClanId)
+    {
+        List<int> names = _overlords.GetHouses()
+            .Where(clanId => Refusal(clanId, lordClanId) == RetainSuitorResult.Unwilling)
+            .Select(clanId => _retainerWillingness.NameThatWinsOver(
+                clanId, lordClanId, _realms.RelationBetween(clanId, lordClanId)))
+            .Where(name => name is not null)
+            .Select(name => name!.Value)
+            .ToList();
+
+        return names.Count == 0 ? null : names.Min();
+    }
+
     /// <summary>Whether the lord retains fewer houses than a man of his degree can fee.</summary>
     public bool HasRoom(string lordClanId) =>
         _indentureRepository.GetByLord(lordClanId).Count

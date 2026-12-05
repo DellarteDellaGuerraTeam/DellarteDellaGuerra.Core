@@ -1564,6 +1564,58 @@ Feature: Offices, jurisdiction and the daily accounts
       Then he is refused as not a candidate, the office stays vacant
       And his good lordship is unchanged
 
+  Rule: The Offices page names a vacant office in the player's gift once, with a Grant button for each house that could take it
+
+    # test: OfficesInGiftSectionTests.RowsFor_NamesAVacantOfficeOnce_WhenSeveralHousesCouldTakeIt
+    Scenario: One vacant office with three candidates does not read as three offices
+      Given a vacant justice's office in the player's gift and three retainers who could take it
+      When the offices in his gift are written out
+      Then the first row is titled "Justice of the Peace of Essex"
+      And the second and third rows are titled "Or give it to another house"
+
+    # test: OfficesInGiftSectionTests.RowsFor_GivesEachCandidateAGrantButtonOfItsOwn
+    Scenario: Every candidate keeps a Grant button of his own
+      Given a vacant justice's office in the player's gift and retainers "clan_a", "clan_b" and "clan_c"
+      When the offices in his gift are written out
+      Then the rows carry the buttons "Grant to clan_a", "Grant to clan_b" and "Grant to clan_c"
+
+    # test: OfficesInGiftSectionTests.RowsFor_WritesTheFeeOnlyOnTheRowThatNamesTheOffice
+    Scenario: The fee is written once, beside the office's name
+      Given a vacant justice's office in the player's gift and three retainers who could take it
+      When the offices in his gift are written out
+      Then the first row reads "2500 a year" and the other two carry no figure
+
+    # test: OfficesInGiftSectionTests.RowsFor_SaysVacantOnce_AndDescribesEveryCandidate
+    Scenario: The office is called vacant once and every candidate is described
+      Given a vacant justice's office in the player's gift and retainers "clan_a", "clan_b" and "clan_c"
+      When the offices in his gift are written out
+      Then the first row reads "Vacant. clan_a, your retainer, holds 0 offices."
+      And the next rows read "clan_b, your retainer, holds 0 offices." and "clan_c, your retainer, holds 0 offices."
+
+    # test: OfficesInGiftSectionTests.RowsFor_ShowsThreeCandidatesAtMost
+    Scenario: Three candidates are shown at most
+      Given a vacant justice's office in the player's gift and four retainers who could take it
+      When the offices in his gift are written out
+      Then the office has three rows
+
+    # test: OfficesInGiftSectionTests.RowsFor_WritesNoOtherChoice_WhenOneHouseAloneCouldTakeTheOffice
+    Scenario: A single candidate has the office's own row and no other
+      Given a vacant justice's office in the player's gift and one retainer who could take it
+      When the offices in his gift are written out
+      Then the office has one row, titled with its name
+
+    # test: OfficesInGiftSectionTests.RowsFor_NamesEachOfficeOnce_WhenTwoOfficesAreVacant
+    Scenario: Two vacant offices are each named once
+      Given a vacant sheriff's office and a vacant justice's office in the player's gift, and two retainers who could take either
+      When the offices in his gift are written out
+      Then the rows are titled "Sheriff of Essex", "Or give it to another house", "Justice of the Peace of Essex", "Or give it to another house"
+
+    # test: OfficesInGiftSectionTests.RowsFor_KeepsTheOfficesNameAndFee_WhenNobodyCouldTakeIt
+    Scenario: A vacant office nobody could take keeps its name and fee and has no button
+      Given a vacant justice's office in the player's gift and no house that could take it
+      When the offices in his gift are written out
+      Then its one row is titled "Justice of the Peace of Essex", reads "2500 a year" and has nothing to press
+
   Rule: A patron who takes back an office he gave is thought the worse of, by at least what the gift earned him
 
     # test: TakeBackOfficeUseCaseTests.Execute_VacatesTheOffice_WhenThePatronGaveIt

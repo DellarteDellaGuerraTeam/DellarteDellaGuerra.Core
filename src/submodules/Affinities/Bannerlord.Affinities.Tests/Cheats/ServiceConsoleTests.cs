@@ -13,8 +13,10 @@ public class ServiceConsoleTests
     public ServiceConsoleTests()
     {
         var rig = new Rig();
+        var campaignLookup = new CampaignLookup();
         _serviceConsole = new ServiceConsole(
-            new CampaignLookup(), rig.ServiceRoll, new ArmsPrice(rig.ServiceRoll, rig.StandingRules));
+            campaignLookup, rig.ServiceRoll, new ArmsPrice(rig.ServiceRoll, rig.StandingRules),
+            new KnownIds(campaignLookup, rig.World, rig.ShireMap));
     }
 
     [Theory]

@@ -13,15 +13,16 @@ public enum EnlistmentDay
     Idle,
     LordDied,
     AtWarWithLord,
-    LordOfAnotherRealm
+    LordOfAnotherRealm,
+    LeadsOwnCompany
 }
 
 /// <summary>
 /// One day of soldiering. A soldier found with the lord is paid and the day counts; a soldier who
 /// stays away too long is struck off as a deserter. While the lord keeps no company, or the
 /// soldier is held a prisoner, the term waits: no day counts, none is paid, and nobody deserts.
-/// When the lord is dead, at war with the soldier's house or of another realm, the soldier is let
-/// go without blame.
+/// When the lord is dead, at war with the soldier's house or of another realm, or the soldier has
+/// risen to lead men of his own, the soldier is let go without blame.
 /// </summary>
 public sealed class TickEnlistmentUseCase
 {

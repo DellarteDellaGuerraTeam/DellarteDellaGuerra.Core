@@ -127,10 +127,10 @@ public sealed class Rig
         SeedStandings = new SeedStandingsUseCase(LesserGentry, World, Standings, StandingLadder);
 
         RecordDeed = new RecordDeedUseCase(DeedLog, Favour, new DeedTariff(), ServiceRules);
-        Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder);
+        Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder, ServiceRules);
         Discharge = new DischargeUseCase(Enlistments, World, RecordDeed, ServiceRules);
         TickEnlistment = new TickEnlistmentUseCase(
-            Enlistments, World, ServiceRoll, World, StandingLadder, RecordDeed, ServiceRules, new EnlistmentRelease(World, World, World, World));
+            Enlistments, World, ServiceRoll, World, StandingLadder, RecordDeed, ServiceRules, new EnlistmentRelease(World, World, World, World, StandingLadder, ServiceRules));
 
         Affinity = new Affinity(Indentures);
         GoodLordship = new GoodLordship(GoodLordshipLedger, RetainingRules);

@@ -16,9 +16,10 @@ public class HouseConsoleTests
         _rig.World.AddHouse("lesser", "lesser-head");
         _rig.World.AddHouse("greater", "greater-head");
         _rig.StandingLadder.Place("lesser-head", Dignity.Esquire, 0f);
+        var campaignLookup = new CampaignLookup();
         _houseConsole = new HouseConsole(
-            new CampaignLookup(), _rig.World, _rig.World, _rig.VictoryRoll, _rig.Affinity, _rig.StandingLadder,
-            _rig.DignityRoll);
+            campaignLookup, _rig.World, _rig.World, _rig.VictoryRoll, _rig.Affinity, _rig.StandingLadder,
+            _rig.DignityRoll, new KnownIds(campaignLookup, _rig.World, _rig.ShireMap));
     }
 
     [Theory]
@@ -32,6 +33,32 @@ public class HouseConsoleTests
 
         Assert.StartsWith("Usage: affinities.set_house_rank", answer);
         Assert.Null(_rig.Standings.Find("greater-head"));
+    }
+
+    [Fact]
+    public void SetHouseRank_SaysTheIdNamesNoHouseAndPlacesNobody_WhenThereIsNoSuchHouse()
+    {
+        string answer = _houseConsole.SetHouseRank(new List<string> { "player", "Knight" });
+
+        Assert.StartsWith("No house called 'player'.\nUsage: affinities.set_house_rank", answer);
+        Assert.Equal("lesser-head", Assert.Single(_rig.Standings.GetAll()).HeroId);
+    }
+
+    [Fact]
+    public void HouseVictory_SaysTheIdNamesNoHouseAndWritesNoVictory_WhenThereIsNoSuchHouse()
+    {
+        string answer = _houseConsole.HouseVictory(new List<string> { "player" });
+
+        Assert.StartsWith("No house called 'player'.\nUsage: affinities.house_victory", answer);
+        Assert.Null(_rig.VictoryRoll.Find("player"));
+    }
+
+    [Fact]
+    public void HouseVictory_AnswersWithItsUsageAlone_WhenTheHouseWearsNoLivery()
+    {
+        string answer = _houseConsole.HouseVictory(new List<string> { "lesser" });
+
+        Assert.StartsWith("Usage: affinities.house_victory", answer);
     }
 
     [Fact]

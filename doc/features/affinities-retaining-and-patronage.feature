@@ -1641,6 +1641,105 @@ Feature: Retaining and patronage in the affinities
       When I ask which houses only ill will keeps from the knight's fee
       Then none is listed
 
+  Rule: A lord with no suitors is told where his name stands, the name that would win him a house today, and what raises a name
+
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsThePresentLordsNamePlusTen
+    Scenario Outline: A house that serves a lord comes over for a name ten above his
+      Given a house retained by a lord whose name stands at <present>
+      When I ask what name would win the house for another lord it does not dislike
+      Then it is <name>
+
+      Examples:
+        | present | name |
+        | 50      | 60   |
+        | 52      | 62   |
+        | 90      | 100  |
+
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsTheLowestNameAtWhichTheHouseWouldServe
+    Scenario Outline: The name that wins a house is the lowest at which it would serve
+      Given a house retained by a lord whose name stands at <present>
+      When another lord's name stands one below the name that wins the house, and then at it
+      Then the house would not serve him one below, and would at the name
+
+      Examples:
+        | present |
+        | 52      |
+        | 5       |
+
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNoLessThanTheNameBelowWhichRetainersLeave
+    Scenario: No house is won by a name below 25
+      Given a house retained by a lord whose name stands at 5
+      When I ask what name would win the house for another lord
+      Then it is 25
+
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNull_WhenTheHouseServesNobody
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNull_WhenTheHouseServesTheLordAlready
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNull_WhenTheHouseThinksTooIllOfTheLord
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNull_WhenThePresentLordsWordOfABaronyStands
+    # test: RetainerWinningNameTests.NameThatWinsOver_IsNull_WhenThePresentLordsNameIsOutOfReach
+    Scenario Outline: No name wins a house that a better name alone would not bring over
+      Given a house that <why>
+      When I ask what name would win the house for the lord
+      Then there is none
+
+      Examples:
+        | why                                                |
+        | serves nobody                                      |
+        | serves the lord already                            |
+        | serves another lord and dislikes this one          |
+        | holds its present lord's open word of a barony     |
+        | serves a lord whose name stands at 91              |
+
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_IsThePresentLordsNamePlusTen_WhenOnlyHisNameKeepsAHouseAway
+    Scenario: The name that would win a lord a house today
+      Given an earl at 50, and a gentleman of his realm retained by a lord at 52
+      When I ask the lowest name that would win the earl a house today
+      Then it is 62
+
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_IsTheLeastAsked_WhenSeveralHousesServeLordsOfBetterName
+    Scenario: Of several houses the nearest is named
+      Given an earl at 50, and houses of his realm retained by lords at 70, 52 and 85
+      When I ask the lowest name that would win the earl a house today
+      Then it is 62
+
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_IsNull_WhenNoHouseServesAnotherLord
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_LeavesOutAHouseThatAlsoThinksIllOfTheLord
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_LeavesOutHousesTheLordCouldNotRetainAnyway
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_LeavesOutTheLordsOwnRetainers
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_IsNull_WhenTheLordsLiveryIsFull
+    # test: SuitorsWinningNameTests.LowestNameThatWinsAHouse_IsNull_OnceTheLordsNameHasReachedIt
+    Scenario Outline: No name is given when a better name alone would win no house
+      Given an earl and <houses>
+      When I ask the lowest name that would win him a house today
+      Then there is none
+
+      Examples:
+        | houses                                                                  |
+        | only a free gentleman, who is a suitor already                          |
+        | a gentleman who serves a lord at 52 and also dislikes the earl          |
+        | houses of another realm or of his own degree that serve lords at 52     |
+        | only the houses that wear his own livery                                |
+        | a full livery, and a gentleman who serves a lord at 52                  |
+        | a gentleman who serves a lord at 52, the earl's own name being 62       |
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndTheNameThatWouldWinAHouse_WhenOnlyALordsBetterNameKeepsItAway
+    Scenario: The page says the name that would win a house
+      Given a baron at 50 with no suitors, and a gentleman of his realm retained by a lord at 52
+      When he reads why no house would take his fee
+      Then it reads "Your name for good lordship stands at 50: a house that serves a lord would leave him for you at 62. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded."
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndHowANameRises_WhenNoNameWouldWinAHouseToday
+    Scenario: The page says where the name stands when no name would win a house today
+      Given a baron at 57 with no house of lesser degree in his realm
+      When he reads why no house would take his fee
+      Then it reads "No house of lesser degree in your realm would take your fee today. Your name for good lordship stands at 57. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded."
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_StillGivesTheNearerReasonFirst_WhenTheNameIsBelowTwentyFive
+    Scenario: A name below 25 is still the reason given first
+      Given a baron at 24 with no suitors
+      When he reads why no house would take his fee
+      Then it reads "Your name for good lordship stands at 24. No house takes the fee of a lord whose name is below 25."
+
   Rule: A lord retains a suitor by his own hand, and the player decides who wears his livery
 
     # test: RetainSuitorUseCaseTests.Execute_SealsTheIndentureForTheHousesFeeOnTheDay_WhenTheHouseIsASuitor
@@ -2650,6 +2749,38 @@ Feature: Retaining and patronage in the affinities
       Given the default patronage rules
       Then an indenture needs 20 favour, a manor 60 (spending 40) and a promise 50 (spending 30)
       And a patron keeps his word at good lordship 40 or more
+
+    # test: PatronageRulesTests.PromiseIsAheadOf_IsTrue_ForAnEsquireAndAKnight
+    Scenario Outline: The promise of a barony is ahead of an esquire and a knight
+      When the rules are asked whether the promise of a barony is ahead of a <rank>
+      Then it is, so he is offered the line to ask a lord for it
+
+      Examples:
+        | rank    |
+        | esquire |
+        | knight  |
+
+    # test: PatronageRulesTests.PromiseIsAheadOf_IsFalse_BelowAnEsquire
+    Scenario Outline: The promise of a barony is out of sight below an esquire
+      When the rules are asked whether the promise of a barony is ahead of a <rank>
+      Then it is not, so he is not offered the line
+
+      Examples:
+        | rank      |
+        | commoner  |
+        | gentleman |
+
+    # test: PatronageRulesTests.PromiseIsAheadOf_IsFalse_ForABaronOrGreater
+    Scenario Outline: A baron or greater is past the promise of a barony
+      When the rules are asked whether the promise of a barony is ahead of a <rank>
+      Then it is not, so he is not offered the line
+
+      Examples:
+        | rank  |
+        | baron |
+        | earl  |
+        | duke  |
+        | king  |
 
   Rule: What a lord answers is said of a lady as "she"
 

@@ -68,7 +68,7 @@ public sealed class EstatesPage : ILedgerPage
 
         if (manor.IsDemesne)
         {
-            yield return new LedgerRow(manor.Name, where + "Your demesne: it goes with the lordship.", rent);
+            yield return new LedgerRow(manor.Name, where + "Your demesne: it goes with " + LordshipOf(manor) + ".", rent);
             yield break;
         }
 
@@ -98,6 +98,14 @@ public sealed class EstatesPage : ILedgerPage
         yield return new LedgerRow(
             "Or have it by service", "Serve its lord as a soldier: " + _estateAffairs.ServiceOwedFor(manor) + " days still owed.", "",
             "Claim by service", () => _estateAffairs.ClaimLiveryByService(manor.Id));
+    }
+
+    /// <summary>The lordship a demesne goes with, named after the seat its village is bound to.</summary>
+    private string LordshipOf(Manor manor)
+    {
+        string? seat = _names.SeatOf(manor.VillageId);
+
+        return seat is null ? "the lordship" : "the lordship of " + seat;
     }
 
     private LedgerRow OnTheMarket(Manor manor)

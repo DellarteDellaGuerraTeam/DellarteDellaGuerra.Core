@@ -31,7 +31,11 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   won since the last daily round, so the degree it shows is never a day behind. Navy and gold,
   like the rest of DADG.
 - **Talk to a lord**: "I would speak of service and lordship" lets you enlist, ask for his
-  livery, knighthood, a manor, the promise of a barony, or your release.
+  livery, knighthood, a manor, the promise of a barony, or your release. A line you have climbed
+  past is not offered: a baron is shown neither the place in a company nor the promise of a
+  barony, only an esquire is shown the knighthood line, and the livery line is not shown before a
+  lord who does not outrank you. A line still ahead of you stays, and its refusal says what you
+  lack.
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
   office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
@@ -51,7 +55,10 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   discharge. A soldier taken prisoner is idle in the same way until he is free, and the Service
   page says so ("You are held captive: your term waits, unpaid, and you are not counted a
   deserter."). The company lets a soldier go, without blame and with a message, when his lord
-  dies, when the two houses are no longer of one realm, or when they are at war.
+  dies, when the two houses are no longer of one realm, or when they are at war. It also lets him
+  go at the next daily round after he rises to a degree that could not enlist (a baron or higher:
+  "You lead men of your own now. You are released from X's company."), so a man who climbs past
+  the company is never counted absent or struck off as a deserter afterwards.
 - **Arms by service**: every day served as a soldier, under any lord, takes 500 denars off the
   heralds' price of a grant of arms, from 50,000 down to a floor of 5,000 after 90 days. Only
   days that count on the service roll count here, so idle and absent days do not. The days are
@@ -65,7 +72,9 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   with no lord pays nothing, for nobody is there to pay it. Nobody buys into a village whose lord
   he is at war with, and a holder at war with the lord cannot sell back to him. The Estates page
   says why a manor pays no rent (ravaged, at war with its lord, no lord), and shows "Sell" only
-  when the sale would go through; otherwise the row says what stands in the way.
+  when the sale would go through; otherwise the row says what stands in the way. A lord's demesne
+  is listed by its village and names the seat that village is bound to: "At Wainfleet. Your
+  demesne: it goes with the lordship of Tattershall Castle."
 - **Offices** pay a yearly fee from their patron and add to your weight in the shire. The Offices
   page opens on the shire you stand in. Under its offices, "The shires of your realm" lists every
   shire of your realm with its government and how many of its offices are held; "Show" turns the
@@ -281,7 +290,12 @@ his gift vacant. He does both himself, from the ledger.
   lord is listed only when the player's good lordship is at least 10 points above that lord's, and
   no house is listed while his good lordship is below 25. When nobody is listed the page says
   why: he is of no realm, his livery is full, his name is below 25, or houses of his realm think
-  too ill of him (the page counts the houses that only their ill will keeps away).
+  too ill of him (the page counts the houses that only their ill will keeps away). When none of
+  those is the reason it says where his name stands and what raises one ("A name rises with
+  battles and wars won, a seat taken, a word kept and your own men rewarded."), and, when a house
+  is kept away only by its present lord's name, the lowest name that would win a house today
+  (that lord's name plus 10): "Your name for good lordship stands at 50: a house that serves a
+  lord would leave him for you at 62."
   "Retain" seals the indenture for the yearly fee of the house's degree; a house that comes over
   from another lord gives back the offices that lord gave it. To retain a house by his own hand
   he must hold one season of its fee in gold (21 days of the year's 84: 250 for a gentleman, 500
@@ -309,7 +323,9 @@ his gift vacant. He does both himself, from the ledger.
   he governs. The bailiffs of villages on church land are not among them: they are the see's. A
   vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
-  row names that lord), under the same bars the lords apply. Giving an office to his own
+  row names that lord), under the same bars the lords apply. The office is named once, with its
+  fee, on the row of the first house; the rows of the others are titled "Or give it to another
+  house", each with its own Grant button, so one office does not read as three. Giving an office to his own
   retainer raises his good lordship by 3, for the first three offices his men are given in a week
   (a week ago or less, the weekly round's gifts counted with his own). "Take back" empties an
   office he gave and costs him 4, so giving and taking back never raises his name.
@@ -375,6 +391,12 @@ daily tick, which comes every 24 hours counted from the hour the campaign began 
 midnight (a load re-times it from the hour of loading): a Baron set at hour 8 of one day can
 still be a baron at hour 1 of the next, and is a knight within 24 hours of the command.
 `grant_manor` refuses the lord's demesne and church land.
+A command that takes a clan id or a see id refuses an id that names nothing instead of writing or
+reading under it: "No house called 'player'. Your own house is 'player_faction'." where it wants a
+house (`set_good_lordship`, `victory`, `settle_war` winners, `set_house_rank`, `house_victory`,
+`add_days_served`, `lord <verb> <clan>`, `affinities <clan>`), and "No house or see called
+'player'. Your own house is 'player_faction'." where a see will do as well (`set_favour`, `deed`,
+`accounts`). A house is a clan with a head; the player's own clan id is read from the campaign.
 `affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
 opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
 `affinities.add_days_served <lordClanId> <1-1000>` writes down days the player served that house

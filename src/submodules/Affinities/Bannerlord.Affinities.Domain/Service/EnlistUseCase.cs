@@ -1,4 +1,3 @@
-using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
@@ -26,19 +25,22 @@ public sealed class EnlistUseCase
     private readonly IHostilities _hostilities;
     private readonly IAttendance _attendance;
     private readonly StandingLadder _standingLadder;
+    private readonly ServiceRules _serviceRules;
 
     public EnlistUseCase(
         IEnlistmentRepository enlistmentRepository,
         IHouseholds households,
         IHostilities hostilities,
         IAttendance attendance,
-        StandingLadder standingLadder)
+        StandingLadder standingLadder,
+        ServiceRules serviceRules)
     {
         _enlistmentRepository = enlistmentRepository;
         _households = households;
         _hostilities = hostilities;
         _attendance = attendance;
         _standingLadder = standingLadder;
+        _serviceRules = serviceRules;
     }
 
     public EnlistResult Execute(string heroId, string lordHeroId, string lordClanId, float day)
@@ -60,7 +62,7 @@ public sealed class EnlistUseCase
             return EnlistResult.Hostile;
         }
 
-        if (_standingLadder.RankOf(heroId) >= Dignity.Baron)
+        if (_serviceRules.LeadsOwnCompany(_standingLadder.RankOf(heroId)))
         {
             return EnlistResult.TooGreat;
         }

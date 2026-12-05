@@ -1,6 +1,7 @@
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Cheats;
 using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Tests.EstatesTests;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
@@ -14,10 +15,12 @@ public class FixtureConsoleTests
 
     public FixtureConsoleTests()
     {
-        // The offers and the tidings play no part in granting a manor.
+        var campaignLookup = new CampaignLookup();
+
+        // The tidings play no part in granting a manor or in refusing a war's winners.
         _fixtureConsole = new FixtureConsole(
-            new CampaignLookup(), _rig.StandingLadder, _rig.Favour, _rig.GoodLordshipLedger, _rig.Manors, _rig.RecordDeed,
-            null!, null!, _rig.CloseDay, _rig.AccountBook, _rig.SettlePromises, _rig.Succession);
+            campaignLookup, _rig.StandingLadder, _rig.Manors, null!, _rig.CloseDay, _rig.AccountBook,
+            _rig.SettlePromises, _rig.Succession, new KnownIds(campaignLookup, _rig.World, _rig.ShireMap));
     }
 
     [Fact]
@@ -42,6 +45,20 @@ public class FixtureConsoleTests
 
         Assert.Equal("c1 is church land: it cannot be granted.", answer);
         Assert.Equal(glebe, _rig.Manors.Find("c1"));
+    }
+
+    [Fact]
+    public void SettleWar_RefusesAWinnerThatNamesNoHouse_AndSettlesNothing()
+    {
+        _rig.World.AddHouse("patron", "patron-head");
+        _rig.World.AddHouse("knight-house", "knight");
+        var promise = new Promise("war-1:knight", "patron", "knight", "knight-house", "barony-1", "war-1", 1f);
+        _rig.Promises.Save(promise);
+
+        string answer = _fixtureConsole.SettleWar(new List<string> { "war-1", "patron", "player" });
+
+        Assert.Equal("No house called 'player'.", answer);
+        Assert.Equal(promise, Assert.Single(_rig.Promises.GetAll()));
     }
 
     [Fact]

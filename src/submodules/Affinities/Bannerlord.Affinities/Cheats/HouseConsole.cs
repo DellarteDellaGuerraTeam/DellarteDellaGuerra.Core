@@ -24,6 +24,7 @@ public sealed class HouseConsole
     private readonly Affinity _affinity;
     private readonly StandingLadder _standingLadder;
     private readonly DignityRoll _dignityRoll;
+    private readonly KnownIds _knownIds;
 
     public HouseConsole(
         CampaignLookup campaignLookup,
@@ -32,7 +33,8 @@ public sealed class HouseConsole
         IVictoryRoll victoryRoll,
         Affinity affinity,
         StandingLadder standingLadder,
-        DignityRoll dignityRoll)
+        DignityRoll dignityRoll,
+        KnownIds knownIds)
     {
         _campaignLookup = campaignLookup;
         _households = households;
@@ -41,6 +43,7 @@ public sealed class HouseConsole
         _affinity = affinity;
         _standingLadder = standingLadder;
         _dignityRoll = dignityRoll;
+        _knownIds = knownIds;
     }
 
     /// <summary>
@@ -67,7 +70,8 @@ public sealed class HouseConsole
 
         if (args.Count < 2 || headId is null || !IsADegree(args[1], out Dignity rank))
         {
-            return "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
+            return NoSuchHouse(args)
+                   + "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
                    + ">  (the house must have a head; a title it holds still counts above the rank; Baron or above"
                    + " lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title)";
         }
@@ -85,7 +89,8 @@ public sealed class HouseConsole
 
         if (lordClanId is null)
         {
-            return "Usage: affinities.house_victory <retainerClanId>  (the house must wear a lord's livery)";
+            return NoSuchHouse(args)
+                   + "Usage: affinities.house_victory <retainerClanId>  (the house must wear a lord's livery)";
         }
 
         _victoryRoll.Save(new SharedVictory(args[0], lordClanId, _campaignLookup.Today));
@@ -105,6 +110,10 @@ public sealed class HouseConsole
         return houses.Count + " of " + _overlords.GetHouses().Count + " houses are " + rank + "'s houses:\n"
                + string.Join("\n", houses.Select(clanId => clanId + " | lord " + (_affinity.LordOf(clanId) ?? "-")));
     }
+
+    /// <summary>A line that says the id names no house, to go before the usage; empty when it names one or none was given.</summary>
+    private string NoSuchHouse(List<string> args) =>
+        args.Count < 1 || _knownIds.IsHouse(args[0]) ? string.Empty : _knownIds.NoHouse(args[0]) + "\n";
 
     // The game's day turns every 24 hours counted from the hour the campaign began, not at midnight.
     private string LapseNote(Dignity rank) =>

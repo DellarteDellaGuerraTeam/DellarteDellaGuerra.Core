@@ -1,3 +1,4 @@
+using System;
 using Bannerlord.Affinities.Domain.Patronage;
 
 namespace Bannerlord.Affinities.Domain.Retaining;
@@ -47,5 +48,31 @@ public sealed class RetainerWillingness
                              >= _goodLordship.ScoreOf(currentLordClanId) + _retainingRules.PoachingMargin;
 
         return clearlyBetter && !_promiseBond.Holds(retainerClanId);
+    }
+
+    /// <summary>
+    /// The name for good lordship at which the house would leave its present lord for this one,
+    /// or null when no name of his would bring it over: it serves nobody or serves him already,
+    /// thinks too ill of him, is held by its lord's word, or its lord's name is out of reach.
+    /// </summary>
+    public int? NameThatWinsOver(string retainerClanId, string lordClanId, int relationWithLord)
+    {
+        string? currentLordClanId = _affinity.LordOf(retainerClanId);
+
+        if (currentLordClanId is null || currentLordClanId == lordClanId)
+        {
+            return null;
+        }
+
+        if (relationWithLord < _retainingRules.WillingnessRelation || _promiseBond.Holds(retainerClanId))
+        {
+            return null;
+        }
+
+        int name = Math.Max(
+            _retainingRules.LeaveBelowGoodLordship,
+            _goodLordship.ScoreOf(currentLordClanId) + _retainingRules.PoachingMargin);
+
+        return name > _goodLordship.HighestScore ? null : name;
     }
 }

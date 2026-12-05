@@ -744,6 +744,7 @@ Feature: Saved state, concluding a feud and the module wiring
         | console         |
         | ledger console  |
         | fixture console |
+        | favour console  |
         | survey console  |
         | lord console    |
         | house console   |
@@ -848,6 +849,141 @@ Feature: Saved state, concluding a feud and the module wiring
     Scenario: The service console refuses a house nobody knows
       When the service console is told to add 5 days served under a house called "nobody"
       Then it answers that there is no house called "nobody"
+
+    # test: KnownIdsTests.IsHouse_IsTrue_ForAClanWithAHead
+    # test: KnownIdsTests.IsHouse_IsFalse_ForAnIdThatNamesNoClan
+    Scenario Outline: An id names a house when it is a clan with a head
+      Given the house "clan_percy" with its head, and the see "see_durham" of a shire
+      When a console command is given the id "<id>" for a house
+      Then the id <names> a house
+
+      Examples:
+        | id         | names         |
+        | clan_percy | names         |
+        | player     | does not name |
+        | see_durham | does not name |
+        | (empty)    | does not name |
+
+    # test: KnownIdsTests.IsHouseOrSee_IsTrue_ForAHouseAndForTheSeeOfAShire
+    # test: KnownIdsTests.IsHouseOrSee_IsFalse_ForAnIdThatNamesNeither
+    Scenario Outline: An id names a patron when it is a house or the see of a shire
+      Given the house "clan_percy" with its head, and the see "see_durham" of the shire "durham"
+      When a console command is given the id "<id>" for a house or a see
+      Then the id <names> one
+
+      Examples:
+        | id         | names         |
+        | clan_percy | names         |
+        | see_durham | names         |
+        | player     | does not name |
+        | durham     | does not name |
+        | see_york   | does not name |
+
+    # test: KnownIdsTests.NoHouse_SaysThatTheIdNamesNoHouse
+    # test: KnownIdsTests.NoHouseOrSee_SaysThatTheIdNamesNeitherAHouseNorASee
+    Scenario: A refused id is named in the answer
+      When a console command refuses the id "player"
+      Then it answers "No house called 'player'." where it wants a house
+      And "No house or see called 'player'." where it wants a house or a see
+      And in a campaign the answer goes on to give the player's own clan id
+
+    # test: FavourConsoleTests.SetGoodLordship_RefusesAnIdThatNamesNoHouse_AndWritesNoScore
+    Scenario: A name for good lordship is not written for a house that does not exist
+      When the favour console sets the good lordship of "player" to 90
+      Then it answers "No house called 'player'." and no score is written
+
+    # test: FavourConsoleTests.SetGoodLordship_SetsTheScore_WhenTheIdNamesAHouse
+    Scenario: A name for good lordship is written for a house of the map
+      Given the house "clan_percy" with its head
+      When the favour console sets the good lordship of "clan_percy" to 90
+      Then it answers "Good lordship of clan_percy is now 90." and the score is 90
+
+    # test: FavourConsoleTests.SetGoodLordship_AnswersWithItsUsage_WhenTheScoreIsNoNumber
+    Scenario: Setting a name for good lordship needs a number
+      When the favour console sets the good lordship of "clan_percy" to "high"
+      Then it answers with its usage
+
+    # test: FavourConsoleTests.SetFavour_RefusesAnIdThatNamesNeitherAHouseNorASee
+    Scenario: Favour is not set with a patron that does not exist
+      When the favour console sets the player's favour with "player" to 60
+      Then it answers "No house or see called 'player'."
+
+    # test: FavourConsoleTests.Deed_RefusesAnIdThatNamesNeitherAHouseNorASee_AndRecordsNoDeed
+    Scenario: No deed is recorded for a patron that does not exist
+      When the favour console records a battle won for "player"
+      Then it answers "No house or see called 'player'." and no deed is recorded
+
+    # test: FavourConsoleTests.Victory_RefusesAnIdThatNamesNoHouse_AndRecordsNoDeed
+    Scenario: No victory is staged beside a lord that does not exist
+      When the favour console stages a victory beside "player"
+      Then it answers "No house called 'player'." and no deed is recorded
+
+    # test: FavourConsoleTests.Victory_AnswersWithItsUsage_WhenNoLordIsNamed
+    Scenario: Staging a victory needs a lord
+      When the favour console stages a victory with no lord named
+      Then it answers with its usage
+
+    # test: FixtureConsoleTests.SettleWar_RefusesAWinnerThatNamesNoHouse_AndSettlesNothing
+    Scenario: A war is not settled for a winner that does not exist
+      Given an open promise made in the war "war-1"
+      When the fixture console settles "war-1" for the winners "patron" and "player"
+      Then it answers "No house called 'player'." and the promise is still open
+
+    # test: HouseConsoleTests.SetHouseRank_SaysTheIdNamesNoHouseAndPlacesNobody_WhenThereIsNoSuchHouse
+    Scenario: The house console places the head of no house that does not exist
+      When the house console sets the rank of the house "player" to Knight
+      Then it answers "No house called 'player'." before its usage, and nobody is placed
+
+    # test: HouseConsoleTests.HouseVictory_SaysTheIdNamesNoHouseAndWritesNoVictory_WhenThereIsNoSuchHouse
+    Scenario: The house console writes no victory for a house that does not exist
+      When the house console writes down a victory of the house "player"
+      Then it answers "No house called 'player'." before its usage, and no victory is written
+
+    # test: HouseConsoleTests.HouseVictory_AnswersWithItsUsageAlone_WhenTheHouseWearsNoLivery
+    Scenario: A house that exists but wears no livery is told the usage alone
+      Given a house that wears nobody's livery
+      When the house console writes down a victory of that house
+      Then it answers with its usage, which says the house must wear a lord's livery
+
+    # test: LordConsoleTests.Ask_SaysTheIdNamesNoHouse_WhenTheLordsClanIsUnknown
+    Scenario Outline: The lord console asks nothing of a lord that does not exist
+      When the lord console is told to "<verb>" with the clan "player"
+      Then it answers "No house called 'player'." before its usage
+
+      Examples:
+        | verb      |
+        | enlist    |
+        | indenture |
+        | dubbing   |
+        | manor     |
+        | promise   |
+
+    # test: SurveyConsoleTests.Affinities_RefusesAnIdThatNamesNoHouse_RatherThanReadingItAsAHouseAtFifty
+    Scenario: The survey console does not read out a house that does not exist
+      When the survey console is asked for the affinity of "player"
+      Then it answers "No house called 'player'." and not a good lordship of 50
+
+    # test: SurveyConsoleTests.Affinities_ReadsTheHouse_WhenTheIdNamesOne
+    Scenario: The survey console reads out a house of the map
+      Given the house "clan_percy" with its head
+      When the survey console is asked for the affinity of "clan_percy"
+      Then it answers "clan_percy | degree Knight | lord - | good lordship 50 | retainers "
+
+    # test: SurveyConsoleTests.Accounts_RefusesAnIdThatNamesNeitherAHouseNorASee
+    Scenario: The survey console reads no accounts of a party that does not exist
+      When the survey console is asked for the accounts of "player"
+      Then it answers "No house or see called 'player'."
+
+    # test: SurveyConsoleTests.Accounts_SaysTheBookHasNoLines_ForAHouseOrASeeWithNone
+    Scenario Outline: A house or a see with no lines is told so
+      Given the house "clan_percy" and the see "see_durham", neither with a line in today's book
+      When the survey console is asked for the accounts of "<id>"
+      Then it answers that "<id>" has no lines in today's book
+
+      Examples:
+        | id         |
+        | clan_percy |
+        | see_durham |
 
     # test: AffinitiesServiceContainerTests.Build_ResolvesTheConcludeFeudUseCase
     Scenario: Concluding a feud is available to the host

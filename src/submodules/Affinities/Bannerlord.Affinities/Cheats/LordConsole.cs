@@ -16,12 +16,18 @@ public sealed class LordConsole
     private readonly CampaignLookup _campaignLookup;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly PatronageAffairs _patronageAffairs;
+    private readonly KnownIds _knownIds;
 
-    public LordConsole(CampaignLookup campaignLookup, ServiceAffairs serviceAffairs, PatronageAffairs patronageAffairs)
+    public LordConsole(
+        CampaignLookup campaignLookup,
+        ServiceAffairs serviceAffairs,
+        PatronageAffairs patronageAffairs,
+        KnownIds knownIds)
     {
         _campaignLookup = campaignLookup;
         _serviceAffairs = serviceAffairs;
         _patronageAffairs = patronageAffairs;
+        _knownIds = knownIds;
     }
 
     public string Ask(List<string> args)
@@ -50,7 +56,7 @@ public sealed class LordConsole
 
         if (clan?.Leader is null)
         {
-            return "No clan with a head called '" + (args.Count < 2 ? "" : args[1]) + "'.\n" + Usage;
+            return _knownIds.NoHouse(args.Count < 2 ? "" : args[1]) + "\n" + Usage;
         }
 
         return args[0] == "enlist" ? Report(_serviceAffairs.Enlist(clan.Leader))

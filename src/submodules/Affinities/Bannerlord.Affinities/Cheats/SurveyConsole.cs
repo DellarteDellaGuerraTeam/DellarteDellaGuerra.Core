@@ -25,6 +25,7 @@ public sealed class SurveyConsole
     private readonly DignityRoll _dignityRoll;
     private readonly AccountBook _accountBook;
     private readonly Names _names;
+    private readonly KnownIds _knownIds;
 
     public SurveyConsole(
         ShireMap shireMap,
@@ -36,7 +37,8 @@ public sealed class SurveyConsole
         GoodLordship goodLordship,
         DignityRoll dignityRoll,
         AccountBook accountBook,
-        Names names)
+        Names names,
+        KnownIds knownIds)
     {
         _shireMap = shireMap;
         _regionalPower = regionalPower;
@@ -48,6 +50,7 @@ public sealed class SurveyConsole
         _dignityRoll = dignityRoll;
         _accountBook = accountBook;
         _names = names;
+        _knownIds = knownIds;
     }
 
     public string Shires()
@@ -109,6 +112,11 @@ public sealed class SurveyConsole
                                 + string.Join(", ", lord.Select(indenture => indenture.RetainerClanId))));
         }
 
+        if (!_knownIds.IsHouse(args[0]))
+        {
+            return _knownIds.NoHouse(args[0]);
+        }
+
         return args[0] + " | degree " + _dignityRoll.Of(args[0]) + " | lord " + (_affinity.LordOf(args[0]) ?? "-")
                + " | good lordship " + _goodLordship.ScoreOf(args[0])
                + " | retainers " + string.Join(", ", _affinity.RetainersOf(args[0]));
@@ -123,9 +131,14 @@ public sealed class SurveyConsole
 
         IReadOnlyList<AccountLine> lines = _accountBook.LinesOf(args[0]);
 
-        return lines.Count == 0
-            ? args[0] + " has no lines in today's book."
-            : string.Join("\n", lines.Select(line => line.Kind + " " + line.Amount))
-              + "\nNet " + _accountBook.NetOf(args[0]) + " a day";
+        if (lines.Count == 0)
+        {
+            return _knownIds.IsHouseOrSee(args[0])
+                ? args[0] + " has no lines in today's book."
+                : _knownIds.NoHouseOrSee(args[0]);
+        }
+
+        return string.Join("\n", lines.Select(line => line.Kind + " " + line.Amount))
+               + "\nNet " + _accountBook.NetOf(args[0]) + " a day";
     }
 }

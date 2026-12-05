@@ -17,7 +17,9 @@ public sealed class CampaignLookup
     public Settlement? Settlement(string? settlementId) =>
         settlementId is null ? null : TaleWorlds.CampaignSystem.Settlements.Settlement.Find(settlementId);
 
-    public string? PlayerClanId => TaleWorlds.CampaignSystem.Clan.PlayerClan?.StringId;
+    /// <summary>The player's clan id, or null while no campaign is loaded.</summary>
+    public string? PlayerClanId =>
+        Campaign.Current is null ? null : TaleWorlds.CampaignSystem.Clan.PlayerClan?.StringId;
 
     public string? PlayerHeroId => TaleWorlds.CampaignSystem.Hero.MainHero?.StringId;
 }
