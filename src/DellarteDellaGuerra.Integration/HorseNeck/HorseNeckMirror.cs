@@ -17,6 +17,8 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
     {
         private static readonly string[] NeckBoneNames = { "horseneck1", "horseneck2", "horse_head" };
         private const string ReinsRopeEntityName = "horse_rein_cloth";
+        // The rope's grip sits a little behind the rider's hand: brought forward along the horse to land in it.
+        private static readonly Vec3 GripOffset = new Vec3(0f, 0.05f, 0f);
 
         private readonly Agent _agent;
         private readonly GameEntity _entity;
@@ -264,7 +266,7 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
             Vec3 perp = d - axis * Vec3.DotProduct(d, axis);
             float den = Vec3.DotProduct(perp, d);
             if (den < 1e-4f) return w;
-            Vec3 k = hands - moved;
+            Vec3 k = hands + GripOffset - moved;
             Vec3 u = perp * (1f / den);
             // S(y) = y + k * ((y - bit) . u)
             Vec3 o = w.origin;
@@ -294,21 +296,24 @@ namespace DellarteDellaGuerra.Integration.HorseNeck
             return true;
         }
 
-        /// <summary>Middle of the rider's rein hands, in the horse entity's space; null without rider.</summary>
+        /// <summary>Where the rider holds the reins, in the horse entity's space; null without rider.</summary>
         private Vec3? RiderHands()
         {
             Agent rider = _agent?.RiderAgent;
             if (rider == null || rider.Monster == null || rider.AgentVisuals == null) return null;
             Skeleton rs = rider.AgentVisuals.GetSkeleton();
             if (rs == null) return null;
-            sbyte lh = rider.Monster.ReinLeftHandBoneIndex, rh = rider.Monster.ReinRightHandBoneIndex;
+            // Riders hold the reins in the left hand (the right one carries the weapon, often far from the reins).
+            sbyte lh = rider.Monster.ReinLeftHandBoneIndex;
             if (lh < 0) lh = rider.Monster.OffHandItemBoneIndex;
-            if (rh < 0) rh = rider.Monster.MainHandItemBoneIndex;
-            if (lh < 0 || rh < 0) return null;
+            if (lh < 0) return null;
             MatrixFrame riderGlobal = rider.AgentVisuals.GetEntity().GetGlobalFrame();
             MatrixFrame horseGlobal = _entity.GetGlobalFrame();
-            Vec3 l = rs.GetBoneEntitialFrame(lh).origin, r = rs.GetBoneEntitialFrame(rh).origin;
-            Vec3 g = (riderGlobal.TransformToParent(ref l) + riderGlobal.TransformToParent(ref r)) * 0.5f;
+            // The engine holds the reins at a point given in the hand bone's frame (monster rein handle position).
+            MatrixFrame hand = rs.GetBoneEntitialFrame(lh);
+            Vec3 handle = rider.Monster.ReinHandleLeftLocalPosition;
+            Vec3 l = hand.TransformToParent(ref handle);
+            Vec3 g = riderGlobal.TransformToParent(ref l);
             return horseGlobal.TransformToLocal(ref g);
         }
 
