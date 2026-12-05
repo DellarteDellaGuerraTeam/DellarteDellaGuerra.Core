@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Service.Port;
 
 namespace Bannerlord.Affinities.Domain.Offices;
@@ -27,6 +28,7 @@ public sealed class PetitionOfficeUseCase
 {
     private readonly IOfficeRepository _officeRepository;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly OfficePatrons _officePatrons;
     private readonly OfficeRegister _officeRegister;
     private readonly OfficeCatalogue _officeCatalogue;
@@ -35,6 +37,7 @@ public sealed class PetitionOfficeUseCase
     public PetitionOfficeUseCase(
         IOfficeRepository officeRepository,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         OfficePatrons officePatrons,
         OfficeRegister officeRegister,
         OfficeCatalogue officeCatalogue,
@@ -42,6 +45,7 @@ public sealed class PetitionOfficeUseCase
     {
         _officeRepository = officeRepository;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _officePatrons = officePatrons;
         _officeRegister = officeRegister;
         _officeCatalogue = officeCatalogue;
@@ -75,7 +79,7 @@ public sealed class PetitionOfficeUseCase
 
         // Refusal checked that the office has a patron.
         int favour = _favourLedger.FavourWith(heroId, patronId!);
-        _favourLedger.Set(heroId, patronId!, favour - FavourSpentOn(office));
+        _favourBook.Move(heroId, patronId!, favour - FavourSpentOn(office), FavourCause.Office, day);
         _officeRegister.Appoint(office, clanId, patronId!, day);
 
         return PetitionResult.Appointed;

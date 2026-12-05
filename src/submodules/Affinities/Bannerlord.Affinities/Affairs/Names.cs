@@ -6,7 +6,7 @@ using Bannerlord.Affinities.Domain.Offices;
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>Turns ids and kinds into the names the player reads.</summary>
-public sealed class Names
+public sealed class Names : ICalendar
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly ShireMap _shireMap;

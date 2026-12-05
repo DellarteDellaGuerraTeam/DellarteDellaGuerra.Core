@@ -35,6 +35,7 @@ public sealed class PortRegistrations
         Saved<StandingRegistry, IStandingRepository>(services);
         Saved<DeedLog, IDeedLog>(services);
         Saved<FavourLedger, IFavourLedger>(services);
+        Saved<FavourHistory, IFavourHistory>(services);
         Saved<ServiceRoll, IServiceRoll>(services);
         Saved<EnlistmentRegistry, IEnlistmentRepository>(services);
         Saved<IndentureRegistry, IIndentureRepository>(services);

@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Tests.Fakes;
 using Bannerlord.Affinities.Tests.RetainingTests;
 using Xunit;
@@ -211,6 +212,19 @@ public class MakePromiseUseCaseTests
         var result = rig.MakePromise.Execute("hero", "clan", "patron", "enemy", "war-1", 14f);
 
         Assert.Equal(PromiseResult.AlreadyPromised, result);
+    }
+
+    [Fact]
+    public void Execute_RemembersTheFavourSpentOnThePromise()
+    {
+        var rig = new Rig();
+        ArrangeKnightWithPatron(rig, favour: 80);
+
+        rig.MakePromise.Execute("hero", "clan", "patron", "enemy", "war-1", 14f);
+
+        Assert.Equal(
+            new FavourChange("hero", "patron", 80, 50, FavourCause.Promise, null, 14f),
+            Assert.Single(rig.FavourHistory.Changes));
     }
 
     private static void ArrangeKnightWithPatron(Rig rig, int favour)

@@ -39,6 +39,7 @@ public sealed class DomainRegistrations
 
         services.AddSingleton(new ServiceRules());
         services.AddSingleton<DeedTariff>();
+        services.AddSingleton<FavourBook>();
         services.AddSingleton<RecordDeedUseCase>();
         services.AddSingleton<RecordBattleDeedUseCase>();
         services.AddSingleton<EnlistUseCase>();

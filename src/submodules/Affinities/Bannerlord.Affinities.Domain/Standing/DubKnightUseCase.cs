@@ -24,6 +24,7 @@ public sealed class DubKnightUseCase
     private readonly StandingLadder _standingLadder;
     private readonly DignityRoll _dignityRoll;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly IDeedLog _deedLog;
     private readonly StandingRules _standingRules;
 
@@ -31,12 +32,14 @@ public sealed class DubKnightUseCase
         StandingLadder standingLadder,
         DignityRoll dignityRoll,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         IDeedLog deedLog,
         StandingRules standingRules)
     {
         _standingLadder = standingLadder;
         _dignityRoll = dignityRoll;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _deedLog = deedLog;
         _standingRules = standingRules;
     }
@@ -51,7 +54,7 @@ public sealed class DubKnightUseCase
         }
 
         int favour = _favourLedger.FavourWith(heroId, lordClanId);
-        _favourLedger.Set(heroId, lordClanId, favour - _standingRules.FavourSpentOnDubbing);
+        _favourBook.Move(heroId, lordClanId, favour - _standingRules.FavourSpentOnDubbing, FavourCause.Knighthood, day);
         _standingLadder.Raise(heroId, Dignity.Knight, day);
 
         return DubbingResult.Dubbed;

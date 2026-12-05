@@ -484,4 +484,18 @@ public sealed class SuccessionUseCaseTests
 
         Assert.Equal(Dignity.Esquire, outcome.HeirRank);
     }
+
+    [Fact]
+    public void Execute_RemembersTheFavourTheHeirInherits_WithEachPatron()
+    {
+        var rig = SceneWithDeadKnight();
+        rig.Favour.Set(Dad, "patronA", 10);
+        rig.Favour.Set(Dad, "patronB", 1);
+
+        rig.Succession.Execute(Dad, House, Son, 25f, 100f);
+
+        Assert.Equal(
+            new FavourChange(Son, "patronA", 0, 5, FavourCause.Inheritance, null, 100f),
+            Assert.Single(rig.FavourHistory.Changes));
+    }
 }

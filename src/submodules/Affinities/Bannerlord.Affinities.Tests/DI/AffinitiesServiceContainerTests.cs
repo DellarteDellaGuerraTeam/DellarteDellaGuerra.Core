@@ -80,12 +80,12 @@ public class AffinitiesServiceContainerTests
     }
 
     [Fact]
-    public void Build_YieldsFourteenSavedStatesWithDistinctKeys()
+    public void Build_YieldsFifteenSavedStatesWithDistinctKeys()
     {
         var states = _serviceProvider.GetServices<ISavedState>().ToList();
 
-        Assert.Equal(14, states.Count);
-        Assert.Equal(14, states.Select(state => state.Key).Distinct().Count());
+        Assert.Equal(15, states.Count);
+        Assert.Equal(15, states.Select(state => state.Key).Distinct().Count());
     }
 
     [Fact]

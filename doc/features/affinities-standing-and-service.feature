@@ -1,5 +1,6 @@
 # These scenarios are pinned by the xUnit tests named in the "# test:" comments in
-# Bannerlord.Affinities.Tests (Standing and Service folders), and are not run by a Gherkin runner.
+# Bannerlord.Affinities.Tests (Standing and Service folders, with the favour history's Registry and
+# Ledger tests), and are not run by a Gherkin runner.
 
 Feature: Standing and service in the bastard feudalism ladder
   A hero climbs Commoner, Gentleman, Esquire, Knight and Baron. A grant of arms makes a gentleman,
@@ -1153,6 +1154,194 @@ Feature: Standing and service in the bastard feudalism ladder
     Scenario: Deeds are logged oldest first
       When a hero wins a battle and then loses one
       Then the log lists the victory before the defeat
+
+  Rule: Every change of favour is remembered with its cause and day, and the ledger shows the newest
+
+    # test: RecordDeedUseCaseTests.Execute_RemembersTheChangeWithItsDeed_WhenADeedMovesTheFavour
+    Scenario: A deed that moves favour is remembered
+      Given a hero with 60 favour with a lord
+      When the hero deserts him on day 12
+      Then one change of favour is remembered, from 60 to 35, caused by desertion, on day 12
+
+    # test: RecordDeedUseCaseTests.Execute_RemembersEachKindOfDeedAsTheCause
+    Scenario Outline: Each kind of deed is remembered as the cause
+      Given a hero with 50 favour with a lord
+      When the hero does a deed of the kind <deed> in his sight
+      Then the change of favour remembered names <deed> as its cause
+
+      Examples:
+        | deed           |
+        | BattleWon      |
+        | BattleLost     |
+        | TournamentWon  |
+        | WeekOfService  |
+        | OfficeServed   |
+        | Desertion      |
+        | EarlyDischarge |
+        | PeaceKept      |
+        | Offering       |
+        | SkirmishWon    |
+
+    # test: RecordDeedUseCaseTests.Execute_RemembersNothing_WhenTheFavourIsAlreadyFull
+    Scenario: A deed that finds the favour full is not remembered
+      Given a hero with 100 favour with a lord
+      When the hero wins a battle at his side
+      Then no change of favour is remembered
+
+    # test: RecordDeedUseCaseTests.Execute_RemembersNothing_WhenAPenaltyFindsTheFavourAtZero
+    Scenario: A penalty that finds the favour at zero is not remembered
+      Given a hero with no favour with a lord
+      When the hero deserts him
+      Then no change of favour is remembered
+
+    # test: DubKnightUseCaseTests.Execute_RemembersTheFavourSpentOnTheDubbing
+    Scenario: The favour spent on a dubbing is remembered
+      Given an esquire with 60 favour with a lord who would dub him
+      When the lord dubs him on day 100
+      Then one change of favour is remembered, from 60 to 40, caused by knighthood, on day 100
+
+    # test: PetitionOfficeUseCaseTests.Execute_RemembersTheFavourSpentOnTheOffice
+    Scenario: The favour spent on an office is remembered
+      Given a hero with 100 favour with the crown and a vacant office of justice of the peace in its gift
+      When the office is asked and given on day 5
+      Then one change of favour is remembered, from 100 to 85, caused by the office, on day 5
+
+    # test: PetitionManorUseCaseTests.Execute_RemembersTheFavourSpentOnTheManor
+    Scenario: The favour spent on a manor is remembered
+      Given a retainer with 75 favour with his lord, who has a manor to spare
+      When the manor is asked and given on day 9
+      Then one change of favour is remembered, from 75 to 35, caused by the manor, on day 9
+
+    # test: MakePromiseUseCaseTests.Execute_RemembersTheFavourSpentOnThePromise
+    Scenario: The favour spent on a promise of a barony is remembered
+      Given a knight with 80 favour with his lord at private war
+      When the lord promises him a barony on day 14
+      Then one change of favour is remembered, from 80 to 50, caused by the promise, on day 14
+
+    # test: BreakIndentureUseCaseTests.Execute_RemembersTheFavourLost_WhenTheRetainerWalksAway
+    Scenario: The favour lost by walking out of an indenture is remembered
+      Given the head of a retained house with 60 favour with his lord
+      When the house walks away from the indenture on day 21
+      Then one change of favour is remembered, from 60 to 0, caused by the indenture broken, on day 21
+
+    # test: BreakIndentureUseCaseTests.Execute_RemembersNothing_WhenTheRetainerWhoWalksAwayHadNoFavour
+    Scenario: Walking away with no favour to lose is not remembered
+      Given the head of a retained house with no favour with his lord
+      When the house walks away from the indenture
+      Then no change of favour is remembered
+
+    # test: SuccessionUseCaseTests.Execute_RemembersTheFavourTheHeirInherits_WithEachPatron
+    Scenario: The favour an heir inherits is remembered, patron by patron
+      Given a dead head of a house with 10 favour with one patron and 1 with another
+      When his heir succeeds on day 100
+      Then one change of favour is remembered for the heir, from 0 to 5 with the first patron, caused by inheritance
+      And none is remembered for the other patron, whose half rounds down to nothing
+
+    # test: FavourBookTests.Move_SetsTheFavourAndRemembersTheChange
+    Scenario: Favour set from the console is remembered
+      Given a hero with 30 favour with a lord
+      When his favour is set to 75 from the console on day 4
+      Then the hero has 75 favour with the lord
+      And one change of favour is remembered, from 30 to 75, caused by the console, on day 4
+
+    # test: FavourBookTests.Move_RemembersNothing_WhenTheFavourIsSetToTheSameNumber
+    Scenario: Favour set to the number it already is is not remembered
+      Given a hero with 30 favour with a lord
+      When his favour is set to 30
+      Then no change of favour is remembered
+
+    # test: FavourBookTests.MoveByDeed_NamesTheDeedAsTheCause
+    Scenario: A change caused by a deed names the deed
+      Given a hero with no favour with the see of York
+      When an offering moves his favour to 5 on day 9
+      Then the change remembered names the offering as its cause
+
+    # test: FavourHistoryTests.ChangesOf_ReturnsOnlyThatHerosChanges_NewestFirst
+    Scenario: A hero's changes are read newest first, and only his
+      Given changes remembered for two heroes on days 1, 2 and 3
+      When the first hero's changes are read
+      Then they are those of day 3 and day 1, in that order
+
+    # test: FavourHistoryTests.Record_KeepsOnlyTheNewestTwentyChangesOfAHero
+    Scenario: Only a hero's newest twenty changes are kept
+      Given 25 changes of one hero's favour on days 1 to 25
+      Then the changes of days 6 to 25 are kept and the older ones forgotten
+
+    # test: FavourHistoryTests.Record_KeepsAnotherHerosChanges_WhenOneHeroPassesTheBound
+    Scenario: One hero's busy days do not push out another's history
+      Given one change of another hero's favour
+      When 25 changes of the first hero's favour are remembered
+      Then the other hero's change is still kept
+
+    # test: FavourHistoryTests.Read_ReproducesTheState_AfterWrite
+    Scenario: The history survives a save and a load
+      Given a remembered desertion and a remembered office
+      When the history is saved and loaded
+      Then the same changes are read back
+
+    # test: FavourHistoryTests.Read_StartsEmpty_WhenTheSaveHasNoHistory
+    Scenario: A save made before the history began loads with none
+      When a save without any history of favour is loaded
+      Then no change of favour is remembered
+
+    # test: FavourHistoryTests.Read_SkipsUnreadableLinesAndKeepsTheReadableOnes
+    Scenario: An unreadable saved change is skipped
+      Given a saved history with lines too short, of no known cause, or a deed with no known kind
+      When it is loaded
+      Then only the readable changes are kept
+
+    # test: FavourHistorySectionTests.Rows_AreLeftOut_WhenNothingIsRemembered
+    Scenario: The Service page shows no history when there is none
+      Given no change of the player's favour is remembered
+      Then the Service page has no heading "Favour won and spent" and no rows under it
+
+    # test: FavourHistorySectionTests.Rows_OpenWithTheHeading_WhenAChangeIsRemembered
+    Scenario: The history opens with its heading
+      Given one change of the player's favour is remembered
+      Then the history opens with the heading "Favour won and spent"
+
+    # test: FavourHistorySectionTests.Rows_ShowTheNewestEightChanges_NewestFirst
+    Scenario: The ledger shows the newest eight changes, newest first
+      Given ten changes of the player's favour are remembered
+      Then the eight newest are shown, newest first
+
+    # test: FavourHistorySectionTests.Rows_NameTheCauseThePatronTheDayAndTheChange
+    Scenario: A row names the cause, the patron, the date and the favour before and after
+      Given the player deserted a lord on day 12, his favour falling from 60 to 35
+      Then the row is titled "Desertion"
+      And its note names the lord and the date and ends "From 60 to 35."
+      And its figure is "-25"
+
+    # test: FavourHistorySectionTests.Rows_SignAGainWithAPlus
+    Scenario: A gain is shown with a plus
+      Given the player won a battle at a lord's side, his favour rising from 0 to 8
+      Then the row's figure is "+8"
+
+    # test: FavourHistorySectionTests.Rows_NameADeedInTheWordsOfTheRecentDeeds
+    # test: DeedWordsTests.Describe_GivesEachKindOfDeedItsWords
+    Scenario: A deed is named in the words of the recent deeds on the Standing page
+      Given a change of favour caused by a deed
+      Then its row is titled with the same words the Standing page gives that deed among the recent deeds
+
+    # test: FavourHistorySectionTests.Rows_NameEveryOtherCauseInPlainWords
+    Scenario Outline: Every other cause is named in plain words
+      Given a change of favour caused by <cause>
+      Then its row is titled "<words>"
+
+      Examples:
+        | cause           | words                                      |
+        | Knighthood      | Knighthood at his hand                     |
+        | Office          | An office asked and given                  |
+        | Manor           | A manor asked and given                    |
+        | Promise         | A barony promised                          |
+        | IndentureBroken | Your indenture broken                      |
+        | Inheritance     | Inherited from the last head of your house |
+        | Console         | Set by console                             |
+
+    # test: FavourHistorySectionTests.Rows_ShowOnlyTheHerosOwnChanges
+    Scenario: The ledger shows only the player's own changes
+      Given a change of another hero's favour is remembered
+      Then the player's history shows nothing
 
   Rule: A hero may enlist in a lord's company unless he is of the lord's house, at war with it, a baron, already serving, or the lord keeps no company
 

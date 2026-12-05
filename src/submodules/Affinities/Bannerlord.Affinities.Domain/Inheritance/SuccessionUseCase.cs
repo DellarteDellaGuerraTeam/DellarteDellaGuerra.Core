@@ -5,6 +5,7 @@ using Bannerlord.Affinities.Domain.Estates.Port;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Domain.Standing.Port;
@@ -45,6 +46,7 @@ public sealed class SuccessionUseCase
     private readonly IIndentureRepository _indentureRepository;
     private readonly IEnlistmentRepository _enlistmentRepository;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly IServiceRoll _serviceRoll;
     private readonly ISeats _seats;
     private readonly IPeerage _peerage;
@@ -59,6 +61,7 @@ public sealed class SuccessionUseCase
         IIndentureRepository indentureRepository,
         IEnlistmentRepository enlistmentRepository,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         IServiceRoll serviceRoll,
         ISeats seats,
         IPeerage peerage,
@@ -72,6 +75,7 @@ public sealed class SuccessionUseCase
         _indentureRepository = indentureRepository;
         _enlistmentRepository = enlistmentRepository;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _serviceRoll = serviceRoll;
         _seats = seats;
         _peerage = peerage;
@@ -139,7 +143,8 @@ public sealed class SuccessionUseCase
 
             foreach (string patronId in _favourLedger.PatronsOf(deceasedHeroId))
             {
-                _favourLedger.Set(heirHeroId, patronId, _favourLedger.FavourWith(deceasedHeroId, patronId) / 2);
+                _favourBook.Move(
+                    heirHeroId, patronId, _favourLedger.FavourWith(deceasedHeroId, patronId) / 2, FavourCause.Inheritance, day);
             }
         }
 

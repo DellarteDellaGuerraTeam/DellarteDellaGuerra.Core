@@ -11,7 +11,10 @@ using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Ledger;
 
-/// <summary>The company the player soldiers in, and the favour he has earned with each patron.</summary>
+/// <summary>
+/// The company the player soldiers in, the favour he has earned with each patron, and how his
+/// favour was lately won and spent.
+/// </summary>
 public sealed class ServicePage : ILedgerPage
 {
     private readonly CampaignLookup _campaignLookup;
@@ -19,6 +22,7 @@ public sealed class ServicePage : ILedgerPage
     private readonly PatronageAffairs _patronageAffairs;
     private readonly LadderAffairs _ladderAffairs;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourHistorySection _favourHistorySection;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
@@ -29,6 +33,7 @@ public sealed class ServicePage : ILedgerPage
         PatronageAffairs patronageAffairs,
         LadderAffairs ladderAffairs,
         IFavourLedger favourLedger,
+        FavourHistorySection favourHistorySection,
         PatronageRules patronageRules,
         StandingRules standingRules,
         Names names)
@@ -38,6 +43,7 @@ public sealed class ServicePage : ILedgerPage
         _patronageAffairs = patronageAffairs;
         _ladderAffairs = ladderAffairs;
         _favourLedger = favourLedger;
+        _favourHistorySection = favourHistorySection;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
         _names = names;
@@ -66,6 +72,8 @@ public sealed class ServicePage : ILedgerPage
             int favour = _favourLedger.FavourWith(heroId, patronId);
             rows.Add(new LedgerRow(Capitalised(_names.Patron(patronId)), Opens(patronId, favour), favour + " / 100"));
         }
+
+        rows.AddRange(_favourHistorySection.Rows(heroId));
 
         return rows;
     }

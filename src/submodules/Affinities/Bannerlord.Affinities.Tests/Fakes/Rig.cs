@@ -20,6 +20,7 @@ public sealed class Rig
     public FakeStandingRepository Standings { get; } = new();
     public FakeDeedLog DeedLog { get; } = new();
     public FakeFavourLedger Favour { get; } = new();
+    public FakeFavourHistory FavourHistory { get; } = new();
     public FakeEnlistmentRepository Enlistments { get; } = new();
     public FakeServiceRoll ServiceRoll { get; } = new();
     public FakeIndentureRepository Indentures { get; } = new();
@@ -42,6 +43,7 @@ public sealed class Rig
     public DailyRate DailyRate { get; } = new();
     public AccountBook AccountBook { get; } = new();
 
+    public FavourBook FavourBook { get; }
     public StandingLadder StandingLadder { get; }
     public DignityRoll DignityRoll { get; }
     public GrantArmsUseCase GrantArms { get; }
@@ -117,16 +119,17 @@ public sealed class Rig
 
     public Rig()
     {
+        FavourBook = new FavourBook(Favour, FavourHistory);
         StandingLadder = new StandingLadder(Standings, World);
         DignityRoll = new DignityRoll(Standings, World, World);
         EstateIncome = new EstateIncome(Manors, World, World, World);
         GrantArms = new GrantArmsUseCase(StandingLadder, World, World, new ArmsPrice(ServiceRoll, StandingRules), StandingRules);
-        DubKnight = new DubKnightUseCase(StandingLadder, DignityRoll, Favour, DeedLog, StandingRules);
+        DubKnight = new DubKnightUseCase(StandingLadder, DignityRoll, Favour, FavourBook, DeedLog, StandingRules);
         Distraint = new DistraintUseCase(StandingLadder, Standings, EstateIncome, World, StandingRules);
         Ennoble = new EnnobleUseCase(StandingLadder, World);
         SeedStandings = new SeedStandingsUseCase(LesserGentry, World, Standings, StandingLadder);
 
-        RecordDeed = new RecordDeedUseCase(DeedLog, Favour, new DeedTariff(), ServiceRules);
+        RecordDeed = new RecordDeedUseCase(DeedLog, Favour, FavourBook, new DeedTariff(), ServiceRules);
         Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder, ServiceRules);
         Discharge = new DischargeUseCase(Enlistments, World, RecordDeed, ServiceRules);
         TickEnlistment = new TickEnlistmentUseCase(
@@ -137,7 +140,7 @@ public sealed class Rig
         SealIndenture = new SealIndentureUseCase(Indentures, World, DignityRoll, Affinity, RetainingRules);
         OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue);
         PromiseBond = new PromiseBond(Promises, World, Affinity);
-        BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, Favour, PromiseBond);
+        BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, FavourBook, PromiseBond);
         ReviewAffinities = new ReviewAffinitiesUseCase(
             Indentures, World, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
         ReRateFees = new ReRateFeesUseCase(Indentures, SealIndenture);
@@ -171,7 +174,7 @@ public sealed class Rig
 
         OfficePatrons = new OfficePatrons(World, ShireMap, World);
         OfficeSurvey = new OfficeSurvey(Offices, World);
-        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap);
+        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, FavourBook, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap);
         ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister, World, World);
         OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World, World);
         FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, OfficeCandidates, ShireMap, new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules));
@@ -184,14 +187,14 @@ public sealed class Rig
             AccountBook, ShireMap, SeeTreasury, new SeeFeeRelief(Offices, OfficeCatalogue, DailyRate, ShireMap, SeeTreasury));
 
         SeekIndenture = new SeekIndentureUseCase(Favour, SealIndenture, StandingLadder, PatronageRules);
-        PetitionManor = new PetitionManorUseCase(Manors, Favour, Affinity, GoodLordship, PatronageRules);
-        MakePromise = new MakePromiseUseCase(Promises, World, Favour, StandingLadder, Affinity, PatronageRules);
+        PetitionManor = new PetitionManorUseCase(Manors, Favour, FavourBook, Affinity, GoodLordship, PatronageRules);
+        MakePromise = new MakePromiseUseCase(Promises, World, Favour, FavourBook, StandingLadder, Affinity, PatronageRules);
         SettlePromises = new SettlePromisesUseCase(Promises, World, World, GoodLordship, StandingLadder, PatronageRules);
         GiveWord = new GiveWordUseCase(Promises, World, World, World, Affinity, DignityRoll);
         BreakWord = new BreakWordUseCase(Promises, World, GoodLordship);
 
         Succession = new SuccessionUseCase(
-            Standings, Manors, Indentures, Enlistments, Favour, ServiceRoll, World, World,
+            Standings, Manors, Indentures, Enlistments, Favour, FavourBook, ServiceRoll, World, World,
             StandingLadder, OfficeRegister, InheritanceRules, new PassOnPromisesUseCase(Promises));
         SueLivery = new SueLiveryUseCase(Manors, World, World, ServiceRoll, InheritanceRules);
         ComeOfAge = new ComeOfAgeUseCase(Manors, InheritanceRules);

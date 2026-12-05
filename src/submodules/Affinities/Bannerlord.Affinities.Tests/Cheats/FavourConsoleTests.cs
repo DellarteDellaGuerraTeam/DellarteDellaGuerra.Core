@@ -17,7 +17,7 @@ public class FavourConsoleTests
 
         // The offers play no part in refusing an id or in setting a lord's name.
         _favourConsole = new FavourConsole(
-            campaignLookup, _rig.Favour, _rig.GoodLordshipLedger, _rig.RecordDeed, null!,
+            campaignLookup, _rig.Favour, _rig.FavourBook, _rig.GoodLordshipLedger, _rig.RecordDeed, null!,
             new KnownIds(campaignLookup, _rig.World, _rig.ShireMap));
     }
 

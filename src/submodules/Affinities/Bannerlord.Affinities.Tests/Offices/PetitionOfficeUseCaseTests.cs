@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Tests.Fakes;
 using Bannerlord.Affinities.Tests.JurisdictionTests;
 using Xunit;
@@ -421,5 +422,18 @@ public class PetitionOfficeUseCaseTests
 
         Assert.Equal(30, _rig.Favour.FavourWith(HeroId, Crown));
         Assert.Null(_rig.Offices.Find("o")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_RemembersTheFavourSpentOnTheOffice()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        _rig.Favour.Set(HeroId, Crown, 100);
+
+        _rig.PetitionOffice.Execute(HeroId, ClanId, "o", 5f);
+
+        Assert.Equal(
+            new FavourChange(HeroId, Crown, 100, 85, FavourCause.Office, null, 5f),
+            Assert.Single(_rig.FavourHistory.Changes));
     }
 }

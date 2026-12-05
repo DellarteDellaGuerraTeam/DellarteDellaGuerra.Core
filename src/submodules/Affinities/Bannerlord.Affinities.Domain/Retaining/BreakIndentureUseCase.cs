@@ -2,7 +2,7 @@ using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining.Port;
-using Bannerlord.Affinities.Domain.Service.Port;
+using Bannerlord.Affinities.Domain.Service;
 
 namespace Bannerlord.Affinities.Domain.Retaining;
 
@@ -19,7 +19,7 @@ public sealed class BreakIndentureUseCase
     private readonly GoodLordship _goodLordship;
     private readonly OfficeRegister _officeRegister;
     private readonly IHouseholds _households;
-    private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly PromiseBond _promiseBond;
 
     public BreakIndentureUseCase(
@@ -27,14 +27,14 @@ public sealed class BreakIndentureUseCase
         GoodLordship goodLordship,
         OfficeRegister officeRegister,
         IHouseholds households,
-        IFavourLedger favourLedger,
+        FavourBook favourBook,
         PromiseBond promiseBond)
     {
         _indentureRepository = indentureRepository;
         _goodLordship = goodLordship;
         _officeRegister = officeRegister;
         _households = households;
-        _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _promiseBond = promiseBond;
     }
 
@@ -42,7 +42,7 @@ public sealed class BreakIndentureUseCase
     /// Returns the indenture that ended, or null when nothing ended: the house served nobody, or
     /// its lord tried to cast it off while his word to it stands.
     /// </summary>
-    public Indenture? Execute(string retainerClanId, bool dismissedByLord)
+    public Indenture? Execute(string retainerClanId, bool dismissedByLord, float day)
     {
         Indenture? indenture = _indentureRepository.FindByRetainer(retainerClanId);
 
@@ -60,19 +60,19 @@ public sealed class BreakIndentureUseCase
         }
         else
         {
-            LoseTheLordsFavour(retainerClanId, indenture.LordClanId);
+            LoseTheLordsFavour(retainerClanId, indenture.LordClanId, day);
         }
 
         return indenture;
     }
 
-    private void LoseTheLordsFavour(string retainerClanId, string lordClanId)
+    private void LoseTheLordsFavour(string retainerClanId, string lordClanId, float day)
     {
         string? headId = _households.HeadOf(retainerClanId);
 
         if (headId is not null)
         {
-            _favourLedger.Set(headId, lordClanId, 0);
+            _favourBook.Move(headId, lordClanId, 0, FavourCause.IndentureBroken, day);
         }
     }
 }

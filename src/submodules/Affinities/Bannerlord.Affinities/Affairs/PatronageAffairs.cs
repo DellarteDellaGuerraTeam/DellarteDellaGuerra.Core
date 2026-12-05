@@ -101,7 +101,8 @@ public sealed class PatronageAffairs
 
     public Outcome LeaveLord()
     {
-        Indenture? indenture = _breakIndentureUseCase.Execute(_campaignLookup.PlayerClanId!, dismissedByLord: false);
+        Indenture? indenture = _breakIndentureUseCase.Execute(
+            _campaignLookup.PlayerClanId!, dismissedByLord: false, _campaignLookup.Today);
 
         return indenture is null
             ? new Outcome(false, "You wear nobody's livery.")
@@ -137,7 +138,7 @@ public sealed class PatronageAffairs
     public Outcome PetitionManor(string lordClanId)
     {
         ManorPetitionResult result = _petitionManorUseCase.Execute(
-            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId);
+            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId, _campaignLookup.Today);
 
         return result == ManorPetitionResult.Granted
             ? new Outcome(true, _names.Patron(lordClanId) + " grants you a manor for your service. It costs you "

@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Tests.Fakes;
 using Bannerlord.Affinities.Tests.RetainingTests;
 using Xunit;
@@ -15,7 +16,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 75);
         rig.Manors.Save(SpareManor("m1", 100) with { HostileSinceDay = 10f });
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.Granted, result);
         Assert.Equal("clan", rig.Manors.Find("m1")!.HolderClanId);
@@ -29,7 +30,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 75);
         rig.Manors.Save(SpareManor("m1", 100));
 
-        rig.PetitionManor.Execute("hero", "clan", "lord");
+        rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(35, rig.Favour.FavourWith("hero", "lord"));
     }
@@ -41,7 +42,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 75);
         rig.Manors.Save(SpareManor("m1", 100));
 
-        rig.PetitionManor.Execute("hero", "clan", "lord");
+        rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(53, rig.GoodLordship.ScoreOf("lord"));
     }
@@ -53,7 +54,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 60);
         rig.Manors.Save(SpareManor("m1", 100));
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.Granted, result);
         Assert.Equal(20, rig.Favour.FavourWith("hero", "lord"));
@@ -66,7 +67,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 59);
         rig.Manors.Save(SpareManor("m1", 100));
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.FavourTooLow, result);
         Assert.Equal("lord", rig.Manors.Find("m1")!.HolderClanId);
@@ -81,7 +82,7 @@ public class PetitionManorUseCaseTests
         rig.Favour.Set("hero", "lord", 100);
         rig.Manors.Save(SpareManor("m1", 100));
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NotRetained, result);
         Assert.Equal("lord", rig.Manors.Find("m1")!.HolderClanId);
@@ -95,7 +96,7 @@ public class PetitionManorUseCaseTests
         new HouseBuilder(rig).Retain("clan", "other-lord");
         rig.Manors.Save(SpareManor("m1", 100));
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NotRetained, result);
     }
@@ -105,7 +106,7 @@ public class PetitionManorUseCaseTests
     {
         var rig = new Rig();
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NotRetained, result);
     }
@@ -116,7 +117,7 @@ public class PetitionManorUseCaseTests
         var rig = new Rig();
         ArrangeRetainerAndLord(rig, favour: 10);
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.FavourTooLow, result);
     }
@@ -127,7 +128,7 @@ public class PetitionManorUseCaseTests
         var rig = new Rig();
         ArrangeRetainerAndLord(rig, favour: 100);
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NothingToGive, result);
         Assert.Equal(100, rig.Favour.FavourWith("hero", "lord"));
@@ -144,7 +145,7 @@ public class PetitionManorUseCaseTests
         rig.Manors.Save(SpareManor("livery", 30) with { Status = ManorStatus.InLivery });
         rig.Manors.Save(SpareManor("ward", 40) with { Status = ManorStatus.InWardship });
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NothingToGive, result);
     }
@@ -158,7 +159,7 @@ public class PetitionManorUseCaseTests
         rig.Manors.Save(SpareManor("cheap", 80));
         rig.Manors.Save(SpareManor("middling", 150));
 
-        rig.PetitionManor.Execute("hero", "clan", "lord");
+        rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal("clan", rig.Manors.Find("cheap")!.HolderClanId);
         Assert.Equal("lord", rig.Manors.Find("dear")!.HolderClanId);
@@ -173,7 +174,7 @@ public class PetitionManorUseCaseTests
         rig.Manors.Save(SpareManor("b", 100));
         rig.Manors.Save(SpareManor("a", 100));
 
-        rig.PetitionManor.Execute("hero", "clan", "lord");
+        rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal("clan", rig.Manors.Find("a")!.HolderClanId);
     }
@@ -186,7 +187,7 @@ public class PetitionManorUseCaseTests
         rig.Manors.Save(SpareManor("demesne", 10) with { IsDemesne = true });
         rig.Manors.Save(SpareManor("spare", 500));
 
-        rig.PetitionManor.Execute("hero", "clan", "lord");
+        rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal("lord", rig.Manors.Find("demesne")!.HolderClanId);
         Assert.Equal("clan", rig.Manors.Find("spare")!.HolderClanId);
@@ -199,7 +200,7 @@ public class PetitionManorUseCaseTests
         ArrangeRetainerAndLord(rig, favour: 100);
         rig.Manors.Save(SpareManor("elsewhere", 10) with { HolderClanId = "other-lord" });
 
-        var result = rig.PetitionManor.Execute("hero", "clan", "lord");
+        var result = rig.PetitionManor.Execute("hero", "clan", "lord", 0f);
 
         Assert.Equal(ManorPetitionResult.NothingToGive, result);
         Assert.Equal("other-lord", rig.Manors.Find("elsewhere")!.HolderClanId);
@@ -238,6 +239,20 @@ public class PetitionManorUseCaseTests
         rig.PetitionManor.Spare("lord");
 
         Assert.Equal("lord", rig.Manors.Find("m1")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_RemembersTheFavourSpentOnTheManor()
+    {
+        var rig = new Rig();
+        ArrangeRetainerAndLord(rig, favour: 75);
+        rig.Manors.Save(SpareManor("m1", 100));
+
+        rig.PetitionManor.Execute("hero", "clan", "lord", 9f);
+
+        Assert.Equal(
+            new FavourChange("hero", "lord", 75, 35, FavourCause.Manor, null, 9f),
+            Assert.Single(rig.FavourHistory.Changes));
     }
 
     private static Manor SpareManor(string id, int rent) =>

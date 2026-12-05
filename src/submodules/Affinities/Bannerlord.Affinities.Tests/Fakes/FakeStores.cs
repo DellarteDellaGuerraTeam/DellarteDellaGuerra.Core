@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Estates.Port;
 using Bannerlord.Affinities.Domain.Jurisdiction.Port;
@@ -48,6 +49,22 @@ public sealed class FakeFavourLedger : IFavourLedger
 
     public IReadOnlyList<string> PatronsOf(string heroId) =>
         _favour.Keys.Where(key => key.HeroId == heroId).Select(key => key.PatronId).ToList();
+}
+
+public sealed class FakeFavourHistory : IFavourHistory
+{
+    public List<FavourChange> Changes { get; } = new();
+
+    public void Record(FavourChange change) => Changes.Add(change);
+
+    public IReadOnlyList<FavourChange> ChangesOf(string heroId) =>
+        Changes.Where(change => change.HeroId == heroId).Reverse().ToList();
+}
+
+/// <summary>Writes a day plainly: the game's calendar needs a running campaign.</summary>
+public sealed class FakeCalendar : ICalendar
+{
+    public string Date(float day) => "day " + day;
 }
 
 public sealed class FakeEnlistmentRepository : IEnlistmentRepository

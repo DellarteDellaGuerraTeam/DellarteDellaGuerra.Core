@@ -45,6 +45,13 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   earns the same +8 and shows as "A skirmish won, no lord's men beaten", but it does not open
   knighthood. Only a battle won over another house does. A town or castle stormed is a battle
   won over the house that owns it, though only its garrison fought.
+  Every change of favour is remembered with its cause and day: each deed, knighthood at a lord's
+  hand, an office, a manor or a barony promised (each spends favour), an indenture you walk out of
+  (favour falls to 0), the half an heir inherits, and the console. A change that leaves the favour
+  where it was (already 100 or 0, or set to the same number) is not. Only the player's hero ever
+  has favour moved, so each hero keeps his newest 20 changes. The Service page lists the newest 8
+  under "Favour won and spent", newest first: the cause in the words of "Recent deeds" for a deed,
+  "With <patron>, <date>. From 60 to 35.", and the change ("-25").
 - **Soldiering**: daily wages by degree (15 to 90), a 21-day term, stay within reach of your lord
   or be struck off as a deserter after 5 days. Without a realm of your own you ride as his hired
   sword and share his wars. A lord who leads no men in the field keeps no company: nobody can

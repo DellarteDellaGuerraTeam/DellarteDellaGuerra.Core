@@ -8,17 +8,20 @@ public sealed class RecordDeedUseCase
 {
     private readonly IDeedLog _deedLog;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly DeedTariff _deedTariff;
     private readonly ServiceRules _serviceRules;
 
     public RecordDeedUseCase(
         IDeedLog deedLog,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         DeedTariff deedTariff,
         ServiceRules serviceRules)
     {
         _deedLog = deedLog;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _deedTariff = deedTariff;
         _serviceRules = serviceRules;
     }
@@ -30,7 +33,7 @@ public sealed class RecordDeedUseCase
 
         int favour = _favourLedger.FavourWith(heroId, patronId) + _deedTariff.FavourFor(kind);
         int clamped = Math.Max(0, Math.Min(_serviceRules.MaximumFavour, favour));
-        _favourLedger.Set(heroId, patronId, clamped);
+        _favourBook.MoveByDeed(heroId, patronId, clamped, kind, day);
 
         return clamped;
     }

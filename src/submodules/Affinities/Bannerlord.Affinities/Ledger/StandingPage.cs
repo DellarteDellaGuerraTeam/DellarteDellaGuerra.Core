@@ -22,6 +22,7 @@ public sealed class StandingPage : ILedgerPage
     private readonly IEstateIncome _estateIncome;
     private readonly IDeedLog _deedLog;
     private readonly DeedTariff _deedTariff;
+    private readonly DeedWords _deedWords;
     private readonly Retinue _retinue;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
@@ -33,6 +34,7 @@ public sealed class StandingPage : ILedgerPage
         IEstateIncome estateIncome,
         IDeedLog deedLog,
         DeedTariff deedTariff,
+        DeedWords deedWords,
         Retinue retinue,
         StandingRules standingRules,
         Names names)
@@ -43,6 +45,7 @@ public sealed class StandingPage : ILedgerPage
         _estateIncome = estateIncome;
         _deedLog = deedLog;
         _deedTariff = deedTariff;
+        _deedWords = deedWords;
         _retinue = retinue;
         _standingRules = standingRules;
         _names = names;
@@ -145,22 +148,10 @@ public sealed class StandingPage : ILedgerPage
         }
 
         return deeds.Select(deed => new LedgerRow(
-            Describe(deed.Kind),
+            _deedWords.Describe(deed.Kind),
             "Seen by " + _names.Patron(deed.PatronId) + ", " + _names.Date(deed.Day) + ".",
             Signed(_deedTariff.FavourFor(deed.Kind))));
     }
-
-    private string Describe(DeedKind kind) =>
-        kind == DeedKind.BattleWon ? "A battle won" :
-        kind == DeedKind.SkirmishWon ? "A skirmish won, no lord's men beaten" :
-        kind == DeedKind.BattleLost ? "A battle lost, but fought" :
-        kind == DeedKind.TournamentWon ? "A tournament won" :
-        kind == DeedKind.WeekOfService ? "A week of service" :
-        kind == DeedKind.OfficeServed ? "An office served out" :
-        kind == DeedKind.Desertion ? "Desertion" :
-        kind == DeedKind.EarlyDischarge ? "Service cut short" :
-        kind == DeedKind.PeaceKept ? "The peace kept" :
-        "An offering";
 
     private string Signed(int favour) => favour > 0 ? "+" + favour : favour.ToString();
 }

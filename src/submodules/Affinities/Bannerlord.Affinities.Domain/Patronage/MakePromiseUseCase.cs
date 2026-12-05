@@ -2,6 +2,7 @@ using System.Linq;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
 
@@ -26,6 +27,7 @@ public sealed class MakePromiseUseCase
     private readonly IPromiseRepository _promiseRepository;
     private readonly IBaronies _baronies;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly StandingLadder _standingLadder;
     private readonly Affinity _affinity;
     private readonly PatronageRules _patronageRules;
@@ -34,6 +36,7 @@ public sealed class MakePromiseUseCase
         IPromiseRepository promiseRepository,
         IBaronies baronies,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         StandingLadder standingLadder,
         Affinity affinity,
         PatronageRules patronageRules)
@@ -41,6 +44,7 @@ public sealed class MakePromiseUseCase
         _promiseRepository = promiseRepository;
         _baronies = baronies;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _standingLadder = standingLadder;
         _affinity = affinity;
         _patronageRules = patronageRules;
@@ -81,7 +85,7 @@ public sealed class MakePromiseUseCase
 
         _promiseRepository.Save(new Promise(
             warId + ":" + heroId, patronClanId, heroId, clanId, titleId, warId, day));
-        _favourLedger.Set(heroId, patronClanId, favour - _patronageRules.FavourSpentOnPromise);
+        _favourBook.Move(heroId, patronClanId, favour - _patronageRules.FavourSpentOnPromise, FavourCause.Promise, day);
 
         return PromiseResult.Promised;
     }

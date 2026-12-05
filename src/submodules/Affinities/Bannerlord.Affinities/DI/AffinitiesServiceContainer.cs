@@ -39,6 +39,7 @@ public sealed class AffinitiesServiceContainer
     private void AddAffairs(IServiceCollection services)
     {
         services.AddSingleton<Names>();
+        services.AddSingleton<ICalendar>(provider => provider.GetRequiredService<Names>());
         services.AddSingleton<Pronouns>();
         services.AddSingleton<Notifier>();
         services.AddSingleton<LadderAffairs>();
@@ -63,6 +64,8 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<RealmShiresSection>();
         services.AddSingleton<BaronyPromisesSection>();
         services.AddSingleton<DubbingSection>();
+        services.AddSingleton<DeedWords>();
+        services.AddSingleton<FavourHistorySection>();
         services.AddSingleton<ILedgerPage, StandingPage>();
         services.AddSingleton<ILedgerPage, ServicePage>();
         services.AddSingleton<ILedgerPage, EstatesPage>();

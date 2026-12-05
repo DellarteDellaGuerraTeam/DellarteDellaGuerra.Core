@@ -18,6 +18,7 @@ public sealed class FavourConsole
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly IFavourLedger _favourLedger;
+    private readonly FavourBook _favourBook;
     private readonly IGoodLordshipLedger _goodLordshipLedger;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly PatronOffers _patronOffers;
@@ -26,6 +27,7 @@ public sealed class FavourConsole
     public FavourConsole(
         CampaignLookup campaignLookup,
         IFavourLedger favourLedger,
+        FavourBook favourBook,
         IGoodLordshipLedger goodLordshipLedger,
         RecordDeedUseCase recordDeedUseCase,
         PatronOffers patronOffers,
@@ -33,6 +35,7 @@ public sealed class FavourConsole
     {
         _campaignLookup = campaignLookup;
         _favourLedger = favourLedger;
+        _favourBook = favourBook;
         _goodLordshipLedger = goodLordshipLedger;
         _recordDeedUseCase = recordDeedUseCase;
         _patronOffers = patronOffers;
@@ -51,7 +54,9 @@ public sealed class FavourConsole
             return _knownIds.NoHouseOrSee(args[0]);
         }
 
-        _favourLedger.Set(_campaignLookup.PlayerHeroId!, args[0], Math.Max(0, Math.Min(100, favour)));
+        _favourBook.Move(
+            _campaignLookup.PlayerHeroId!, args[0], Math.Max(0, Math.Min(100, favour)), FavourCause.Console,
+            _campaignLookup.Today);
 
         return "Favour with " + args[0] + " is now " + _favourLedger.FavourWith(_campaignLookup.PlayerHeroId!, args[0]) + ".";
     }

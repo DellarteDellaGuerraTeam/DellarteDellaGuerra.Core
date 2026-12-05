@@ -195,4 +195,60 @@ public class RecordDeedUseCaseTests
 
         Assert.Equal(new[] { DeedKind.BattleWon, DeedKind.BattleLost }, rig.DeedLog.DeedsOf("hero").Select(deed => deed.Kind));
     }
+
+    [Fact]
+    public void Execute_RemembersTheChangeWithItsDeed_WhenADeedMovesTheFavour()
+    {
+        var rig = new Rig();
+        rig.Favour.Set("hero", "lord", 60);
+
+        rig.RecordDeed.Execute("hero", "lord", DeedKind.Desertion, 12f);
+
+        Assert.Equal(
+            new FavourChange("hero", "lord", 60, 35, FavourCause.Deed, DeedKind.Desertion, 12f),
+            Assert.Single(rig.FavourHistory.Changes));
+    }
+
+    [Theory]
+    [InlineData(DeedKind.BattleWon)]
+    [InlineData(DeedKind.BattleLost)]
+    [InlineData(DeedKind.TournamentWon)]
+    [InlineData(DeedKind.WeekOfService)]
+    [InlineData(DeedKind.OfficeServed)]
+    [InlineData(DeedKind.Desertion)]
+    [InlineData(DeedKind.EarlyDischarge)]
+    [InlineData(DeedKind.PeaceKept)]
+    [InlineData(DeedKind.Offering)]
+    [InlineData(DeedKind.SkirmishWon)]
+    public void Execute_RemembersEachKindOfDeedAsTheCause(DeedKind kind)
+    {
+        var rig = new Rig();
+        rig.Favour.Set("hero", "lord", 50);
+
+        rig.RecordDeed.Execute("hero", "lord", kind, 3f);
+
+        FavourChange change = Assert.Single(rig.FavourHistory.Changes);
+        Assert.Equal((FavourCause.Deed, (DeedKind?)kind), (change.Cause, change.Deed));
+    }
+
+    [Fact]
+    public void Execute_RemembersNothing_WhenTheFavourIsAlreadyFull()
+    {
+        var rig = new Rig();
+        rig.Favour.Set("hero", "lord", 100);
+
+        rig.RecordDeed.Execute("hero", "lord", DeedKind.BattleWon, 12f);
+
+        Assert.Empty(rig.FavourHistory.Changes);
+    }
+
+    [Fact]
+    public void Execute_RemembersNothing_WhenAPenaltyFindsTheFavourAtZero()
+    {
+        var rig = new Rig();
+
+        rig.RecordDeed.Execute("hero", "lord", DeedKind.Desertion, 12f);
+
+        Assert.Empty(rig.FavourHistory.Changes);
+    }
 }

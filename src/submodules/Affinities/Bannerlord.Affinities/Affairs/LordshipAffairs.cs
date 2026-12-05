@@ -172,7 +172,7 @@ public sealed class LordshipAffairs
         }
 
         int nameBefore = _goodLordship.ScoreOf(playerClanId);
-        _breakIndentureUseCase.Execute(clanId, dismissedByLord: true);
+        _breakIndentureUseCase.Execute(clanId, dismissedByLord: true, _campaignLookup.Today);
 
         return new Outcome(true, "You cast off " + _names.Patron(clanId) + ". They give back your livery and any office you gave them. "
                                  + "Your name for good lordship falls from " + nameBefore + " to "

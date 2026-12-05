@@ -16,6 +16,7 @@ public class SavedStateKeyTests
             new StandingRegistry(saveLine),
             new DeedLog(saveLine, new StandingRules(), new ServiceRules()),
             new FavourLedger(saveLine),
+            new FavourHistory(saveLine),
             new ServiceRoll(saveLine),
             new EnlistmentRegistry(saveLine),
             new IndentureRegistry(saveLine),

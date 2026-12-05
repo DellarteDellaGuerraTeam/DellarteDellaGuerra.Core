@@ -344,6 +344,18 @@ public class DubKnightUseCaseTests
         Assert.Equal(expected, rig.DubKnight.MakesKnights("lord"));
     }
 
+    [Fact]
+    public void Execute_RemembersTheFavourSpentOnTheDubbing()
+    {
+        Rig rig = ReadyEsquire(60);
+
+        rig.DubKnight.Execute("hero", "lord", 100f);
+
+        Assert.Equal(
+            new FavourChange("hero", "lord", 60, 40, FavourCause.Knighthood, null, 100f),
+            Assert.Single(rig.FavourHistory.Changes));
+    }
+
     private static void LordOfRank(Rig rig, Dignity rank)
     {
         rig.World.AddHouse("lord", "lord-head");
