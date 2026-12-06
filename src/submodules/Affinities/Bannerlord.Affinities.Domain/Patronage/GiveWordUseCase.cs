@@ -22,36 +22,31 @@ public enum GiveWordResult
 /// <summary>
 /// A lord at private war gives a knight's house of his own livery his word: a barony of his
 /// enemy's when the war is won. No favour is asked or spent, because here the lord is the one who
-/// gives. The promise is made to the head of the house. A barony is promised once: while his word
-/// for it stands, the lord has nothing left to promise on that war. A head whose promise the lord
-/// broke on this war does not take his word a second time.
+/// gives. The promise is made to the head of the house. He weighs every war he leads and gives his
+/// word on the first whose enemy holds a barony of his realm that he has not promised yet. A
+/// barony is promised once: while his word for it stands, the lord has nothing left to promise on
+/// that war. A head whose promise the lord broke on that war does not take his word a second time.
 /// </summary>
 public sealed class GiveWordUseCase
 {
     private readonly IPromiseRepository _promiseRepository;
-    private readonly IBaronies _baronies;
-    private readonly IFeuds _feuds;
+    private readonly FeudBaronies _feudBaronies;
     private readonly IHouseholds _households;
     private readonly Affinity _affinity;
     private readonly DignityRoll _dignityRoll;
-    private readonly BaronyRealm _baronyRealm;
 
     public GiveWordUseCase(
         IPromiseRepository promiseRepository,
-        IBaronies baronies,
-        IFeuds feuds,
+        FeudBaronies feudBaronies,
         IHouseholds households,
         Affinity affinity,
-        DignityRoll dignityRoll,
-        BaronyRealm baronyRealm)
+        DignityRoll dignityRoll)
     {
         _promiseRepository = promiseRepository;
-        _baronies = baronies;
-        _feuds = feuds;
+        _feudBaronies = feudBaronies;
         _households = households;
         _affinity = affinity;
         _dignityRoll = dignityRoll;
-        _baronyRealm = baronyRealm;
     }
 
     public GiveWordResult Execute(string patronClanId, string retainerClanId, float day)
@@ -63,62 +58,39 @@ public sealed class GiveWordUseCase
             return refusal.Value;
         }
 
-        // Refusal checked that there is a war, a head of the house and a barony to promise.
-        string warId = _feuds.FeudOf(patronClanId)!.Value.WarId;
+        // Refusal checked that there is a war with a barony to promise and a head of the house.
+        Feud feud = WarToPromiseOn(patronClanId)!.Value;
         string headId = _households.HeadOf(retainerClanId)!;
-        string titleId = BaronyToPromise(patronClanId)!;
+        string titleId = _feudBaronies.TitleOn(patronClanId, feud)!;
         _promiseRepository.Save(new Promise(
-            warId + ":" + headId, patronClanId, headId, retainerClanId, titleId, warId, day));
+            feud.WarId + ":" + headId, patronClanId, headId, retainerClanId, titleId, feud.WarId, day));
 
         return GiveWordResult.Given;
     }
 
     /// <summary>
-    /// The barony the lord could promise today, or null: he is at no private war, his enemy holds
-    /// none he could award, it lies outside his realm, or his word for it is given already.
+    /// The barony the lord could promise today, or null: he is at no private war, no enemy of his
+    /// holds one he could award, each lies outside his realm, or his word for each is given already.
     /// </summary>
     public string? BaronyToPromise(string patronClanId)
     {
-        Feud? feud = _feuds.FeudOf(patronClanId);
+        Feud? feud = WarToPromiseOn(patronClanId);
 
-        if (feud is null)
-        {
-            return null;
-        }
-
-        string? titleId = _baronies.FindPromisable(patronClanId, feud.Value.EnemyClanId);
-
-        // A barony abroad could not be held of him, so it is none of his to promise.
-        if (titleId is not null && !_baronyRealm.LiesInRealmOf(titleId, patronClanId))
-        {
-            return null;
-        }
-
-        return IsPromised(titleId, patronClanId, feud.Value.WarId) ? null : titleId;
+        return feud is null ? null : _feudBaronies.TitleOn(patronClanId, feud.Value);
     }
 
     /// <summary>
-    /// Whether the lord has a barony of his enemy's to award and has given his word for it. It
+    /// Whether the lord has a barony of an enemy's to award and has given his word for it. It
     /// tells a lord whose one barony is promised from a lord whose enemy holds none to give away.
     /// </summary>
-    public bool HasPromisedHisBarony(string patronClanId)
-    {
-        Feud? feud = _feuds.FeudOf(patronClanId);
-
-        if (feud is null)
-        {
-            return false;
-        }
-
-        string? titleId = _baronies.FindPromisable(patronClanId, feud.Value.EnemyClanId);
-
-        return titleId is not null && IsPromised(titleId, patronClanId, feud.Value.WarId);
-    }
+    public bool HasPromisedHisBarony(string patronClanId) =>
+        _feudBaronies.FeudsOf(patronClanId).Any(feud =>
+            _feudBaronies.TitleOn(patronClanId, feud) is { } titleId && IsPromised(titleId, patronClanId, feud.WarId));
 
     /// <summary>Why the lord cannot give the house his word, or null when he can.</summary>
     public GiveWordResult? Refusal(string patronClanId, string retainerClanId)
     {
-        if (_feuds.FeudOf(patronClanId) is null)
+        if (_feudBaronies.FeudsOf(patronClanId).Count == 0)
         {
             return GiveWordResult.NotAtWar;
         }
@@ -146,8 +118,9 @@ public sealed class GiveWordUseCase
             return GiveWordResult.AlreadyPromised;
         }
 
-        // Refused above when he is at no war.
-        string warId = _feuds.FeudOf(patronClanId)!.Value.WarId;
+        // The war the word would be given on; with nothing left to promise, the first he leads.
+        Feud? offered = WarToPromiseOn(patronClanId);
+        string warId = (offered ?? _feudBaronies.FeudsOf(patronClanId)[0]).WarId;
 
         if (_promiseRepository.GetAll().Any(promise =>
                 promise.HeroId == headId
@@ -158,10 +131,14 @@ public sealed class GiveWordUseCase
             return GiveWordResult.WordBroken;
         }
 
-        return BaronyToPromise(patronClanId) is null ? GiveWordResult.NothingToPromise : null;
+        return offered is null ? GiveWordResult.NothingToPromise : null;
     }
 
-    private bool IsPromised(string? titleId, string patronClanId, string warId) =>
+    /// <summary>The first war the lord leads with a barony of his realm still unpromised, or null.</summary>
+    private Feud? WarToPromiseOn(string patronClanId) =>
+        _feudBaronies.FirstGivable(patronClanId, (feud, titleId) => IsPromised(titleId, patronClanId, feud.WarId));
+
+    private bool IsPromised(string titleId, string patronClanId, string warId) =>
         _promiseRepository.GetAll().Any(promise =>
             promise.Status == PromiseStatus.Open
             && promise.PatronClanId == patronClanId

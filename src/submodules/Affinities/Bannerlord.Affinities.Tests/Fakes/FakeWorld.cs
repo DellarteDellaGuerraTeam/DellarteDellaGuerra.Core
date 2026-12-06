@@ -45,7 +45,7 @@ public sealed class FakeWorld :
     public List<string> Houses { get; } = new();
     public IReadOnlyList<Shire> Shires { get; set; } = new List<Shire>();
     public Dictionary<(string PatronClanId, string EnemyClanId), string> PromisableBaronies { get; } = new();
-    public Dictionary<string, Feud> Feuds { get; } = new();
+    public Dictionary<string, List<Feud>> Feuds { get; } = new();
     public HashSet<string> UngrantableTitles { get; } = new();
     public Dictionary<string, string> SeatHolders { get; } = new();
     public List<(string TitleId, string HeroId, float Day)> Grants { get; } = new();
@@ -63,6 +63,19 @@ public sealed class FakeWorld :
             Houses.Add(clanId);
         }
 
+        return this;
+    }
+
+    /// <summary>Opens a private war the house leads, after those it leads already.</summary>
+    public FakeWorld AddFeud(string clanId, Feud feud)
+    {
+        if (!Feuds.TryGetValue(clanId, out List<Feud>? feuds))
+        {
+            feuds = new List<Feud>();
+            Feuds[clanId] = feuds;
+        }
+
+        feuds.Add(feud);
         return this;
     }
 
@@ -143,9 +156,10 @@ public sealed class FakeWorld :
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         PromisableBaronies.TryGetValue((patronClanId, enemyClanId), out string? titleId) ? titleId : null;
 
-    public Feud? FeudOf(string clanId) => Feuds.TryGetValue(clanId, out Feud feud) ? feud : null;
+    public IReadOnlyList<Feud> FeudsOf(string clanId) =>
+        Feuds.TryGetValue(clanId, out List<Feud>? feuds) ? feuds : new List<Feud>();
 
-    public bool IsWaged(string warId) => Feuds.Values.Any(feud => feud.WarId == warId);
+    public bool IsWaged(string warId) => Feuds.Values.Any(feuds => feuds.Any(feud => feud.WarId == warId));
 
     public string? NameOf(string titleId) => "Barony of " + titleId;
 

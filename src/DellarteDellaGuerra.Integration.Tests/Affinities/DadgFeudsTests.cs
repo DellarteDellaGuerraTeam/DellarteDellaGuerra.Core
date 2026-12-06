@@ -11,60 +11,60 @@ public sealed class DadgFeudsTests
     private readonly FakePrivateWarsApi _fakePrivateWarsApi = new();
 
     [Fact]
-    public void FeudOf_ReturnsNull_WhenTheClanIsAtPeace()
+    public void FeudsOf_IsEmpty_WhenTheClanIsAtPeace()
     {
-        Assert.Null(new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId));
+        Assert.Empty(new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId));
     }
 
     [Fact]
-    public void FeudOf_NamesTheDefenderAsEnemy_WhenTheClanAttacks()
+    public void FeudsOf_NamesTheDefenderAsEnemy_WhenTheClanAttacks()
     {
         _fakePrivateWarsApi.WithWar(War("war_1", ClanId, "clan_other", PrivateWarStatus.Active));
 
-        Feud? feud = new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId);
+        Feud feud = Assert.Single(new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId));
 
-        Assert.Equal("war_1", feud!.Value.WarId);
-        Assert.Equal("clan_other", feud.Value.EnemyClanId);
+        Assert.Equal("war_1", feud.WarId);
+        Assert.Equal("clan_other", feud.EnemyClanId);
     }
 
     [Fact]
-    public void FeudOf_NamesTheAttackerAsEnemy_WhenTheClanDefends()
+    public void FeudsOf_NamesTheAttackerAsEnemy_WhenTheClanDefends()
     {
         _fakePrivateWarsApi.WithWar(War("war_1", "clan_other", ClanId, PrivateWarStatus.Active));
 
-        Feud? feud = new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId);
+        Feud feud = Assert.Single(new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId));
 
-        Assert.Equal("clan_other", feud!.Value.EnemyClanId);
+        Assert.Equal("clan_other", feud.EnemyClanId);
     }
 
     [Fact]
-    public void FeudOf_IgnoresTheWar_WhenItIsConcluded()
+    public void FeudsOf_IgnoresTheWar_WhenItIsConcluded()
     {
         _fakePrivateWarsApi.WithWar(War("war_1", ClanId, "clan_other", PrivateWarStatus.Concluded));
 
-        Assert.Null(new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId));
+        Assert.Empty(new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId));
     }
 
     [Fact]
-    public void FeudOf_IgnoresTheWar_WhenTheClanIsOnlyASupporter()
+    public void FeudsOf_IgnoresTheWar_WhenTheClanIsOnlyASupporter()
     {
         _fakePrivateWarsApi.WithWar(War("war_1", "clan_a", "clan_b", PrivateWarStatus.Active));
 
-        Assert.Null(new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId));
+        Assert.Empty(new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId));
     }
 
     [Fact]
-    public void FeudOf_ReturnsTheLowestWarId_WhenSeveralWarsAreActive()
+    public void FeudsOf_ListsEveryActiveWar_LowestWarIdFirst()
     {
         _fakePrivateWarsApi
             .WithWar(War("war_3", ClanId, "clan_c", PrivateWarStatus.Active))
             .WithWar(War("war_1", "clan_a", ClanId, PrivateWarStatus.Active))
             .WithWar(War("war_2", ClanId, "clan_b", PrivateWarStatus.Active));
 
-        Feud? feud = new DadgFeuds(_fakePrivateWarsApi).FeudOf(ClanId);
+        IReadOnlyList<Feud> feuds = new DadgFeuds(_fakePrivateWarsApi).FeudsOf(ClanId);
 
-        Assert.Equal("war_1", feud!.Value.WarId);
-        Assert.Equal("clan_a", feud.Value.EnemyClanId);
+        Assert.Equal(new[] { "war_1", "war_2", "war_3" }, feuds.Select(feud => feud.WarId));
+        Assert.Equal(new[] { "clan_a", "clan_b", "clan_c" }, feuds.Select(feud => feud.EnemyClanId));
     }
 
     private static PrivateWarInfo War(string id, string attacker, string defender, PrivateWarStatus status) =>

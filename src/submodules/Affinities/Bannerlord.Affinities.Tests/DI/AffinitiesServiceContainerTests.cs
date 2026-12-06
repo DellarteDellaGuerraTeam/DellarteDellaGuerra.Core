@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Behaviours;
 using Bannerlord.Affinities.Cheats;
 using Bannerlord.Affinities.DI;
@@ -80,12 +81,13 @@ public class AffinitiesServiceContainerTests
     }
 
     [Fact]
-    public void Build_YieldsFifteenSavedStatesWithDistinctKeys()
+    public void Build_YieldsSixteenSavedStatesWithDistinctKeys()
     {
         var states = _serviceProvider.GetServices<ISavedState>().ToList();
 
-        Assert.Equal(15, states.Count);
-        Assert.Equal(15, states.Select(state => state.Key).Distinct().Count());
+        Assert.Equal(16, states.Count);
+        Assert.Equal(16, states.Select(state => state.Key).Distinct().Count());
+        Assert.Contains(states, state => state is DistraintSummons);
     }
 
     [Fact]

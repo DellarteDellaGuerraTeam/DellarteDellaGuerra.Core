@@ -20,7 +20,7 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
     private readonly PassOnStandingUseCase _passOnStandingUseCase;
     private readonly PassOnPromisesUseCase _passOnPromisesUseCase;
     private readonly SoldierCompany _soldierCompany;
-    private readonly Notifier _notifier;
+    private readonly SuccessionTidings _successionTidings;
 
     public SuccessionCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -28,14 +28,14 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
         PassOnStandingUseCase passOnStandingUseCase,
         PassOnPromisesUseCase passOnPromisesUseCase,
         SoldierCompany soldierCompany,
-        Notifier notifier)
+        SuccessionTidings successionTidings)
     {
         _campaignLookup = campaignLookup;
         _successionUseCase = successionUseCase;
         _passOnStandingUseCase = passOnStandingUseCase;
         _passOnPromisesUseCase = passOnPromisesUseCase;
         _soldierCompany = soldierCompany;
-        _notifier = notifier;
+        _successionTidings = successionTidings;
     }
 
     public override void RegisterEvents()
@@ -77,21 +77,6 @@ public sealed class SuccessionCampaignBehavior : CampaignBehaviorBase
             deceased.StringId, heir.Clan.StringId, heir.StringId, heir.Age, _campaignLookup.Today);
         _soldierCompany.Leave();
 
-        _notifier.Announce("You succeed as " + outcome.HeirRank.ToString().ToLowerInvariant() + ".");
-
-        if (outcome.InLivery > 0)
-        {
-            _notifier.Announce(outcome.InLivery + " of your manors await livery: pay the relief, or serve their lord as a soldier.");
-        }
-
-        if (outcome.InWardship > 0)
-        {
-            _notifier.Announce(outcome.InWardship + " of your manors are held in wardship until you come of age.");
-        }
-
-        if (outcome.OfficesLost > 0)
-        {
-            _notifier.Announce("The offices your predecessor held have fallen vacant.");
-        }
+        _successionTidings.Tell(heir.Clan.StringId, outcome);
     }
 }

@@ -1,35 +1,47 @@
 using System.Collections.Generic;
 using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
 
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
 /// Tells the player what the weekly review of the affinities ended for him: the houses that left
-/// his service, and his own indenture when his lord's realm, degree or house no longer allows it.
+/// his service with the offices of his gift they give up, and his own indenture when his lord's
+/// realm, degree or house no longer allows it.
 /// </summary>
 public sealed class ReviewTidings
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly Notifier _notifier;
+    private readonly OfficesGivenBack _officesGivenBack;
     private readonly Names _names;
 
-    public ReviewTidings(CampaignLookup campaignLookup, Notifier notifier, Names names)
+    public ReviewTidings(CampaignLookup campaignLookup, Notifier notifier, OfficesGivenBack officesGivenBack, Names names)
     {
         _campaignLookup = campaignLookup;
         _notifier = notifier;
+        _officesGivenBack = officesGivenBack;
         _names = names;
     }
 
-    public void Tell(AffinityReview review)
+    /// <summary>
+    /// Tells what the review ended for the player. The gifts noted are the offices of his gift as
+    /// they stood before the review, by the house that held them.
+    /// </summary>
+    public void Tell(AffinityReview review, IReadOnlyDictionary<string, IReadOnlyList<Office>> giftsNoted)
     {
-        Tell(review.RealmParted, ": you are no longer of their realm.", ": you are no longer of one realm.");
-        Tell(review.Outgrown, ": they stand above you now.", ": you stand above your lord now.");
-        Tell(review.NameSunk, ": your name for good lordship has sunk too low.", ".");
-        Tell(review.HouseGone, ": their house is no more.", ": that house is no more.");
+        Tell(review.RealmParted, ": you are no longer of their realm.", ": you are no longer of one realm.", giftsNoted);
+        Tell(review.Outgrown, ": they stand above you now.", ": you stand above your lord now.", giftsNoted);
+        Tell(review.NameSunk, ": your name for good lordship has sunk too low.", ".", giftsNoted);
+        Tell(review.HouseGone, ": their house is no more.", ": that house is no more.", giftsNoted);
     }
 
-    private void Tell(IReadOnlyList<Indenture> ended, string asTheLord, string asTheRetainer)
+    private void Tell(
+        IReadOnlyList<Indenture> ended,
+        string asTheLord,
+        string asTheRetainer,
+        IReadOnlyDictionary<string, IReadOnlyList<Office>> giftsNoted)
     {
         string? playerClanId = _campaignLookup.PlayerClanId;
 
@@ -38,6 +50,7 @@ public sealed class ReviewTidings
             if (indenture.LordClanId == playerClanId)
             {
                 _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leaves your service" + asTheLord);
+                _officesGivenBack.Tell(giftsNoted, indenture.RetainerClanId);
             }
             else if (indenture.RetainerClanId == playerClanId)
             {

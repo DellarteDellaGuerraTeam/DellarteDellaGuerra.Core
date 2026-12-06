@@ -846,6 +846,51 @@ Feature: Retaining and patronage in the affinities
       Then the indenture ends as outgrown
       And the promise stays open
 
+    # test: ReviewAffinitiesUseCaseTests.Execute_KeepsHisRetainersAndEndsHisOwnIndentureAsOutgrown_WhenASoldierWhoRoseStaysSwornToTheRealm
+    Scenario: A soldier who rose to a ducal seat keeps his retainers, and only his own indenture ends
+      Given the player, once a hired soldier of Lancaster, now a duke sworn to Lancaster, retained by "neville" (an earl's house)
+      And "beaumont" and "clinton", knights' houses of Lancaster, retained by the player
+      When the retainers judge their lords
+      Then no indenture ends for the realm
+      And the player's own indenture ends as outgrown
+      And "beaumont" and "clinton" still wear his livery
+
+    # test: OfficesGivenBackTests.Tiding_NamesTheOffice_WhenTheHouseHeldOneOfHisGift
+    Scenario: A retainer who leaves names the office of the player's gift it gives up
+      Given "beaumont" holds the office of Justice of the Peace of Dorset by the player's gift
+      When "beaumont" leaves his service, for whatever reason
+      Then after the tiding of its leaving he is told "beaumont gives up the office of Justice of the Peace of Dorset."
+
+    # test: OfficesGivenBackTests.Tiding_CountsTheOffices_WhenTheHouseHeldSeveralOfHisGift
+    Scenario: A retainer who held several offices of his gift is told by their number
+      Given "beaumont" holds two offices by the player's gift
+      When "beaumont" leaves his service
+      Then he is told "beaumont gives up the 2 offices you gave them."
+
+    # test: OfficesGivenBackTests.Tiding_IsNull_WhenTheHouseHeldNothingOfHisGift
+    Scenario: A retainer who held nothing of his gift gives up nothing in the tidings
+      Given "beaumont" holds an office only by another patron's gift
+      When "beaumont" leaves his service
+      Then nothing is said of offices
+
+    # test: OfficesGivenBackTests.Tiding_StillNamesTheOffice_WhenTheRoundHasEmptiedItSinceItWasNoted
+    Scenario: The offices are noted before the round that empties them
+      Given "beaumont" holds the office of Justice of the Peace of Dorset by the player's gift, noted at the start of the weekly round
+      When the round ends the indenture and empties the office
+      Then the tiding still names the office of Justice of the Peace of Dorset
+
+    # test: OfficesGivenBackTests.WithTheLivery_NamesTheOfficeACastOffHouseGivesBack
+    Scenario: A house the player casts off names the office it gives back
+      Given "beaumont" holds the office of Justice of the Peace of Dorset by the player's gift
+      When the player casts "beaumont" off
+      Then the answer reads "They give back your livery and the office of Justice of the Peace of Dorset."
+
+    # test: OfficesGivenBackTests.WithTheLivery_IsTheLiveryAlone_WhenTheCastOffHouseHeldNoOfficeOfHisGift
+    Scenario: A house cast off that held no office of his gift gives back the livery alone
+      Given a retainer who holds no office of the player's gift
+      When the player casts it off
+      Then the answer reads "They give back your livery."
+
   Rule: A retainer's fee follows his degree
 
     # test: ReRateFeesUseCaseTests.Execute_RaisesTheFeeToABarons_WhenAKnightsHouseHasBecomeABaronsHouse
@@ -1640,6 +1685,32 @@ Feature: Retaining and patronage in the affinities
       Given a knight who retains two houses and a free gentleman of his realm who dislikes him
       When I ask which houses only ill will keeps from the knight's fee
       Then none is listed
+
+  Rule: The player is told when more houses would take his fee, counted as the Affinity page lists them once the week's changes are done
+
+    # test: SuitorTidingsTests.Count_SaysOneHouseWouldTakeHisFee_WhenOneHouseWould
+    Scenario: One house would take his fee
+      Given a duke of Lancaster and a free knight's house of Lancaster
+      When the houses that would take his fee are counted
+      Then he is told "1 house would take your fee."
+
+    # test: SuitorTidingsTests.Count_SaysNothing_WhenNoMoreHousesWouldTakeHisFeeThanAtTheLastCount
+    Scenario: No more houses than at the last count is no news
+      Given the houses that would take his fee were counted once
+      When they are counted again and are no more
+      Then nothing is said
+
+    # test: SuitorTidingsTests.Count_CountsOnlyTheHousesTheLedgerListsNow_WhenTheWeeksFadeHasTakenOneAway
+    Scenario: A house the week's fading of names took away is not counted
+      Given a knight's house that would leave its lord for the player at his name of 60
+      When the names fade a step in the same weekly tick
+      Then the Affinity page lists no house, and the count says nothing
+
+    # test: SuitorTidingsTests.TellIfDue_CountsNothing_UntilTheWeekIsDone
+    Scenario: The count waits for the first hour after the weekly tick
+      Given a house that would take his fee
+      When the hourly tick comes before any weekly tick has asked for a count
+      Then nothing is counted
 
   Rule: A lord with no suitors is told where his name stands, the name that would win him a house today, and what raises a name
 
@@ -2568,6 +2639,74 @@ Feature: Retaining and patronage in the affinities
       Given a lord of Scotland at private war with a house of England that holds the barony he would award
       When he would give a knight's house of his livery his word
       Then he has no barony to promise, and no promise is made
+
+    # test: GiveWordUseCaseTests.Execute_GivesTheWordOnTheSecondWar_WhenTheFirstEnemyHoldsNoBarony
+    Scenario: A lord with two wars gives his word on the second when the first enemy holds no barony
+      Given a lord at private war first with "kennedy", who holds no barony, then with an enemy who holds "barony-1"
+      When he gives a knight's house of his livery his word
+      Then the promise is of "barony-1", on the second war
+
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsTheNextWarsBarony_WhenTheFirstWarsBaronyIsPromised
+    Scenario: A lord whose first war's barony is promised still has the next war's to give
+      Given a lord who has given his word for the barony of his first war, and leads a second war against an enemy who holds "barony-2"
+      When I ask which barony he could promise
+      Then it is "barony-2"
+
+  Rule: A lord weighs every private war he leads for a barony to promise, and answers on the one that tells most
+
+    # test: FeudBaroniesTests.MostTelling_IsNull_WhenTheLordIsAtPeace
+    Scenario: A lord at peace has no war to answer on
+      Given a lord who leads no private war
+      When he is asked for the promise of a barony
+      Then he has no war to weigh, and answers that he is at private war with nobody
+
+    # test: FeudBaroniesTests.MostTelling_IsTheSecondWar_WhenTheFirstEnemyHoldsNoBaronyAndTheSecondOneOfHisRealm
+    Scenario: The second war is weighed when the first enemy holds no barony
+      Given "neville" at private war first with "kennedy", who holds no castle, then with "maxwell", who holds Caerlaverock in England
+      When he is asked for the promise of a barony
+      Then he answers on the war with "maxwell"
+
+    # test: FeudBaroniesTests.MostTelling_IsTheWarWithABaronyAbroad_WhenNoEnemyHoldsOneOfHisRealm
+    Scenario: With no barony to give, the war with a barony abroad tells most
+      Given "neville" at private war first with "kennedy", who holds no castle, then with "maxwell", whose Caerlaverock lies in Scotland
+      When he is asked for the promise of a barony
+      Then he answers on the war with "maxwell"
+
+    # test: FeudBaroniesTests.MostTelling_IsTheFirstWar_WhenNoEnemyHoldsAnyBarony
+    Scenario: With no enemy holding any barony, the first war is answered on
+      Given "neville" at private war with "kennedy" and "maxwell", neither of whom holds a barony
+      When he is asked for the promise of a barony
+      Then he answers on the war with "kennedy"
+
+    # test: FeudBaroniesTests.MostTelling_PrefersABaronyOfHisRealm_ToAnEarlierOneAbroad
+    Scenario: A barony of his realm is preferred to an earlier one abroad
+      Given "neville" at private war first with "kennedy", whose barony lies in Scotland, then with "maxwell", whose barony lies in England
+      When he is asked for the promise of a barony
+      Then he answers on the war with "maxwell"
+
+    # test: FeudBaroniesTests.FirstGivable_PassesOverAWarWhoseBaronyIsPassedOver
+    Scenario: A war whose barony is passed over is skipped
+      Given "neville" at private war with "kennedy" and "maxwell", both holding a barony of his realm
+      When the barony of the war with "kennedy" is passed over, as one already promised
+      Then the first war with a barony to give is the war with "maxwell"
+
+    # test: FeudBaroniesTests.MakePromise_PromisesTheSecondEnemysBarony_WhenTheFirstEnemyHoldsNone
+    Scenario: A knight of his livery is promised the second enemy's barony
+      Given a knight with 100 favour retained by "neville", at war first with "kennedy", who holds no castle, then with "maxwell", who holds Caerlaverock in England
+      When the knight asks "neville" for the promise of a barony
+      Then he is promised Caerlaverock
+
+    # test: FeudBaroniesTests.MakePromise_RefusesAsOutsideHisRealm_WhenTheFirstEnemyHoldsNoBaronyAndTheSecondOneAbroad
+    Scenario: The refusal names the realm when the only barony lies abroad
+      Given a knight with 100 favour retained by "neville", at war first with "kennedy", who holds no castle, then with "maxwell", whose Caerlaverock lies in Scotland
+      When the knight asks "neville" for the promise of a barony
+      Then he is refused because it lies outside the lord's realm, and nothing is promised
+
+    # test: FeudBaroniesTests.MakePromise_RefusesAsNothingToPromise_WhenNoEnemyHoldsAnyBarony
+    Scenario: The refusal says the enemy holds no barony when none does
+      Given a knight with 100 favour retained by "neville", at war with "kennedy" and "maxwell", neither of whom holds a barony
+      When the knight asks "neville" for the promise of a barony
+      Then he is refused because his enemy holds no barony he could give
 
   Rule: A lord's open word of a barony holds the house to him
 

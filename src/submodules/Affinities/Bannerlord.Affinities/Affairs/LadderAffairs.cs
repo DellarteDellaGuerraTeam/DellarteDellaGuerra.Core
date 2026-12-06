@@ -19,6 +19,7 @@ public sealed class LadderAffairs
     private readonly LapseBaronyUseCase _lapseBaronyUseCase;
     private readonly StandingRules _standingRules;
     private readonly PeerageHerald _peerageHerald;
+    private readonly DistraintSummons _distraintSummons;
 
     public LadderAffairs(
         CampaignLookup campaignLookup,
@@ -30,7 +31,8 @@ public sealed class LadderAffairs
         EnnobleUseCase ennobleUseCase,
         LapseBaronyUseCase lapseBaronyUseCase,
         StandingRules standingRules,
-        PeerageHerald peerageHerald)
+        PeerageHerald peerageHerald,
+        DistraintSummons distraintSummons)
     {
         _campaignLookup = campaignLookup;
         _standingRepository = standingRepository;
@@ -42,6 +44,7 @@ public sealed class LadderAffairs
         _lapseBaronyUseCase = lapseBaronyUseCase;
         _standingRules = standingRules;
         _peerageHerald = peerageHerald;
+        _distraintSummons = distraintSummons;
     }
 
     public Dignity Rank => _standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? "");
@@ -122,6 +125,17 @@ public sealed class LadderAffairs
     public bool IsDistraintDue =>
         _distraintUseCase.IsDue(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
 
+    /// <summary>When the king's officers come again and what a fine buys, as of today.</summary>
+    public string WhenTheOfficersReturn => _distraintSummons.WhenTheyReturn(_campaignLookup.Today);
+
+    /// <summary>The answer to a man pressed to knighthood who cannot pay its fees.</summary>
+    public string CannotPayKnighthood(float today) =>
+        "You cannot pay the " + KnightingFee + " denars knighthood costs. " + _distraintSummons.WhenTheyReturn(today);
+
+    /// <summary>The answer to a man pressed to knighthood who cannot pay the fine instead.</summary>
+    public string CannotPayFine(float today) =>
+        "You cannot pay the fine of " + DistraintFine + " denars. " + _distraintSummons.WhenTheyReturn(today);
+
     public Outcome TakeKnighthood()
     {
         DistraintResult result = _distraintUseCase.TakeKnighthood(
@@ -130,7 +144,7 @@ public sealed class LadderAffairs
         return result == DistraintResult.Knighted
             ? new Outcome(true, "You pay the fees and are knighted by distraint.")
             : result == DistraintResult.CannotAfford
-                ? new Outcome(false, "You cannot pay the " + KnightingFee + " denars knighthood costs.")
+                ? new Outcome(false, CannotPayKnighthood(_campaignLookup.Today))
                 : new Outcome(false, "Nobody is pressing knighthood on you.");
     }
 
@@ -142,7 +156,7 @@ public sealed class LadderAffairs
         return result == DistraintResult.Fined
             ? new Outcome(true, "You pay the fine. The king's officers will not ask again for a year.")
             : result == DistraintResult.CannotAfford
-                ? new Outcome(false, "You cannot pay the fine of " + DistraintFine + " denars.")
+                ? new Outcome(false, CannotPayFine(_campaignLookup.Today))
                 : new Outcome(false, "Nobody is pressing knighthood on you.");
     }
 }

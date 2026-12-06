@@ -654,6 +654,62 @@ Feature: Standing and service in the bastard feudalism ladder
       Then distraint is not due
       And the hero still has 90000 gold
 
+  Rule: The king's officers come at once when a purchase or a grant raises the rents past the line, at the daily round otherwise, and again 7 days after they last came; the day they came is saved with the campaign
+
+    # test: DistraintSummonsTests.MayCall_IsTrue_WhenTheOfficersHaveNeverCalled
+    Scenario: Officers who never came may come today
+      Given a campaign in which the king's officers have never pressed knighthood on the player
+      When distraint falls due, by a manor bought, a manor granted, or at the daily round
+      Then the officers come at once
+
+    # test: DistraintSummonsTests.MayCall_IsFalse_UntilSevenDaysHaveRunFromTheDayTheyCalled
+    Scenario: The officers do not come again within 7 days, whatever is bought
+      Given the officers came on day 10
+      When the player buys another manor that day, or on day 16
+      Then they do not come
+
+    # test: DistraintSummonsTests.MayCall_IsTrue_AtTheDailyRoundSevenDaysAfterTheDayTheyCalled
+    Scenario: The officers come again at the daily round 7 days on
+      Given the officers came during day 10
+      When the daily round of day 17 comes
+      Then they may come again
+
+    # test: DistraintSummonsTests.WhenTheyReturn_SaysInSevenDays_RightAfterTheOfficersCalled
+    Scenario: Right after they came the player reads that they come again in 7 days
+      Given the officers have just come
+      Then he reads "The king's officers come again in 7 days. A fine keeps them away for a year."
+
+    # test: DistraintSummonsTests.WhenTheyReturn_SaysTomorrow_OnTheLastDayBeforeTheyCome
+    Scenario: On the last day before they come the player reads that they come tomorrow
+      Given the officers came on day 10
+      When it is day 16
+      Then he reads "The king's officers come again tomorrow. A fine keeps them away for a year."
+
+    # test: DistraintSummonsTests.Read_BringsBackTheDayTheyCalled_WhenTheCampaignIsLoaded
+    Scenario: A load brings the officers back on the day they would have come
+      Given the officers came on day 10 and the campaign was saved
+      When the save is loaded in the same game session or another
+      Then they do not come on day 12
+      And they may come on day 17
+
+    # test: DistraintSummonsTests.Read_ForgetsTheOfficers_WhenANewCampaignStarts
+    Scenario: A new campaign starts without the officers of the last
+      Given the officers came on day 10 of one campaign
+      When a new campaign is started
+      Then they may come on its day 2
+
+    # test: LadderAffairsTests.CannotPayKnighthood_SaysWhenTheOfficersComeAgainAndWhatAFineBuys
+    Scenario: A man who cannot pay the fees is told when the officers come again and what a fine buys
+      Given the officers have just pressed knighthood on a man with 4090 denars
+      When he chooses "Take knighthood"
+      Then he is told "You cannot pay the 30000 denars knighthood costs. The king's officers come again in 7 days. A fine keeps them away for a year."
+
+    # test: LadderAffairsTests.CannotPayFine_SaysWhenTheOfficersComeAgainAndWhatAFineBuys
+    Scenario: A man who cannot pay the fine is told the same
+      Given the officers have just pressed knighthood on a man with 4090 denars
+      When he chooses "Pay the fine"
+      Then he is told "You cannot pay the fine of 15000 denars. The king's officers come again in 7 days. A fine keeps them away for a year."
+
   Rule: A house counts as the higher of its head's gentry rank and its feudal title, and a lord born counts as a knight
 
     # test: DignityRollTests.Of_ReturnsKnight_WhenTheHouseHasNoHead
@@ -983,6 +1039,14 @@ Feature: Standing and service in the bastard feudalism ladder
       Given the herald saw the player's house as a baron's
       When another campaign is loaded, in which his house counts as an earl's
       Then the first look proclaims nothing
+
+    # test: PeerageHeraldTests.Observe_SaysHeHasRisenFromBaronToDuke_WhenAKnightTakesADukedomAfterTheFirstLookAtTheSessionStart
+    Scenario: The first change after a load is told, for the herald looked as the session started
+      Given a campaign just loaded in which the player is a knight whose house holds no title
+      And the herald took his first look as the campaign session started
+      When his house takes a ducal seat and he is ennobled
+      Then the ladder tells him "You have risen from knight to baron."
+      And he is then told "You have risen from baron to duke."
 
   Rule: A fight won at a lord's side is a battle only when a house of the map was beaten
 
@@ -2089,6 +2153,37 @@ Feature: Standing and service in the bastard feudalism ladder
     Scenario: His own rise is the reason given before war or the realm
       Given a soldier become a baron whose lord is of another realm and at war with his house
       Then he is let go because he leads men of his own
+
+    # test: ServiceRulesTests.KeepsRealmOnRelease_IsTrue_ForASoldierReleasedBecauseHeLeadsMenOfHisOwn
+    Scenario: A soldier released because he has risen stays in the realm he served
+      Given a soldier taken into his lord's realm for pay, who has become a baron holding a seat there
+      When the company lets him go because he leads men of his own
+      Then he stays in that realm, sworn to it instead of hired
+
+    # test: ServiceRulesTests.KeepsRealmOnRelease_IsFalse_ForEveryOtherEndOfService
+    Scenario Outline: Every other end of service lets go of the realm with the wages
+      Given a soldier taken into his lord's realm for pay
+      When his service ends because <reason>
+      Then he leaves that realm as he came into it
+
+      Examples:
+        | reason                                 |
+        | his lord died                          |
+        | his house is at war with his lord's    |
+        | his lord is of another realm           |
+        | he was struck off as a deserter        |
+
+    # test: ServiceAffairsTests.Release_SaysHeRemainsSwornToTheRealm_WhenHeIsReleasedForLeadingMenOfHisOwn
+    Scenario: The tiding of a release for his rise says he remains sworn to the realm
+      Given a soldier of "neville" who has become a baron
+      When the company lets him go
+      Then he is told "You lead men of your own now. You are released from neville's company, and remain sworn to the realm."
+
+    # test: ServiceAffairsTests.Release_SaysNothingOfTheRealm_WhenTheLordOfTheCompanyIsDead
+    Scenario: The tiding of any other release says nothing of the realm
+      Given a soldier of "neville", whose lord has died
+      When the company lets him go
+      Then he is told "The lord you soldiered for is dead. You are released from neville's company."
 
     # test: EnlistmentReleaseTests.Of_IsLordDied_BeforeLeadsOwnCompany
     Scenario: The lord's death is the reason given before the soldier's rise

@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Tests.Fakes;
 using Bannerlord.Affinities.Tests.RetainingTests;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Bannerlord.Affinities.Tests.AffairsTests;
@@ -19,10 +20,11 @@ public class LordshipAffairsTests
     public LordshipAffairsTests()
     {
         var campaignLookup = new CampaignLookup();
+        var names = new Names(campaignLookup, _rig.ShireMap, new PlaceNames());
         _lordshipAffairs = new LordshipAffairs(
             campaignLookup, _rig.World, _rig.Offices, _rig.Affinity, _rig.Suitors, _rig.GoodLordship, _rig.DignityRoll,
             _rig.RetainingRules, _rig.SealIndenture, _rig.RetainSuitor, _rig.BreakIndenture, _rig.PromiseBond,
-            new Names(campaignLookup, _rig.ShireMap, new PlaceNames()));
+            new OfficesGivenBack(_rig.Offices, new Notifier(NullLogger<Notifier>.Instance), names), names);
         ArrangeRealm("baron", Dignity.Baron);
     }
 

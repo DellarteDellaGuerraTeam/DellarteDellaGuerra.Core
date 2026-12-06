@@ -15,7 +15,7 @@ namespace Bannerlord.Affinities.Affairs;
 public sealed class PatronageAffairs
 {
     private readonly CampaignLookup _campaignLookup;
-    private readonly IFeuds _feuds;
+    private readonly FeudBaronies _feudBaronies;
     private readonly IBaronies _baronies;
     private readonly IPromiseRepository _promiseRepository;
     private readonly Affinity _affinity;
@@ -26,11 +26,12 @@ public sealed class PatronageAffairs
     private readonly MakePromiseUseCase _makePromiseUseCase;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
+    private readonly DistraintOfficers _distraintOfficers;
     private readonly Names _names;
 
     public PatronageAffairs(
         CampaignLookup campaignLookup,
-        IFeuds feuds,
+        FeudBaronies feudBaronies,
         IBaronies baronies,
         IPromiseRepository promiseRepository,
         Affinity affinity,
@@ -41,10 +42,11 @@ public sealed class PatronageAffairs
         MakePromiseUseCase makePromiseUseCase,
         PatronageRules patronageRules,
         StandingRules standingRules,
+        DistraintOfficers distraintOfficers,
         Names names)
     {
         _campaignLookup = campaignLookup;
-        _feuds = feuds;
+        _feudBaronies = feudBaronies;
         _baronies = baronies;
         _promiseRepository = promiseRepository;
         _affinity = affinity;
@@ -55,6 +57,7 @@ public sealed class PatronageAffairs
         _makePromiseUseCase = makePromiseUseCase;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
+        _distraintOfficers = distraintOfficers;
         _names = names;
     }
 
@@ -135,10 +138,16 @@ public sealed class PatronageAffairs
                                          + "men first: beating bandits makes no knight.");
     }
 
+    /// <summary>Asks the lord for a manor. The rents of a manor granted may bring the king's officers at once.</summary>
     public Outcome PetitionManor(string lordClanId)
     {
         ManorPetitionResult result = _petitionManorUseCase.Execute(
             _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId, _campaignLookup.Today);
+
+        if (result == ManorPetitionResult.Granted)
+        {
+            _distraintOfficers.Call();
+        }
 
         return result == ManorPetitionResult.Granted
             ? new Outcome(true, _names.Patron(lordClanId) + " grants you a manor for your service. It costs you "
@@ -150,9 +159,13 @@ public sealed class PatronageAffairs
                     : new Outcome(false, "He has no manor to spare.");
     }
 
+    /// <summary>
+    /// The lord weighs every private war he leads: he answers on the first whose enemy holds a
+    /// barony he could give, or else on the one that best says why he cannot.
+    /// </summary>
     public Outcome AskPromise(string lordClanId)
     {
-        Feud? feud = _feuds.FeudOf(lordClanId);
+        Feud? feud = _feudBaronies.MostTelling(lordClanId);
 
         if (feud is null)
         {

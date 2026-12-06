@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
@@ -17,8 +18,10 @@ namespace Bannerlord.Affinities.Behaviours;
 /// fees are re-rated to each retainer's degree, houses that serve nobody look
 /// for a lord, and a few change livery for a lord with a clearly better name. An indenture also
 /// ends when the lord's house or the retainer's is no more. The player is told when his fees go
-/// unpaid, when a house leaves his own service or enters it or draws a new fee, when his own
-/// indenture is ended, and when more houses than the week before would take his fee.
+/// unpaid, when a house leaves his own service, with the offices of his gift it gives up, or
+/// enters it or draws a new fee, when his own indenture is ended, and when more houses than the
+/// week before would take his fee: that count waits for the first hour after the weekly tick, so
+/// that it sees the week's changes made by every round, as the ledger does.
 /// </summary>
 public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
 {
@@ -30,14 +33,14 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly LordsDubUseCase _lordsDubUseCase;
     private readonly ReRateFeesUseCase _reRateFeesUseCase;
     private readonly LordsRetainUseCase _lordsRetainUseCase;
-    private readonly Suitors _suitors;
+    private readonly SuitorTidings _suitorTidings;
+    private readonly OfficesGivenBack _officesGivenBack;
     private readonly GoodLordship _goodLordship;
     private readonly DignityRoll _dignityRoll;
     private readonly ReviewTidings _reviewTidings;
     private readonly Notifier _notifier;
     private readonly Names _names;
     private readonly ILogger<AffinityRoundCampaignBehavior> _logger;
-    private int _suitorsLastWeek;
 
     public AffinityRoundCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -48,7 +51,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         LordsDubUseCase lordsDubUseCase,
         ReRateFeesUseCase reRateFeesUseCase,
         LordsRetainUseCase lordsRetainUseCase,
-        Suitors suitors,
+        SuitorTidings suitorTidings,
+        OfficesGivenBack officesGivenBack,
         GoodLordship goodLordship,
         DignityRoll dignityRoll,
         ReviewTidings reviewTidings,
@@ -64,7 +68,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _lordsDubUseCase = lordsDubUseCase;
         _reRateFeesUseCase = reRateFeesUseCase;
         _lordsRetainUseCase = lordsRetainUseCase;
-        _suitors = suitors;
+        _suitorTidings = suitorTidings;
+        _officesGivenBack = officesGivenBack;
         _goodLordship = goodLordship;
         _dignityRoll = dignityRoll;
         _reviewTidings = reviewTidings;
@@ -76,6 +81,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     public override void RegisterEvents()
     {
         CampaignEvents.WeeklyTickEvent.AddNonSerializedListener(this, OnWeeklyTick);
+        CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
     }
 
     public override void SyncData(IDataStore dataStore)
@@ -90,6 +96,9 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         }
 
         string? playerClanId = _campaignLookup.PlayerClanId;
+
+        // The round empties the offices a leaving house held of the player, so they are noted first.
+        IReadOnlyDictionary<string, IReadOnlyList<Office>> giftsNoted = _officesGivenBack.Note(playerClanId);
         IReadOnlyList<string> unpaid = _judgeUnpaidFeesUseCase.Execute();
         AffinityReview review = _reviewAffinitiesUseCase.Execute(playerClanId);
         IReadOnlyList<Indenture> dubbed = _lordsDubUseCase.Execute(playerClanId, _campaignLookup.Today);
@@ -112,7 +121,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
                                + _goodLordship.ScoreOf(playerClanId) + ".");
         }
 
-        _reviewTidings.Tell(review);
+        _reviewTidings.Tell(review, giftsNoted);
         TellOfFeesReRated(reRated, playerClanId);
 
         foreach (Indenture indenture in round.Left.Where(left => left.LordClanId == playerClanId))
@@ -121,6 +130,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
                 sealedIndenture.RetainerClanId == indenture.RetainerClanId).LordClanId;
             _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " leaves your service for the livery of "
                                + _names.Patron(newLordClanId) + ", whose name for good lordship stands higher.");
+            _officesGivenBack.Tell(giftsNoted, indenture.RetainerClanId);
         }
 
         foreach (Indenture indenture in round.Sealed)
@@ -131,7 +141,17 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             }
         }
 
-        TellOfNewSuitors(playerClanId);
+        _suitorTidings.CountWhenTheWeekIsDone();
+    }
+
+    private void OnHourlyTick()
+    {
+        if (!_muster.IsReady)
+        {
+            return;
+        }
+
+        _suitorTidings.TellIfDue(_campaignLookup.PlayerClanId);
     }
 
     private void TellOfFeesReRated(IReadOnlyList<Indenture> reRated, string? playerClanId)
@@ -142,18 +162,5 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " is " + degree + "'s house now and draws "
                                + degree + "'s fee of " + indenture.AnnualFee + " a year.");
         }
-    }
-
-    /// <summary>The count of last week is kept in memory only, so the first week after a load speaks afresh.</summary>
-    private void TellOfNewSuitors(string? playerClanId)
-    {
-        int suitors = playerClanId is null ? 0 : _suitors.Of(playerClanId).Count;
-
-        if (suitors > 0 && suitors > _suitorsLastWeek)
-        {
-            _notifier.Announce(suitors == 1 ? "1 house would take your fee." : suitors + " houses would take your fee.");
-        }
-
-        _suitorsLastWeek = suitors;
     }
 }

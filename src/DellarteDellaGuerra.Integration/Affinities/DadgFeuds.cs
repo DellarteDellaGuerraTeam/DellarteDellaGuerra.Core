@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.PrivateWars.Api;
 
 namespace DellarteDellaGuerra.Integration.Affinities;
 
-/// <summary>The private war a house is leading, if any, and the house it leads it against.</summary>
+/// <summary>The private wars a house is leading, lowest war id first, and the house it leads each against.</summary>
 public sealed class DadgFeuds : IFeuds
 {
     private readonly IPrivateWarsApi _privateWarsApi;
@@ -18,19 +19,11 @@ public sealed class DadgFeuds : IFeuds
     public bool IsWaged(string warId) =>
         _privateWarsApi.GetAllWars().Any(war => war.Id == warId && war.Status == PrivateWarStatus.Active);
 
-    public Feud? FeudOf(string clanId)
-    {
-        PrivateWarInfo? war = _privateWarsApi.GetWarsByClan(clanId)
+    public IReadOnlyList<Feud> FeudsOf(string clanId) =>
+        _privateWarsApi.GetWarsByClan(clanId)
             .Where(each => each.Status == PrivateWarStatus.Active
                            && (each.AttackerClanId == clanId || each.DefenderClanId == clanId))
             .OrderBy(each => each.Id, StringComparer.Ordinal)
-            .FirstOrDefault();
-
-        if (war is null)
-        {
-            return null;
-        }
-
-        return new Feud(war.Id, war.AttackerClanId == clanId ? war.DefenderClanId : war.AttackerClanId);
-    }
+            .Select(war => new Feud(war.Id, war.AttackerClanId == clanId ? war.DefenderClanId : war.AttackerClanId))
+            .ToList();
 }

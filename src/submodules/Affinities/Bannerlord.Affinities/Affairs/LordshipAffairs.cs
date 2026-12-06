@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
@@ -30,6 +31,7 @@ public sealed class LordshipAffairs
     private readonly RetainSuitorUseCase _retainSuitorUseCase;
     private readonly BreakIndentureUseCase _breakIndentureUseCase;
     private readonly PromiseBond _promiseBond;
+    private readonly OfficesGivenBack _officesGivenBack;
     private readonly Names _names;
 
     public LordshipAffairs(
@@ -45,6 +47,7 @@ public sealed class LordshipAffairs
         RetainSuitorUseCase retainSuitorUseCase,
         BreakIndentureUseCase breakIndentureUseCase,
         PromiseBond promiseBond,
+        OfficesGivenBack officesGivenBack,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -59,6 +62,7 @@ public sealed class LordshipAffairs
         _retainSuitorUseCase = retainSuitorUseCase;
         _breakIndentureUseCase = breakIndentureUseCase;
         _promiseBond = promiseBond;
+        _officesGivenBack = officesGivenBack;
         _names = names;
     }
 
@@ -193,9 +197,10 @@ public sealed class LordshipAffairs
         }
 
         int nameBefore = _goodLordship.ScoreOf(playerClanId);
+        List<Office> gifts = _officeRepository.HeldBy(clanId).Where(office => office.GrantedByPatronId == playerClanId).ToList();
         _breakIndentureUseCase.Execute(clanId, dismissedByLord: true, _campaignLookup.Today);
 
-        return new Outcome(true, "You cast off " + _names.Patron(clanId) + ". They give back your livery and any office you gave them. "
+        return new Outcome(true, "You cast off " + _names.Patron(clanId) + ". " + _officesGivenBack.WithTheLivery(gifts) + " "
                                  + "Your name for good lordship falls from " + nameBefore + " to "
                                  + _goodLordship.ScoreOf(playerClanId) + ".");
     }

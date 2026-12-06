@@ -19,7 +19,12 @@ nothing of DADG. DADG describes its world to it through `IAffinitiesApi`.
 | Baron | Hold a barony: a lord's promise kept after a private war, or any grant. A baron whose house holds no title any more is a knight again at the next daily round | Peerage |
 
 Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in fees, or a fine of
-15,000 buys a year's peace.
+15,000 buys a year's peace. The king's officers come at once when a manor bought or granted lifts
+the rents past 12,000 a year, at the daily round otherwise, and then not again until 7 days after
+the day they came. A man who can pay neither is told so with when they come again ("You cannot pay
+the fine of 15000 denars. The king's officers come again in 7 days. A fine keeps them away for a
+year."), and the Standing page's "Manor rents" row says the same while distraint is due. The day
+they came is saved with the campaign, so a load brings them back on the day they would have come.
 
 ## How to play it
 
@@ -34,7 +39,8 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   house's title gives, so a baron whose house holds a county reads as an earl. When a title makes
   his house an earl's or greater he is told so in the ladder's words ("You have risen from baron
   to earl."), and when it is lost ("You have fallen from earl to baron."); a knight who takes a
-  county hears "from knight to baron" and then "from baron to earl". His own rung, which stops at
+  county hears "from knight to baron" and then "from baron to earl". The herald takes his first
+  look as the campaign session starts, so the first change after a load is told too. His own rung, which stops at
   baron, still decides what he may ask a lord, whether he is dubbed and whether a barony lapses.
   Navy and gold, like the rest of DADG.
 - **Talk to a lord**: "I would speak of service and lordship" lets you enlist, ask for his
@@ -83,8 +89,12 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   deserter."). The company lets a soldier go, without blame and with a message, when his lord
   dies, when the two houses are no longer of one realm, or when they are at war. It also lets him
   go at the next daily round after he rises to a degree that could not enlist (a baron or higher:
-  "You lead men of your own now. You are released from X's company."), so a man who climbs past
-  the company is never counted absent or struck off as a deserter afterwards.
+  "You lead men of your own now. You are released from X's company, and remain sworn to the
+  realm."), so a man who climbs past the company is never counted absent or struck off as a
+  deserter afterwards. A hired sword released so is sworn to the realm he served instead of let
+  go from it: a baron holding a seat there is that realm's man, and his retainers and his own
+  indenture are judged as any sworn lord's. Every other end of service (a discharge, desertion,
+  the lord's death, war with him, or the realm parting them) lets go of the realm with the wages.
 - **Arms by service**: every day served as a soldier, under any lord, takes 500 denars off the
   heralds' price of a grant of arms, from 50,000 down to a floor of 5,000 after 90 days. Only
   days that count on the service roll count here, so idle and absent days do not. The days are
@@ -126,7 +136,10 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
 - **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
   the lord 20 days as a soldier. An heir under 18 is in wardship until he comes of age. The heir
   of a titled house starts as a baron; any other heir loses a knight's or baron's degree and starts
-  as an esquire.
+  as an esquire. He is told the degree his house counts as, its title counted ("You succeed as
+  duke." for a duke's house, though the ladder places him as a baron). The Estates page names the
+  lord he would serve ("Serve Hastings as a soldier: 20 days still owed."), and so does the refusal
+  while days are owed ("You still owe 20 days in Hastings's company.").
 
 ## Power without ruling towns
 
@@ -339,14 +352,19 @@ his gift vacant. He does both himself, from the ledger.
   he must hold one season of its fee in gold (21 days of the year's 84: 250 for a gentleman, 500
   for an esquire, 875 for a knight, 1250 for a baron). The gold is shown, not taken, and a house
   he cannot pay yet stays on the list. Each week he is told when more houses than the week before
-  would take his fee.
+  would take his fee. The count is taken in the first hour after the weekly round, when the names
+  have faded and the houses have changed lords, so it counts the houses the page lists.
 - **Paying them**: the fees leave his purse day by day. Each week that he holds less gold than one
   week of all his fees, his good lordship falls by 3 and he is told so. Nothing else happens until
   his name sinks below 25, when his retainers leave as they leave any lord.
 - **Leaving the realm**: at the next weekly round every retainer whose house belongs to a realm
   leaves him if he is no longer of it, and he is told why. His good lordship does not change.
+- **Offices given up**: whenever a retainer leaves him, for any reason, a second tiding names what
+  it gives up of his gift: "Beaumont gives up the office of Constable of Sherborne Castle.", or
+  "Beaumont gives up the 2 offices you gave them." when there are more.
 - **Dismissing** (the "Dismiss" button beside each of his retainers): the house gives back his
-  livery and the offices he gave it, and his good lordship falls by 5. A house whose head holds
+  livery and the offices he gave it, and the reply names them ("They give back your livery and the
+  office of Constable of Sherborne Castle."), and his good lordship falls by 5. A house whose head holds
   his open promise of a barony cannot be dismissed: its row has no button and says so, until he
   takes his word back or the war settles it.
 - **Dubbing** (Affinity page, under his retainers): an esquire's house of his livery that won a
@@ -384,7 +402,9 @@ his gift vacant. He does both himself, from the ledger.
   open promise. One barony carries one promise: once his word for it is given he has nothing left
   to promise on that war, until he takes that word back. A house whose word he took back is not
   offered his word again on the same war, and its own row says so ("They will not take your word
-  twice in one war."). When he has a knight's house to promise but no barony,
+  twice in one war."). He weighs every private war he leads, in the order of their ids, and gives
+  his word on the first whose enemy holds a barony of his realm not yet promised. When he has a
+  knight's house to promise but no barony,
   one row "No barony to promise" says why: his one barony is already promised, or his enemy holds
   no baron's seat that he could give away (holding the title without its seat is not enough, and
   a barony whose seat a house of another realm holds is none of his to give).
@@ -411,7 +431,11 @@ his gift vacant. He does both himself, from the ledger.
 - **Only a barony of the lord's own realm**: a baron holds of the realm his barony lies in, and a
   lord's man stays in his lord's realm, so a lord promises only a barony whose seat a house of his
   own realm holds (or nobody does). Real private wars are fought only between houses of one realm,
-  so this bars nothing in play; it guards a war staged across realms by console. A lord asked for
+  so this bars nothing in play; it guards a war staged across realms by console. A lord who leads
+  several private wars weighs them all when asked for a promise: he promises from the first enemy,
+  by war id, who holds a barony of his realm; with none, he answers on the war that tells most, an
+  enemy whose barony lies abroad (the refusal about another realm), else his first war ("His enemy
+  holds no barony he could give you."). A lord asked for
   such a promise refuses before favour is weighed ("Courtenay's lands lie in another realm, and no
   barony there could be held of him."), the player has no such barony to give his word for, and a
   settlement gives none. An open promise whose barony comes to lie in another realm is void at the

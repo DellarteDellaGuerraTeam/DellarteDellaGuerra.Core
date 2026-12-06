@@ -1027,10 +1027,10 @@ Feature: Saved state, concluding a feud and the module wiring
       When the module is wired together
       Then the way to conclude a feud can be taken from it
 
-    # test: AffinitiesServiceContainerTests.Build_YieldsFifteenSavedStatesWithDistinctKeys
-    Scenario: Fifteen things are saved, each under its own key
+    # test: AffinitiesServiceContainerTests.Build_YieldsSixteenSavedStatesWithDistinctKeys
+    Scenario: Sixteen things are saved, each under its own key
       When the module is wired together
-      Then fifteen saved registers are found
+      Then sixteen saved registers are found, the day the king's officers last pressed knighthood among them
       And no two share a save key
 
     # test: AffinitiesServiceContainerTests.Build_YieldsFourAccountSources

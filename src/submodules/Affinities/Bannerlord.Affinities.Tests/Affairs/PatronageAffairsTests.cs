@@ -1,6 +1,4 @@
-using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
-using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
@@ -14,11 +12,11 @@ public class PatronageAffairsTests
     public PatronageAffairsTests()
     {
         var rig = new Rig();
-        var campaignLookup = new CampaignLookup();
+        var parts = new AffairsParts(rig);
         _patronageAffairs = new PatronageAffairs(
-            campaignLookup, rig.World, rig.World, rig.Promises, rig.Affinity, rig.SeekIndenture, rig.BreakIndenture,
-            rig.DubKnight, rig.PetitionManor, rig.MakePromise, rig.PatronageRules, rig.StandingRules,
-            new Names(campaignLookup, rig.ShireMap, new PlaceNames()));
+            parts.CampaignLookup, rig.FeudBaronies, rig.World, rig.Promises, rig.Affinity, rig.SeekIndenture,
+            rig.BreakIndenture, rig.DubKnight, rig.PetitionManor, rig.MakePromise, rig.PatronageRules, rig.StandingRules,
+            parts.DistraintOfficers, parts.Names);
     }
 
     [Fact]

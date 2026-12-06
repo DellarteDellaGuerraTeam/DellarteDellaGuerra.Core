@@ -132,7 +132,8 @@ public sealed class StandingPage : ILedgerPage
         return _ladderAffairs.IsDistraintDue
             ? new LedgerRow(
                 "Manor rents",
-                "The king's officers press knighthood on you. Fees: " + _standingRules.KnightingFee + " denars.",
+                "Your manors make you liable to knighthood. Fees: " + _standingRules.KnightingFee + " denars. "
+                + _ladderAffairs.WhenTheOfficersReturn,
                 income,
                 "Take knighthood",
                 _ladderAffairs.TakeKnighthood)

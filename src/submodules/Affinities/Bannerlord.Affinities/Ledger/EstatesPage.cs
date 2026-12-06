@@ -96,7 +96,7 @@ public sealed class EstatesPage : ILedgerPage
             manor.Name, where + "Awaiting livery: pay the relief to enter on it.", rent,
             "Pay relief (" + _estateAffairs.ReliefOf(manor) + ")", () => _estateAffairs.PayRelief(manor.Id));
         yield return new LedgerRow(
-            "Or have it by service", "Serve its lord as a soldier: " + _estateAffairs.ServiceOwedFor(manor) + " days still owed.", "",
+            "Or have it by service", _estateAffairs.ByService(manor, _estateAffairs.ServiceOwedFor(manor)), "",
             "Claim by service", () => _estateAffairs.ClaimLiveryByService(manor.Id));
     }
 

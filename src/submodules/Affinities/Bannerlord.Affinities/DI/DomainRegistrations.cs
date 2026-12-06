@@ -76,6 +76,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<MakePromiseUseCase>();
         services.AddSingleton<PromiseBond>();
         services.AddSingleton<BaronyRealm>();
+        services.AddSingleton<FeudBaronies>();
         services.AddSingleton<GiveWordUseCase>();
         services.AddSingleton<BreakWordUseCase>();
         services.AddSingleton<SettlePromisesUseCase>();

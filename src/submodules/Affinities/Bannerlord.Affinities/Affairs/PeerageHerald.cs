@@ -8,7 +8,8 @@ namespace Bannerlord.Affinities.Affairs;
 /// falls back, in the words the ladder's own herald uses up to baron. The ladder stops at baron, so
 /// everything at or below a baron's degree is the ladder's to proclaim, and this herald counts it
 /// as a baron's: a knight who takes a county hears "from knight to baron" from the ladder and
-/// "from baron to earl" from here. The first look at a house in a session says nothing.
+/// "from baron to earl" from here. The first look at a house in a session says nothing, so the
+/// herald takes it as the session starts: the first change after a load is then told.
 /// </summary>
 public sealed class PeerageHerald
 {
@@ -53,6 +54,12 @@ public sealed class PeerageHerald
 
         return (degree > previous ? "You have risen from " : "You have fallen from ")
                + previous.Value.ToString().ToLowerInvariant() + " to " + degree.ToString().ToLowerInvariant() + ".";
+    }
+
+    /// <summary>Takes the first look at the house without a word, as when the campaign session starts.</summary>
+    public void TakeFirstLook(string clanId)
+    {
+        Observe(clanId);
     }
 
     /// <summary>Forgets the house last seen, as when another campaign is loaded.</summary>

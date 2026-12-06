@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 
 namespace Bannerlord.Affinities.Spi;
@@ -28,7 +29,7 @@ public sealed class HostBaronies : IBaronies, IFeuds
     public void GrantPromiseClaim(string titleId, string clanId, string heroId) =>
         _baronies?.GrantPromiseClaim(titleId, clanId, heroId);
 
-    public Feud? FeudOf(string clanId) => _feuds?.FeudOf(clanId);
+    public IReadOnlyList<Feud> FeudsOf(string clanId) => _feuds?.FeudsOf(clanId) ?? new List<Feud>();
 
     public bool IsWaged(string warId) => _feuds is not null && _feuds.IsWaged(warId);
 }

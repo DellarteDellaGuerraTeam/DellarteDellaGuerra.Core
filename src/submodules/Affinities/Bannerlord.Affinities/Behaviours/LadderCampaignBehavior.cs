@@ -8,21 +8,19 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// The player's daily round on the ladder and in his company: a day of soldiering, arms earned by
 /// renown, a barony recognised or lapsed, a ward come of age, and the king's officers pressing knighthood
-/// on a man whose manors are rich enough.
+/// on a man whose manors are rich enough. The herald of the peerage takes his first look as the
+/// session starts.
 /// </summary>
 public sealed class LadderCampaignBehavior : CampaignBehaviorBase
 {
-    private const float DaysBetweenDistraintSummons = 7f;
-
     private readonly CampaignLookup _campaignLookup;
     private readonly Muster _muster;
     private readonly LadderAffairs _ladderAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly ComeOfAgeUseCase _comeOfAgeUseCase;
     private readonly PeerageHerald _peerageHerald;
+    private readonly DistraintOfficers _distraintOfficers;
     private readonly Notifier _notifier;
-
-    private float _lastDistraintSummonsDay = float.MinValue;
 
     public LadderCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -31,6 +29,7 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
         ServiceAffairs serviceAffairs,
         ComeOfAgeUseCase comeOfAgeUseCase,
         PeerageHerald peerageHerald,
+        DistraintOfficers distraintOfficers,
         Notifier notifier)
     {
         _campaignLookup = campaignLookup;
@@ -39,6 +38,7 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
         _serviceAffairs = serviceAffairs;
         _comeOfAgeUseCase = comeOfAgeUseCase;
         _peerageHerald = peerageHerald;
+        _distraintOfficers = distraintOfficers;
         _notifier = notifier;
     }
 
@@ -46,11 +46,24 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
     {
         // The degree the herald saw is the campaign's that was left, not this one's.
         _peerageHerald.Forget();
+        CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
         CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
     }
 
     public override void SyncData(IDataStore dataStore)
     {
+    }
+
+    /// <summary>
+    /// The saved state has mustered the world by now, its listener coming first, so the herald
+    /// takes his first look before anything changes, and the first change after a load is told.
+    /// </summary>
+    private void OnSessionLaunched(CampaignGameStarter campaignGameStarter)
+    {
+        if (_muster.IsReady && _campaignLookup.PlayerClanId is { } playerClanId)
+        {
+            _peerageHerald.TakeFirstLook(playerClanId);
+        }
     }
 
     private void OnDailyTick()
@@ -79,25 +92,6 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
             _notifier.Announce("You are of age. Your wardship is over, and you may sue out livery of your manors.");
         }
 
-        SummonToKnighthood();
-    }
-
-    private void SummonToKnighthood()
-    {
-        if (!_ladderAffairs.IsDistraintDue
-            || _campaignLookup.Today - _lastDistraintSummonsDay < DaysBetweenDistraintSummons)
-        {
-            return;
-        }
-
-        _lastDistraintSummonsDay = _campaignLookup.Today;
-        _notifier.Ask(
-            "Distraint of knighthood",
-            "Your manors bring in enough that the king's officers require you to take up knighthood. "
-            + "The fees come to " + _ladderAffairs.KnightingFee + " denars. Or pay a fine of "
-            + _ladderAffairs.DistraintFine + " denars and be left in peace for a year.",
-            "Take knighthood", "Pay the fine",
-            () => _notifier.Show(_ladderAffairs.TakeKnighthood()),
-            () => _notifier.Show(_ladderAffairs.PayDistraintFine()));
+        _distraintOfficers.Call();
     }
 }

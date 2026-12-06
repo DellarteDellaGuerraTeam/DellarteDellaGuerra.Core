@@ -505,4 +505,30 @@ public class ReviewAffinitiesUseCaseTests
         rig.Promises.Save(
             new Promise("war-1:retainer-head", "lord", "retainer-head", "retainer", "barony-1", "war-1", 5f, status));
     }
+
+    [Fact]
+    public void Execute_KeepsHisRetainersAndEndsHisOwnIndentureAsOutgrown_WhenASoldierWhoRoseStaysSwornToTheRealm()
+    {
+        var rig = new Rig();
+        var houses = new HouseBuilder(rig);
+        houses.House("player", Dignity.Duke);
+        houses.House("neville", Dignity.Earl);
+        houses.House("beaumont", Dignity.Knight);
+        houses.House("clinton", Dignity.Knight);
+        houses.Retain("player", "neville");
+        houses.Retain("beaumont", "player");
+        houses.Retain("clinton", "player");
+
+        foreach (string clanId in new[] { "player", "neville", "beaumont", "clinton" })
+        {
+            rig.World.RealmByClan[clanId] = "lancaster";
+        }
+
+        AffinityReview review = rig.ReviewAffinities.Execute("player");
+
+        Assert.Empty(review.RealmParted);
+        Assert.Equal("player", Assert.Single(review.Outgrown).RetainerClanId);
+        Assert.Equal("player", rig.Affinity.LordOf("beaumont"));
+        Assert.Equal("player", rig.Affinity.LordOf("clinton"));
+    }
 }

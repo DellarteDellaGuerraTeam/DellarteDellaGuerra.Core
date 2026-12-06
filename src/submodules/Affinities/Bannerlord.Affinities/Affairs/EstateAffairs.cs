@@ -19,6 +19,8 @@ public sealed class EstateAffairs
     private readonly SueLiveryUseCase _sueLiveryUseCase;
     private readonly EstateIncome _estateIncome;
     private readonly EstateRules _estateRules;
+    private readonly DistraintOfficers _distraintOfficers;
+    private readonly Names _names;
 
     public EstateAffairs(
         CampaignLookup campaignLookup,
@@ -28,7 +30,9 @@ public sealed class EstateAffairs
         TenantLevyUseCase tenantLevyUseCase,
         SueLiveryUseCase sueLiveryUseCase,
         EstateIncome estateIncome,
-        EstateRules estateRules)
+        EstateRules estateRules,
+        DistraintOfficers distraintOfficers,
+        Names names)
     {
         _campaignLookup = campaignLookup;
         _manorRepository = manorRepository;
@@ -38,6 +42,8 @@ public sealed class EstateAffairs
         _sueLiveryUseCase = sueLiveryUseCase;
         _estateIncome = estateIncome;
         _estateRules = estateRules;
+        _distraintOfficers = distraintOfficers;
+        _names = names;
     }
 
     /// <summary>How land is come by, told to a player who holds none, whatever his degree.</summary>
@@ -61,14 +67,20 @@ public sealed class EstateAffairs
         return refusal is null ? null : Refusal(refusal.Value, manor);
     }
 
+    /// <summary>Buys the manor. The rents it adds may bring the king's officers at once.</summary>
     public Outcome Buy(string manorId)
     {
         Manor? manor = _manorRepository.Find(manorId);
         PurchaseResult result = _purchaseManorUseCase.Execute(_campaignLookup.PlayerClanId!, manorId);
 
-        return result == PurchaseResult.Bought
-            ? new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.")
-            : new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
+        if (result != PurchaseResult.Bought)
+        {
+            return new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
+        }
+
+        _distraintOfficers.Call();
+
+        return new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.");
     }
 
     /// <summary>How a manor the player holds outright stands today, worded from who collects its rent.</summary>
@@ -147,9 +159,21 @@ public sealed class EstateAffairs
         return result == LiveryResult.Delivered
             ? new Outcome(true, "Your service is done. You have livery of " + manor!.Name + ".")
             : result == LiveryResult.ServiceOwed
-                ? new Outcome(false, "You still owe " + ServiceOwedFor(manor!) + " days in the lord's company.")
+                ? new Outcome(false, ServiceStillOwed(manor!, ServiceOwedFor(manor!)))
                 : new Outcome(false, "That manor is not waiting on livery.");
     }
+
+    /// <summary>The lord an heir serves to have the manor by service: the house that holds it in his name.</summary>
+    public string LiveryLordOf(Manor manor) =>
+        manor.GuardianClanId is null ? "its lord" : _names.Patron(manor.GuardianClanId);
+
+    /// <summary>The note under the manor's row that offers livery by service.</summary>
+    public string ByService(Manor manor, int daysOwed) =>
+        "Serve " + LiveryLordOf(manor) + " as a soldier: " + daysOwed + " days still owed.";
+
+    /// <summary>The answer to an heir who claims livery by service with days still owed.</summary>
+    public string ServiceStillOwed(Manor manor, int daysOwed) =>
+        "You still owe " + daysOwed + " days in " + LiveryLordOf(manor) + "'s company.";
 
     private string LandIsSoldTo =>
         "Land is sold to an " + _estateRules.MinimumRankToBuy.ToString().ToLowerInvariant() + " or better";

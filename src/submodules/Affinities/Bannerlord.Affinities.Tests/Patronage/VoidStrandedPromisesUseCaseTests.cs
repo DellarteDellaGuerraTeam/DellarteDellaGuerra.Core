@@ -25,7 +25,7 @@ public class VoidStrandedPromisesUseCaseTests
     public void Execute_LeavesAnOpenPromise_WhileItsWarIsStillWaged()
     {
         ArrangePromise(PromiseStatus.Open);
-        _rig.World.Feuds["patron"] = new Feud("war-1", "enemy");
+        _rig.World.AddFeud("patron", new Feud("war-1", "enemy"));
 
         var voided = VoidStranded().Execute();
 
@@ -38,7 +38,7 @@ public class VoidStrandedPromisesUseCaseTests
     {
         ArrangePromise(PromiseStatus.Open);
         _rig.Promises.Save(new Promise("war-2:other", "ally", "other", "other-clan", "barony-2", "war-2", 6f));
-        _rig.World.Feuds["ally"] = new Feud("war-2", "foe");
+        _rig.World.AddFeud("ally", new Feud("war-2", "foe"));
 
         var voided = VoidStranded().Execute();
 

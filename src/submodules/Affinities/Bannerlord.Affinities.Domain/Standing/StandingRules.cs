@@ -3,7 +3,9 @@ namespace Bannerlord.Affinities.Domain.Standing;
 /// <summary>
 /// The numbers of the gentry ladder. Arms are priced well above what 150 renown costs to earn, so
 /// that the purse is the slower road to the first rung. Soldiering shortens it: each day served
-/// takes ArmsDiscountPerDayServed off ArmsGrantCost, never below ArmsGrantFloor.
+/// takes ArmsDiscountPerDayServed off ArmsGrantCost, never below ArmsGrantFloor. The king's
+/// officers who distrain a man to knighthood come again DistraintSummonsIntervalDays after they
+/// last called, until he is knighted or pays the fine.
 /// </summary>
 public record StandingRules(
     int RenownForArms = 150,
@@ -15,4 +17,5 @@ public record StandingRules(
     int KnightingFee = 30000,
     int DistraintFine = 15000,
     int ArmsDiscountPerDayServed = 500,
-    int ArmsGrantFloor = 5000);
+    int ArmsGrantFloor = 5000,
+    float DistraintSummonsIntervalDays = 7f);

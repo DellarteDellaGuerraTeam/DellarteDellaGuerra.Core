@@ -139,23 +139,33 @@ public sealed class ServiceAffairs
 
         string? release = Release(day, _names.Patron(enlistment.LordClanId));
 
-        if (release is not null)
+        if (release is null)
         {
-            _soldierCompany.Leave();
-            return release;
+            return day == EnlistmentDay.Absent
+                ? "You are away from " + _names.Patron(enlistment.LordClanId) + "'s company. Return, or be counted a deserter."
+                : null;
         }
 
-        return day == EnlistmentDay.Absent
-            ? "You are away from " + _names.Patron(enlistment.LordClanId) + "'s company. Return, or be counted a deserter."
-            : null;
+        // A man who has risen holds of the realm he served; every other release lets go of it with the wages.
+        if (_serviceRules.KeepsRealmOnRelease(day))
+        {
+            _soldierCompany.StayInRealm();
+        }
+        else
+        {
+            _soldierCompany.Leave();
+        }
+
+        return release;
     }
 
     /// <summary>What the player is told when the company lets him go without blame, or null when it did not.</summary>
-    private string? Release(EnlistmentDay day, string house) =>
+    public string? Release(EnlistmentDay day, string house) =>
         day == EnlistmentDay.LordDied ? "The lord you soldiered for is dead. You are released from " + house + "'s company." :
         day == EnlistmentDay.AtWarWithLord ? "Your house is at war with " + house + ". You are released from their company." :
         day == EnlistmentDay.LordOfAnotherRealm ? house + " is not of your realm any more. You are released from their company." :
-        day == EnlistmentDay.LeadsOwnCompany ? "You lead men of your own now. You are released from " + house + "'s company." :
+        day == EnlistmentDay.LeadsOwnCompany ? "You lead men of your own now. You are released from " + house
+                                               + "'s company, and remain sworn to the realm." :
         null;
 
     private static string Refusal(EnlistResult result) =>

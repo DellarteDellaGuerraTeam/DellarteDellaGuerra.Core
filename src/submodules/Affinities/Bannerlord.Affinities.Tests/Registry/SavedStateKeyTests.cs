@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Registry;
@@ -24,7 +25,8 @@ public class SavedStateKeyTests
             new SeeTreasury(saveLine),
             new ManorRegistry(saveLine),
             new OfficeRegistry(saveLine),
-            new PromiseRegistry(saveLine)
+            new PromiseRegistry(saveLine),
+            new DistraintSummons(new StandingRules())
         };
 
         var keys = states.Select(state => state.Key).ToList();

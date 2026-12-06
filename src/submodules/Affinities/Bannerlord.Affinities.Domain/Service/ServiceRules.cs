@@ -25,4 +25,11 @@ public record ServiceRules(
     /// refused a place in a company, and a soldier who rises to it is let go.
     /// </summary>
     public bool LeadsOwnCompany(Dignity rank) => rank >= Dignity.Baron;
+
+    /// <summary>
+    /// Whether a soldier let go by his company stays in the realm he served in. A man released
+    /// because he has risen to lead men of his own is that realm's man now, a baron holding of it;
+    /// every other end of service lets go of the realm with the wages.
+    /// </summary>
+    public bool KeepsRealmOnRelease(EnlistmentDay day) => day == EnlistmentDay.LeadsOwnCompany;
 }

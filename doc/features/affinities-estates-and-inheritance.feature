@@ -1289,6 +1289,20 @@ Feature: Estates and inheritance
       When the estate is settled
       Then the degree that would have passed is baron and nobody is placed
 
+    # test: SuccessionTidingsTests.Wording_SaysHeSucceedsAsDuke_WhenTheLadderSaysBaronButTheHouseHoldsADukedom
+    Scenario: The heir of a duke's house is told he succeeds as duke
+      Given the player's widow takes up a house that holds a dukedom, placed on the ladder as a baron
+      When she is told of her succession
+      Then she is told "You succeed as duke."
+
+    # test: SuccessionTidingsTests.Wording_SaysHeSucceedsAsHisRung_WhenTheHouseHoldsNoTitle
+    Scenario: The heir of an untitled house is told his rung, and what waits on him
+      Given the player's heir takes up an untitled house as an esquire, with 2 manors in livery and an office lost
+      When he is told of his succession
+      Then he is told "You succeed as esquire."
+      And then "2 of your manors await livery: pay the relief, or serve their lord as a soldier."
+      And then "The offices your predecessor held have fallen vacant."
+
   Rule: When a house of the map changes its head, the new head takes the old head's place as an heir
 
     # test: PassOnStandingUseCaseTests.Execute_PlacesTheNewHeadAsAnHeirOfTheFormerHead
@@ -1590,6 +1604,24 @@ Feature: Estates and inheritance
       Given a manor in livery held by his house
       When another house sues livery by service
       Then it is not in livery
+
+    # test: EstateAffairsTests.ByService_NamesTheLordWhoHoldsTheManorInLivery
+    Scenario: The row offering livery by service names the lord to serve
+      Given Hawkhurst Grange in livery, held for the heir by "clan_hastings", with 20 days of service owed
+      When the Estates page lists it
+      Then its "Or have it by service" row reads "Serve clan_hastings as a soldier: 20 days still owed."
+
+    # test: EstateAffairsTests.ByService_SaysItsLord_WhenNoHouseHoldsTheManorInLivery
+    Scenario: A manor in livery held by no house says its lord
+      Given a manor in livery that no house holds for the heir
+      When the Estates page lists it
+      Then its "Or have it by service" row reads "Serve its lord as a soldier: 20 days still owed."
+
+    # test: EstateAffairsTests.ServiceStillOwed_NamesTheLordsCompany
+    Scenario: The refusal of livery by service names whose company the days are owed in
+      Given Hawkhurst Grange in livery, held for the heir by "clan_hastings", with 20 days of service owed
+      When the heir presses "Claim by service"
+      Then he is told "You still owe 20 days in clan_hastings's company."
 
   Rule: A ward comes of age at eighteen
 

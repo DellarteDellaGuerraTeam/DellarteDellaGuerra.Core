@@ -43,6 +43,9 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<Pronouns>();
         services.AddSingleton<Notifier>();
         services.AddSingleton<PeerageHerald>();
+        services.AddSingleton<DistraintSummons>();
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<DistraintSummons>());
+        services.AddSingleton<DistraintOfficers>();
         services.AddSingleton<LadderAffairs>();
         services.AddSingleton<ServiceAffairs>();
         services.AddSingleton<PatronageAffairs>();
@@ -58,6 +61,9 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<OfficeAffairs>();
         services.AddSingleton<OfficeTidings>();
         services.AddSingleton<GiftTidings>();
+        services.AddSingleton<SuccessionTidings>();
+        services.AddSingleton<SuitorTidings>();
+        services.AddSingleton<OfficesGivenBack>();
     }
 
     private void AddLedger(IServiceCollection services)

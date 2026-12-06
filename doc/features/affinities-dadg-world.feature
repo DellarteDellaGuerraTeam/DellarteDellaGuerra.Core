@@ -744,45 +744,45 @@ Feature: How the affinities module reads DADG's feudal world
       And it is a strong claim on that barony, born of the promise
       And it belongs to the follower and his house
 
-  Rule: A lord's private war is the active one he leads a side of
+  Rule: A lord's private wars are the active ones he leads a side of
 
-    # test: DadgFeudsTests.FeudOf_ReturnsNull_WhenTheClanIsAtPeace
+    # test: DadgFeudsTests.FeudsOf_IsEmpty_WhenTheClanIsAtPeace
     Scenario: A house at peace has no private war
       Given a house with no private war
-      When its private war is asked for
-      Then there is none
+      When its private wars are asked for
+      Then there are none
 
-    # test: DadgFeudsTests.FeudOf_NamesTheDefenderAsEnemy_WhenTheClanAttacks
+    # test: DadgFeudsTests.FeudsOf_NamesTheDefenderAsEnemy_WhenTheClanAttacks
     Scenario: A house that attacks fights the defender
       Given an active private war the house started against another house
-      When its private war is asked for
+      When its private wars are asked for
       Then the war is found
       And the other house is the enemy
 
-    # test: DadgFeudsTests.FeudOf_NamesTheAttackerAsEnemy_WhenTheClanDefends
+    # test: DadgFeudsTests.FeudsOf_NamesTheAttackerAsEnemy_WhenTheClanDefends
     Scenario: A house that is attacked fights the attacker
       Given an active private war another house started against the house
-      When its private war is asked for
+      When its private wars are asked for
       Then the attacker is the enemy
 
-    # test: DadgFeudsTests.FeudOf_IgnoresTheWar_WhenItIsConcluded
+    # test: DadgFeudsTests.FeudsOf_IgnoresTheWar_WhenItIsConcluded
     Scenario: A finished private war does not count
       Given a private war that has concluded
-      When the house's private war is asked for
-      Then there is none
+      When the house's private wars are asked for
+      Then there are none
 
-    # test: DadgFeudsTests.FeudOf_IgnoresTheWar_WhenTheClanIsOnlyASupporter
+    # test: DadgFeudsTests.FeudsOf_IgnoresTheWar_WhenTheClanIsOnlyASupporter
     Scenario: Helping in someone else's private war does not make it the house's own
       Given an active private war between two other houses that the house merely supports
-      When its private war is asked for
-      Then there is none
+      When its private wars are asked for
+      Then there are none
 
-    # test: DadgFeudsTests.FeudOf_ReturnsTheLowestWarId_WhenSeveralWarsAreActive
-    Scenario: With several wars the first by id is the one reported
+    # test: DadgFeudsTests.FeudsOf_ListsEveryActiveWar_LowestWarIdFirst
+    Scenario: With several wars every one is reported, the first by id first
       Given a house leading three active private wars
-      When its private war is asked for
-      Then the war that comes first by id is reported
-      And its enemy is the house on the other side of it
+      When its private wars are asked for
+      Then all three are reported, in the order of their ids
+      And each names the house on the other side of it as the enemy
 
   Rule: A title is given one jurisdiction, and a blank title is no title
 

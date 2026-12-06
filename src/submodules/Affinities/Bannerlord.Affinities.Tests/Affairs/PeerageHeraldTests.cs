@@ -93,6 +93,16 @@ public class PeerageHeraldTests
         Assert.Null(_peerageHerald.Observe(Player));
     }
 
+    [Fact]
+    public void Observe_SaysHeHasRisenFromBaronToDuke_WhenAKnightTakesADukedomAfterTheFirstLookAtTheSessionStart()
+    {
+        HoldAs(Dignity.Knight, null);
+        _peerageHerald.TakeFirstLook(Player);
+        HoldAs(Dignity.Baron, Dignity.Duke);
+
+        Assert.Equal("You have risen from baron to duke.", _peerageHerald.Observe(Player));
+    }
+
     private void HoldAs(Dignity rung, Dignity? peerage)
     {
         _rig.StandingLadder.Place(PlayerHero, rung, 0f);

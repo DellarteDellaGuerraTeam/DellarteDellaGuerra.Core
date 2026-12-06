@@ -1,5 +1,5 @@
-using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
 
@@ -12,9 +12,10 @@ public class EstateAffairsTests
     public EstateAffairsTests()
     {
         var rig = new Rig();
+        var parts = new AffairsParts(rig);
         _estateAffairs = new EstateAffairs(
-            new CampaignLookup(), rig.Manors, rig.PurchaseManor, rig.SellManor, rig.TenantLevy, rig.SueLivery,
-            rig.EstateIncome, rig.EstateRules);
+            parts.CampaignLookup, rig.Manors, rig.PurchaseManor, rig.SellManor, rig.TenantLevy, rig.SueLivery,
+            rig.EstateIncome, rig.EstateRules, parts.DistraintOfficers, parts.Names);
     }
 
     [Fact]
@@ -25,4 +26,30 @@ public class EstateAffairsTests
             + "A seat brings with it the demesne of its villages.",
             _estateAffairs.HowLandIsHad);
     }
+
+    [Fact]
+    public void ByService_NamesTheLordWhoHoldsTheManorInLivery()
+    {
+        Assert.Equal(
+            "Serve clan_hastings as a soldier: 20 days still owed.",
+            _estateAffairs.ByService(InLiveryOf("clan_hastings"), 20));
+    }
+
+    [Fact]
+    public void ByService_SaysItsLord_WhenNoHouseHoldsTheManorInLivery()
+    {
+        Assert.Equal("Serve its lord as a soldier: 20 days still owed.", _estateAffairs.ByService(InLiveryOf(null), 20));
+    }
+
+    [Fact]
+    public void ServiceStillOwed_NamesTheLordsCompany()
+    {
+        Assert.Equal(
+            "You still owe 20 days in clan_hastings's company.",
+            _estateAffairs.ServiceStillOwed(InLiveryOf("clan_hastings"), 20));
+    }
+
+    private static Manor InLiveryOf(string? guardianClanId) =>
+        new("manor-1", "Hawkhurst Grange", "village-1", "player", 3000, false,
+            Status: ManorStatus.InLivery, GuardianClanId: guardianClanId);
 }

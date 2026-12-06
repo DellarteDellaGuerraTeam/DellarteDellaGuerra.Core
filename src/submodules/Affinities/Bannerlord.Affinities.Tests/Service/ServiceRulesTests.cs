@@ -84,4 +84,24 @@ public class ServiceRulesTests
         Assert.Equal(7, rules.DaysPerFavourReward);
         Assert.Equal(100, rules.MaximumFavour);
     }
+
+    [Fact]
+    public void KeepsRealmOnRelease_IsTrue_ForASoldierReleasedBecauseHeLeadsMenOfHisOwn()
+    {
+        var rules = new ServiceRules();
+
+        Assert.True(rules.KeepsRealmOnRelease(EnlistmentDay.LeadsOwnCompany));
+    }
+
+    [Theory]
+    [InlineData(EnlistmentDay.LordDied)]
+    [InlineData(EnlistmentDay.AtWarWithLord)]
+    [InlineData(EnlistmentDay.LordOfAnotherRealm)]
+    [InlineData(EnlistmentDay.Deserted)]
+    public void KeepsRealmOnRelease_IsFalse_ForEveryOtherEndOfService(EnlistmentDay day)
+    {
+        var rules = new ServiceRules();
+
+        Assert.False(rules.KeepsRealmOnRelease(day));
+    }
 }

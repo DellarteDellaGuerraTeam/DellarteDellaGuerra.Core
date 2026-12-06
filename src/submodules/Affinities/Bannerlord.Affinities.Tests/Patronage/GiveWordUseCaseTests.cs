@@ -17,7 +17,7 @@ public class GiveWordUseCaseTests
         houses.House("patron", Dignity.Baron);
         houses.House("knight", Dignity.Knight);
         houses.Retain("knight", "patron");
-        _rig.World.Feuds["patron"] = new Feud("war-1", "enemy");
+        _rig.World.AddFeud("patron", new Feud("war-1", "enemy"));
         _rig.World.PromisableBaronies[("patron", "enemy")] = "barony-1";
     }
 
@@ -290,6 +290,32 @@ public class GiveWordUseCaseTests
         Assert.Null(_rig.GiveWord.BaronyToPromise("patron"));
         Assert.Equal(GiveWordResult.NothingToPromise, _rig.GiveWord.Execute("patron", "knight", 3f));
         Assert.Empty(_rig.Promises.GetAll());
+    }
+
+    [Fact]
+    public void Execute_GivesTheWordOnTheSecondWar_WhenTheFirstEnemyHoldsNoBarony()
+    {
+        _rig.World.Feuds.Clear();
+        _rig.World.AddFeud("patron", new Feud("war-1", "kennedy")).AddFeud("patron", new Feud("war-2", "enemy"));
+
+        GiveWordResult result = _rig.GiveWord.Execute("patron", "knight", 12f);
+
+        Assert.Equal(GiveWordResult.Given, result);
+        Assert.Equal(
+            new Promise("war-2:knight-head", "patron", "knight-head", "knight", "barony-1", "war-2", 12f),
+            Assert.Single(_rig.Promises.GetAll()));
+    }
+
+    [Fact]
+    public void BaronyToPromise_IsTheNextWarsBarony_WhenTheFirstWarsBaronyIsPromised()
+    {
+        _rig.World.AddFeud("patron", new Feud("war-2", "maxwell"));
+        _rig.World.PromisableBaronies[("patron", "maxwell")] = "barony-2";
+        _rig.GiveWord.Execute("patron", "knight", 12f);
+
+        string? titleId = _rig.GiveWord.BaronyToPromise("patron");
+
+        Assert.Equal("barony-2", titleId);
     }
 
     private void ArrangeSecondKnight()
