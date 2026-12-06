@@ -24,7 +24,7 @@ public sealed class AffinitiesClanFinanceModel : ClanFinanceModel
         [AccountKind.OfficeFees] = new TextObject("{=!}Fees of office"),
         [AccountKind.OfficeFeesPaid] = new TextObject("{=!}Fees to officers"),
         [AccountKind.ShireFarm] = new TextObject("{=!}Farm of the shire"),
-        [AccountKind.ShireFarmPaid] = new TextObject("{=!}Farm paid to the shire"),
+        [AccountKind.ShireFarmPaid] = new TextObject("{=!}Farm paid to the shire's governor"),
         [AccountKind.SheriffProfits] = new TextObject("{=!}Profits of the shrievalty"),
         [AccountKind.Douceurs] = new TextObject("{=!}Douceurs"),
         [AccountKind.DouceursPaid] = new TextObject("{=!}Douceurs paid")

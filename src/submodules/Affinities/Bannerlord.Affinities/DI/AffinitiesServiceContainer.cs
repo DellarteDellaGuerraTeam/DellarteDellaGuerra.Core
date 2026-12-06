@@ -79,6 +79,8 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<DubbingSection>();
         services.AddSingleton<DeedWords>();
         services.AddSingleton<FavourHistorySection>();
+        services.AddSingleton<ShireFarmWords>();
+        services.AddSingleton<ShireFarmSection>();
         services.AddSingleton<ILedgerPage, StandingPage>();
         services.AddSingleton<ILedgerPage, ServicePage>();
         services.AddSingleton<ILedgerPage, EstatesPage>();

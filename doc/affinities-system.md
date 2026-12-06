@@ -152,6 +152,9 @@ Every shire has a government and a balance of power.
   see is at war with nobody, and a lord of another realm who is at peace pays as before. A
   `titleId` written twice or left blank makes the file be refused whole, like a village named
   twice: every shire is then royal, and the log says why.
+  The ledger's Shires page tells a lord who pays the farm, under "The farm you pay", in which
+  shires he pays it, on which of his towns and villages (three named, the rest counted), to whom,
+  and the rate; the clan finance line reads "Farm paid to the shire's governor".
 - **Church land**: nine sees are configured, over ten church shires. Durham is the one
   palatinate of the Church: the bishop holds his whole region as a county palatine, and the
   ledger calls it "Palatinate of the Church" (`palatinate="true"` on its entry). The other nine

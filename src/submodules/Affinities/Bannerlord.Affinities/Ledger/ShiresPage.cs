@@ -12,29 +12,35 @@ public sealed class ShiresPage : ILedgerPage
 {
     private const int HousesShown = 6;
 
+    private readonly CampaignLookup _campaignLookup;
     private readonly Whereabouts _whereabouts;
     private readonly ShireMap _shireMap;
     private readonly RegionalPower _regionalPower;
     private readonly ISeeTreasury _seeTreasury;
     private readonly OfficeAffairs _officeAffairs;
     private readonly ServiceAffairs _serviceAffairs;
+    private readonly ShireFarmSection _shireFarmSection;
     private readonly Names _names;
 
     public ShiresPage(
+        CampaignLookup campaignLookup,
         Whereabouts whereabouts,
         ShireMap shireMap,
         RegionalPower regionalPower,
         ISeeTreasury seeTreasury,
         OfficeAffairs officeAffairs,
         ServiceAffairs serviceAffairs,
+        ShireFarmSection shireFarmSection,
         Names names)
     {
+        _campaignLookup = campaignLookup;
         _whereabouts = whereabouts;
         _shireMap = shireMap;
         _regionalPower = regionalPower;
         _seeTreasury = seeTreasury;
         _officeAffairs = officeAffairs;
         _serviceAffairs = serviceAffairs;
+        _shireFarmSection = shireFarmSection;
         _names = names;
     }
 
@@ -50,6 +56,13 @@ public sealed class ShiresPage : ILedgerPage
             rows.Add(LedgerRow.Heading(here.Name));
             rows.Add(Government(here));
             rows.AddRange(Power(here));
+        }
+
+        string? clanId = _campaignLookup.PlayerClanId;
+
+        if (clanId is not null)
+        {
+            rows.AddRange(_shireFarmSection.Rows(clanId));
         }
 
         rows.Add(LedgerRow.Heading("The shires of the realm"));

@@ -426,6 +426,42 @@ Feature: Offices, jurisdiction and the daily accounts
       When the day's farm is drawn
       Then the Crown takes the farm of the royal shire and the palatine lord that of the palatinate
 
+  Rule: The Shires page tells the player what farm he pays, to whom, and on what
+
+    # test: FarmOwedTests.SettlementsOf_AreTheTownsAndVillagesTheLordHoldsInAShireAnotherGoverns
+    # test: FarmOwedTests.SettlementsOf_LeaveOutACastle_ButCountItsVillages
+    # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheLordIsTheGovernor
+    # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheShireHasNoGovernor
+    # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheLordIsAtWarWithTheGovernor
+    # test: FarmOwedTests.SettlementsOf_LeaveOutASeatThatYieldsTooLittleTaxToOweAnything
+    # test: FarmOwedTests.SettlementsOf_LeaveOutSeatsOfOtherLords
+    Scenario: The places a lord pays the farm on are those the day's farm would take it from
+      Given a lord holds a town and a village, and a castle, in a shire another house governs
+      When the places he pays the farm on are asked for
+      Then the town and the village are named and the castle is not
+      And none is named when he is the governor, when nobody governs, when he is at war with the governor, when the seat yields too little, or when the seat is another lord's
+
+    # test: ShireFarmWordsTests.For_NamesOnePlaceAndSaysItsTaxes
+    # test: ShireFarmWordsTests.For_NamesTwoPlacesWithAnAnd
+    # test: ShireFarmWordsTests.For_NamesThreePlacesInFull
+    # test: ShireFarmWordsTests.For_NamesThreePlacesThenCountsTheRest
+    # test: ShireFarmWordsTests.For_TakesThePercentageFromTheRule
+    # test: ShireFarmWordsTests.For_FitsTwoLinesOfTheLedger_WhenSixPlacesAndALongNameAreGiven
+    Scenario: The row names at most three places and the governor, and takes the percentage from the rule
+      Given a lord pays the farm on one, two, three or six places
+      When the Shires page words the farm
+      Then it reads "As lord of Evershot and Sherborne you pay Percy the farm of the shire: 15 in the 100 of their taxes."
+      And past three places the rest are counted, as in "A, B, C and 3 more"
+      And the percentage is the farm rate of the rule and the row fits two lines
+
+    # test: ShireFarmWordsTests.Rows_AreLeftOut_WhenThePlayerPaysNoFarm
+    # test: ShireFarmWordsTests.Rows_OpenWithAHeading_AndHaveOneRowForEachShare
+    Scenario: The Shires page has a row for each shire where the player pays the farm
+      Given the player holds a town in one shire and a village in another, each governed by another house
+      When the Shires page is read
+      Then a heading "The farm you pay" is followed by one row for each shire, in the order of the shires' names
+      And a player who pays no farm has no such rows
+
   Rule: Nothing is farmed from a governor's own seats, from castles, or from seats that yield nothing
 
     # test: ShireFarmTests.Draw_TakesNoFarm_WhenTheGovernorIsTheLord

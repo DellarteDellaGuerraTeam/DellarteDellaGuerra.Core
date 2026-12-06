@@ -124,6 +124,7 @@ public sealed class DomainRegistrations
         services.AddSingleton(new PowerRules());
         services.AddSingleton<ShireMap>();
         services.AddSingleton<RealmShires>();
+        services.AddSingleton<FarmOwed>();
         services.AddSingleton<PlaceNames>();
         services.AddSingleton<RegionalPower>();
         services.AddSingleton<MakeOfferingUseCase>();
