@@ -1,0 +1,127 @@
+{
+  "profiles": {
+    "Launcher": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\TaleWorlds.MountAndBlade.Launcher.exe",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client"
+    },
+    "Editor.Launcher": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_wEditor\\TaleWorlds.MountAndBlade.Launcher.exe",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_wEditor"
+    },
+    "Launcher.BLSE": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.BLSE.Launcher.exe",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client"
+    },
+    "Standalone": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4825",
+        "GABP_TOKEN": "80c93be27f02d35bedbe46493ce7a12f3d9976cc195cce2ece727cfdd0f09f9d",
+        "GABS_GAME_ID": "bannerlord",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.WarSails.Audit": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*NavalDLC*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*CampaignAudit*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4825",
+        "GABP_TOKEN": "80c93be27f02d35bedbe46493ce7a12f3d9976cc195cce2ece727cfdd0f09f9d",
+        "GABS_GAME_ID": "bannerlord",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.WarSails": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*NavalDLC*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4825",
+        "GABP_TOKEN": "80c93be27f02d35bedbe46493ce7a12f3d9976cc195cce2ece727cfdd0f09f9d",
+        "GABS_GAME_ID": "bannerlord",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.WarSails.Slot2": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*NavalDLC*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4826",
+        "GABP_TOKEN": "b3b957b5a678d0b0836da2d9bec406512c5fb3fa89daad943ebb85ba331acb16",
+        "GABS_GAME_ID": "bannerlord2",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord2\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.NoWarSails": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4825",
+        "GABP_TOKEN": "80c93be27f02d35bedbe46493ce7a12f3d9976cc195cce2ece727cfdd0f09f9d",
+        "GABS_GAME_ID": "bannerlord",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.NoWarSails.Slot2": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Bannerlord.MBOptionScreen*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*Bannerlord.GABS*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client",
+      "environmentVariables": {
+        "GABP_SERVER_PORT": "4826",
+        "GABP_TOKEN": "b3b957b5a678d0b0836da2d9bec406512c5fb3fa89daad943ebb85ba331acb16",
+        "GABS_GAME_ID": "bannerlord2",
+        "GABS_BRIDGE_PATH": "C:\\Users\\Joe\\.gabs\\bannerlord2\\bridge.json",
+        "COMPlus_JITMinOpts": "1",
+        "DOTNET_ReadyToRun": "0",
+        "COMPlus_ReadyToRun": "0"
+      }
+    },
+    "Standalone.Editor": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_wEditor\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.UIExtenderEx*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_wEditor"
+    },
+    "Standalone.Editor.WarSails": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_wEditor\\Bannerlord.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.UIExtenderEx*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*NavalDLC*DellarteDellaGuerra.Core*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_wEditor"
+    },
+    "Standalone.BLSE": {
+      "commandName": "Executable",
+      "executablePath": "$(GameFolder)\\bin\\Win64_Shipping_Client\\Bannerlord.BLSE.Standalone.exe",
+      "commandLineArgs": "/singleplayer _MODULES_*Bannerlord.Harmony*Bannerlord.ButterLib*Bannerlord.UIExtenderEx*Native*SandBoxCore*Sandbox*StoryMode*CustomBattle*PocColor*$(ModuleId)*DellarteDellaGuerra*DellarteDellaGuerraMap*DellarteDellaGuerraScenes*_MODULES_",
+      "workingDirectory": "$(GameFolder)\\bin\\Win64_Shipping_Client"
+    }
+  }
+}

@@ -96,3 +96,18 @@ Shaders/
 
 #DADG
 /config/nlog.config
+
+# APM dependencies and generated agent client output
+apm_modules/
+.agents/
+.claude/
+.codex/
+src/apm_modules/
+src/.agents/
+src/.claude/
+src/.codex/
+src/doc
+src/runtime-evidence/
+
+# Local authoring tools (root tools/ and src/tools/)
+tools/

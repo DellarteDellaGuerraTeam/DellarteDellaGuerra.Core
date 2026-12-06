@@ -1,3 +1,16 @@
 <DadgConfiguration>
   <EnableShaderCompilationNotifications>true</EnableShaderCompilationNotifications>
+  <EnableFemaleFighters>false</EnableFemaleFighters>
+  <JoustingConfig>
+    <EnableJousting>true</EnableJousting>
+    <MinimumRidingSkill>100</MinimumRidingSkill>
+    <MinimumPolearmSkill>100</MinimumPolearmSkill>
+  </JoustingConfig>
+  <CombatConfig>
+    <EnableCombatOverhaul>true</EnableCombatOverhaul>
+  </CombatConfig>
+  <PrivateWarConfig>
+    <EnablePrivateWars>true</EnablePrivateWars>
+    <EnableClaimWarDeclarations>false</EnableClaimWarDeclarations>
+  </PrivateWarConfig>
 </DadgConfiguration>

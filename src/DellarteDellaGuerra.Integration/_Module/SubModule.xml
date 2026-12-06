@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!-- This is an auto-generated SubModule.xml file -->
+<Module>
+  <Id value="$moduleid$" />
+  <Name value="$modulename$" />
+  <Version value="e$version$" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer"/>
+  <ModuleType value="Community" />
+  <!-- Community Dependency Metadata -->
+  <DependedModules>
+    <DependedModule Id="Bannerlord.Harmony" DependentVersion="v$harmonyversion$"/>
+    <DependedModule Id="Bannerlord.UIExtenderEx" DependentVersion="v3.0.3"/>
+    <DependedModule Id="Native" DependentVersion="$gameversion$"/>
+    <DependedModule Id="SandBoxCore" DependentVersion="$gameversion$"/>
+    <DependedModule Id="Sandbox" DependentVersion="$gameversion$"/>
+    <DependedModule Id="CustomBattle" DependentVersion="$gameversion$"/>
+    <DependedModule Id="StoryMode" DependentVersion="$gameversion$"/>
+    <DependedModule Id="NavalDLC" DependentVersion="v1.3.7" Optional="true"/>
+  </DependedModules>
+  <!-- Community Dependency Metadata -->
+  <!-- https://github.com/BUTR/Bannerlord.BLSE#community-dependency-metadata -->
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v$harmonyversion$"/>
+    <DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" version="v3.0.3"/>
+    <DependedModuleMetadata id="Native" order="LoadBeforeThis" version="$gameversion$.*"/>
+    <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="$gameversion$.*"/>
+    <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="$gameversion$.*"/>
+    <DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" version="$gameversion$.*"/>
+    <DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" version="$gameversion$.*"/>
+    <!-- War Sails is optional, but when present it must load before DADG: DADG's item and naval XML assume it. -->
+    <DependedModuleMetadata id="NavalDLC" order="LoadBeforeThis" version="v1.3.7.*" optional="true"/>
+  </DependedModuleMetadatas>
+  <SubModules>
+    <SubModule>
+      <Name value="DellarteDellaGuerra"/>
+      <DLLName value="DellarteDellaGuerra.Integration.dll"/>
+      <SubModuleClassType value="DellarteDellaGuerra.Integration.SubModule"/>
+      <Tags />
+    </SubModule>
+    <SubModule>
+      <Name value="Bannerlord.Cannons"/>
+      <DLLName value="Bannerlord.Cannons.dll"/>
+      <SubModuleClassType value="Bannerlord.Cannons.SubModule"/>
+      <Tags />
+    </SubModule>
+    <SubModule>
+      <Name value="Bannerlord.PrivateWars"/>
+      <DLLName value="Bannerlord.PrivateWars.dll"/>
+      <SubModuleClassType value="Bannerlord.PrivateWars.SubModule"/>
+      <Tags />
+    </SubModule>
+    <SubModule>
+      <Name value="PocColor"/>
+      <DLLName value="PocColor.Integration.dll"/>
+      <SubModuleClassType value="PocColor.PocColorSubModule"/>
+      <Tags />
+    </SubModule>
+  </SubModules>
+  <Xmls>
+    <XmlNode>
+      <XmlName id="Concepts" path="dadg_concepts"/>
+      <IncludedGameTypes>
+        <GameType value="Campaign"/>
+        <GameType value="CampaignStoryMode"/>
+      </IncludedGameTypes>
+    </XmlNode>
+  </Xmls>
+</Module>
