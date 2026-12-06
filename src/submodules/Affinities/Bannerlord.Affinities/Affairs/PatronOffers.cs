@@ -61,7 +61,7 @@ public sealed class PatronOffers
                 "Knighthood on the field",
                 lordName + " calls you forward before the host. He would dub you knight for this day's work.",
                 "Kneel", "Decline",
-                () => _notifier.Show(_patronageAffairs.AskDubbing(lordClanId)),
+                () => _notifier.Show(_patronageAffairs.AnswerFieldDubbing(lordClanId)),
                 () => { });
             return true;
         }

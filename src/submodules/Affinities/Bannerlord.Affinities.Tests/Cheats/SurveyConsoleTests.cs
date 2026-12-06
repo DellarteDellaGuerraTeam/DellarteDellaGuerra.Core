@@ -52,10 +52,10 @@ public class SurveyConsoleTests
     [Theory]
     [InlineData("clan_percy")]
     [InlineData("see_durham")]
-    public void Accounts_SaysTheBookHasNoLines_ForAHouseOrASeeWithNone(string id)
+    public void Accounts_SaysTheBookHasNoLinesAndIsNotYetDrawnUp_ForAHouseOrASeeWithNone(string id)
     {
         string answer = _surveyConsole.Accounts(new List<string> { id });
 
-        Assert.Equal(id + " has no lines in today's book.", answer);
+        Assert.Equal(id + " has no lines in the book, which is not yet drawn up.", answer);
     }
 }

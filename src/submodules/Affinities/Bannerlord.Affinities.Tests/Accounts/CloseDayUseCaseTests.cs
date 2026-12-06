@@ -46,6 +46,20 @@ public class CloseDayUseCaseTests
     }
 
     [Fact]
+    public void DrawUp_KeepsTheDayTheBookWasDrawnUpOn_UntilTheNextDrawing()
+    {
+        var source = new StubAccountSource(new AccountLine("clan_a", AccountKind.OfficeFeesPaid, -60));
+        CloseDayUseCase closeDay = CloseDayOver(source);
+
+        closeDay.DrawUp(91f);
+        float? beforeTheNextRound = _rig.AccountBook.DrawnUpOn;
+        closeDay.Execute(92f);
+
+        Assert.Equal(91f, beforeTheNextRound);
+        Assert.Equal(92f, _rig.AccountBook.DrawnUpOn);
+    }
+
+    [Fact]
     public void DrawUp_DepositsNothing_EvenForASee()
     {
         CloseDayUseCase closeDay = CloseDayOver(

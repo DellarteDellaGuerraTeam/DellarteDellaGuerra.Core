@@ -35,18 +35,18 @@ public sealed class CloseDayUseCase
     }
 
     /// <summary>Draws the accounts up without paying anyone, as after a load.</summary>
-    public void DrawUp()
+    public void DrawUp(float? day = null)
     {
         List<AccountLine> lines = _accountSources.SelectMany(accountSource => accountSource.Draw()).ToList();
         lines.AddRange(_seeFeeRelief.Draw(lines));
 
-        _accountBook.Replace(lines);
+        _accountBook.Replace(lines, day);
     }
 
     /// <summary>Draws the accounts up and pays the sees their day's takings.</summary>
-    public void Execute()
+    public void Execute(float? day = null)
     {
-        DrawUp();
+        DrawUp(day);
 
         foreach (string partyId in _accountBook.Parties())
         {

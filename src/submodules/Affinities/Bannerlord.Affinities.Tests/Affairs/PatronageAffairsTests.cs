@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
 
@@ -51,6 +52,24 @@ public class PatronageAffairsTests
         Assert.True(outcome.Succeeded);
         Assert.Equal("neville grants you a manor for your service. It costs you 40 of his favour.", outcome.Message);
         Assert.NotNull(outcome.Then);
+    }
+
+    [Fact]
+    public void FieldDubbingAnswer_SaysOnlyHeIsAKnightAlready_WhenDubbedInTalkBeforeHeKnelt()
+    {
+        Outcome outcome = _patronageAffairs.FieldDubbingAnswer(DubbingResult.NotAnEsquire, "neville");
+
+        Assert.False(outcome.Succeeded);
+        Assert.Equal("You are a knight already.", outcome.Message);
+    }
+
+    [Fact]
+    public void FieldDubbingAnswer_DubsAsAskingWould_WhenHeIsStillAnEsquire()
+    {
+        Outcome outcome = _patronageAffairs.FieldDubbingAnswer(DubbingResult.Dubbed, "neville");
+
+        Assert.True(outcome.Succeeded);
+        Assert.StartsWith("neville dubs you knight.", outcome.Message);
     }
 
     [Fact]

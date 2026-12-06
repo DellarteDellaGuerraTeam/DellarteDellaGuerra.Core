@@ -172,6 +172,8 @@ Every shire has a government and a balance of power.
   that yields no tax today stays named, though it pays nothing that day), to whom, and the rate.
   A town's tax is the game's daily town tax; a village's is the game's own daily village income,
   a fifth of the trade tax the village has gathered, which is what its lord collects that day.
+  So the farm follows the village's real daily yield, which varies from day to day with the trade
+  its villagers have done, and is small just after a siege, before they have traded again.
   The clan finance line reads "Farm paid to the shire's governor".
 - **Church land**: nine sees are configured, over ten church shires. Durham is the one
   palatinate of the Church: the bishop holds his whole region as a county palatine, and the

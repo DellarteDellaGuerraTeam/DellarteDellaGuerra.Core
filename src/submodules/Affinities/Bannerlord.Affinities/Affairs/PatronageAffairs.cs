@@ -135,11 +135,24 @@ public sealed class PatronageAffairs
     /// <summary>Whether the lord's house is a knight's or greater: a lesser house dubs nobody.</summary>
     public bool MakesKnights(string lordClanId) => _dubKnightUseCase.MakesKnights(lordClanId);
 
-    public Outcome AskDubbing(string lordClanId)
-    {
-        DubbingResult result = _dubKnightUseCase.Execute(
-            _campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today);
+    public Outcome AskDubbing(string lordClanId) =>
+        DubbingAnswer(_dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today), lordClanId);
 
+    /// <summary>
+    /// Kneels to the lord's offer on the field, which may be answered long after it was made. A
+    /// man dubbed meanwhile, in talk, spends nothing and is only reminded he is a knight already.
+    /// </summary>
+    public Outcome AnswerFieldDubbing(string lordClanId) =>
+        FieldDubbingAnswer(
+            _dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today), lordClanId);
+
+    public Outcome FieldDubbingAnswer(DubbingResult result, string lordClanId) =>
+        result == DubbingResult.NotAnEsquire
+            ? new Outcome(false, "You are a knight already.")
+            : DubbingAnswer(result, lordClanId);
+
+    private Outcome DubbingAnswer(DubbingResult result, string lordClanId)
+    {
         return result == DubbingResult.Dubbed
             ? new Outcome(true, _names.Patron(lordClanId) + " dubs you knight. It costs you "
                                 + _standingRules.FavourSpentOnDubbing + " of his favour.")

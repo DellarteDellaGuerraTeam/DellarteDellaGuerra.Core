@@ -1011,11 +1011,12 @@ Feature: Saved state, concluding a feud and the module wiring
       When the survey console is asked for the accounts of "player"
       Then it answers "No house or see called 'player'."
 
-    # test: SurveyConsoleTests.Accounts_SaysTheBookHasNoLines_ForAHouseOrASeeWithNone
-    Scenario Outline: A house or a see with no lines is told so
-      Given the house "clan_percy" and the see "see_durham", neither with a line in today's book
+    # test: SurveyConsoleTests.Accounts_SaysTheBookHasNoLinesAndIsNotYetDrawnUp_ForAHouseOrASeeWithNone
+    Scenario Outline: A house or a see with no lines is told so, and which day the book is for
+      Given the house "clan_percy" and the see "see_durham", neither with a line in a book not yet drawn up
       When the survey console is asked for the accounts of "<id>"
-      Then it answers that "<id>" has no lines in today's book
+      Then it answers "<id> has no lines in the book, which is not yet drawn up."
+      And once the book is drawn up the answer names the day it was drawn up on
 
       Examples:
         | id         |

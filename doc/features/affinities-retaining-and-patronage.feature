@@ -899,6 +899,22 @@ Feature: Retaining and patronage in the affinities
       When the fees are re-rated
       Then its indenture stands at 5000 a year, with the same lord and still dated day 6
 
+    # test: RetainersPaidWordsTests.ForTheWeek_TellsTheWeeksFeesAndThatAllKeepHisLivery_WhenNothingChanged
+    # test: RetainersPaidWordsTests.ForTheWeek_SpeaksOfOneRetainer_WhenHeHasOnlyOne
+    Scenario: A lord whose affinity held is told his retainers are paid
+      Given I keep two retainers at 2000 a year each, and pay their fees
+      When the weekly round passes and neither leaves me
+      Then I read "Your retainers are paid: 336 denars for the week. All 2 keep your livery."
+      And with one retainer I read "Your retainer is paid: 168 denars for the week. They keep your livery."
+
+    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoRetainers
+    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenHisFeesWentUnpaid
+    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenARetainerLeftHim
+    Scenario: The week's payment is not told over other tidings
+      Given a lord with no retainers, or whose fees went unpaid, or whom a retainer left this week
+      When the weekly round passes
+      Then he is not told his retainers are paid
+
     # test: FeeWordsTests.ToTheRetainer_SaysTheLordRaisesHisFee_WhenHeHasRisen
     # test: FeeWordsTests.ToTheRetainer_SaysTheLordLowersHisFee_WhenHeHasFallen
     # test: FeeWordsTests.ToTheRetainer_SaysNothing_WhenTheFeeIsUnchanged
@@ -2385,6 +2401,20 @@ Feature: Retaining and patronage in the affinities
       Given a retainer whose lord refuses him a manor for want of favour
       When the refusal is told
       Then nothing follows it
+
+    # test: PatronageAffairsTests.FieldDubbingAnswer_SaysOnlyHeIsAKnightAlready_WhenDubbedInTalkBeforeHeKnelt
+    Scenario: The offer on the field answered after a dubbing in talk spends nothing
+      Given a lord offered me knighthood on the field after a victory
+      And before I answered he dubbed me knight in talk
+      When I kneel to the old offer
+      Then no favour is spent
+      And I read only "You are a knight already."
+
+    # test: PatronageAffairsTests.FieldDubbingAnswer_DubsAsAskingWould_WhenHeIsStillAnEsquire
+    Scenario: The offer on the field answered while still an esquire dubs me
+      Given a lord offered me knighthood on the field after a victory
+      When I kneel while still his esquire
+      Then I read "neville dubs you knight." and the favour it costs
 
     # test: OutcomeTests.FollowOn_RunsWhatTheOutcomeSetsGoing_OnlyWhenAsked
     Scenario: What an outcome sets going waits until the outcome has been shown

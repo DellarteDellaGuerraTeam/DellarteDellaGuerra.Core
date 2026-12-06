@@ -119,7 +119,7 @@ public sealed class Muster : ISavedState
                 esquires, indentures, filled);
         }
 
-        _closeDayUseCase.DrawUp();
+        _closeDayUseCase.DrawUp(_campaignLookup.Today);
         _logger.LogInformation(
             "Affinities mustered: {Shires} shires, {Manors} new manors, {Offices} new offices, "
             + "{Kept} officers kept by the sees their offices passed to, "

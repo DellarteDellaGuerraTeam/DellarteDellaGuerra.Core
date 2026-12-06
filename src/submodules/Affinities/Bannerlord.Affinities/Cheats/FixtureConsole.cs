@@ -86,7 +86,7 @@ public sealed class FixtureConsole
 
     public string DrawAccounts()
     {
-        _closeDayUseCase.DrawUp();
+        _closeDayUseCase.DrawUp(_campaignLookup.Today);
 
         return "Accounts drawn up for " + _accountBook.Parties().Count + " parties.";
     }

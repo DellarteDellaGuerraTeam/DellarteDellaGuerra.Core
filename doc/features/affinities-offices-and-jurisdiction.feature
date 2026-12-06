@@ -2076,6 +2076,13 @@ Feature: Offices, jurisdiction and the daily accounts
       When the accounts are drawn up
       Then the book sums both sources for that house
 
+    # test: CloseDayUseCaseTests.DrawUp_KeepsTheDayTheBookWasDrawnUpOn_UntilTheNextDrawing
+    Scenario: The book says which day its figures are for
+      Given the book was drawn up on day 91, and an office was granted later that day
+      When the date has turned but the daily round has not yet come
+      Then the book still says it was drawn up on day 91 and shows no fee for the new office
+      And once the round closes day 92 the book says day 92
+
     # test: CloseDayUseCaseTests.DrawUp_DepositsNothing_EvenForASee
     Scenario: Drawing up after a load pays nobody
       Given a source that pays the see of Ely 150

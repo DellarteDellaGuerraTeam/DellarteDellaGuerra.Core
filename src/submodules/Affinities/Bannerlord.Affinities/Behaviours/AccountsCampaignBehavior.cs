@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Accounts;
 using TaleWorlds.CampaignSystem;
 
@@ -9,11 +10,13 @@ namespace Bannerlord.Affinities.Behaviours;
 /// </summary>
 public sealed class AccountsCampaignBehavior : CampaignBehaviorBase
 {
+    private readonly CampaignLookup _campaignLookup;
     private readonly Muster _muster;
     private readonly CloseDayUseCase _closeDayUseCase;
 
-    public AccountsCampaignBehavior(Muster muster, CloseDayUseCase closeDayUseCase)
+    public AccountsCampaignBehavior(CampaignLookup campaignLookup, Muster muster, CloseDayUseCase closeDayUseCase)
     {
+        _campaignLookup = campaignLookup;
         _muster = muster;
         _closeDayUseCase = closeDayUseCase;
     }
@@ -31,7 +34,7 @@ public sealed class AccountsCampaignBehavior : CampaignBehaviorBase
     {
         if (_muster.IsReady)
         {
-            _closeDayUseCase.Execute();
+            _closeDayUseCase.Execute(_campaignLookup.Today);
         }
     }
 }

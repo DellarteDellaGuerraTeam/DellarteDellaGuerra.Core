@@ -134,11 +134,16 @@ public sealed class SurveyConsole
         if (lines.Count == 0)
         {
             return _knownIds.IsHouseOrSee(args[0])
-                ? args[0] + " has no lines in today's book."
+                ? args[0] + " has no lines in the book" + (_accountBook.DrawnUpOn is null ? ", which is not yet drawn up." : " " + DrawnUpOn() + ".")
                 : _knownIds.NoHouseOrSee(args[0]);
         }
 
         return string.Join("\n", lines.Select(line => line.Kind + " " + line.Amount))
-               + "\nNet " + _accountBook.NetOf(args[0]) + " a day";
+               + "\nNet " + _accountBook.NetOf(args[0]) + " a day"
+               + "\nThese are the figures " + DrawnUpOn() + ". The book is closed once a day at the daily round,"
+               + " which need not fall at midnight, so what was done since shows at the next round.";
     }
+
+    private string DrawnUpOn() =>
+        _accountBook.DrawnUpOn is { } day ? "drawn up on " + _names.Date(day) : "not yet drawn up";
 }
