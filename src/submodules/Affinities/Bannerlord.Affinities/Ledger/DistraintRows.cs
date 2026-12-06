@@ -45,7 +45,7 @@ public sealed class DistraintRows
         }
 
         string detail = rank >= Dignity.Knight
-            ? "What all your manors are worth in a year, which counts toward distraint. Rent from manors in other lords' villages comes to you in the daily accounts; your demesne pays no rent, its yield comes with the village's taxes."
+            ? "What all your manors are worth in a year. Rent from manors you hold in other lords' villages comes to you in the daily accounts; your demesne pays no rent, its yield comes with the village's taxes."
             : "An esquire worth " + _standingRules.DistraintAnnualIncome + " a year is distrained to knighthood."
               + FineNote(heroId, today);
 

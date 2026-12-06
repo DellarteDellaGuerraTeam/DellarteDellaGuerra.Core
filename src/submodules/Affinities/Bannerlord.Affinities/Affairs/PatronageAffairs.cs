@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
@@ -22,6 +23,7 @@ public sealed class PatronageAffairs
     private readonly SeekIndentureUseCase _seekIndentureUseCase;
     private readonly BreakIndentureUseCase _breakIndentureUseCase;
     private readonly DubKnightUseCase _dubKnightUseCase;
+    private readonly StandingLadder _standingLadder;
     private readonly PetitionManorUseCase _petitionManorUseCase;
     private readonly MakePromiseUseCase _makePromiseUseCase;
     private readonly PatronageRules _patronageRules;
@@ -38,6 +40,7 @@ public sealed class PatronageAffairs
         SeekIndentureUseCase seekIndentureUseCase,
         BreakIndentureUseCase breakIndentureUseCase,
         DubKnightUseCase dubKnightUseCase,
+        StandingLadder standingLadder,
         PetitionManorUseCase petitionManorUseCase,
         MakePromiseUseCase makePromiseUseCase,
         PatronageRules patronageRules,
@@ -53,6 +56,7 @@ public sealed class PatronageAffairs
         _seekIndentureUseCase = seekIndentureUseCase;
         _breakIndentureUseCase = breakIndentureUseCase;
         _dubKnightUseCase = dubKnightUseCase;
+        _standingLadder = standingLadder;
         _petitionManorUseCase = petitionManorUseCase;
         _makePromiseUseCase = makePromiseUseCase;
         _patronageRules = patronageRules;
@@ -144,10 +148,13 @@ public sealed class PatronageAffairs
     /// </summary>
     public Outcome AnswerFieldDubbing(string lordClanId) =>
         FieldDubbingAnswer(
-            _dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today), lordClanId);
+            _dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today),
+            lordClanId,
+            _standingLadder.RankOf(_campaignLookup.PlayerHeroId!));
 
-    public Outcome FieldDubbingAnswer(DubbingResult result, string lordClanId) =>
-        result == DubbingResult.NotAnEsquire
+    /// <summary>The answer to the kneeling: only a man of knight's rank or above is told he is a knight already.</summary>
+    public Outcome FieldDubbingAnswer(DubbingResult result, string lordClanId, Dignity rank) =>
+        result == DubbingResult.NotAnEsquire && rank >= Dignity.Knight
             ? new Outcome(false, "You are a knight already.")
             : DubbingAnswer(result, lordClanId);
 

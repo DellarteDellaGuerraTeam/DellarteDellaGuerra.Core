@@ -733,7 +733,7 @@ Feature: Standing and service in the bastard feudalism ladder
     Scenario: A knight's rents are only what they are worth
       Given a knight with manors
       When the Standing page is drawn
-      Then the "Manor rents" row reads "What all your manors are worth in a year, which counts toward distraint. Rent from manors in other lords' villages comes to you in the daily accounts; your demesne pays no rent, its yield comes with the village's taxes."
+      Then the "Manor rents" row reads "What all your manors are worth in a year. Rent from manors you hold in other lords' villages comes to you in the daily accounts; your demesne pays no rent, its yield comes with the village's taxes."
 
   Rule: A house counts as the higher of its head's gentry rank and its feudal title, and a lord born counts as a knight
 

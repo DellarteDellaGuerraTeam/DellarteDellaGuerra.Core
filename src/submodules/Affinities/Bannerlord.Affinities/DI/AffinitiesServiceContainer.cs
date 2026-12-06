@@ -59,7 +59,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<PromiseTidings>();
         services.AddSingleton<ReviewTidings>();
         services.AddSingleton<FeeWords>();
-        services.AddSingleton<RetainersPaidWords>();
+        services.AddSingleton<RetainersKeptWords>();
         services.AddSingleton<EstateAffairs>();
         services.AddSingleton<OfficeAffairs>();
         services.AddSingleton<OfficeTidings>();

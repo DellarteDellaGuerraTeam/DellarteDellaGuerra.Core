@@ -899,22 +899,28 @@ Feature: Retaining and patronage in the affinities
       When the fees are re-rated
       Then its indenture stands at 5000 a year, with the same lord and still dated day 6
 
-    # test: RetainersPaidWordsTests.ForTheWeek_TellsTheWeeksFeesAndThatAllKeepHisLivery_WhenNothingChanged
-    # test: RetainersPaidWordsTests.ForTheWeek_SpeaksOfOneRetainer_WhenHeHasOnlyOne
-    Scenario: A lord whose affinity held is told his retainers are paid
-      Given I keep two retainers at 2000 a year each, and pay their fees
-      When the weekly round passes and neither leaves me
-      Then I read "Your retainers are paid: 336 denars for the week. All 2 keep your livery."
-      And with one retainer I read "Your retainer is paid: 168 denars for the week. They keep your livery."
+    # test: RetainersKeptWordsTests.ForTheWeek_TellsThatAllKeepHisLiveryAndWhatTheirFeesComeToAWeek_WhenNothingChanged
+    # test: RetainersKeptWordsTests.ForTheWeek_SpeaksOfOneRetainer_WhenHeHasOnlyOne
+    Scenario: A lord whose affinity stood still is told what his retainers cost him
+      Given I keep two retainers at 2000 a year each
+      When the weekly round passes and nothing changes in my affinity
+      Then I read "Your 2 retainers keep your livery. Their fees come to 336 denars a week."
+      And with one retainer I read "Your retainer keeps your livery. The fee comes to 168 denars a week."
 
-    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoRetainers
-    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenHisFeesWentUnpaid
-    # test: RetainersPaidWordsTests.ForTheWeek_SaysNothing_WhenARetainerLeftHim
-    Scenario: The week's payment is not told over other tidings
-      Given a lord with no retainers, or whose fees went unpaid, or whom a retainer left this week
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoRetainers
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoHouse
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHisFeesWentUnpaid
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenARetainerLeftHim
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenTheReviewEndedAnIndentureOfHis
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenARetainerJoinedHimThisWeek
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenARetainerOfHisWasDubbed
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenAFeeOfHisWasReRated
+    # test: RetainersKeptWordsTests.ForTheWeek_SpeaksStill_WhenTheChangesWereAnotherLordsAffair
+    Scenario: The week's standing cost is not told over other tidings
+      Given a lord with no retainers, or whose fees went unpaid, or whom a retainer left, or to whom one joined, or whose retainer was dubbed or had his fee re-rated this week
       When the weekly round passes
-      Then he is not told his retainers are paid
-
+      Then he is not told what his retainers cost him
+      And changes in another lord's affinity do not silence it
     # test: FeeWordsTests.ToTheRetainer_SaysTheLordRaisesHisFee_WhenHeHasRisen
     # test: FeeWordsTests.ToTheRetainer_SaysTheLordLowersHisFee_WhenHeHasFallen
     # test: FeeWordsTests.ToTheRetainer_SaysNothing_WhenTheFeeIsUnchanged
@@ -2409,6 +2415,12 @@ Feature: Retaining and patronage in the affinities
       When I kneel to the old offer
       Then no favour is spent
       And I read only "You are a knight already."
+
+    # test: PatronageAffairsTests.FieldDubbingAnswer_KeepsTheOldRefusal_WhenHeIsBelowEsquire
+    Scenario: The offer on the field answered by a man below esquire is refused as before
+      Given a lord offered me knighthood on the field, and I am no esquire
+      When I kneel to the offer
+      Then I read only "Only an esquire is dubbed knight."
 
     # test: PatronageAffairsTests.FieldDubbingAnswer_DubsAsAskingWould_WhenHeIsStillAnEsquire
     Scenario: The offer on the field answered while still an esquire dubs me

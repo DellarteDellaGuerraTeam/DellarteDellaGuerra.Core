@@ -68,7 +68,7 @@ public sealed class EstatesPage : ILedgerPage
 
         if (manor.IsDemesne)
         {
-            yield return new LedgerRow(manor.Name, where + "Your demesne: it goes with " + LordshipOf(manor) + ". It pays no rent: its yield comes with the village's taxes.", rent);
+            yield return new LedgerRow(manor.Name, where + "Your demesne: it goes with " + LordshipOf(manor) + ". Its worth is counted, but no rent is paid for it: its yield comes with the village's taxes.", rent);
             yield break;
         }
 

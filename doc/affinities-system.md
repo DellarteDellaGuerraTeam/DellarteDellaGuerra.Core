@@ -123,7 +123,7 @@ day they came is saved with the campaign, so a load brings them back on the day 
   says why a manor pays no rent (ravaged, at war with its lord, no lord), and shows "Sell" only
   when the sale would go through; otherwise the row says what stands in the way. A lord's demesne
   is listed by its village and names the seat that village is bound to: "At Wainfleet. Your
-  demesne: it goes with the lordship of Tattershall Castle." The demesne goes with the seat the
+  demesne: it goes with the lordship of Tattershall Castle. Its worth is counted, but no rent is paid for it: its yield comes with the village's taxes." Its value column still shows the worth a year. The demesne goes with the seat the
   moment the seat changes hands, as its offices do, and the daily round looks again as a safety
   net; a change of hands forfeits nothing, forfeiture waits for the daily round. A man who holds
   no land reads "Land is sold to an esquire or better, and a lord grants it to his own men. A seat
@@ -326,7 +326,7 @@ raised stays his man. At the same weekly review every indenture is
 re-rated to the fee of the retained house's present degree, up or down: a knight made a baron
 draws 5000 a year from then on. When it is the player's own fee he is told ("Basset raises your
 fee to 5000 denars a year, as befits a baron.", or "lowers" on a fall). A lord cannot cast off a house while the head of that house holds
-his open promise of a barony; the house itself may still walk away. Each week a lord whose head cannot show one week of
+his open promise of a barony; the house itself may still walk away. In a week in which nothing changed in his affinity, the player is told what it costs him ("Your 2 retainers keep your livery. Their fees come to 336 denars a week."); a week with a retainer joined, gone, dubbed or re-rated, or with fees unpaid, has its own tidings and gets no such line. Each week a lord whose head cannot show one week of
 all his retainers' fees in gold loses 3 points; no gold is taken for it, the fees themselves are
 drawn in the daily accounts. The lords' own battles move it by 2, a town
 or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner

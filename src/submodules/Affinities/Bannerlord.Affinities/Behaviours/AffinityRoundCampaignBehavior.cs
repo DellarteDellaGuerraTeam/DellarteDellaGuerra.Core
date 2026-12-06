@@ -34,7 +34,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly ReRateFeesUseCase _reRateFeesUseCase;
     private readonly IIndentureRepository _indentureRepository;
     private readonly FeeWords _feeWords;
-    private readonly RetainersPaidWords _retainersPaidWords;
+    private readonly RetainersKeptWords _retainersKeptWords;
     private readonly LordsRetainUseCase _lordsRetainUseCase;
     private readonly SuitorTidings _suitorTidings;
     private readonly OfficesGivenBack _officesGivenBack;
@@ -55,7 +55,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         ReRateFeesUseCase reRateFeesUseCase,
         IIndentureRepository indentureRepository,
         FeeWords feeWords,
-        RetainersPaidWords retainersPaidWords,
+        RetainersKeptWords retainersKeptWords,
         LordsRetainUseCase lordsRetainUseCase,
         SuitorTidings suitorTidings,
         OfficesGivenBack officesGivenBack,
@@ -75,7 +75,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _reRateFeesUseCase = reRateFeesUseCase;
         _indentureRepository = indentureRepository;
         _feeWords = feeWords;
-        _retainersPaidWords = retainersPaidWords;
+        _retainersKeptWords = retainersKeptWords;
         _lordsRetainUseCase = lordsRetainUseCase;
         _suitorTidings = suitorTidings;
         _officesGivenBack = officesGivenBack;
@@ -152,30 +152,14 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             }
         }
 
-        TellOfRetainersPaid(playerClanId, unpaid, review, round);
+        string? kept = _retainersKeptWords.ForTheWeek(playerClanId, unpaid, review, dubbed, reRated, round);
+
+        if (kept is not null)
+        {
+            _notifier.Announce(kept);
+        }
+
         _suitorTidings.CountWhenTheWeekIsDone();
-    }
-
-    private void TellOfRetainersPaid(
-        string? playerClanId, IReadOnlyList<string> unpaid, AffinityReview review, RetainingRound round)
-    {
-        if (playerClanId is null)
-        {
-            return;
-        }
-
-        bool anyLeft = review.NameSunk.Concat(review.RealmParted).Concat(review.Outgrown).Concat(review.HouseGone)
-            .Concat(round.Left)
-            .Any(indenture => indenture.LordClanId == playerClanId);
-        IReadOnlyList<Indenture> kept = _indentureRepository.GetByLord(playerClanId)
-            .Where(indenture => indenture.RetainerClanId != playerClanId)
-            .ToList();
-        string? tidings = _retainersPaidWords.ForTheWeek(kept, unpaid.Contains(playerClanId), anyLeft);
-
-        if (tidings is not null)
-        {
-            _notifier.Announce(tidings);
-        }
     }
 
     private void OnHourlyTick()
