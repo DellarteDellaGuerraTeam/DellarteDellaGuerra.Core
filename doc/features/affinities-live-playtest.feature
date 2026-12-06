@@ -1574,3 +1574,18 @@ Feature: Rising from nobody to baron in a live DADG campaign
       Given the build with the fixes of run 51, of their review, and the two split classes
       When a commoner climbs by talk and by a promise kept, retains two houses, gives an office, and reads his accounts and his pages
       Then the split classes speak as before, the accounts name the day of their figures, the manor rows say how the money comes, and a stale offer of knighthood only says he is a knight already
+
+  Rule: Fifty-third run (2026-12-06) - the weekly line for a lord keeps silent in any week his affinity changed
+
+    Scenario: a commoner becomes a baron by promise, retains two houses, and reads the weekly round five times
+      # result (run 53): PASS on all four checks of the weekly line: silent in the retaining week, told once in a quiet week, silent after a house was cast off and taken back, silent at the first round after a load and told at the second
+      # evidence (run 53) setup: 12d36598, DLL Bannerlord.Affinities 10:21:46; slot 1; pid 16496 (10:28:37 - 10:48:42), no guard stop, free commit 11.0 to 12.1 GB; new campaign as Robert, a commoner; save aff_run53_lord, loaded once through the Saved Games screen; 0 E/F lines in 2422 lines of dadg.log
+      # evidence (run 53) the climb: enlisted with Beauchamp by talk, arms bought, the livery offer accepted, knighted through the offer on the field ("Beauchamp dubs you knight. It costs you 20 of his favour."), the promise asked in talk ("So be it. You have my word on it.") and kept ("Beauchamp keeps his word: Barony of Hedingham is yours." then "You have risen from knight to baron."), Beaumont and Clinton retained from the Affinity page at 2000 a year each on Spring 4; staged by console: gold, four victories, favour, the private war and its settlement, good lordship
+      # evidence (run 53) the retaining week: 10:35:27, between Spring 11 and Spring 12, only "Beauchamp raises your fee to 5000 denars a year, as befits a baron."
+      # evidence (run 53) a quiet week: 10:37:03, between Spring 18 and Spring 19, once "Your 2 retainers keep your livery. Their fees come to 336 denars a week."
+      # evidence (run 53) cast off and taken back: 10:37:45 "OK: You cast off Clinton. They give back your livery. Your name for good lordship falls from 83 to 78.", 10:38:01 "OK: Clinton takes your fee of 2000 a year and wears your livery.", the row "Retained since Spring 19, 1471."; the next round 10:40:19 told nothing; the quiet round after it 10:41:32 told the line once
+      # evidence (run 53) after a load: aff_run53_lord loaded, mustered 10:43:07; the first round 10:44:58 told only the fee tiding; the second 10:48:13 told the line once
+      # noted (run 53): the clock stood still once after a castle changed hands between two other houses and moved again after the time speed was set; no line of this module was involved
+      Given the build with the weekly line made silent in any week his affinity changed
+      When a baron retains two houses, passes a quiet week, casts one off and takes it back, and loads his save
+      Then the line is told only in a week in which nothing changed, and never at the first round of a session
