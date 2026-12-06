@@ -11,7 +11,8 @@ namespace Bannerlord.Affinities.Domain.Patronage;
 /// <summary>
 /// A private war ended, so the promises made on it fall due. A patron who lost has nothing to
 /// give. Nor has a patron who won when the barony is not his to give: the promised man is dead,
-/// or its seat is neither the patron's own nor still held by a house he beat. Such a promise is
+/// its seat lies outside the patron's realm, or its seat is neither the patron's own nor still
+/// held by a house he beat. Such a promise is
 /// void, with nobody judged and no claim left, for the patron did nothing to fail it. A patron
 /// who won and can give the barony keeps his word if he is a good enough lord and the barony is
 /// granted; otherwise he breaks it, and the hero is left with a claim. One house can be left out
@@ -26,6 +27,7 @@ public sealed class SettlePromisesUseCase
     private readonly ILivingHeroes _livingHeroes;
     private readonly GoodLordship _goodLordship;
     private readonly StandingLadder _standingLadder;
+    private readonly BaronyRealm _baronyRealm;
     private readonly PatronageRules _patronageRules;
 
     public SettlePromisesUseCase(
@@ -34,6 +36,7 @@ public sealed class SettlePromisesUseCase
         ILivingHeroes livingHeroes,
         GoodLordship goodLordship,
         StandingLadder standingLadder,
+        BaronyRealm baronyRealm,
         PatronageRules patronageRules)
     {
         _promiseRepository = promiseRepository;
@@ -41,14 +44,15 @@ public sealed class SettlePromisesUseCase
         _livingHeroes = livingHeroes;
         _goodLordship = goodLordship;
         _standingLadder = standingLadder;
+        _baronyRealm = baronyRealm;
         _patronageRules = patronageRules;
     }
 
     /// <summary>
     /// Settles every open promise made on the war. The winners are the houses of the winning
     /// side, and nobody when the war ended in a white peace. The losers are the houses that were
-    /// beaten; when they are not told, who holds a barony's seat is not asked. Returns the
-    /// promises as settled.
+    /// beaten; when they are not told, who holds a barony's seat is asked only for the realm it
+    /// lies in. Returns the promises as settled.
     /// </summary>
     public IReadOnlyList<Promise> Execute(
         string warId,
@@ -106,7 +110,7 @@ public sealed class SettlePromisesUseCase
 
     private bool IsHisToGive(Promise promise, IReadOnlyCollection<string>? loserClanIds)
     {
-        if (!_livingHeroes.IsAlive(promise.HeroId))
+        if (!_livingHeroes.IsAlive(promise.HeroId) || !_baronyRealm.LiesInRealmOf(promise.TitleId, promise.PatronClanId))
         {
             return false;
         }

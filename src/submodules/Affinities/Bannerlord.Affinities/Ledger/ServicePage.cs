@@ -23,6 +23,7 @@ public sealed class ServicePage : ILedgerPage
     private readonly LadderAffairs _ladderAffairs;
     private readonly IFavourLedger _favourLedger;
     private readonly FavourHistorySection _favourHistorySection;
+    private readonly NextRewardWords _nextRewardWords;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
@@ -34,6 +35,7 @@ public sealed class ServicePage : ILedgerPage
         LadderAffairs ladderAffairs,
         IFavourLedger favourLedger,
         FavourHistorySection favourHistorySection,
+        NextRewardWords nextRewardWords,
         PatronageRules patronageRules,
         StandingRules standingRules,
         Names names)
@@ -44,6 +46,7 @@ public sealed class ServicePage : ILedgerPage
         _ladderAffairs = ladderAffairs;
         _favourLedger = favourLedger;
         _favourHistorySection = favourHistorySection;
+        _nextRewardWords = nextRewardWords;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
         _names = names;
@@ -145,7 +148,7 @@ public sealed class ServicePage : ILedgerPage
             return Livery(patronId, favour);
         }
 
-        return "Your lord. " + NextReward(favour, patronId);
+        return "Your lord. " + _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(patronId));
     }
 
     /// <summary>
@@ -176,32 +179,4 @@ public sealed class ServicePage : ILedgerPage
     /// <summary>A see is named "the Bishop of Durham"; at the head of a row it takes a capital.</summary>
     private static string Capitalised(string name) =>
         name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
-
-    private string NextReward(int favour, string lordClanId)
-    {
-        if (_patronageAffairs.WouldDubNow(lordClanId))
-        {
-            return "Would dub you now: you won a battle at his side against another lord's men.";
-        }
-
-        if (_ladderAffairs.Rank == Dignity.Esquire)
-        {
-            return favour >= _standingRules.FavourForDubbing
-                ? "Would dub you after a battle won at his side against another lord's men."
-                : "At " + _standingRules.FavourForDubbing
-                        + " favour he would dub you after a battle won at his side against another lord's men.";
-        }
-
-        if (favour >= _patronageRules.FavourForManor)
-        {
-            return "Would hear a petition for a manor.";
-        }
-
-        if (favour >= _patronageRules.FavourForPromise)
-        {
-            return "Would promise a knight a barony in his feud. At " + _patronageRules.FavourForManor + " he would grant a manor.";
-        }
-
-        return "At " + _patronageRules.FavourForPromise + " favour he would promise a knight a barony in his feud.";
-    }
 }

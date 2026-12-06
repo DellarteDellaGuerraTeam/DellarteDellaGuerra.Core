@@ -47,6 +47,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<ServiceAffairs>();
         services.AddSingleton<PatronageAffairs>();
         services.AddSingleton<LordRequests>();
+        services.AddSingleton<LordAnswers>();
         services.AddSingleton<PatronOffers>();
         services.AddSingleton<LordshipAffairs>();
         services.AddSingleton<PromiseAffairs>();
@@ -56,6 +57,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<EstateAffairs>();
         services.AddSingleton<OfficeAffairs>();
         services.AddSingleton<OfficeTidings>();
+        services.AddSingleton<GiftTidings>();
     }
 
     private void AddLedger(IServiceCollection services)
@@ -64,6 +66,8 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<OfficesInGiftSection>();
         services.AddSingleton<ShireShown>();
         services.AddSingleton<DegreeShown>();
+        services.AddSingleton<NextRewardWords>();
+        services.AddSingleton<FeeDueNote>();
         services.AddSingleton<RealmShiresSection>();
         services.AddSingleton<BaronyPromisesSection>();
         services.AddSingleton<DubbingSection>();

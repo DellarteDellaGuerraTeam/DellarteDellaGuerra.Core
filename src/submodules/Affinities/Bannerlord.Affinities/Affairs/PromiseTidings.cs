@@ -9,7 +9,8 @@ namespace Bannerlord.Affinities.Affairs;
 /// <summary>
 /// Tells the player how the promises of a private war were settled: those he gave as a lord, and
 /// one a lord gave him. A void promise is worded by whether the lord won his war: a lord who won
-/// and has a void promise could not give the barony through no fault of his.
+/// and has a void promise could not give the barony through no fault of his. A promise voided
+/// because its barony lies outside its lord's realm says so.
 /// </summary>
 public sealed class PromiseTidings
 {
@@ -43,6 +44,30 @@ public sealed class PromiseTidings
             }
         }
     }
+
+    /// <summary>Tells the player of the promises voided because their barony lies outside their lord's realm.</summary>
+    public void TellOutOfRealm(IReadOnlyList<Promise> voided)
+    {
+        foreach (Promise promise in voided)
+        {
+            if (promise.PatronClanId == _campaignLookup.PlayerClanId)
+            {
+                _notifier.Announce(OutOfRealm(promise, asTheLord: true));
+            }
+            else if (promise.HeroId == _campaignLookup.PlayerHeroId)
+            {
+                _notifier.Announce(OutOfRealm(promise, asTheLord: false));
+            }
+        }
+    }
+
+    /// <summary>The tiding of a promise voided because its barony lies outside its lord's realm.</summary>
+    public string OutOfRealm(Promise promise, bool asTheLord) =>
+        asTheLord
+            ? Barony(promise) + " lies outside your realm and could not be held of you. Your word to "
+              + _names.Patron(promise.ClanId) + " is void."
+            : _names.Patron(promise.PatronClanId) + " cannot give you " + Barony(promise)
+              + ": it lies outside his realm. His word to you is void.";
 
     private string AsTheLord(Promise promise, bool won)
     {

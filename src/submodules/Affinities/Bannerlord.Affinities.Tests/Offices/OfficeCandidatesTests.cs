@@ -40,6 +40,34 @@ public class OfficeCandidatesTests
     }
 
     [Fact]
+    public void BarTo_SaysAHouseHoldingTwoOfficesHasNoRoom()
+    {
+        Retain("clan_a");
+        Hold("held-1", "clan_a");
+        Hold("held-2", "clan_a");
+
+        Assert.Equal(CandidateBar.NoRoom, _rig.OfficeCandidates.BarTo(_office, Crown, "clan_a"));
+        Assert.DoesNotContain("clan_a", _rig.OfficeCandidates.For(_office, Crown));
+    }
+
+    [Fact]
+    public void BarTo_SaysAGentlemansHouseIsOfTheWrongDegreeForAJusticesOffice()
+    {
+        ShireFixtures.AddHouseOfRank(_rig, "clan_g", Dignity.Gentleman);
+        Retain("clan_g");
+
+        Assert.Equal(CandidateBar.WrongDegree, _rig.OfficeCandidates.BarTo(_office, Crown, "clan_g"));
+    }
+
+    [Fact]
+    public void BarTo_IsNull_ForAHouseThePatronCouldAppoint()
+    {
+        Retain("clan_a");
+
+        Assert.Null(_rig.OfficeCandidates.BarTo(_office, Crown, "clan_a"));
+    }
+
+    [Fact]
     public void For_ListsARetainerOfThePatron()
     {
         Retain("clan_a");

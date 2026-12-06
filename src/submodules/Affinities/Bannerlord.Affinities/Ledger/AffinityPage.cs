@@ -27,6 +27,7 @@ public sealed class AffinityPage : ILedgerPage
     private readonly ServiceAffairs _serviceAffairs;
     private readonly BaronyPromisesSection _baronyPromisesSection;
     private readonly DubbingSection _dubbingSection;
+    private readonly FeeDueNote _feeDueNote;
     private readonly Names _names;
 
     public AffinityPage(
@@ -41,6 +42,7 @@ public sealed class AffinityPage : ILedgerPage
         ServiceAffairs serviceAffairs,
         BaronyPromisesSection baronyPromisesSection,
         DubbingSection dubbingSection,
+        FeeDueNote feeDueNote,
         Names names)
     {
         _campaignLookup = campaignLookup;
@@ -54,6 +56,7 @@ public sealed class AffinityPage : ILedgerPage
         _serviceAffairs = serviceAffairs;
         _baronyPromisesSection = baronyPromisesSection;
         _dubbingSection = dubbingSection;
+        _feeDueNote = feeDueNote;
         _names = names;
     }
 
@@ -90,7 +93,7 @@ public sealed class AffinityPage : ILedgerPage
     private LedgerRow Retainer(Indenture indenture)
     {
         string house = _names.Patron(indenture.RetainerClanId);
-        string since = "Retained since " + _names.Date(indenture.SealedDay) + ".";
+        string since = "Retained since " + _names.Date(indenture.SealedDay) + "." + _feeDueNote.For(indenture);
         string fee = indenture.AnnualFee + " a year";
 
         // A house his word holds cannot be cast off, so its row has no button.

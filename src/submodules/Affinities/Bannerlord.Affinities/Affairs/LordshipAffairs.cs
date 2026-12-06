@@ -79,9 +79,17 @@ public sealed class LordshipAffairs
             return "You belong to no realm. A house takes the fee of a lord of its own realm.";
         }
 
+        Dignity degree = _dignityRoll.Of(playerClanId);
+
+        // A man below a knight with no gentle house beneath him retains nobody, so his name is beside the point.
+        if (degree < Dignity.Knight && !_suitors.HasHousesBeneath(playerClanId))
+        {
+            return "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below "
+                   + _names.ADegree(degree) + "'s. A knight may retain an esquire's house.";
+        }
+
         if (!_suitors.HasRoom(playerClanId))
         {
-            Dignity degree = _dignityRoll.Of(playerClanId);
             int most = _retainingRules.MostRetainersFor(degree);
 
             return "Your livery is full: " + _names.ADegree(degree) + " fees " + most
@@ -147,15 +155,24 @@ public sealed class LordshipAffairs
                                  + " a year and wears your livery." + GivenBack(oldLordClanId, officesOfOldLord));
     }
 
-    private string GivenBack(string? oldLordClanId, int offices)
+    /// <summary>
+    /// What the retain reply adds about a house that comes over from another lord: his livery and
+    /// the offices of his gift go back. Empty for a house that served nobody.
+    /// </summary>
+    public string GivenBack(string? oldLordClanId, int offices)
     {
         if (oldLordClanId is null)
         {
             return "";
         }
 
-        return " They give back the livery of " + _names.Patron(oldLordClanId)
-               + (offices == 0 ? "." : offices == 1 ? ", and the office he gave them." : ", and the " + offices + " offices he gave them.");
+        // The house is "they" here as when it is cast off, and its old lord is named, not "he": he is a house too.
+        string oldLord = _names.Patron(oldLordClanId);
+
+        return " They give back the livery of " + oldLord
+               + (offices == 0 ? "." :
+                   offices == 1 ? " and the office " + oldLord + " gave them." :
+                   " and the " + offices + " offices " + oldLord + " gave them.");
     }
 
     /// <summary>Whether the player's open word of a barony holds the house, so that he cannot cast it off.</summary>

@@ -109,6 +109,7 @@ public sealed class Rig
     public MakePromiseUseCase MakePromise { get; }
     public SettlePromisesUseCase SettlePromises { get; }
     public PromiseBond PromiseBond { get; }
+    public BaronyRealm BaronyRealm { get; }
     public GiveWordUseCase GiveWord { get; }
     public BreakWordUseCase BreakWord { get; }
 
@@ -188,9 +189,10 @@ public sealed class Rig
 
         SeekIndenture = new SeekIndentureUseCase(Favour, SealIndenture, StandingLadder, PatronageRules);
         PetitionManor = new PetitionManorUseCase(Manors, Favour, FavourBook, Affinity, GoodLordship, PatronageRules);
-        MakePromise = new MakePromiseUseCase(Promises, World, Favour, FavourBook, StandingLadder, Affinity, PatronageRules);
-        SettlePromises = new SettlePromisesUseCase(Promises, World, World, GoodLordship, StandingLadder, PatronageRules);
-        GiveWord = new GiveWordUseCase(Promises, World, World, World, Affinity, DignityRoll);
+        BaronyRealm = new BaronyRealm(World, World);
+        MakePromise = new MakePromiseUseCase(Promises, World, Favour, FavourBook, StandingLadder, Affinity, BaronyRealm, PatronageRules);
+        SettlePromises = new SettlePromisesUseCase(Promises, World, World, GoodLordship, StandingLadder, BaronyRealm, PatronageRules);
+        GiveWord = new GiveWordUseCase(Promises, World, World, World, Affinity, DignityRoll, BaronyRealm);
         BreakWord = new BreakWordUseCase(Promises, World, GoodLordship);
 
         Succession = new SuccessionUseCase(

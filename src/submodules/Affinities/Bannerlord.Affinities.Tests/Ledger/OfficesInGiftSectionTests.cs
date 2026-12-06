@@ -122,6 +122,30 @@ public class OfficesInGiftSectionTests
     }
 
     [Fact]
+    public void RowsFor_NamesARetainerWhoCanTakeNoVacantOffice_AndWhy()
+    {
+        Retain("clan_a", "clan_b", "clan_c");
+        _rig.Offices.Save(new Office("c1", OfficeKind.Constable, "c1", "Essex", "clan_b", "lancaster"));
+        _rig.Offices.Save(new Office("c2", OfficeKind.Constable, "c2", "Essex", "clan_b", "lancaster"));
+        _rig.World.SetAtWar("clan_c", Patron);
+
+        LedgerRow last = Entries().Last();
+
+        Assert.Equal(
+            ("Retainers not offered", "clan_b holds 2 offices already. clan_c is at war with you."),
+            (last.Title, last.Detail));
+        Assert.Null(last.Action);
+    }
+
+    [Fact]
+    public void RowsFor_NamesNoRetainer_WhenEachCouldTakeAVacantOffice()
+    {
+        Retain("clan_a", "clan_b");
+
+        Assert.DoesNotContain(Entries(), row => row.Title == "Retainers not offered");
+    }
+
+    [Fact]
     public void RowsFor_KeepsTheOfficesNameAndFee_WhenNobodyCouldTakeIt()
     {
         LedgerRow only = Assert.Single(Entries());

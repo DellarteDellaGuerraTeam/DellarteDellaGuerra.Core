@@ -75,10 +75,12 @@ public sealed class DomainRegistrations
         services.AddSingleton<PetitionManorUseCase>();
         services.AddSingleton<MakePromiseUseCase>();
         services.AddSingleton<PromiseBond>();
+        services.AddSingleton<BaronyRealm>();
         services.AddSingleton<GiveWordUseCase>();
         services.AddSingleton<BreakWordUseCase>();
         services.AddSingleton<SettlePromisesUseCase>();
         services.AddSingleton<VoidStrandedPromisesUseCase>();
+        services.AddSingleton<VoidForeignPromisesUseCase>();
         services.AddSingleton<PassOnPromisesUseCase>();
         services.AddSingleton<ConcludeFeudUseCase>();
     }

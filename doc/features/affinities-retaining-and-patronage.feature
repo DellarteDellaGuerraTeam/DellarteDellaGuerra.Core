@@ -1753,6 +1753,24 @@ Feature: Retaining and patronage in the affinities
       Then it reads "percy, neville, grey and 2 more think too ill of you: their heads' relation with you must rise to 0 or more."
       And the relation it asks is the one the rules ask of a willing house, still 0
 
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetainAndNothingOfHisName_WhenNoHouseOfHisRealmStandsBelowAnEsquire
+    Scenario: An esquire with no gentle house beneath him is told who may retain, and nothing of his name
+      Given an esquire with no suitors, and only a knight's house and a baron's house in his realm
+      When he reads why no house would take his fee
+      Then it reads "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below an esquire's. A knight may retain an esquire's house."
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetain_ToAGentleman
+    Scenario: A gentleman is told who may retain
+      Given a gentleman with no suitors, and only a baron's house in his realm
+      When he reads why no house would take his fee
+      Then it reads "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below a gentleman's. A knight may retain an esquire's house."
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_GivesAnEsquireTheUsualReason_WhenAGentlemansHouseOfHisRealmStandsBelowHim
+    Scenario: An esquire with a gentleman's house beneath him hears the usual reason
+      Given an esquire with no suitors, and a free gentleman "percy" of his realm whose head stands at -1 with him
+      When he reads why no house would take his fee
+      Then it reads "percy thinks too ill of you: their head's relation with you must rise to 0 or more."
+
     # test: NamesTests.Patrons_NamesTheFirstThreeHousesAndCountsTheRest
     Scenario Outline: Houses are named in a sentence, three at most, the rest counted
       When the houses "<houses>" are named with three at most
@@ -1861,6 +1879,36 @@ Feature: Retaining and patronage in the affinities
         | Esquire   | 500  |
         | Knight    | 875  |
         | Baron     | 1250 |
+
+    # test: LordshipAffairsTests.GivenBack_CallsTheHouseTheyAndNamesItsOldLord
+    Scenario Outline: A house that comes over says what it gives back, in the same words as a house cast off
+      Given a house that served "courtenay" and held <offices> offices of his gift
+      When the player retains it
+      Then the reply ends "<given back>"
+
+      Examples:
+        | offices | given back                                                                 |
+        | 0       | They give back the livery of courtenay.                                    |
+        | 1       | They give back the livery of courtenay and the office courtenay gave them. |
+        | 2       | They give back the livery of courtenay and the 2 offices courtenay gave them. |
+
+    # test: LordshipAffairsTests.GivenBack_IsEmpty_ForAHouseThatServedNobody
+    Scenario: A house that served nobody gives nothing back
+      Given a house that wore nobody's livery
+      When the player retains it
+      Then the reply says nothing of a livery given back
+
+    # test: FeeDueNoteTests.For_SaysWhatTheFeeBecomesAtTheWeeklyRound_ForAHouseJustDubbed
+    Scenario: A retainer just dubbed reads its new degree and the fee it will draw
+      Given "dynham", a retainer of the player at an esquire's fee of 2000, whose head has just been dubbed
+      When the player reads his Affinity page
+      Then dynham's row adds " A knight's house now: at the next weekly round its fee becomes a knight's, 3500 a year."
+
+    # test: FeeDueNoteTests.For_IsEmpty_WhenTheFeeIsAlreadyTheFeeOfTheHousesDegree
+    Scenario: A retainer whose fee was re-rated reads nothing more
+      Given "dynham", a knight's house retained at a knight's fee of 3500
+      When the player reads his Affinity page
+      Then dynham's row adds nothing about its fee
 
   Rule: A lord must be able to pay his retainers
 
@@ -2336,6 +2384,31 @@ Feature: Retaining and patronage in the affinities
       When the patron is asked to promise a barony
       Then he is told the knight is already promised
 
+    # test: MakePromiseUseCaseTests.Execute_ReturnsOutsideHisRealm_WhenTheEnemysBaronyLiesInAnotherRealm
+    Scenario: A lord promises no barony that lies in another realm
+      Given a knight with 100 favour whose Scottish patron is at private war with an English house
+      And the seat of the barony he could award is held by that English house
+      When the patron is asked to promise a barony
+      Then he refuses because it lies outside his realm, no promise is made and no favour is spent
+
+    # test: MakePromiseUseCaseTests.Execute_ReturnsOutsideHisRealm_BeforeFavourIsWeighed
+    Scenario: A barony abroad is refused before the favour is weighed
+      Given a knight with 10 favour whose patron's enemy holds its barony in another realm
+      When the patron is asked to promise a barony
+      Then he refuses because it lies outside his realm, not for want of favour
+
+    # test: MakePromiseUseCaseTests.Execute_Promises_WhenTheEnemysBaronyLiesInThePatronsOwnRealm
+    Scenario: A barony of the patron's own realm is promised
+      Given a knight with 100 favour whose patron and enemy are both of England
+      When the patron is asked to promise a barony
+      Then the promise is made
+
+    # test: PatronageAffairsTests.PromiseRefusal_NamesTheEnemyWhoseLandsLieInAnotherRealm
+    Scenario: The lord's answer says why a barony abroad is refused
+      Given a patron whose enemy "courtenay" holds its lands in another realm
+      When the player asks him for the promise of a barony
+      Then the reason reads "courtenay's lands lie in another realm, and no barony there could be held of him."
+
   Rule: A lord at private war gives a knight's house of his own livery his word
 
     # test: GiveWordUseCaseTests.Execute_SavesAnOpenPromiseForTheHeadOfTheHouse_WhenTheLordGivesHisWord
@@ -2489,6 +2562,12 @@ Feature: Retaining and patronage in the affinities
         | is at private war with an enemy who holds no barony to award   |
         | is at private war and has not yet promised his enemy's barony  |
         | gave his word for a barony and leads a private war no longer   |
+
+    # test: GiveWordUseCaseTests.BaronyToPromise_IsNull_WhenTheEnemysBaronyLiesInAnotherRealm
+    Scenario: A lord has no barony abroad to give his word for
+      Given a lord of Scotland at private war with a house of England that holds the barony he would award
+      When he would give a knight's house of his livery his word
+      Then he has no barony to promise, and no promise is made
 
   Rule: A lord's open word of a barony holds the house to him
 
@@ -2808,6 +2887,32 @@ Feature: Retaining and patronage in the affinities
         | duke  |
         | king  |
 
+  Rule: A lord grants each request in words that fit it
+
+    # test: LordAnswersTests.EachGrantedRequest_HasAnAnswerOfItsOwn
+    Scenario: No two granted requests are answered alike
+      When a lord grants a place in his company, leave to quit it, his livery, knighthood, a manor, the promise of a barony and release from the indenture
+      Then each is answered in words of its own
+
+    # test: LordAnswersTests.Promised_GivesTheLordsWord
+    Scenario: The promise of a barony is answered with the lord's word
+      When a lord grants the promise of a barony
+      Then he says "So be it. You have my word on it."
+
+    # test: LordAnswersTests.TheOtherAnswers_FitTheirRequests
+    Scenario Outline: Every other granted request is answered as it fits
+      When a lord grants <request>
+      Then he says "<answer>"
+
+      Examples:
+        | request                          | answer                                                              |
+        | a place in his company           | Then ride with my company. You will have your wages.                |
+        | leave to quit his company        | Go, then. You have my leave.                                        |
+        | his livery                       | Then wear my livery. You are my man, and I will be a good lord to you. |
+        | knighthood                       | Kneel. Rise a knight, and bear it well.                             |
+        | a manor                          | The land is yours, to hold of my gift.                              |
+        | release from the indenture       | Go, then. I release you from your indenture.                        |
+
   Rule: The talk of service and lordship opens only when the lord could be asked something
 
     # test: LordRequestsTests.Any_IsFalse_ForABaronBeforeALordWhoDoesNotOutrankHim
@@ -2992,6 +3097,55 @@ Feature: Retaining and patronage in the affinities
       When the promises are looked over
       Then the promise holds the house no longer
 
+  Rule: A promise of a barony that lies outside its lord's realm is void, and the player is told why
+
+    # test: VoidForeignPromisesUseCaseTests.Execute_VoidsAnOpenPromise_WhenItsBaronyLiesOutsideThePatronsRealm
+    Scenario: A word for a barony abroad is void at the daily round
+      Given an open promise by a lord of Scotland of a barony whose seat a house of England holds
+      When the promises are looked over
+      Then the promise is void, the lord is not judged and no claim is left
+
+    # test: VoidForeignPromisesUseCaseTests.Execute_LeavesAnOpenPromise_WhenItsBaronyLiesInThePatronsRealm
+    Scenario: A word for a barony of the lord's own realm stands
+      Given an open promise by a lord of Scotland of a barony whose seat a house of Scotland holds
+      When the promises are looked over
+      Then the promise stays open
+
+    # test: VoidForeignPromisesUseCaseTests.Execute_LeavesAnOpenPromise_WhenNobodyHoldsTheSeat
+    Scenario: A barony whose seat nobody holds lies in no other realm
+      Given an open promise of a barony whose seat nobody holds
+      When the promises are looked over
+      Then the promise stays open
+
+    # test: VoidForeignPromisesUseCaseTests.Execute_LeavesASettledPromiseAlone_ThoughItsBaronyLiesAbroad
+    Scenario Outline: A settled promise is left as it was settled
+      Given a promise that was <status>, of a barony whose seat a house of another realm holds
+      When the promises are looked over
+      Then it is still <status>
+
+      Examples:
+        | status |
+        | kept   |
+        | broken |
+
+    # test: VoidForeignPromisesUseCaseTests.Execute_FreesTheHouseFromItsLord_OnceTheWordIsVoid
+    Scenario: A word void for a barony abroad holds the house no longer
+      Given a house held to its lord by his open promise of a barony abroad
+      When the promises are looked over
+      Then the promise holds the house no longer
+
+    # test: PromiseTidingsTests.OutOfRealm_TellsTheKnightHisLordCannotGiveABaronyAbroad
+    Scenario: The knight is told his lord cannot give a barony abroad
+      Given "lindsay" promised the player the "Barony of okehampton", which lies outside his realm
+      When the word is voided
+      Then the player is told "lindsay cannot give you Barony of okehampton: it lies outside his realm. His word to you is void."
+
+    # test: PromiseTidingsTests.OutOfRealm_TellsTheLordHisWordToTheHouseIsVoid
+    Scenario: The lord is told his word for a barony abroad is void
+      Given the player promised house "player" the "Barony of okehampton", which lies outside his realm
+      When the word is voided
+      Then he is told "Barony of okehampton lies outside your realm and could not be held of you. Your word to player is void."
+
   Rule: A barony is given only to a living man, out of a seat the patron or a house he beat still holds; a promise that cannot be kept through no doing of the patron is void
 
     # test: SettlePromisesUseCaseTests.Execute_VoidsThePromiseAndJudgesNobody_WhenTheHeroIsDead
@@ -3048,6 +3202,13 @@ Feature: Retaining and patronage in the affinities
       When the promises of the war are settled, the beaten houses named
       Then the promise is broken and a claim is left
       And the patron stands at 24
+
+    # test: SettlePromisesUseCaseTests.Execute_VoidsThePromise_WhenTheBaronyLiesOutsideThePatronsRealm
+    Scenario: A barony that lies outside the patron's realm is not given, even by a lord who keeps his own counsel
+      Given the player's lord of Scotland wins his war, and the seat of the promised barony is held by a house of England
+      When the promises of the war are settled
+      Then the promise is void, no claim is left and no barony is given
+      And the hero is still a knight and nobody is judged
 
     # test: SettlePromisesUseCaseTests.Execute_DoesNotAskWhoHoldsTheSeat_WhenTheLosersAreNotTold
     Scenario: The seat is not asked after when the beaten houses are not named

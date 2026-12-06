@@ -172,13 +172,18 @@ public sealed class PatronageAffairs
                                      + _patronageRules.FavourSpentOnPromise + " of his favour.");
         }
 
-        return new Outcome(false,
-            result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
-            result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
-            result == PromiseResult.FavourTooLow ? "He wants favour of " + _patronageRules.FavourForPromise + " before he gives his word." :
-            result == PromiseResult.AlreadyPromised ? "You already hold a lord's promise." :
-            "His enemy holds no barony he could give you.");
+        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId));
     }
+
+    /// <summary>Why the lord would not promise the player a barony, as he is told it.</summary>
+    public string PromiseRefusal(PromiseResult result, string enemyClanId) =>
+        result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
+        result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
+        result == PromiseResult.OutsideHisRealm ? _names.Patron(enemyClanId) + "'s lands lie in another realm, "
+                                                  + "and no barony there could be held of him." :
+        result == PromiseResult.FavourTooLow ? "He wants favour of " + _patronageRules.FavourForPromise + " before he gives his word." :
+        result == PromiseResult.AlreadyPromised ? "You already hold a lord's promise." :
+        "His enemy holds no barony he could give you.";
 
     private static string Refusal(IndentureResult? refusal) =>
         refusal == IndentureResult.AlreadyRetained ? "You already wear a lord's livery." :

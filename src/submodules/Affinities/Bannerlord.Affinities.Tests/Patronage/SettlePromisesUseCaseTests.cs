@@ -414,6 +414,24 @@ public class SettlePromisesUseCaseTests
         Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
     }
 
+    [Fact]
+    public void Execute_VoidsThePromise_WhenTheBaronyLiesOutsideThePatronsRealm()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.SeatHolders["barony-1"] = "enemy";
+        rig.World.RealmByClan["patron"] = "scotland";
+        rig.World.RealmByClan["enemy"] = "england";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, "patron");
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+        Assert.Null(rig.GoodLordshipLedger.Find("patron"));
+    }
+
     private static void ArrangePromise(Rig rig)
     {
         rig.StandingLadder.Place("hero", Dignity.Knight, 0f);

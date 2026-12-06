@@ -280,6 +280,18 @@ public class GiveWordUseCaseTests
         Assert.False(promised);
     }
 
+    [Fact]
+    public void BaronyToPromise_IsNull_WhenTheEnemysBaronyLiesInAnotherRealm()
+    {
+        _rig.World.SeatHolders["barony-1"] = "enemy";
+        _rig.World.RealmByClan["patron"] = "scotland";
+        _rig.World.RealmByClan["enemy"] = "england";
+
+        Assert.Null(_rig.GiveWord.BaronyToPromise("patron"));
+        Assert.Equal(GiveWordResult.NothingToPromise, _rig.GiveWord.Execute("patron", "knight", 3f));
+        Assert.Empty(_rig.Promises.GetAll());
+    }
+
     private void ArrangeSecondKnight()
     {
         var houses = new HouseBuilder(_rig);

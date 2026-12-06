@@ -15,12 +15,14 @@ public enum PromiseResult
     NotRetained,
     FavourTooLow,
     AlreadyPromised,
-    NothingToPromise
+    NothingToPromise,
+    OutsideHisRealm
 }
 
 /// <summary>
 /// A lord at private war promises a knight of his affinity a barony from the enemy's lands,
-/// should the war be won.
+/// should the war be won. He promises only a barony of his own realm, for his man is to hold it
+/// of him and stay his man; an enemy's barony abroad is refused before favour is weighed.
 /// </summary>
 public sealed class MakePromiseUseCase
 {
@@ -30,6 +32,7 @@ public sealed class MakePromiseUseCase
     private readonly FavourBook _favourBook;
     private readonly StandingLadder _standingLadder;
     private readonly Affinity _affinity;
+    private readonly BaronyRealm _baronyRealm;
     private readonly PatronageRules _patronageRules;
 
     public MakePromiseUseCase(
@@ -39,6 +42,7 @@ public sealed class MakePromiseUseCase
         FavourBook favourBook,
         StandingLadder standingLadder,
         Affinity affinity,
+        BaronyRealm baronyRealm,
         PatronageRules patronageRules)
     {
         _promiseRepository = promiseRepository;
@@ -47,6 +51,7 @@ public sealed class MakePromiseUseCase
         _favourBook = favourBook;
         _standingLadder = standingLadder;
         _affinity = affinity;
+        _baronyRealm = baronyRealm;
         _patronageRules = patronageRules;
     }
 
@@ -63,6 +68,13 @@ public sealed class MakePromiseUseCase
             return PromiseResult.NotRetained;
         }
 
+        string? titleId = _baronies.FindPromisable(patronClanId, enemyClanId);
+
+        if (titleId is not null && !_baronyRealm.LiesInRealmOf(titleId, patronClanId))
+        {
+            return PromiseResult.OutsideHisRealm;
+        }
+
         int favour = _favourLedger.FavourWith(heroId, patronClanId);
 
         if (favour < _patronageRules.FavourForPromise)
@@ -75,8 +87,6 @@ public sealed class MakePromiseUseCase
         {
             return PromiseResult.AlreadyPromised;
         }
-
-        string? titleId = _baronies.FindPromisable(patronClanId, enemyClanId);
 
         if (titleId is null)
         {

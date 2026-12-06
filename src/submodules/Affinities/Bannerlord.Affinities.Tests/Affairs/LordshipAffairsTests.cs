@@ -93,6 +93,60 @@ public class LordshipAffairsTests
             why);
     }
 
+    [Fact]
+    public void WhyNoSuitorsOf_SaysWhoMayRetainAndNothingOfHisName_WhenNoHouseOfHisRealmStandsBelowAnEsquire()
+    {
+        ArrangeRealm("esquire", Dignity.Esquire);
+        ArrangeRealm("percy", Dignity.Knight);
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("esquire");
+
+        Assert.Equal(
+            "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below "
+            + "an esquire's. A knight may retain an esquire's house.",
+            why);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_SaysWhoMayRetain_ToAGentleman()
+    {
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("gentleman");
+
+        Assert.Equal(
+            "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below "
+            + "a gentleman's. A knight may retain an esquire's house.",
+            why);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_GivesAnEsquireTheUsualReason_WhenAGentlemansHouseOfHisRealmStandsBelowHim()
+    {
+        ArrangeRealm("esquire", Dignity.Esquire);
+        ArrangeRealm("percy", Dignity.Gentleman);
+        _rig.World.Relations[("percy", "esquire")] = -1;
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("esquire");
+
+        Assert.Equal("percy thinks too ill of you: their head's relation with you must rise to 0 or more.", why);
+    }
+
+    [Theory]
+    [InlineData(0, " They give back the livery of courtenay.")]
+    [InlineData(1, " They give back the livery of courtenay and the office courtenay gave them.")]
+    [InlineData(2, " They give back the livery of courtenay and the 2 offices courtenay gave them.")]
+    public void GivenBack_CallsTheHouseTheyAndNamesItsOldLord(int offices, string expected)
+    {
+        Assert.Equal(expected, _lordshipAffairs.GivenBack("courtenay", offices));
+    }
+
+    [Fact]
+    public void GivenBack_IsEmpty_ForAHouseThatServedNobody()
+    {
+        Assert.Equal("", _lordshipAffairs.GivenBack(null, 0));
+    }
+
     private void ArrangeRealm(string clanId, Dignity dignity)
     {
         new HouseBuilder(_rig).House(clanId, dignity);

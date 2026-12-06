@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
 
@@ -103,6 +104,22 @@ public sealed class Suitors
             .ToList();
 
         return names.Count == 0 ? null : names.Min();
+    }
+
+    /// <summary>
+    /// Whether any house of the lord's realm is gentle and of lesser degree than his own. A lord
+    /// retains only such a house, so a man with none beneath him retains nobody, whatever his name.
+    /// </summary>
+    public bool HasHousesBeneath(string lordClanId)
+    {
+        string? realmId = _realms.RealmOf(lordClanId);
+        Dignity degree = _dignityRoll.Of(lordClanId);
+
+        return _overlords.GetHouses().Any(clanId =>
+            clanId != lordClanId
+            && _realms.RealmOf(clanId) == realmId
+            && _dignityRoll.Of(clanId) >= Dignity.Gentleman
+            && _dignityRoll.Of(clanId) < degree);
     }
 
     /// <summary>Whether the lord retains fewer houses than a man of his degree can fee.</summary>

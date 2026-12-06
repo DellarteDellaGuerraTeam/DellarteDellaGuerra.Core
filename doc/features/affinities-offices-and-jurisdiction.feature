@@ -1508,6 +1508,24 @@ Feature: Offices, jurisdiction and the daily accounts
       When I ask who the patron could give the office to
       Then they are listed retainer, free gentry, Lancaster's man
 
+    # test: OfficeCandidatesTests.BarTo_SaysAHouseHoldingTwoOfficesHasNoRoom
+    Scenario: A house that holds two offices is told it has no room
+      Given a retainer of the Crown who holds two offices already
+      When the Crown asks why the house is no candidate for a vacant justice's office
+      Then the bar is that it has no room, and it is not among the candidates
+
+    # test: OfficeCandidatesTests.BarTo_SaysAGentlemansHouseIsOfTheWrongDegreeForAJusticesOffice
+    Scenario: A gentleman's house is of the wrong degree for a justice's office
+      Given a gentleman's house of the Crown's livery
+      When the Crown asks why the house is no candidate for a vacant justice's office
+      Then the bar is its degree
+
+    # test: OfficeCandidatesTests.BarTo_IsNull_ForAHouseThePatronCouldAppoint
+    Scenario: Nothing bars a house the patron could appoint
+      Given a knight's house of the Crown's livery
+      When the Crown asks why the house is no candidate for a vacant justice's office
+      Then nothing bars it
+
   Rule: A patron gives a vacant office in his gift to a candidate of his own choosing
 
     # test: GrantOfficeUseCaseTests.Execute_AppointsTheHouseUnderThePatronFromTheDay_WhenItIsACandidate
@@ -1615,6 +1633,20 @@ Feature: Offices, jurisdiction and the daily accounts
       Given a vacant justice's office in the player's gift and no house that could take it
       When the offices in his gift are written out
       Then its one row is titled "Justice of the Peace of Essex", reads "2500 a year" and has nothing to press
+
+    # test: OfficesInGiftSectionTests.RowsFor_NamesARetainerWhoCanTakeNoVacantOffice_AndWhy
+    Scenario: A retainer who can take no vacant office is named, with the reason
+      Given a vacant justice's office in the player's gift and retainers "clan_a", "clan_b" and "clan_c"
+      And "clan_b" holds two offices of another's gift, and "clan_c" is at war with the player
+      When the offices in his gift are written out
+      Then the last row is titled "Retainers not offered"
+      And it reads "clan_b holds 2 offices already. clan_c is at war with you."
+
+    # test: OfficesInGiftSectionTests.RowsFor_NamesNoRetainer_WhenEachCouldTakeAVacantOffice
+    Scenario: No retainer is named when each could take a vacant office
+      Given a vacant justice's office in the player's gift and retainers "clan_a" and "clan_b"
+      When the offices in his gift are written out
+      Then no row is titled "Retainers not offered"
 
   Rule: A patron who takes back an office he gave is thought the worse of, by at least what the gift earned him
 
@@ -2156,6 +2188,32 @@ Feature: Offices, jurisdiction and the daily accounts
       Given a see that was short at the last accounts
       When the accounts are drawn up with takings that cover its fees
       Then the see is not short
+
+  Rule: The player is told when offices he gave leave his gift with their seats
+
+    # test: GiftTidingsTests.Wording_NamesTheOfficeAndItsHolder_WhenOneOfficeOfHisGiftPassesWithItsSeat
+    Scenario: One office of his gift passes with its seat
+      Given the player gave the justice's office of Essex to his retainer "berkeley"
+      When the gift of it passes to another patron and the day's review empties it
+      Then he is told "An office of your gift has passed from you with its seat and falls vacant: Justice of the Peace of Essex, held by your retainer berkeley."
+
+    # test: GiftTidingsTests.Wording_NamesEachOfficeAndItsHolder_WhenFewPass
+    Scenario: Each of a few offices is named with its holder
+      Given the player gave the justice's office of Essex to his retainer "berkeley" and that of Kent to "percy"
+      When the gift of both passes to another patron on one day
+      Then he is told "2 offices of your gift have passed from you with their seats and fall vacant: Justice of the Peace of Essex, held by your retainer berkeley; Justice of the Peace of Kent, held by percy."
+
+    # test: GiftTidingsTests.Wording_CountsTheOfficesWithTheirPlacesAndNamesTheRetainers_WhenManyPass
+    Scenario: Many offices are counted with their places, and the retainers who lost them are named
+      Given the player gave four justices' offices, of Essex, Kent, Surrey and Sussex, to "berkeley", "blount", "percy" and "berkeley"
+      When the gift of all four passes to another patron on one day
+      Then he is told "4 offices of your gift have passed from you with Essex, Kent, Surrey and Sussex, and fall vacant. berkeley and blount, your retainers, lose what you gave them."
+
+    # test: GiftTidingsTests.Wording_IsNull_WhenNoOfficeOfHisGiftPassedWithItsSeat
+    Scenario: Nothing is said of an office another gave, or of a term run out
+      Given an office another patron gave that passes to a new patron, and one the player gave whose term ran out
+      When the day's review empties them
+      Then he is told nothing of offices leaving his gift
 
   Rule: An office is lost with the house, or with the degree it asks
 

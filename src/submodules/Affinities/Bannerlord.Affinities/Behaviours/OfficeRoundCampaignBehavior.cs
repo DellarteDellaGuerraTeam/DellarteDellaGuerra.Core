@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Offices;
@@ -9,7 +10,8 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// The round of the offices: each day terms run out and gifts change hands; each week the patrons
-/// fill what stands empty from their own men. A term the player served to its end is a deed.
+/// fill what stands empty from their own men. A term the player served to its end is a deed. The
+/// player is told of the offices he gave that left his gift with their seats.
 /// </summary>
 public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
 {
@@ -21,6 +23,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
     private readonly Notifier _notifier;
     private readonly Names _names;
     private readonly OfficeTidings _officeTidings;
+    private readonly GiftTidings _giftTidings;
     private readonly ILogger<OfficeRoundCampaignBehavior> _logger;
 
     public OfficeRoundCampaignBehavior(
@@ -32,6 +35,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         Notifier notifier,
         Names names,
         OfficeTidings officeTidings,
+        GiftTidings giftTidings,
         ILogger<OfficeRoundCampaignBehavior> logger)
     {
         _campaignLookup = campaignLookup;
@@ -42,6 +46,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         _notifier = notifier;
         _names = names;
         _officeTidings = officeTidings;
+        _giftTidings = giftTidings;
         _logger = logger;
     }
 
@@ -62,13 +67,17 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
             return;
         }
 
-        foreach (Vacancy vacancy in _reviewOfficesUseCase.Execute(_campaignLookup.Today))
+        IReadOnlyList<Vacancy> vacancies = _reviewOfficesUseCase.Execute(_campaignLookup.Today);
+
+        foreach (Vacancy vacancy in vacancies)
         {
             if (vacancy.Office.HolderClanId == _campaignLookup.PlayerClanId)
             {
                 TellThePlayer(vacancy);
             }
         }
+
+        _giftTidings.Tell(vacancies);
     }
 
     private void OnWeeklyTick()

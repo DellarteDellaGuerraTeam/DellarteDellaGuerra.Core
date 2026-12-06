@@ -227,6 +227,51 @@ public class MakePromiseUseCaseTests
             Assert.Single(rig.FavourHistory.Changes));
     }
 
+    [Fact]
+    public void Execute_ReturnsOutsideHisRealm_WhenTheEnemysBaronyLiesInAnotherRealm()
+    {
+        var rig = new Rig();
+        ArrangeKnightWithPatron(rig, favour: 100);
+        ArrangeRealms(rig, patronRealm: "scotland", seatRealm: "england");
+
+        var result = rig.MakePromise.Execute("hero", "clan", "patron", "enemy", "war-1", 14f);
+
+        Assert.Equal(PromiseResult.OutsideHisRealm, result);
+        Assert.Empty(rig.Promises.GetAll());
+        Assert.Equal(100, rig.Favour.FavourWith("hero", "patron"));
+    }
+
+    [Fact]
+    public void Execute_ReturnsOutsideHisRealm_BeforeFavourIsWeighed()
+    {
+        var rig = new Rig();
+        ArrangeKnightWithPatron(rig, favour: 10);
+        ArrangeRealms(rig, patronRealm: "scotland", seatRealm: "england");
+
+        var result = rig.MakePromise.Execute("hero", "clan", "patron", "enemy", "war-1", 14f);
+
+        Assert.Equal(PromiseResult.OutsideHisRealm, result);
+    }
+
+    [Fact]
+    public void Execute_Promises_WhenTheEnemysBaronyLiesInThePatronsOwnRealm()
+    {
+        var rig = new Rig();
+        ArrangeKnightWithPatron(rig, favour: 100);
+        ArrangeRealms(rig, patronRealm: "england", seatRealm: "england");
+
+        var result = rig.MakePromise.Execute("hero", "clan", "patron", "enemy", "war-1", 14f);
+
+        Assert.Equal(PromiseResult.Promised, result);
+    }
+
+    private static void ArrangeRealms(Rig rig, string patronRealm, string seatRealm)
+    {
+        rig.World.SeatHolders["barony-1"] = "enemy";
+        rig.World.RealmByClan["patron"] = patronRealm;
+        rig.World.RealmByClan["enemy"] = seatRealm;
+    }
+
     private static void ArrangeKnightWithPatron(Rig rig, int favour)
     {
         new HouseBuilder(rig).House("clan", Dignity.Knight);

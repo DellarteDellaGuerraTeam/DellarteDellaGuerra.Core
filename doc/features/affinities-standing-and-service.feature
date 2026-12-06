@@ -1414,6 +1414,51 @@ Feature: Standing and service in the bastard feudalism ladder
       Given a change of another hero's favour is remembered
       Then the player's history shows nothing
 
+  Rule: The Service page tells the player what his own lord's favour opens for him next, by his degree
+
+    # test: NextRewardWordsTests.For_SpeaksOfAManorAndTheOfficesAndNotOfAPromise_ToABaronOrGreater
+    Scenario Outline: A baron or greater hears of a manor and the offices, and nothing of a promise
+      Given the player is <rank> and the man of a lord
+      When his lord's row reads his favour of <favour>
+      Then it reads "<text>"
+
+      Examples:
+        | rank  | favour | text                                                                              |
+        | baron | 50     | At 60 favour he would grant a manor. Favour also opens the offices in his gift.   |
+        | baron | 60     | Would hear a petition for a manor. Favour also opens the offices in his gift.     |
+        | earl  | 50     | At 60 favour he would grant a manor. Favour also opens the offices in his gift.   |
+        | earl  | 60     | Would hear a petition for a manor. Favour also opens the offices in his gift.     |
+
+    # test: NextRewardWordsTests.For_NamesBothTheManorAndThePromise_ToAKnightAtTheManorsFavour
+    Scenario: A knight at the manor's favour hears of both the manor and the promise
+      Given the player is a knight and the man of a lord
+      When his lord's row reads his favour of 60
+      Then it reads "Would hear a petition for a manor, or promise you a barony in his feud."
+
+    # test: NextRewardWordsTests.For_SpeaksOfThePromiseAndThenTheManor_ToAKnightBelowTheManorsFavour
+    Scenario Outline: A knight below the manor's favour hears of the promise first
+      Given the player is a knight and the man of a lord
+      When his lord's row reads his favour of <favour>
+      Then it reads "<text>"
+
+      Examples:
+        | favour | text                                                                          |
+        | 50     | Would promise you a barony in his feud. At 60 he would grant a manor.         |
+        | 49     | At 50 favour he would promise you a barony in his feud, at 60 grant a manor.  |
+
+    # test: NextRewardWordsTests.For_SpeaksOfKnighthood_ToAnEsquire
+    Scenario: An esquire hears of knighthood
+      Given the player is an esquire and the man of a lord
+      When his lord's row reads his favour of 39
+      Then it reads "At 40 favour he would dub you after a battle won at his side against another lord's men."
+      And once he has won such a battle at 45 favour it reads "Would dub you now: you won a battle at his side against another lord's men."
+
+    # test: NextRewardWordsTests.For_SpeaksOfAManorAndTheOffices_ToARetainedGentleman
+    Scenario: A retained gentleman hears of a manor and the offices
+      Given the player is a gentleman and the man of a lord
+      When his lord's row reads his favour of 20
+      Then it reads "At 60 favour he would grant a manor. Favour also opens the offices in his gift."
+
   Rule: A hero may enlist in a lord's company unless he is of the lord's house, at war with it, a baron, already serving, or the lord keeps no company
 
     # test: EnlistUseCaseTests.Execute_ReturnsEnlistedAndSavesTheEnlistment_WhenTheHeroJoinsALordsCompany

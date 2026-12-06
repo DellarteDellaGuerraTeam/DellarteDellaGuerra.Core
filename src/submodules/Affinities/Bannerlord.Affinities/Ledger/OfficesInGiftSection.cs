@@ -13,7 +13,9 @@ namespace Bannerlord.Affinities.Ledger;
 /// The part of the Offices page that lists the offices in the player's own gift: who holds each,
 /// with a way to take it back, and for a vacant one the houses he could give it to, best first.
 /// A vacant office is named once, on the row of its first candidate; the rows of the others read
-/// as other choices for the same office. It has no rows when nothing is in his gift.
+/// as other choices for the same office. A retainer who could take none of the vacant offices is
+/// named in a row of his own with the reason, so that nobody drops off the lists unexplained. It
+/// has no rows when nothing is in his gift.
 /// </summary>
 public sealed class OfficesInGiftSection
 {
@@ -77,7 +79,41 @@ public sealed class OfficesInGiftSection
             }
         }
 
+        rows.AddRange(LeftOut(inHisGift.Where(office => office.HolderClanId is null).ToList(), clanId));
+
         return rows;
+    }
+
+    /// <summary>One row naming each retainer barred from every vacant office in the gift, and why; none when there is nobody.</summary>
+    private IEnumerable<LedgerRow> LeftOut(IReadOnlyList<Office> vacant, string clanId)
+    {
+        var reasons = new List<string>();
+
+        foreach (string retainerClanId in vacant.Count == 0 ? new List<string>() : _affinity.RetainersOf(clanId))
+        {
+            List<CandidateBar?> bars = vacant.Select(office => _officeCandidates.BarTo(office, clanId, retainerClanId)).ToList();
+
+            // A bar to every office comes before degree, so a man barred from all of them is barred alike from each.
+            if (bars.All(bar => bar is not null))
+            {
+                reasons.Add(Why(retainerClanId, bars[0]!.Value));
+            }
+        }
+
+        return reasons.Count == 0
+            ? new List<LedgerRow>()
+            : new List<LedgerRow> { new("Retainers not offered", string.Join(" ", reasons)) };
+    }
+
+    private string Why(string retainerClanId, CandidateBar bar)
+    {
+        string house = _names.Patron(retainerClanId);
+
+        return bar == CandidateBar.NoRoom ? house + " holds " + _officeCatalogue.MaximumOfficesPerHouse + " offices already." :
+            bar == CandidateBar.GreaterThanPatron ? house + " is of greater degree than you and takes no office at your hand." :
+            bar == CandidateBar.AtWarWithPatron ? house + " is at war with you." :
+            bar == CandidateBar.WrongDegree ? house + " is of too low a degree for the offices vacant in your gift." :
+            house + " is no more.";
     }
 
     private LedgerRow Held(Office office, string clanId)

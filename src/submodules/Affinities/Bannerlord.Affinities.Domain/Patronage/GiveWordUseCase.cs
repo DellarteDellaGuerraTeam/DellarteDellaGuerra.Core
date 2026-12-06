@@ -34,6 +34,7 @@ public sealed class GiveWordUseCase
     private readonly IHouseholds _households;
     private readonly Affinity _affinity;
     private readonly DignityRoll _dignityRoll;
+    private readonly BaronyRealm _baronyRealm;
 
     public GiveWordUseCase(
         IPromiseRepository promiseRepository,
@@ -41,7 +42,8 @@ public sealed class GiveWordUseCase
         IFeuds feuds,
         IHouseholds households,
         Affinity affinity,
-        DignityRoll dignityRoll)
+        DignityRoll dignityRoll,
+        BaronyRealm baronyRealm)
     {
         _promiseRepository = promiseRepository;
         _baronies = baronies;
@@ -49,6 +51,7 @@ public sealed class GiveWordUseCase
         _households = households;
         _affinity = affinity;
         _dignityRoll = dignityRoll;
+        _baronyRealm = baronyRealm;
     }
 
     public GiveWordResult Execute(string patronClanId, string retainerClanId, float day)
@@ -72,7 +75,7 @@ public sealed class GiveWordUseCase
 
     /// <summary>
     /// The barony the lord could promise today, or null: he is at no private war, his enemy holds
-    /// none he could award, or his word for it is given already.
+    /// none he could award, it lies outside his realm, or his word for it is given already.
     /// </summary>
     public string? BaronyToPromise(string patronClanId)
     {
@@ -84,6 +87,12 @@ public sealed class GiveWordUseCase
         }
 
         string? titleId = _baronies.FindPromisable(patronClanId, feud.Value.EnemyClanId);
+
+        // A barony abroad could not be held of him, so it is none of his to promise.
+        if (titleId is not null && !_baronyRealm.LiesInRealmOf(titleId, patronClanId))
+        {
+            return null;
+        }
 
         return IsPromised(titleId, patronClanId, feud.Value.WarId) ? null : titleId;
     }

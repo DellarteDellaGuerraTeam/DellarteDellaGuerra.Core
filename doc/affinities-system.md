@@ -43,7 +43,18 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   barony, only an esquire is shown the knighthood line, and the livery line is not shown before a
   lord who does not outrank you. A line still ahead of you stays, and its refusal says what you
   lack. The opening line itself is offered only when at least one request under it would be, so a
-  baron before a lord of no higher degree, with whom he has no dealings, is not offered it.
+  baron before a lord of no higher degree, with whom he has no dealings, is not offered it. A
+  request granted is answered in words that fit it: "Then ride with my company. You will have your
+  wages." for a place in his company, "Go, then. You have my leave." for leave to quit it, "Then
+  wear my livery. You are my man, and I will be a good lord to you." for his livery, "Kneel. Rise a
+  knight, and bear it well." for knighthood, "The land is yours, to hold of my gift." for a manor,
+  "So be it. You have my word on it." for the promise of a barony, and "Go, then. I release you
+  from your indenture." for a release.
+- **Your lord's row** on the Service page says what his favour opens for you next, by your
+  degree: an esquire hears of knighthood; a knight hears of the promise of a barony and of a
+  manor, both at once when both are open ("Would hear a petition for a manor, or promise you a
+  barony in his feud."); a gentleman, and a baron or greater who is past the promise, hears of a
+  manor and that "Favour also opens the offices in his gift."
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
   office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
@@ -309,7 +320,10 @@ his gift vacant. He does both himself, from the ledger.
   lord is listed only when the player's good lordship is at least 10 points above that lord's, and
   no house is listed while his good lordship is below 25. When nobody is listed the page says
   why: he is of no realm, his livery is full, his name is below 25, or houses of his realm think
-  too ill of him. Then the page names the houses that only their ill will keeps away, three at
+  too ill of him, or, for a man below a knight with no gentle house of his realm beneath him, that
+  he has nobody to retain: "A lord retains gentle houses of lesser degree than his own, and no house
+  of your realm stands below an esquire's. A knight may retain an esquire's house." (nothing then
+  of his name). Then the page names the houses that only their ill will keeps away, three at
   most and the rest counted, and what would mend it: "Percy, Neville, Grey and 2 more think too
   ill of you: their heads' relation with you must rise to 0 or more." (0 is the relation the
   rules ask of a willing house). When none of
@@ -319,7 +333,9 @@ his gift vacant. He does both himself, from the ledger.
   (that lord's name plus 10): "Your name for good lordship stands at 50: a house that serves a
   lord would leave him for you at 62."
   "Retain" seals the indenture for the yearly fee of the house's degree; a house that comes over
-  from another lord gives back the offices that lord gave it. To retain a house by his own hand
+  from another lord gives back the offices that lord gave it, and the reply says so as the
+  dismissal does: "They give back the livery of Courtenay and the 2 offices Courtenay gave them."
+  To retain a house by his own hand
   he must hold one season of its fee in gold (21 days of the year's 84: 250 for a gentleman, 500
   for an esquire, 875 for a knight, 1250 for a baron). The gold is shown, not taken, and a house
   he cannot pay yet stays on the list. Each week he is told when more houses than the week before
@@ -338,7 +354,9 @@ his gift vacant. He does both himself, from the ledger.
   The battle must have been won over a house of the map: a fight with bandits does not
   count. He must be a knight himself; no favour is asked. The head is knighted, the house reads
   as a knight's house from then on, his good lordship rises by 3, and at the next weekly round
-  the fee is re-rated to a knight's (3500) and he is told. Until the house can be dubbed its
+  the fee is re-rated to a knight's (3500) and he is told. Until then its row says so: "A knight's
+  house now: at the next weekly round its fee becomes a knight's, 3500 a year." (any retainer whose
+  degree has changed since its fee was set reads the same, by its new degree). Until the house can be dubbed its
   retainer row says why: "no battle won at your side in the last 30 days, so no knighting yet",
   or "only a knight can make a knight". The weekly round never dubs for him.
 - **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
@@ -350,7 +368,15 @@ his gift vacant. He does both himself, from the ledger.
   house", each with its own Grant button, so one office does not read as three. Giving an office to his own
   retainer raises his good lordship by 3, for the first three offices his men are given in a week
   (a week ago or less, the weekly round's gifts counted with his own). "Take back" empties an
-  office he gave and costs him 4, so giving and taking back never raises his name.
+  office he gave and costs him 4, so giving and taking back never raises his name. A retainer who
+  could take none of the vacant offices is named in a last row, "Retainers not offered", with the
+  reason ("Berkeley holds 2 offices already.", "is at war with you", "is of greater degree than
+  you", "is of too low a degree for the offices vacant in your gift"). When a seat passes to
+  another house the offices he gave there leave his gift and fall vacant at the next daily round,
+  and he is told in one tiding: each office and its holder when there are three or fewer ("2
+  offices of your gift have passed from you with their seats and fall vacant: Steward of Newcastle
+  upon Tyne, held by your retainer Berkeley; Bailiff of Craster, held by your retainer Blount."),
+  and past three their count, their places and the retainers who lost what he gave them.
 - **Promising a barony** (Affinity page, while he leads a side of a private war): under his
   retainers, each knight's house of his livery gets a row that names the barony of his enemy's
   that he could award, with the button "Give your word". The word is given to the head of the house and no favour is asked
@@ -360,7 +386,8 @@ his gift vacant. He does both himself, from the ledger.
   offered his word again on the same war, and its own row says so ("They will not take your word
   twice in one war."). When he has a knight's house to promise but no barony,
   one row "No barony to promise" says why: his one barony is already promised, or his enemy holds
-  no baron's seat that he could give away (holding the title without its seat is not enough).
+  no baron's seat that he could give away (holding the title without its seat is not enough, and
+  a barony whose seat a house of another realm holds is none of his to give).
 - **What the word buys**: while the promise is open the house holds to him. It does not leave when
   his good lordship sinks below 25, and it does not come over to a lord with a better name. The
   same holds for any lord whose open promise is held by the head of a house he retains. A player
@@ -381,6 +408,15 @@ his gift vacant. He does both himself, from the ledger.
   heir holds it, the player's heir included. A private war that ends with nothing settled, as
   when one of its lords goes over to another realm, voids its promises at the next daily round,
   as a white peace does.
+- **Only a barony of the lord's own realm**: a baron holds of the realm his barony lies in, and a
+  lord's man stays in his lord's realm, so a lord promises only a barony whose seat a house of his
+  own realm holds (or nobody does). Real private wars are fought only between houses of one realm,
+  so this bars nothing in play; it guards a war staged across realms by console. A lord asked for
+  such a promise refuses before favour is weighed ("Courtenay's lands lie in another realm, and no
+  barony there could be held of him."), the player has no such barony to give his word for, and a
+  settlement gives none. An open promise whose barony comes to lie in another realm is void at the
+  next daily round, with nobody judged and no claim left, and the player is told ("Lindsay cannot
+  give you Barony of Okehampton: it lies outside his realm. His word to you is void.").
 - **The new baron** stays in his livery while he is of the player's own degree or lower: a man
   his lord raised stays his man. At the next weekly round his fee is re-rated to a baron's, 5000
   a year, and the player is told. A retainer who comes to stand above the player leaves him at
