@@ -16,17 +16,20 @@ public sealed class LordConsole
     private readonly CampaignLookup _campaignLookup;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly PatronageAffairs _patronageAffairs;
+    private readonly PromiseRequestAffairs _promiseRequestAffairs;
     private readonly KnownIds _knownIds;
 
     public LordConsole(
         CampaignLookup campaignLookup,
         ServiceAffairs serviceAffairs,
         PatronageAffairs patronageAffairs,
+        PromiseRequestAffairs promiseRequestAffairs,
         KnownIds knownIds)
     {
         _campaignLookup = campaignLookup;
         _serviceAffairs = serviceAffairs;
         _patronageAffairs = patronageAffairs;
+        _promiseRequestAffairs = promiseRequestAffairs;
         _knownIds = knownIds;
     }
 
@@ -69,7 +72,7 @@ public sealed class LordConsole
             : args[0] == "indenture" ? Report(_patronageAffairs.SeekIndenture(clan.StringId))
             : args[0] == "dubbing" ? Report(_patronageAffairs.AskDubbing(clan.StringId))
             : args[0] == "manor" ? Report(_patronageAffairs.PetitionManor(clan.StringId))
-            : args[0] == "promise" ? Report(_patronageAffairs.AskPromise(clan.StringId))
+            : args[0] == "promise" ? Report(_promiseRequestAffairs.AskPromise(clan.StringId))
             : Usage;
     }
 

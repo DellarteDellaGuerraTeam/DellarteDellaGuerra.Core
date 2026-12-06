@@ -50,10 +50,12 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<LadderAffairs>();
         services.AddSingleton<ServiceAffairs>();
         services.AddSingleton<PatronageAffairs>();
+        services.AddSingleton<PromiseRequestAffairs>();
         services.AddSingleton<LordRequests>();
         services.AddSingleton<LordAnswers>();
         services.AddSingleton<PatronOffers>();
         services.AddSingleton<LordshipAffairs>();
+        services.AddSingleton<GoodLordshipAffairs>();
         services.AddSingleton<PromiseAffairs>();
         services.AddSingleton<DubbingAffairs>();
         services.AddSingleton<PromiseTidings>();

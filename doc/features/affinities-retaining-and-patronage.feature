@@ -1825,63 +1825,63 @@ Feature: Retaining and patronage in the affinities
         | a full livery, and a gentleman who serves a lord at 52                  |
         | a gentleman who serves a lord at 52, the earl's own name being 62       |
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndTheNameThatWouldWinAHouse_WhenOnlyALordsBetterNameKeepsItAway
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndTheNameThatWouldWinAHouse_WhenOnlyALordsBetterNameKeepsItAway
     Scenario: The page says the name that would win a house
       Given a baron at 50 with no suitors, and a gentleman of his realm retained by a lord at 52
       When he reads why no house would take his fee
       Then it reads "Your name for good lordship stands at 50: a house that serves a lord would leave him for you at 62. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded."
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndHowANameRises_WhenNoNameWouldWinAHouseToday
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_SaysWhereTheNameStandsAndHowANameRises_WhenNoNameWouldWinAHouseToday
     Scenario: The page says where the name stands when no name would win a house today
       Given a baron at 57 with no house of lesser degree in his realm
       When he reads why no house would take his fee
       Then it reads "No house of lesser degree in your realm would take your fee today. Your name for good lordship stands at 57. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded."
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_StillGivesTheNearerReasonFirst_WhenTheNameIsBelowTwentyFive
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_StillGivesTheNearerReasonFirst_WhenTheNameIsBelowTwentyFive
     Scenario: A name below 25 is still the reason given first
       Given a baron at 24 with no suitors
       When he reads why no house would take his fee
       Then it reads "Your name for good lordship stands at 24. No house takes the fee of a lord whose name is below 25."
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_NamesTheHouseAndWhatWouldMendIt_WhenOneHouseThinksTooIllOfHim
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_NamesTheHouseAndWhatWouldMendIt_WhenOneHouseThinksTooIllOfHim
     Scenario: The page names the house that thinks too ill of him, and what would mend it
       Given a baron at 50 with no suitors, and a free gentleman "percy" of his realm whose head stands at -1 with him
       When he reads why no house would take his fee
       Then it reads "percy thinks too ill of you: their head's relation with you must rise to 0 or more."
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_NamesThreeHousesAndCountsTheRest_WhenMoreThanThreeThinkTooIllOfHim
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_NamesThreeHousesAndCountsTheRest_WhenMoreThanThreeThinkTooIllOfHim
     Scenario: The page names three of the houses that think too ill of him and counts the rest
       Given a baron at 50 with no suitors, and five free gentlemen of his realm whose heads stand at -1 with him
       When he reads why no house would take his fee
       Then it reads "percy, neville, grey and 2 more think too ill of you: their heads' relation with you must rise to 0 or more."
       And the relation it asks is the one the rules ask of a willing house, still 0
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetainAndNothingOfHisName_WhenNoHouseOfHisRealmStandsBelowAnEsquire
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetainAndNothingOfHisName_WhenNoHouseOfHisRealmStandsBelowAnEsquire
     Scenario: An esquire with no gentle house beneath him is told who may retain, and nothing of his name
       Given an esquire with no suitors, and only a knight's house and a baron's house in his realm
       When he reads why no house would take his fee
       Then it reads "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below an esquire's. A knight may retain an esquire's house."
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetain_ToAGentleman
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_SaysWhoMayRetain_ToAGentleman
     Scenario: A gentleman is told who may retain
       Given a gentleman with no suitors, and only a baron's house in his realm
       When he reads why no house would take his fee
       Then it reads "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below a gentleman's. A knight may retain an esquire's house."
 
-    # test: LordshipAffairsTests.NameForGoodLordshipOf_SaysWhatMovesTheName_ForAHouseThatCanRetain
+    # test: GoodLordshipAffairsTests.NameForGoodLordshipOf_SaysWhatMovesTheName_ForAHouseThatCanRetain
     Scenario: A lord's own name for good lordship has its own row on the Affinity page
       Given the player is a baron whose name for good lordship is 50
       When he opens the Affinity page
       Then under "Your affinity" a row "Your name for good lordship" reads "50 of 100"
       And it says "Houses weigh it before they take your fee. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded. It falls with battles lost, captivity, a broken word, an office taken back and fees unpaid."
 
-    # test: LordshipAffairsTests.NameForGoodLordshipOf_IsNull_ForAHouseThatCouldRetainNobody
+    # test: GoodLordshipAffairsTests.NameForGoodLordshipOf_IsNull_ForAHouseThatCouldRetainNobody
     Scenario: A house that could retain nobody has no row for its name
       Given a gentleman with no house of his realm below him
       When he opens the Affinity page
       Then there is no row for his name for good lordship
 
-    # test: LordshipAffairsTests.WhyNoSuitorsOf_GivesAnEsquireTheUsualReason_WhenAGentlemansHouseOfHisRealmStandsBelowHim
+    # test: GoodLordshipAffairsTests.WhyNoSuitorsOf_GivesAnEsquireTheUsualReason_WhenAGentlemansHouseOfHisRealmStandsBelowHim
     Scenario: An esquire with a gentleman's house beneath him hears the usual reason
       Given an esquire with no suitors, and a free gentleman "percy" of his realm whose head stands at -1 with him
       When he reads why no house would take his fee
@@ -2564,7 +2564,7 @@ Feature: Retaining and patronage in the affinities
       When the patron is asked to promise a barony
       Then the promise is made
 
-    # test: PatronageAffairsTests.PromiseRefusal_NamesTheEnemyWhoseLandsLieInAnotherRealm
+    # test: PromiseRequestAffairsTests.PromiseRefusal_NamesTheEnemyWhoseLandsLieInAnotherRealm
     Scenario: The lord's answer says why a barony abroad is refused
       Given a patron whose enemy "courtenay" holds its lands in another realm
       When the player asks him for the promise of a barony
@@ -2588,14 +2588,14 @@ Feature: Retaining and patronage in the affinities
       When the lord is asked to promise a barony
       Then he refuses because his enemies hold only their houses' own titles, and nothing is promised
 
-    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenEveryEnemyDoes
+    # test: PromiseRequestAffairsTests.PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenEveryEnemyDoes
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsTrue_WhenEachEnemyHoldsOnlyTheTitleHisHouseIsKnownBy
     Scenario: The lord's answer says his enemies hold only the lands their houses are named for
       Given a lord at private war with four houses, each holding only the title its house is known by
       When the player asks him for the promise of a barony
       Then the reason reads "His enemies hold only the lands their houses are named for, and those are not his to promise."
 
-    # test: PatronageAffairsTests.PromiseRefusal_NamesTheHouse_WhenOnlyOneOfSeveralEnemiesHoldsOnlyItsHouseTitle
+    # test: PromiseRequestAffairsTests.PromiseRefusal_NamesTheHouse_WhenOnlyOneOfSeveralEnemiesHoldsOnlyItsHouseTitle
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenOnlyOneOfTheEnemiesDoes
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordIsAtPeace
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordHasASingleEnemyWhoDoes
@@ -2611,7 +2611,7 @@ Feature: Retaining and patronage in the affinities
       When the player asks him for the promise of a barony
       Then the reason reads "His enemy holds no barony he could give you."
 
-    # test: PatronageAffairsTests.PromiseRefusal_KeepsTheOldLine_WhenTheEnemyHoldsNoBaronyAtAll
+    # test: PromiseRequestAffairsTests.PromiseRefusal_KeepsTheOldLine_WhenTheEnemyHoldsNoBaronyAtAll
     Scenario: An enemy who holds no title at all is still said to hold no barony
       Given a lord whose enemies hold no title at all
       When the player asks him for the promise of a barony

@@ -16,7 +16,7 @@ public class LordConsoleTests
 
         // Nothing is asked of a lord who is not there, so the player's affairs play no part.
         _lordConsole = new LordConsole(
-            campaignLookup, null!, null!, new KnownIds(campaignLookup, rig.World, rig.ShireMap));
+            campaignLookup, null!, null!, null!, new KnownIds(campaignLookup, rig.World, rig.ShireMap));
     }
 
     [Theory]

@@ -23,7 +23,9 @@ public sealed class AffinityPage : ILedgerPage
     private readonly GoodLordship _goodLordship;
     private readonly DignityRoll _dignityRoll;
     private readonly PatronageAffairs _patronageAffairs;
+    private readonly PromiseRequestAffairs _promiseRequestAffairs;
     private readonly LordshipAffairs _lordshipAffairs;
+    private readonly GoodLordshipAffairs _goodLordshipAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly BaronyPromisesSection _baronyPromisesSection;
     private readonly DubbingSection _dubbingSection;
@@ -38,7 +40,9 @@ public sealed class AffinityPage : ILedgerPage
         GoodLordship goodLordship,
         DignityRoll dignityRoll,
         PatronageAffairs patronageAffairs,
+        PromiseRequestAffairs promiseRequestAffairs,
         LordshipAffairs lordshipAffairs,
+        GoodLordshipAffairs goodLordshipAffairs,
         ServiceAffairs serviceAffairs,
         BaronyPromisesSection baronyPromisesSection,
         DubbingSection dubbingSection,
@@ -52,7 +56,9 @@ public sealed class AffinityPage : ILedgerPage
         _goodLordship = goodLordship;
         _dignityRoll = dignityRoll;
         _patronageAffairs = patronageAffairs;
+        _promiseRequestAffairs = promiseRequestAffairs;
         _lordshipAffairs = lordshipAffairs;
+        _goodLordshipAffairs = goodLordshipAffairs;
         _serviceAffairs = serviceAffairs;
         _baronyPromisesSection = baronyPromisesSection;
         _dubbingSection = dubbingSection;
@@ -66,10 +72,10 @@ public sealed class AffinityPage : ILedgerPage
     {
         string clanId = _campaignLookup.PlayerClanId!;
         var rows = new List<LedgerRow> { LedgerRow.Heading("Your lord"), Lord(clanId) };
-        rows.AddRange(_patronageAffairs.OpenPromises().Select(promise => new LedgerRow("A lord's word", promise, "Promised")));
+        rows.AddRange(_promiseRequestAffairs.OpenPromises().Select(promise => new LedgerRow("A lord's word", promise, "Promised")));
 
         rows.Add(LedgerRow.Heading("Your affinity"));
-        string? nameForGoodLordship = _lordshipAffairs.NameForGoodLordshipOf(clanId);
+        string? nameForGoodLordship = _goodLordshipAffairs.NameForGoodLordshipOf(clanId);
 
         if (nameForGoodLordship is not null)
         {
@@ -122,7 +128,7 @@ public sealed class AffinityPage : ILedgerPage
 
         if (suitorClanIds.Count == 0)
         {
-            return new[] { new LedgerRow("No house would take your fee", _lordshipAffairs.WhyNoSuitors()) };
+            return new[] { new LedgerRow("No house would take your fee", _goodLordshipAffairs.WhyNoSuitors()) };
         }
 
         return suitorClanIds.Select(Suitor);

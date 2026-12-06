@@ -1,31 +1,23 @@
-using System.Collections.Generic;
-using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
-using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// What the player asks of a lord: to be retained, to be dubbed, to be given land, to be promised
-/// a barony.
+/// What the player asks of a lord: to be retained, to be dubbed, to be given land.
 /// </summary>
 public sealed class PatronageAffairs
 {
     private readonly CampaignLookup _campaignLookup;
-    private readonly FeudBaronies _feudBaronies;
-    private readonly IBaronies _baronies;
-    private readonly IPromiseRepository _promiseRepository;
     private readonly Affinity _affinity;
     private readonly SeekIndentureUseCase _seekIndentureUseCase;
     private readonly BreakIndentureUseCase _breakIndentureUseCase;
     private readonly DubKnightUseCase _dubKnightUseCase;
     private readonly StandingLadder _standingLadder;
     private readonly PetitionManorUseCase _petitionManorUseCase;
-    private readonly MakePromiseUseCase _makePromiseUseCase;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
     private readonly DistraintOfficers _distraintOfficers;
@@ -33,32 +25,24 @@ public sealed class PatronageAffairs
 
     public PatronageAffairs(
         CampaignLookup campaignLookup,
-        FeudBaronies feudBaronies,
-        IBaronies baronies,
-        IPromiseRepository promiseRepository,
         Affinity affinity,
         SeekIndentureUseCase seekIndentureUseCase,
         BreakIndentureUseCase breakIndentureUseCase,
         DubKnightUseCase dubKnightUseCase,
         StandingLadder standingLadder,
         PetitionManorUseCase petitionManorUseCase,
-        MakePromiseUseCase makePromiseUseCase,
         PatronageRules patronageRules,
         StandingRules standingRules,
         DistraintOfficers distraintOfficers,
         Names names)
     {
         _campaignLookup = campaignLookup;
-        _feudBaronies = feudBaronies;
-        _baronies = baronies;
-        _promiseRepository = promiseRepository;
         _affinity = affinity;
         _seekIndentureUseCase = seekIndentureUseCase;
         _breakIndentureUseCase = breakIndentureUseCase;
         _dubKnightUseCase = dubKnightUseCase;
         _standingLadder = standingLadder;
         _petitionManorUseCase = petitionManorUseCase;
-        _makePromiseUseCase = makePromiseUseCase;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
         _distraintOfficers = distraintOfficers;
@@ -68,14 +52,6 @@ public sealed class PatronageAffairs
     /// <summary>The house the player is retained by, or null.</summary>
     public string? LordClanId =>
         _campaignLookup.PlayerClanId is null ? null : _affinity.LordOf(_campaignLookup.PlayerClanId);
-
-    /// <summary>The baronies lords have promised the player and not yet given, one line each.</summary>
-    public IReadOnlyList<string> OpenPromises() =>
-        _promiseRepository.GetAll()
-            .Where(promise => promise.HeroId == _campaignLookup.PlayerHeroId && promise.Status == PromiseStatus.Open)
-            .Select(promise => _names.Patron(promise.PatronClanId) + " has promised you "
-                               + (_baronies.NameOf(promise.TitleId) ?? "a barony") + " when his private war is won.")
-            .ToList();
 
     /// <summary>What bars the lord from retaining the player whatever his favour, or null when only favour could.</summary>
     public IndentureResult? BarToIndenture(string lordClanId) =>
@@ -195,53 +171,6 @@ public sealed class PatronageAffairs
                 : result == ManorPetitionResult.FavourTooLow
                     ? new Outcome(false, "He wants favour of " + _patronageRules.FavourForManor + " before he parts with land.")
                     : new Outcome(false, "He has no manor to spare.");
-
-    /// <summary>
-    /// The lord weighs every private war he leads: he answers on the first whose enemy holds a
-    /// barony he could give, or else on the one that best says why he cannot.
-    /// </summary>
-    public Outcome AskPromise(string lordClanId)
-    {
-        Feud? feud = _feudBaronies.MostTelling(lordClanId);
-
-        if (feud is null)
-        {
-            return new Outcome(false, "He is at private war with nobody, and has no enemy's lands to promise.");
-        }
-
-        PromiseResult result = _makePromiseUseCase.Execute(
-            _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId,
-            feud.Value.EnemyClanId, feud.Value.WarId, _campaignLookup.Today);
-
-        if (result == PromiseResult.Promised)
-        {
-            string? titleId = _baronies.FindPromisable(lordClanId, feud.Value.EnemyClanId);
-            string barony = titleId is null ? "a barony" : _baronies.NameOf(titleId) ?? "a barony";
-
-            return new Outcome(true, _names.Patron(lordClanId) + " promises you " + barony + " when the war is won. It costs you "
-                                     + _patronageRules.FavourSpentOnPromise + " of his favour.");
-        }
-
-        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId, _feudBaronies.EveryEnemyHoldsOnlyHouseTitle(lordClanId)));
-    }
-
-    /// <summary>
-    /// Why the lord would not promise the player a barony, as he is told it. He speaks of his
-    /// enemies together only when every one of them holds only the title his house is known by;
-    /// otherwise he names the house of the enemy he answers on.
-    /// </summary>
-    public string PromiseRefusal(PromiseResult result, string enemyClanId, bool everyEnemyHoldsOnlyHouseTitle = false) =>
-        result == PromiseResult.OnlyHouseTitle
-            ? everyEnemyHoldsOnlyHouseTitle
-                ? "His enemies hold only the lands their houses are named for, and those are not his to promise."
-                : _names.Patron(enemyClanId) + " holds only the lands the house is named for, and those are not his to promise." :
-        result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
-        result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
-        result == PromiseResult.OutsideHisRealm ? _names.Patron(enemyClanId) + "'s lands lie in another realm, "
-                                                  + "and no barony there could be held of him." :
-        result == PromiseResult.FavourTooLow ? "He wants favour of " + _patronageRules.FavourForPromise + " before he gives his word." :
-        result == PromiseResult.AlreadyPromised ? "You already hold a lord's promise." :
-        "His enemy holds no barony he could give you.";
 
     private static string Refusal(IndentureResult? refusal) =>
         refusal == IndentureResult.AlreadyRetained ? "You already wear a lord's livery." :

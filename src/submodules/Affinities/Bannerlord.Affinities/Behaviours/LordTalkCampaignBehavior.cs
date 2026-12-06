@@ -29,6 +29,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
     private readonly LadderAffairs _ladderAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly PatronageAffairs _patronageAffairs;
+    private readonly PromiseRequestAffairs _promiseRequestAffairs;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
     private readonly LordRequests _lordRequests;
@@ -41,6 +42,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         LadderAffairs ladderAffairs,
         ServiceAffairs serviceAffairs,
         PatronageAffairs patronageAffairs,
+        PromiseRequestAffairs promiseRequestAffairs,
         PatronageRules patronageRules,
         StandingRules standingRules,
         LordRequests lordRequests,
@@ -52,6 +54,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         _ladderAffairs = ladderAffairs;
         _serviceAffairs = serviceAffairs;
         _patronageAffairs = patronageAffairs;
+        _promiseRequestAffairs = promiseRequestAffairs;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
         _lordRequests = lordRequests;
@@ -90,7 +93,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
             _lordRequests.Manor, () => _patronageAffairs.PetitionManor(LordClanId), _lordAnswers.ManorGranted());
         Ask(starter, "promise", "{=!}Promise me a barony from your enemy's lands, and I am yours in this quarrel. (Needs "
             + _patronageRules.FavourForPromise + " favour, spends " + _patronageRules.FavourSpentOnPromise + ")",
-            _lordRequests.Promise, () => _patronageAffairs.AskPromise(LordClanId), _lordAnswers.Promised());
+            _lordRequests.Promise, () => _promiseRequestAffairs.AskPromise(LordClanId), _lordAnswers.Promised());
         Ask(starter, "leave", "{=!}" + _lordRequests.LeaveWords(),
             _lordRequests.Leave, _patronageAffairs.AskRelease, _lordAnswers.Released());
 
