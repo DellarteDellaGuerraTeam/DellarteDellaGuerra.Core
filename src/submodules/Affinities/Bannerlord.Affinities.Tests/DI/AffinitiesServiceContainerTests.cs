@@ -27,6 +27,7 @@ public class AffinitiesServiceContainerTests
     [InlineData(typeof(SuccessionCampaignBehavior))]
     [InlineData(typeof(PromiseRoundCampaignBehavior))]
     [InlineData(typeof(AccountsCampaignBehavior))]
+    [InlineData(typeof(TidingsCampaignBehavior))]
     [InlineData(typeof(LedgerAccessCampaignBehavior))]
     [InlineData(typeof(SettlementAffairsCampaignBehavior))]
     [InlineData(typeof(LordTalkCampaignBehavior))]

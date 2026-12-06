@@ -1,24 +1,16 @@
 using Bannerlord.Affinities.Domain.Common;
-using Bannerlord.Affinities.Domain.Patronage;
 
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// Which requests the player is offered before a lord. A request he has climbed past is not his to
-/// make: a baron is offered no place in a company and no promise of a barony, only an esquire asks
-/// knighthood, and nobody asks the livery of a lord who does not outrank him. The talk opens on
-/// service and lordship only when at least one request would be offered, so it never leads to
-/// nothing but "Never mind."
+/// Which requests the player is offered before a lord. A request he has climbed past, or not yet
+/// reached, is not his to make: a baron is offered no place in a company, only a knight of the
+/// lord's own affinity asks the promise of a barony, only an esquire asks knighthood, and nobody
+/// asks the livery of a lord who does not outrank him. The talk opens on service and lordship only
+/// when at least one request would be offered, so it never leads to nothing but "Never mind."
 /// </summary>
 public sealed class LordRequests
 {
-    private readonly PatronageRules _patronageRules;
-
-    public LordRequests(PatronageRules patronageRules)
-    {
-        _patronageRules = patronageRules;
-    }
-
     public bool Enlist(TalkFacts facts) => !facts.IsEnlisted && facts.MaySoldier;
 
     public bool Discharge(TalkFacts facts) => facts.SoldiersForHim;
@@ -30,7 +22,12 @@ public sealed class LordRequests
 
     public bool Manor(TalkFacts facts) => facts.IsHeadOfHouse && facts.RetainedByHim;
 
-    public bool Promise(TalkFacts facts) => facts.IsHeadOfHouse && _patronageRules.PromiseIsAheadOf(facts.Rank);
+    /// <summary>
+    /// Only one who could have it asks the promise of a barony: a knight who wears this lord's
+    /// livery, as the lord's promise itself requires.
+    /// </summary>
+    public bool Promise(TalkFacts facts) =>
+        facts.IsHeadOfHouse && facts.RetainedByHim && facts.Rank == Dignity.Knight;
 
     public bool Leave(TalkFacts facts) => facts.RetainedByHim;
 

@@ -18,7 +18,7 @@ public class LordRequestsTests
         MakesKnights: true,
         Rank: Dignity.Baron);
 
-    private readonly LordRequests _lordRequests = new(new PatronageRules());
+    private readonly LordRequests _lordRequests = new();
 
     [Fact]
     public void Any_IsFalse_ForABaronBeforeALordWhoDoesNotOutrankHim()
@@ -94,14 +94,22 @@ public class LordRequestsTests
 
     [Theory]
     [InlineData(Dignity.Gentleman, false)]
-    [InlineData(Dignity.Esquire, true)]
+    [InlineData(Dignity.Esquire, false)]
     [InlineData(Dignity.Knight, true)]
     [InlineData(Dignity.Baron, false)]
-    public void Promise_IsOffered_WhileTheBaronyIsStillAheadOfHim(Dignity rank, bool offered)
+    public void Promise_IsOffered_OnlyToAKnightHeRetains(Dignity rank, bool offered)
     {
-        TalkFacts facts = BaronBeforeAnEqual with { Rank = rank };
+        TalkFacts facts = BaronBeforeAnEqual with { Rank = rank, RetainedByHim = true };
 
         Assert.Equal(offered, _lordRequests.Promise(facts));
+    }
+
+    [Fact]
+    public void Promise_IsNotOffered_ToAKnightOfAnotherLordsAffinity()
+    {
+        TalkFacts facts = BaronBeforeAnEqual with { Rank = Dignity.Knight, RetainedByHim = false };
+
+        Assert.False(_lordRequests.Promise(facts));
     }
 
     [Fact]

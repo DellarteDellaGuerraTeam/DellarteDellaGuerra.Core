@@ -58,6 +58,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<DubbingAffairs>();
         services.AddSingleton<PromiseTidings>();
         services.AddSingleton<ReviewTidings>();
+        services.AddSingleton<FeeWords>();
         services.AddSingleton<EstateAffairs>();
         services.AddSingleton<OfficeAffairs>();
         services.AddSingleton<OfficeTidings>();
@@ -120,6 +121,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<SuccessionCampaignBehavior>();
         services.AddSingleton<PromiseRoundCampaignBehavior>();
         services.AddSingleton<AccountsCampaignBehavior>();
+        services.AddSingleton<TidingsCampaignBehavior>();
         services.AddSingleton<LedgerAccessCampaignBehavior>();
         services.AddSingleton<SettlementAffairsCampaignBehavior>();
         services.AddSingleton<LordTalkCampaignBehavior>();

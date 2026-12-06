@@ -1791,6 +1791,20 @@ Feature: Standing and service in the bastard feudalism ladder
 
   Rule: A soldier with the lord is paid and counted each day, rewarded every 7th day, and struck off as a deserter after more than 5 days away, unless the lord keeps no company
 
+    # test: ServiceRulesTests.DaysAway_IsNone_WhileTheSoldierIsWithHisLord_HoweverLongSinceTheDayWasCounted
+    Scenario: A soldier in the same town as his lord is not called away
+      Given an enlisted player in the same town as his lord, just after a load
+      When the Service page is shown
+      Then it does not say he is away, but "Leave early and he will remember it."
+
+    # test: ServiceRulesTests.DaysAway_IsAtLeastOne_OnceTheSoldierHasLeftHisLord
+    # test: ServiceRulesTests.DaysAway_CountsTheWholeDaysSinceTheDayWasLastCounted_WhenHeIsAway
+    Scenario: A soldier away from his lord is told how long, in good grammar
+      Given an enlisted player who has ridden away from his lord
+      When the Service page is shown
+      Then it reads "Away 1 day, unpaid: after 5 you are struck off as a deserter." on the first day
+      And "Away 3 days, unpaid: after 5 you are struck off as a deserter." three days on
+
     # test: TickEnlistmentUseCaseTests.Execute_ReturnsNotEnlisted_WhenTheHeroServesNobody
     Scenario: A day passes for a hero who serves nobody
       Given a hero who serves nobody but stands beside a lord

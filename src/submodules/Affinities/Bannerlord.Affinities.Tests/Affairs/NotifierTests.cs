@@ -58,6 +58,51 @@ public class NotifierTests
     }
 
     [Fact]
+    public void AnnounceConsequence_IsToldAfterTheCauseThatFollowsIt()
+    {
+        _notifier.AnnounceConsequence("You have risen from esquire to knight.");
+        _notifier.Show(new Outcome(true, "You pay the fees and are knighted by distraint."));
+
+        Assert.Equal(
+            new[]
+            {
+                "Affinities tiding: You pay the fees and are knighted by distraint.",
+                "Affinities tiding: You have risen from esquire to knight."
+            },
+            _writtenLines.Lines.Select(line => line.Text));
+    }
+
+    [Fact]
+    public void AnnounceConsequence_WaitsUntilTheConsequencesAreTold_WhenNoCauseIsTold()
+    {
+        _notifier.AnnounceConsequence("You have risen from knight to baron.");
+
+        Assert.Empty(_writtenLines.Lines);
+
+        _notifier.TellConsequences();
+        _notifier.TellConsequences();
+
+        Assert.Equal("Affinities tiding: You have risen from knight to baron.", Assert.Single(_writtenLines.Lines).Text);
+    }
+
+    [Fact]
+    public void AnnounceConsequence_KeepsTheOrderOfSeveralConsequences()
+    {
+        _notifier.AnnounceConsequence("You have risen from knight to baron.");
+        _notifier.AnnounceConsequence("You have risen from baron to earl.");
+        _notifier.Announce("Basset keeps his word: Barony of Hedingham is yours.");
+
+        Assert.Equal(
+            new[]
+            {
+                "Affinities tiding: Basset keeps his word: Barony of Hedingham is yours.",
+                "Affinities tiding: You have risen from knight to baron.",
+                "Affinities tiding: You have risen from baron to earl."
+            },
+            _writtenLines.Lines.Select(line => line.Text));
+    }
+
+    [Fact]
     public void Ask_WritesTheQuestionWithItsTitle()
     {
         _notifier.Ask("Knighthood", "Will you take it?", "Yes", "No", () => { }, () => { });

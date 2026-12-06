@@ -6,8 +6,8 @@ using Bannerlord.Affinities.Domain.Standing.Port;
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// Proclaims a change of degree: across the screen when it is the player's, and to whoever
-/// listens through the module's API.
+/// Proclaims a change of degree: across the screen when it is the player's, after the tiding of
+/// what raised him, and to whoever listens through the module's API.
 /// </summary>
 public sealed class StandingHerald : IStandingHerald
 {
@@ -26,7 +26,7 @@ public sealed class StandingHerald : IStandingHerald
     {
         if (heroId == _campaignLookup.PlayerHeroId)
         {
-            _notifier.Announce("You have risen from " + previous.ToString().ToLowerInvariant()
+            _notifier.AnnounceConsequence("You have risen from " + previous.ToString().ToLowerInvariant()
                                + " to " + current.ToString().ToLowerInvariant() + ".");
         }
 

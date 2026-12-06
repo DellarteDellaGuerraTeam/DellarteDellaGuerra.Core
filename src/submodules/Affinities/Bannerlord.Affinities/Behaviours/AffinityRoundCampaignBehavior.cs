@@ -32,6 +32,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly ReviewAffinitiesUseCase _reviewAffinitiesUseCase;
     private readonly LordsDubUseCase _lordsDubUseCase;
     private readonly ReRateFeesUseCase _reRateFeesUseCase;
+    private readonly IIndentureRepository _indentureRepository;
+    private readonly FeeWords _feeWords;
     private readonly LordsRetainUseCase _lordsRetainUseCase;
     private readonly SuitorTidings _suitorTidings;
     private readonly OfficesGivenBack _officesGivenBack;
@@ -50,6 +52,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         ReviewAffinitiesUseCase reviewAffinitiesUseCase,
         LordsDubUseCase lordsDubUseCase,
         ReRateFeesUseCase reRateFeesUseCase,
+        IIndentureRepository indentureRepository,
+        FeeWords feeWords,
         LordsRetainUseCase lordsRetainUseCase,
         SuitorTidings suitorTidings,
         OfficesGivenBack officesGivenBack,
@@ -67,6 +71,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _reviewAffinitiesUseCase = reviewAffinitiesUseCase;
         _lordsDubUseCase = lordsDubUseCase;
         _reRateFeesUseCase = reRateFeesUseCase;
+        _indentureRepository = indentureRepository;
+        _feeWords = feeWords;
         _lordsRetainUseCase = lordsRetainUseCase;
         _suitorTidings = suitorTidings;
         _officesGivenBack = officesGivenBack;
@@ -102,6 +108,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         IReadOnlyList<string> unpaid = _judgeUnpaidFeesUseCase.Execute();
         AffinityReview review = _reviewAffinitiesUseCase.Execute(playerClanId);
         IReadOnlyList<Indenture> dubbed = _lordsDubUseCase.Execute(playerClanId, _campaignLookup.Today);
+        int? playerFee = playerClanId is null ? null : _indentureRepository.FindByRetainer(playerClanId)?.AnnualFee;
         IReadOnlyList<Indenture> reRated = _reRateFeesUseCase.Execute();
         RetainingRound round = _lordsRetainUseCase.Execute(_overlords.GetHouses(), playerClanId, _campaignLookup.Today);
         _logger.LogInformation(
@@ -123,6 +130,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
 
         _reviewTidings.Tell(review, giftsNoted);
         TellOfFeesReRated(reRated, playerClanId);
+        TellOfOwnFeeReRated(reRated, playerClanId, playerFee);
 
         foreach (Indenture indenture in round.Left.Where(left => left.LordClanId == playerClanId))
         {
@@ -161,6 +169,23 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             string degree = _names.ADegree(_dignityRoll.Of(indenture.RetainerClanId));
             _notifier.Announce(_names.Patron(indenture.RetainerClanId) + " is " + degree + "'s house now and draws "
                                + degree + "'s fee of " + indenture.AnnualFee + " a year.");
+        }
+    }
+
+    private void TellOfOwnFeeReRated(IReadOnlyList<Indenture> reRated, string? playerClanId, int? previousFee)
+    {
+        Indenture? own = reRated.FirstOrDefault(each => each.RetainerClanId == playerClanId);
+
+        if (own is null || previousFee is null)
+        {
+            return;
+        }
+
+        string? tidings = _feeWords.ToTheRetainer(own, previousFee.Value, _dignityRoll.Of(own.RetainerClanId));
+
+        if (tidings is not null)
+        {
+            _notifier.Announce(tidings);
         }
     }
 }

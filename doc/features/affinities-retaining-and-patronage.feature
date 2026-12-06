@@ -899,6 +899,16 @@ Feature: Retaining and patronage in the affinities
       When the fees are re-rated
       Then its indenture stands at 5000 a year, with the same lord and still dated day 6
 
+    # test: FeeWordsTests.ToTheRetainer_SaysTheLordRaisesHisFee_WhenHeHasRisen
+    # test: FeeWordsTests.ToTheRetainer_SaysTheLordLowersHisFee_WhenHeHasFallen
+    # test: FeeWordsTests.ToTheRetainer_SaysNothing_WhenTheFeeIsUnchanged
+    Scenario: The player is told when his lord's fee to him follows his degree
+      Given the player is retained by Basset for 3500 a year as a knight, and has risen to baron
+      When the fees are re-rated
+      Then he reads "Basset raises your fee to 5000 denars a year, as befits a baron."
+      And a fall reads "Basset lowers your fee to 3500 denars a year, as befits a knight."
+      And nothing is said when his fee is unchanged
+
     # test: ReRateFeesUseCaseTests.Execute_LowersTheFee_WhenTheHouseHasFallenInDegree
     Scenario: A house that fell in degree draws the lesser fee
       Given a house retained as a knight's for 3500 a year, which is now an esquire's house
@@ -1836,6 +1846,19 @@ Feature: Retaining and patronage in the affinities
       When he reads why no house would take his fee
       Then it reads "A lord retains gentle houses of lesser degree than his own, and no house of your realm stands below a gentleman's. A knight may retain an esquire's house."
 
+    # test: LordshipAffairsTests.NameForGoodLordshipOf_SaysWhatMovesTheName_ForAHouseThatCanRetain
+    Scenario: A lord's own name for good lordship has its own row on the Affinity page
+      Given the player is a baron whose name for good lordship is 50
+      When he opens the Affinity page
+      Then under "Your affinity" a row "Your name for good lordship" reads "50 of 100"
+      And it says "Houses weigh it before they take your fee. A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded. It falls with battles lost, captivity, a broken word, an office taken back and fees unpaid."
+
+    # test: LordshipAffairsTests.NameForGoodLordshipOf_IsNull_ForAHouseThatCouldRetainNobody
+    Scenario: A house that could retain nobody has no row for its name
+      Given a gentleman with no house of his realm below him
+      When he opens the Affinity page
+      Then there is no row for his name for good lordship
+
     # test: LordshipAffairsTests.WhyNoSuitorsOf_GivesAnEsquireTheUsualReason_WhenAGentlemansHouseOfHisRealmStandsBelowHim
     Scenario: An esquire with a gentleman's house beneath him hears the usual reason
       Given an esquire with no suitors, and a free gentleman "percy" of his realm whose head stands at -1 with him
@@ -2511,6 +2534,12 @@ Feature: Retaining and patronage in the affinities
       When the war he answers a request for a promise on is chosen
       Then it is the war on Maxwell
 
+    # test: FeudBaroniesTests.MostTelling_PrefersAnEnemyWhoHoldsOnlyHisHouseTitle_ToOneWhoseBaronyLiesAbroad
+    Scenario: The lord answers on the war in his own realm before the one whose barony lies abroad
+      Given a lord at private war with Kennedy, whose barony lies in another realm, and Maxwell, who holds only the title his house is known by
+      When the war he answers a request for a promise on is chosen
+      Then it is the war on Maxwell
+
     # test: FeudBaroniesTests.MakePromise_RefusesAsOnlyHouseTitle_WhenEveryEnemyHoldsOnlyTheTitleHisHouseIsKnownBy
     Scenario: A promise is refused for what it is when every enemy holds only the title his house is known by
       Given a knight with 100 favour whose lord's enemies each hold only the title their house is known by
@@ -2527,6 +2556,7 @@ Feature: Retaining and patronage in the affinities
     # test: PatronageAffairsTests.PromiseRefusal_NamesTheHouse_WhenOnlyOneOfSeveralEnemiesHoldsOnlyItsHouseTitle
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenOnlyOneOfTheEnemiesDoes
     # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordIsAtPeace
+    # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordHasASingleEnemyWhoDoes
     Scenario: With one such enemy among several, or in a single war, the lord names the house
       Given a lord at private war with Clifford, who holds only the title his house is known by, and with others who hold other lands
       When the player asks him for the promise of a barony
@@ -3174,17 +3204,22 @@ Feature: Retaining and patronage in the affinities
         | esquire   | offered     |
         | knight    | not offered |
 
-    # test: LordRequestsTests.Promise_IsOffered_WhileTheBaronyIsStillAheadOfHim
-    Scenario Outline: The promise of a barony is asked while it is still ahead
-      Given a <rank> before the head of a house
+    # test: LordRequestsTests.Promise_IsOffered_OnlyToAKnightHeRetains
+    Scenario Outline: The promise of a barony is asked only by a knight the lord retains
+      Given a <rank> who wears the livery of the head of a house, before him
       Then the line to ask the promise of a barony is <offered>
 
       Examples:
         | rank      | offered     |
         | gentleman | not offered |
-        | esquire   | offered     |
+        | esquire   | not offered |
         | knight    | offered     |
         | baron     | not offered |
+
+    # test: LordRequestsTests.Promise_IsNotOffered_ToAKnightOfAnotherLordsAffinity
+    Scenario: A knight of another lord's affinity does not ask this lord for a barony
+      Given a knight who does not wear this lord's livery, before him
+      Then the line to ask the promise of a barony is not offered
 
     # test: LordRequestsTests.Indenture_IsNotOffered_BeforeTheLordWhoseLiveryHeWearsAlready
     Scenario: A man does not ask the livery he already wears

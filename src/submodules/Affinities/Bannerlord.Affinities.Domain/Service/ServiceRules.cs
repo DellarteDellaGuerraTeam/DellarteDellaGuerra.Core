@@ -32,4 +32,11 @@ public record ServiceRules(
     /// every other end of service lets go of the realm with the wages.
     /// </summary>
     public bool KeepsRealmOnRelease(EnlistmentDay day) => day == EnlistmentDay.LeadsOwnCompany;
+
+    /// <summary>
+    /// The whole days a soldier has been away from his lord: none while he is with him, whenever
+    /// the day was last counted, and at least one once he has left him.
+    /// </summary>
+    public int DaysAway(bool withLord, float today, float lastAttendedDay) =>
+        withLord ? 0 : System.Math.Max(1, (int)(today - lastAttendedDay));
 }

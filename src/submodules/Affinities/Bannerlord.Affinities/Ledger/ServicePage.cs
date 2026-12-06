@@ -128,10 +128,10 @@ public sealed class ServicePage : ILedgerPage
                 : "He leads no company just now: your term waits, and you may take your leave without blame.";
         }
 
-        int daysAway = (int)(_campaignLookup.Today - enlistment.LastAttendedDay);
+        int daysAway = _serviceAffairs.DaysAway(enlistment);
 
         return daysAway >= 1
-            ? "Away " + daysAway + " days, unpaid: after " + _serviceAffairs.DesertionAfterDays + " you are struck off as a deserter."
+            ? "Away " + (daysAway == 1 ? "1 day" : daysAway + " days") + ", unpaid: after " + _serviceAffairs.DesertionAfterDays + " you are struck off as a deserter."
             : "Leave early and he will remember it.";
     }
 

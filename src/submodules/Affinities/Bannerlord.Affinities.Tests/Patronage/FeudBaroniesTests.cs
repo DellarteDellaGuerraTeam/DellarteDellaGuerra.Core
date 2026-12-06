@@ -119,6 +119,16 @@ public class FeudBaroniesTests
     }
 
     [Fact]
+    public void MostTelling_PrefersAnEnemyWhoHoldsOnlyHisHouseTitle_ToOneWhoseBaronyLiesAbroad()
+    {
+        OpenBothWars();
+        HoldBarony("kennedy", "dunure", "scotland");
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
+
+        Assert.Equal(_maxwellWar, _rig.FeudBaronies.MostTelling("neville"));
+    }
+
+    [Fact]
     public void MakePromise_RefusesAsOnlyHouseTitle_WhenEveryEnemyHoldsOnlyTheTitleHisHouseIsKnownBy()
     {
         ArrangeKnightOfNeville();
@@ -146,6 +156,15 @@ public class FeudBaroniesTests
     public void EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenOnlyOneOfTheEnemiesDoes()
     {
         OpenBothWars();
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
+
+        Assert.False(_rig.FeudBaronies.EveryEnemyHoldsOnlyHouseTitle("neville"));
+    }
+
+    [Fact]
+    public void EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordHasASingleEnemyWhoDoes()
+    {
+        _rig.World.AddFeud("neville", _maxwellWar);
         _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
 
         Assert.False(_rig.FeudBaronies.EveryEnemyHoldsOnlyHouseTitle("neville"));

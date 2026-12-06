@@ -149,6 +149,23 @@ public class LordshipAffairsTests
         Assert.Equal("", _lordshipAffairs.GivenBack(null, 0));
     }
 
+    [Fact]
+    public void NameForGoodLordshipOf_SaysWhatMovesTheName_ForAHouseThatCanRetain()
+    {
+        Assert.Equal(
+            "Houses weigh it before they take your fee." + HowANameRises
+            + " It falls with battles lost, captivity, a broken word, an office taken back and fees unpaid.",
+            _lordshipAffairs.NameForGoodLordshipOf("baron"));
+    }
+
+    [Fact]
+    public void NameForGoodLordshipOf_IsNull_ForAHouseThatCouldRetainNobody()
+    {
+        ArrangeRealm("gentleman", Dignity.Gentleman);
+
+        Assert.Null(_lordshipAffairs.NameForGoodLordshipOf("gentleman"));
+    }
+
     private void ArrangeRealm(string clanId, Dignity dignity)
     {
         new HouseBuilder(_rig).House(clanId, dignity);

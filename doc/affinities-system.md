@@ -44,7 +44,10 @@ day they came is saved with the campaign, so a load brings them back on the day 
   house's title gives, so a baron whose house holds a county reads as an earl. When a title makes
   his house an earl's or greater he is told so in the ladder's words ("You have risen from baron
   to earl."), and when it is lost ("You have fallen from earl to baron."); a knight who takes a
-  county hears "from knight to baron" and then "from baron to earl". The degree the herald last
+  county hears "from knight to baron" and then "from baron to earl". A change of degree is told
+  after the tiding of what caused it ("You pay the fees and are knighted by distraint." before
+  "You have risen from esquire to knight."), or at the next tick of the campaign when no cause is
+  told. The degree the herald last
   saw is saved with the campaign, so a change made right after a load is told too, however soon
   it comes; from a save made before he was saved, he takes his first look once the world is
   mustered. His own rung, which stops at
@@ -165,8 +168,11 @@ Every shire has a government and a balance of power.
   `titleId` written twice or left blank makes the file be refused whole, like a village named
   twice: every shire is then royal, and the log says why.
   The ledger's Shires page tells a lord who pays the farm, under "The farm you pay", in which
-  shires he pays it, on which of his towns and villages (three named, the rest counted), to whom,
-  and the rate; the clan finance line reads "Farm paid to the shire's governor".
+  shires he pays it, on which of his towns and villages (three named, the rest counted; a place
+  that yields no tax today stays named, though it pays nothing that day), to whom, and the rate.
+  A town's tax is the game's daily town tax; a village's is the game's own daily village income,
+  a fifth of the trade tax the village has gathered, which is what its lord collects that day.
+  The clan finance line reads "Farm paid to the shire's governor".
 - **Church land**: nine sees are configured, over ten church shires. Durham is the one
   palatinate of the Church: the bishop holds his whole region as a county palatine, and the
   ledger calls it "Palatinate of the Church" (`palatinate="true"` on its entry). The other nine
@@ -316,7 +322,8 @@ another realm. A retainer who has come to stand above his lord in degree leaves 
 terms, promise or no promise; a retainer of his lord's own degree stays, for a man his lord
 raised stays his man. At the same weekly review every indenture is
 re-rated to the fee of the retained house's present degree, up or down: a knight made a baron
-draws 5000 a year from then on. A lord cannot cast off a house while the head of that house holds
+draws 5000 a year from then on. When it is the player's own fee he is told ("Basset raises your
+fee to 5000 denars a year, as befits a baron.", or "lowers" on a fall). A lord cannot cast off a house while the head of that house holds
 his open promise of a barony; the house itself may still walk away. Each week a lord whose head cannot show one week of
 all his retainers' fees in gold loses 3 points; no gold is taken for it, the fees themselves are
 drawn in the daily accounts. The lords' own battles move it by 2, a town
@@ -342,6 +349,8 @@ over for new ones, and its manors go back to the lord of each village.
 No house picks the player for its lord in the weekly round, and the round leaves the offices in
 his gift vacant. He does both himself, from the ledger.
 
+- **His own name** (Affinity page, first row under "Your affinity", for a house that could retain
+  anyone): "Your name for good lordship", as "N of 100", with what raises and lowers it.
 - **Retaining** (Affinity page, "Houses that would take your fee"): a house is listed when the
   weekly round would let it take his fee. It is of his realm and of lesser degree, is not his
   enemy, does not dislike him, and his livery has room at his degree. A house that serves another
@@ -449,11 +458,11 @@ his gift vacant. He does both himself, from the ledger.
   so this bars nothing in play; it guards a war staged across realms by console. A lord who leads
   several private wars weighs them all when asked for a promise: he promises from the first enemy,
   by war id, who holds a barony of his realm; with none, he answers on the war that tells most, an
-  enemy whose barony lies abroad (the refusal about another realm), else an enemy who holds only
-  the title his house is known by and no other title, which is never promised ("His enemies hold only
-  the lands their houses are named for, and those are not his to promise." when every enemy he is at
-  feud with is such, else "<House> holds only the lands the house is named for, and those are not
-  his to promise."), else his first war ("His enemy holds no barony he
+  enemy who holds only the title his house is known by and no other title, which is never promised
+  ("His enemies hold only the lands their houses are named for, and those are not his to promise."
+  when he is at feud with two or more houses and every one is such, else "<House> holds only the
+  lands the house is named for, and those are not his to promise."), else an enemy whose barony
+  lies abroad (the refusal about another realm), else his first war ("His enemy holds no barony he
   could give you."). A lord asked for
   such a promise refuses before favour is weighed ("Courtenay's lands lie in another realm, and no
   barony there could be held of him."), the player has no such barony to give his word for, and a

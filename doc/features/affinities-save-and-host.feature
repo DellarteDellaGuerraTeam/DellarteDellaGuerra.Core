@@ -1109,3 +1109,17 @@ Feature: Saved state, concluding a feud and the module wiring
     Scenario: A question put to the player is written to the log
       When the player is asked "Will you take it?" under the title "Knighthood"
       Then the log has the line "Affinities tiding: Knighthood: Will you take it?"
+
+    # test: NotifierTests.AnnounceConsequence_IsToldAfterTheCauseThatFollowsIt
+    # test: NotifierTests.AnnounceConsequence_KeepsTheOrderOfSeveralConsequences
+    Scenario: A rise is told after what raised him
+      Given the player pays the fees of knighthood under distraint and rises from esquire to knight
+      When he is told of it
+      Then he reads "You pay the fees and are knighted by distraint." first
+      And "You have risen from esquire to knight." after it
+
+    # test: NotifierTests.AnnounceConsequence_WaitsUntilTheConsequencesAreTold_WhenNoCauseIsTold
+    Scenario: A rise with no tiding of its cause is told at the next tick, once
+      Given the player rises from knight to baron and nothing else is told
+      When the campaign next ticks
+      Then he reads "You have risen from knight to baron." once

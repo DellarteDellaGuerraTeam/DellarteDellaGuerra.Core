@@ -38,7 +38,7 @@ public sealed class PeerageHerald : ISavedState
 
         if (tidings is not null)
         {
-            _notifier.Announce(tidings);
+            _notifier.AnnounceConsequence(tidings);
         }
     }
 

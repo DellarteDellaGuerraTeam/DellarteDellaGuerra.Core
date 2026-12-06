@@ -33,12 +33,16 @@ public sealed class FarmOwed
         _powerRules = powerRules;
     }
 
+    /// <summary>
+    /// The towns and villages of the lord's in the shire that the farm is owed on, whatever they
+    /// happen to yield today, so that a seat with no tax this day stays named.
+    /// </summary>
     public IReadOnlyList<string> SettlementsOf(Shire shire, string lordClanId)
     {
         string? governorId = _shireMap.GovernorOf(shire);
 
         return shire.Seats
-            .Where(seat => _seats.LordClanOf(seat.SettlementId) == lordClanId && FarmOn(seat, lordClanId, governorId) > 0)
+            .Where(seat => _seats.LordClanOf(seat.SettlementId) == lordClanId && IsOwedOn(seat, lordClanId, governorId))
             .Select(seat => seat.SettlementId)
             .ToList();
     }
@@ -49,12 +53,15 @@ public sealed class FarmOwed
     /// </summary>
     public int FarmOn(ShireSeat seat, string lordClanId, string? governorId)
     {
-        if (seat.Kind == SeatKind.Castle || governorId is null || governorId == lordClanId
-            || _hostilities.AreHostile(lordClanId, governorId))
+        if (!IsOwedOn(seat, lordClanId, governorId))
         {
             return 0;
         }
 
         return (int)(_settlementRevenue.DailyTaxOf(seat.SettlementId) * _powerRules.FarmRate);
     }
+
+    private bool IsOwedOn(ShireSeat seat, string lordClanId, string? governorId) =>
+        seat.Kind != SeatKind.Castle && governorId is not null && governorId != lordClanId
+        && !_hostilities.AreHostile(lordClanId, governorId);
 }

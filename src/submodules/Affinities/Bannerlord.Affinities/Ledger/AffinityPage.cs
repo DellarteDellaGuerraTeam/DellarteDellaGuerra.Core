@@ -69,6 +69,14 @@ public sealed class AffinityPage : ILedgerPage
         rows.AddRange(_patronageAffairs.OpenPromises().Select(promise => new LedgerRow("A lord's word", promise, "Promised")));
 
         rows.Add(LedgerRow.Heading("Your affinity"));
+        string? nameForGoodLordship = _lordshipAffairs.NameForGoodLordshipOf(clanId);
+
+        if (nameForGoodLordship is not null)
+        {
+            rows.Add(new LedgerRow(
+                "Your name for good lordship", nameForGoodLordship, _goodLordship.ScoreOf(clanId) + " of 100"));
+        }
+
         IReadOnlyList<Indenture> retainers = _indentureRepository.GetByLord(clanId);
 
         if (retainers.Count == 0)

@@ -73,11 +73,19 @@ public class FarmOwedTests
     }
 
     [Fact]
-    public void SettlementsOf_LeaveOutASeatThatYieldsTooLittleTaxToOweAnything()
+    public void SettlementsOf_KeepASeatThatYieldsNoTaxToday()
     {
-        Shire shire = Hold("clan_a", (ShireFixtures.Town("t1"), 1000), (ShireFixtures.Village("v1"), 3));
+        Shire shire = Hold("clan_a", (ShireFixtures.Town("t1"), 1000), (ShireFixtures.Village("v1"), 0));
 
-        Assert.Equal(new[] { "t1" }, _farmOwed.SettlementsOf(shire, "clan_a"));
+        Assert.Equal(new[] { "t1", "v1" }, _farmOwed.SettlementsOf(shire, "clan_a"));
+    }
+
+    [Fact]
+    public void FarmOn_IsNothing_OnASeatThatYieldsTooLittleTaxToOweAnything()
+    {
+        Shire shire = Hold("clan_a", (ShireFixtures.Village("v1"), 3));
+
+        Assert.Equal(0, _farmOwed.FarmOn(shire.Seats[0], "clan_a", "york"));
     }
 
     [Fact]

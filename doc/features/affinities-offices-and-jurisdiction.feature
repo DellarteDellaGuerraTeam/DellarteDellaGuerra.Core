@@ -433,13 +433,21 @@ Feature: Offices, jurisdiction and the daily accounts
     # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheLordIsTheGovernor
     # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheShireHasNoGovernor
     # test: FarmOwedTests.SettlementsOf_AreNone_WhenTheLordIsAtWarWithTheGovernor
-    # test: FarmOwedTests.SettlementsOf_LeaveOutASeatThatYieldsTooLittleTaxToOweAnything
     # test: FarmOwedTests.SettlementsOf_LeaveOutSeatsOfOtherLords
-    Scenario: The places a lord pays the farm on are those the day's farm would take it from
+    Scenario: The places a lord pays the farm on are those the farm is owed on
       Given a lord holds a town and a village, and a castle, in a shire another house governs
       When the places he pays the farm on are asked for
       Then the town and the village are named and the castle is not
-      And none is named when he is the governor, when nobody governs, when he is at war with the governor, when the seat yields too little, or when the seat is another lord's
+      And none is named when he is the governor, when nobody governs, when he is at war with the governor, or when the seat is another lord's
+
+    # test: FarmOwedTests.SettlementsOf_KeepASeatThatYieldsNoTaxToday
+    # test: FarmOwedTests.FarmOn_IsNothing_OnASeatThatYieldsTooLittleTaxToOweAnything
+    Scenario: A place that yields no tax today stays named, though it pays nothing that day
+      Given a lord holds Yeovil, Glastonbury and Evershot in Somerset and Dorset, which Lancaster governs
+      And Glastonbury yields no tax today
+      When the Shires page is shown
+      Then the row still names Yeovil, Glastonbury and Evershot
+      And the farm on Glastonbury that day is nothing
 
     # test: ShireFarmWordsTests.For_NamesOnePlaceAndSaysItsTaxes
     # test: ShireFarmWordsTests.For_NamesTwoPlacesWithAnAnd

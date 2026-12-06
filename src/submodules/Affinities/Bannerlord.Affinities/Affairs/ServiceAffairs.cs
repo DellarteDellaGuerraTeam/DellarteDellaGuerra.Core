@@ -70,6 +70,11 @@ public sealed class ServiceAffairs
 
     public int DesertionAfterDays => (int)_serviceRules.DesertionAfterDays;
 
+    /// <summary>The whole days the player has been away from his lord: none while he is with him.</summary>
+    public int DaysAway(Enlistment enlistment) =>
+        _serviceRules.DaysAway(
+            _attendance.IsAttending(enlistment.HeroId, enlistment.LordHeroId), _campaignLookup.Today, enlistment.LastAttendedDay);
+
     public int FavourWith(string patronId) =>
         _favourLedger.FavourWith(_campaignLookup.PlayerHeroId ?? "", patronId);
 

@@ -8,8 +8,8 @@ namespace Bannerlord.Affinities.Domain.Patronage;
 /// <summary>
 /// A lord weighs every private war he leads for a barony to promise, in the order the host gives
 /// them, and promises from the first enemy who holds a barony of his own realm. When no enemy
-/// does, his answer is given on the war that tells most: an enemy whose barony lies abroad, then
-/// an enemy who holds only the title his house is known by, then any enemy at all.
+/// does, his answer is given on the war that tells most: an enemy of his own realm who holds only
+/// the title his house is known by, then an enemy whose barony lies abroad, then any enemy at all.
 /// </summary>
 public sealed class FeudBaronies
 {
@@ -56,20 +56,20 @@ public sealed class FeudBaronies
         }
 
         return FirstGivable(patronClanId, (_, _) => false)
-               ?? feuds.Where(feud => TitleOn(patronClanId, feud) is not null).Cast<Feud?>().FirstOrDefault()
                ?? feuds.Where(feud => _baronies.HoldsOnlyHouseTitle(feud.EnemyClanId)).Cast<Feud?>().FirstOrDefault()
+               ?? feuds.Where(feud => TitleOn(patronClanId, feud) is not null).Cast<Feud?>().FirstOrDefault()
                ?? feuds[0];
     }
 
     /// <summary>
-    /// Whether the lord has enemies and every one of them holds only the title his house is known by,
-    /// so that the lord speaks of them all at once.
+    /// Whether the lord has two or more enemies and every one of them holds only the title his house
+    /// is known by, so that the lord speaks of them all at once. With a single war he names the house.
     /// </summary>
     public bool EveryEnemyHoldsOnlyHouseTitle(string patronClanId)
     {
         IReadOnlyList<Feud> feuds = FeudsOf(patronClanId);
 
-        return feuds.Count > 0 && feuds.All(feud => _baronies.HoldsOnlyHouseTitle(feud.EnemyClanId));
+        return feuds.Count > 1 &&feuds.All(feud => _baronies.HoldsOnlyHouseTitle(feud.EnemyClanId));
     }
 
     /// <summary>The barony of the enemy's the lord could award on the war, wherever it lies, or null.</summary>

@@ -19,6 +19,9 @@ public sealed class LordshipAffairs
 {
     private const int IllWilledNamed = 3;
 
+    private const string HowANameRises =
+        " A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded.";
+
     private readonly CampaignLookup _campaignLookup;
     private readonly IRealms _realms;
     private readonly IOfficeRepository _officeRepository;
@@ -122,6 +125,21 @@ public sealed class LordshipAffairs
     }
 
     /// <summary>
+    /// What moves the house's name for good lordship, for its own row on the Affinity page, or null
+    /// when the house could retain nobody, so that its name is beside the point.
+    /// </summary>
+    public string? NameForGoodLordshipOf(string clanId)
+    {
+        if (_dignityRoll.Of(clanId) < Dignity.Knight && !_suitors.HasHousesBeneath(clanId))
+        {
+            return null;
+        }
+
+        return "Houses weigh it before they take your fee." + HowANameRises
+               + " It falls with battles lost, captivity, a broken word, an office taken back and fees unpaid.";
+    }
+
+    /// <summary>
     /// Where the player's name stands, the name that would win him a house today when a better
     /// name alone would, and what raises a name.
     /// </summary>
@@ -134,7 +152,7 @@ public sealed class LordshipAffairs
             : "Your name for good lordship stands at " + name
               + ": a house that serves a lord would leave him for you at " + winningName + ".";
 
-        return standing + " A name rises with battles and wars won, a seat taken, a word kept and your own men rewarded.";
+        return standing + HowANameRises;
     }
 
     public Outcome Retain(string clanId)

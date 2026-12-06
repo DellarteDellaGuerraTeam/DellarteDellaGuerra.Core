@@ -104,4 +104,28 @@ public class ServiceRulesTests
 
         Assert.False(rules.KeepsRealmOnRelease(day));
     }
+
+    [Fact]
+    public void DaysAway_IsNone_WhileTheSoldierIsWithHisLord_HoweverLongSinceTheDayWasCounted()
+    {
+        var rules = new ServiceRules();
+
+        Assert.Equal(0, rules.DaysAway(withLord: true, today: 102.5f, lastAttendedDay: 100f));
+    }
+
+    [Fact]
+    public void DaysAway_IsAtLeastOne_OnceTheSoldierHasLeftHisLord()
+    {
+        var rules = new ServiceRules();
+
+        Assert.Equal(1, rules.DaysAway(withLord: false, today: 100.4f, lastAttendedDay: 100f));
+    }
+
+    [Fact]
+    public void DaysAway_CountsTheWholeDaysSinceTheDayWasLastCounted_WhenHeIsAway()
+    {
+        var rules = new ServiceRules();
+
+        Assert.Equal(3, rules.DaysAway(withLord: false, today: 103.5f, lastAttendedDay: 100f));
+    }
 }
