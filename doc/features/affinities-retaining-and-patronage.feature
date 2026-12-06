@@ -899,14 +899,34 @@ Feature: Retaining and patronage in the affinities
       When the fees are re-rated
       Then its indenture stands at 5000 a year, with the same lord and still dated day 6
 
-    # test: RetainersKeptWordsTests.ForTheWeek_TellsThatAllKeepHisLiveryAndWhatTheirFeesComeToAWeek_WhenNothingChanged
+    # test: RetainersKeptWordsTests.ForTheWeek_TellsThatAllKeepHisLiveryAndWhatTheirFeesComeToAWeek_WhenNothingChanged_AtTheSecondRound
     # test: RetainersKeptWordsTests.ForTheWeek_SpeaksOfOneRetainer_WhenHeHasOnlyOne
     Scenario: A lord whose affinity stood still is told what his retainers cost him
       Given I keep two retainers at 2000 a year each
-      When the weekly round passes and nothing changes in my affinity
+      When the weekly round passes a second time and nothing changes in my affinity
       Then I read "Your 2 retainers keep your livery. Their fees come to 336 denars a week."
       And with one retainer I read "Your retainer keeps your livery. The fee comes to 168 denars a week."
 
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_AtTheFirstRoundOfASession
+    # test: RetainersKeptWordsTests.Forget_MakesTheNextRoundSilent
+    Scenario: The first weekly round of a session says nothing of the livery
+      Given I keep two retainers and no weekly round has passed since the game began or was loaded
+      When the weekly round passes
+      Then I read nothing of my retainers' fees, and the next quiet week I read them
+
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenAnIndentureWasSealedWithinTheWeekOutsideTheRound
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenARetainerWasCastOffAndRetainedAgainInTheWeek
+    Scenario: A week in which I retained a house myself is not a quiet week
+      Given I retained a house from the Affinity page less than 7 days ago, or cast one off and took it back
+      When the weekly round passes
+      Then I read nothing of my retainers' fees
+
+    # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenAFeeChangedOutsideTheRound
+    # test: RetainersKeptWordsTests.ForTheWeek_SpeaksAgain_TheSecondWeekAfterARetainerWasCastOff
+    Scenario: A week in which a retainer left or his fee changed is not a quiet week
+      Given the retainers I keep, or their fees, are not what they were at the weekly round before
+      When the weekly round passes
+      Then I read nothing of my retainers' fees, and the week after, if nothing changed, I read them again
     # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoRetainers
     # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHeHasNoHouse
     # test: RetainersKeptWordsTests.ForTheWeek_SaysNothing_WhenHisFeesWentUnpaid

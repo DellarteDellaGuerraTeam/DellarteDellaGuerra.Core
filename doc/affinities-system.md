@@ -326,7 +326,7 @@ raised stays his man. At the same weekly review every indenture is
 re-rated to the fee of the retained house's present degree, up or down: a knight made a baron
 draws 5000 a year from then on. When it is the player's own fee he is told ("Basset raises your
 fee to 5000 denars a year, as befits a baron.", or "lowers" on a fall). A lord cannot cast off a house while the head of that house holds
-his open promise of a barony; the house itself may still walk away. In a week in which nothing changed in his affinity, the player is told what it costs him ("Your 2 retainers keep your livery. Their fees come to 336 denars a week."); a week with a retainer joined, gone, dubbed or re-rated, or with fees unpaid, has its own tidings and gets no such line. Each week a lord whose head cannot show one week of
+his open promise of a barony; the house itself may still walk away. In a week in which nothing changed in his affinity, the player is told what it costs him ("Your 2 retainers keep your livery. Their fees come to 336 denars a week."); a week with a retainer joined, gone, dubbed or re-rated, or with fees unpaid, has its own tidings and gets no such line. Nor does a week in which any indenture of his was sealed in the last 7 days (even by his own hand on the Affinity page), or in which the retainers he keeps or their fees differ from the weekly round before (the first round after a new game or a load only remembers them). Each week a lord whose head cannot show one week of
 all his retainers' fees in gold loses 3 points; no gold is taken for it, the fees themselves are
 drawn in the daily accounts. The lords' own battles move it by 2, a town
 or castle won adds 4 and one lost takes 4 away, and the head of the house being taken prisoner

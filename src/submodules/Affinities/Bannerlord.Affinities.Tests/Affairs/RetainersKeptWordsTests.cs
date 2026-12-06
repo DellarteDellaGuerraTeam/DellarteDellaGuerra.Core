@@ -21,11 +21,12 @@ public class RetainersKeptWordsTests
     }
 
     [Fact]
-    public void ForTheWeek_TellsThatAllKeepHisLiveryAndWhatTheirFeesComeToAWeek_WhenNothingChanged()
+    public void ForTheWeek_TellsThatAllKeepHisLiveryAndWhatTheirFeesComeToAWeek_WhenNothingChanged_AtTheSecondRound()
     {
         _indentures.Save(Basset);
         _indentures.Save(Dynham);
         int week = new DailyRate().Of(2000) * 7 * 2;
+        Week();
 
         Assert.Equal(
             "Your 2 retainers keep your livery. Their fees come to " + week + " denars a week.",
@@ -37,6 +38,7 @@ public class RetainersKeptWordsTests
     {
         _indentures.Save(Basset);
         int week = new DailyRate().Of(2000) * 7;
+        Week();
 
         Assert.Equal("Your retainer keeps your livery. The fee comes to " + week + " denars a week.", Week());
     }
@@ -44,6 +46,8 @@ public class RetainersKeptWordsTests
     [Fact]
     public void ForTheWeek_SaysNothing_WhenHeHasNoRetainers()
     {
+        Week();
+
         Assert.Null(Week());
     }
 
@@ -53,13 +57,15 @@ public class RetainersKeptWordsTests
         _indentures.Save(Basset);
 
         Assert.Null(_retainersKeptWords.ForTheWeek(
-            null, new string[0], Review(), new Indenture[0], new Indenture[0], Round()));
+            null, new string[0], Review(), new Indenture[0], new Indenture[0], Round(), 100f));
     }
 
     [Fact]
     public void ForTheWeek_SaysNothing_WhenHisFeesWentUnpaid()
     {
         _indentures.Save(Basset);
+
+        Week();
 
         Assert.Null(Week(unpaid: new[] { "player" }));
     }
@@ -69,6 +75,8 @@ public class RetainersKeptWordsTests
     {
         _indentures.Save(Basset);
 
+        Week();
+
         Assert.Null(Week(round: Round(left: new[] { Dynham })));
     }
 
@@ -77,6 +85,7 @@ public class RetainersKeptWordsTests
     {
         _indentures.Save(Basset);
         AffinityReview review = new(new[] { Dynham }, new Indenture[0], new Indenture[0], new Indenture[0]);
+        Week();
 
         Assert.Null(Week(review: review));
     }
@@ -87,6 +96,8 @@ public class RetainersKeptWordsTests
         _indentures.Save(Basset);
         _indentures.Save(Dynham);
 
+        Week();
+
         Assert.Null(Week(round: Round(sealedToday: new[] { Dynham })));
     }
 
@@ -95,6 +106,8 @@ public class RetainersKeptWordsTests
     {
         _indentures.Save(Basset);
 
+        Week();
+
         Assert.Null(Week(dubbed: new[] { Basset }));
     }
 
@@ -102,6 +115,8 @@ public class RetainersKeptWordsTests
     public void ForTheWeek_SaysNothing_WhenAFeeOfHisWasReRated()
     {
         _indentures.Save(Basset);
+
+        Week();
 
         Assert.Null(Week(reRated: new[] { Basset }));
     }
@@ -112,8 +127,73 @@ public class RetainersKeptWordsTests
         _indentures.Save(Basset);
         var other = new Indenture("grey", "neville", 2000, 6f);
 
+        Week();
+
         Assert.NotNull(Week(
             dubbed: new[] { other }, reRated: new[] { other }, round: Round(sealedToday: new[] { other }, left: new[] { other })));
+    }
+
+    [Fact]
+    public void ForTheWeek_SaysNothing_AtTheFirstRoundOfASession()
+    {
+        _indentures.Save(Basset);
+
+        Assert.Null(Week());
+    }
+
+    [Fact]
+    public void ForTheWeek_SaysNothing_WhenAnIndentureWasSealedWithinTheWeekOutsideTheRound()
+    {
+        _indentures.Save(Basset);
+        Week();
+        _indentures.Save(Dynham with { SealedDay = 95f });
+
+        Assert.Null(Week());
+    }
+
+    [Fact]
+    public void ForTheWeek_SaysNothing_WhenARetainerWasCastOffAndRetainedAgainInTheWeek()
+    {
+        _indentures.Save(Basset);
+        _indentures.Save(Dynham);
+        Week();
+        _indentures.Remove("dynham");
+        _indentures.Save(Dynham with { SealedDay = 98f });
+
+        Assert.Null(Week());
+    }
+
+    [Fact]
+    public void ForTheWeek_SpeaksAgain_TheSecondWeekAfterARetainerWasCastOff()
+    {
+        _indentures.Save(Basset);
+        _indentures.Save(Dynham);
+        Week();
+        _indentures.Remove("dynham");
+
+        Assert.Null(Week(today: 107f));
+        Assert.NotNull(Week(today: 114f));
+    }
+
+    [Fact]
+    public void ForTheWeek_SaysNothing_WhenAFeeChangedOutsideTheRound()
+    {
+        _indentures.Save(Basset);
+        Week();
+        _indentures.Save(Basset with { AnnualFee = 3500 });
+
+        Assert.Null(Week());
+    }
+
+    [Fact]
+    public void Forget_MakesTheNextRoundSilent()
+    {
+        _indentures.Save(Basset);
+        Week();
+        _retainersKeptWords.Forget();
+
+        Assert.Null(Week());
+        Assert.NotNull(Week());
     }
 
     private string? Week(
@@ -121,10 +201,11 @@ public class RetainersKeptWordsTests
         AffinityReview? review = null,
         IReadOnlyList<Indenture>? dubbed = null,
         IReadOnlyList<Indenture>? reRated = null,
-        RetainingRound? round = null) =>
+        RetainingRound? round = null,
+        float today = 100f) =>
         _retainersKeptWords.ForTheWeek(
             "player", unpaid ?? new string[0], review ?? Review(), dubbed ?? new Indenture[0],
-            reRated ?? new Indenture[0], round ?? Round());
+            reRated ?? new Indenture[0], round ?? Round(), today);
 
     private static AffinityReview Review() =>
         new(new Indenture[0], new Indenture[0], new Indenture[0], new Indenture[0]);

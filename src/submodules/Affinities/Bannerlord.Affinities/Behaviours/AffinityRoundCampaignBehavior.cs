@@ -15,9 +15,9 @@ namespace Bannerlord.Affinities.Behaviours;
 /// The round of the affinities: each week lords who cannot show a week of their fees are thought
 /// the worse of, retainers leave lords who lost their name for good lordship or their realm or whom
 /// they have outgrown, lords dub the esquires of their livery who won a battle at their side,
-/// fees are re-rated to each retainer's degree, houses that serve nobody look
-/// for a lord, and a few change livery for a lord with a clearly better name. An indenture also
-/// ends when the lord's house or the retainer's is no more. The player is told when his fees go
+/// fees are re-rated to each retainer's degree, houses that serve nobody look for a lord, and a
+/// few change livery for a lord with a clearly better name. An indenture also ends when the
+/// lord's house or the retainer's is no more. The player is told when his fees go
 /// unpaid, when a house leaves his own service, with the offices of his gift it gives up, or
 /// enters it or draws a new fee, when his own indenture is ended, and when more houses than the
 /// week before would take his fee: that count waits for the first hour after the weekly tick, so
@@ -89,6 +89,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
 
     public override void RegisterEvents()
     {
+        _retainersKeptWords.Forget();
         CampaignEvents.WeeklyTickEvent.AddNonSerializedListener(this, OnWeeklyTick);
         CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
     }
@@ -152,7 +153,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             }
         }
 
-        string? kept = _retainersKeptWords.ForTheWeek(playerClanId, unpaid, review, dubbed, reRated, round);
+        string? kept = _retainersKeptWords.ForTheWeek(playerClanId, unpaid, review, dubbed, reRated, round, _campaignLookup.Today);
 
         if (kept is not null)
         {
