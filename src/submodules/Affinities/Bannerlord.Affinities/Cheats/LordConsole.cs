@@ -99,5 +99,11 @@ public sealed class LordConsole
                + " | today " + _campaignLookup.Today.ToString("0.00");
     }
 
-    private string Report(Outcome outcome) => (outcome.Succeeded ? "OK: " : "REFUSED: ") + outcome.Message;
+    /// <summary>The outcome as the console prints it. What it sets going follows, as it would after a tiding.</summary>
+    private string Report(Outcome outcome)
+    {
+        outcome.FollowOn();
+
+        return (outcome.Succeeded ? "OK: " : "REFUSED: ") + outcome.Message;
+    }
 }

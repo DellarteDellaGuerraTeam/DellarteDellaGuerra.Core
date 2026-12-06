@@ -1303,6 +1303,13 @@ Feature: Estates and inheritance
       And then "2 of your manors await livery: pay the relief, or serve their lord as a soldier."
       And then "The offices your predecessor held have fallen vacant."
 
+    # test: SuccessionTidingsTests.Wording_SpeaksOfOneManorInTheSingular
+    Scenario: One manor in livery or wardship is spoken of in the singular
+      Given the player's heir takes up an untitled house as an esquire, with 1 manor in livery and 1 in wardship
+      When he is told of his succession
+      Then he is told "1 of your manors awaits livery: pay the relief, or serve its lord as a soldier."
+      And then "1 of your manors is held in wardship until you come of age."
+
   Rule: When a house of the map changes its head, the new head takes the old head's place as an heir
 
     # test: PassOnStandingUseCaseTests.Execute_PlacesTheNewHeadAsAnHeirOfTheFormerHead
@@ -1610,6 +1617,16 @@ Feature: Estates and inheritance
       Given Hawkhurst Grange in livery, held for the heir by "clan_hastings", with 20 days of service owed
       When the Estates page lists it
       Then its "Or have it by service" row reads "Serve clan_hastings as a soldier: 20 days still owed."
+
+    # test: EstateAffairsTests.TenantsAnswer_AgreesWithHowManyAnswer
+    Scenario Outline: The tenants called up are counted in words that agree
+      Given <men> of the player's tenants at Aylesbury answer his summons
+      Then he is told "<tiding>"
+
+      Examples:
+        | men | tiding                                             |
+        | 1   | 1 of your tenants at Aylesbury answers your summons. |
+        | 2   | 2 of your tenants at Aylesbury answer your summons.  |
 
     # test: EstateAffairsTests.ByService_SaysItsLord_WhenNoHouseHoldsTheManorInLivery
     Scenario: A manor in livery held by no house says its lord

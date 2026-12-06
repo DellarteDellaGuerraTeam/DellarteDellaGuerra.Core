@@ -45,4 +45,21 @@ public class SuccessionTidingsTests
             },
             tidings);
     }
+
+    [Fact]
+    public void Wording_SpeaksOfOneManorInTheSingular()
+    {
+        _rig.StandingLadder.Place("widow", Dignity.Esquire, 0f);
+
+        var tidings = _successionTidings.Wording("player", new SuccessionOutcome(Dignity.Esquire, 1, 1, 0, 0));
+
+        Assert.Equal(
+            new[]
+            {
+                "You succeed as esquire.",
+                "1 of your manors awaits livery: pay the relief, or serve its lord as a soldier.",
+                "1 of your manors is held in wardship until you come of age."
+            },
+            tidings);
+    }
 }

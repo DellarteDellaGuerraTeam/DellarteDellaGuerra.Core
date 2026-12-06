@@ -27,6 +27,14 @@ public class EstateAffairsTests
             _estateAffairs.HowLandIsHad);
     }
 
+    [Theory]
+    [InlineData(1, "1 of your tenants at Aylesbury answers your summons.")]
+    [InlineData(2, "2 of your tenants at Aylesbury answer your summons.")]
+    public void TenantsAnswer_AgreesWithHowManyAnswer(int men, string tiding)
+    {
+        Assert.Equal(tiding, _estateAffairs.TenantsAnswer(men, "Aylesbury"));
+    }
+
     [Fact]
     public void ByService_NamesTheLordWhoHoldsTheManorInLivery()
     {

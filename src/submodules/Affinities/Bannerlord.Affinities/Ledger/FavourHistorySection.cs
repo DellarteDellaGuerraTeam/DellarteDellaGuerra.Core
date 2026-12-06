@@ -54,6 +54,7 @@ public sealed class FavourHistorySection
         change.Cause == FavourCause.Manor ? "A manor asked and given" :
         change.Cause == FavourCause.Promise ? "A barony promised" :
         change.Cause == FavourCause.IndentureBroken ? "Your indenture broken" :
+        change.Cause == FavourCause.ReleaseGranted ? "Released from your indenture at your asking" :
         change.Cause == FavourCause.Inheritance ? "Inherited from the last head of your house" :
         "Set by console";
 

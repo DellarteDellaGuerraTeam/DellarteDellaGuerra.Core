@@ -171,7 +171,9 @@ public sealed class Rig
         ShireMap = new ShireMap(World);
         RealmShires = new RealmShires(ShireMap, World);
         RegionalPower = new RegionalPower(Manors, Offices, World, OfficeCatalogue, Affinity, PowerRules);
-        ShireFarm = new ShireFarm(ShireMap, World, World, World, Offices, RegionalPower, PowerRules);
+        ShireFarm = new ShireFarm(
+            ShireMap, World, World, World, Offices, RegionalPower, new FarmOwed(ShireMap, World, World, World, PowerRules),
+            PowerRules);
         MakeOffering = new MakeOfferingUseCase(ShireMap, World, SeeTreasury, DeedLog, RecordDeed, ServiceRules);
 
         OfficePatrons = new OfficePatrons(World, ShireMap, World);

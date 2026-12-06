@@ -60,19 +60,40 @@ public sealed class BreakIndentureUseCase
         }
         else
         {
-            LoseTheLordsFavour(retainerClanId, indenture.LordClanId, day);
+            LoseTheLordsFavour(retainerClanId, indenture.LordClanId, FavourCause.IndentureBroken, day);
         }
 
         return indenture;
     }
 
-    private void LoseTheLordsFavour(string retainerClanId, string lordClanId, float day)
+    /// <summary>
+    /// Ends the indenture of a retainer who asked his lord for release and was granted it. It costs
+    /// him what walking away costs, his offices and his favour, but the favour is written as lost
+    /// to a release granted. Returns the indenture that ended, or null when the house served nobody.
+    /// </summary>
+    public Indenture? Release(string retainerClanId, float day)
+    {
+        Indenture? indenture = _indentureRepository.FindByRetainer(retainerClanId);
+
+        if (indenture is null)
+        {
+            return null;
+        }
+
+        _indentureRepository.Remove(retainerClanId);
+        _officeRegister.VacateGiftsOf(retainerClanId, indenture.LordClanId);
+        LoseTheLordsFavour(retainerClanId, indenture.LordClanId, FavourCause.ReleaseGranted, day);
+
+        return indenture;
+    }
+
+    private void LoseTheLordsFavour(string retainerClanId, string lordClanId, FavourCause cause, float day)
     {
         string? headId = _households.HeadOf(retainerClanId);
 
         if (headId is not null)
         {
-            _favourBook.Move(headId, lordClanId, 0, FavourCause.IndentureBroken, day);
+            _favourBook.Move(headId, lordClanId, 0, cause, day);
         }
     }
 }

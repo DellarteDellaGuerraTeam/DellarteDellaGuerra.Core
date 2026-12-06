@@ -113,6 +113,21 @@ public sealed class PatronageAffairs
                                 + "'s livery, and with it any office he gave you and the favour you had with him.");
     }
 
+    /// <summary>
+    /// Asks the lord, face to face, to release the player from his indenture. He grants it, and the
+    /// favour and the offices go as when the player walks away, but the favour history tells it
+    /// as a release asked and granted.
+    /// </summary>
+    public Outcome AskRelease()
+    {
+        Indenture? indenture = _breakIndentureUseCase.Release(_campaignLookup.PlayerClanId!, _campaignLookup.Today);
+
+        return indenture is null
+            ? new Outcome(false, "You wear nobody's livery.")
+            : new Outcome(true, _names.Patron(indenture.LordClanId) + " releases you from your indenture. You give back "
+                                + "his livery, and with it any office he gave you and the favour you had with him.");
+    }
+
     /// <summary>Whether the lord would dub the player today, were he asked.</summary>
     public bool WouldDubNow(string lordClanId) =>
         _dubKnightUseCase.Refusal(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today) is null;
@@ -144,20 +159,22 @@ public sealed class PatronageAffairs
         ManorPetitionResult result = _petitionManorUseCase.Execute(
             _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, lordClanId, _campaignLookup.Today);
 
-        if (result == ManorPetitionResult.Granted)
-        {
-            _distraintOfficers.Call();
-        }
+        return ManorAnswer(result, lordClanId);
+    }
 
-        return result == ManorPetitionResult.Granted
+    /// <summary>
+    /// The answer to a petition for a manor. A grant calls the king's officers only once it has been
+    /// told, so the grant is heard before the summons it brings.
+    /// </summary>
+    public Outcome ManorAnswer(ManorPetitionResult result, string lordClanId) =>
+        result == ManorPetitionResult.Granted
             ? new Outcome(true, _names.Patron(lordClanId) + " grants you a manor for your service. It costs you "
-                                + _patronageRules.FavourSpentOnManor + " of his favour.")
+                                + _patronageRules.FavourSpentOnManor + " of his favour.", _distraintOfficers.Call)
             : result == ManorPetitionResult.NotRetained
                 ? new Outcome(false, "A lord gives land to his own men. You are not of his affinity.")
                 : result == ManorPetitionResult.FavourTooLow
                     ? new Outcome(false, "He wants favour of " + _patronageRules.FavourForManor + " before he parts with land.")
                     : new Outcome(false, "He has no manor to spare.");
-    }
 
     /// <summary>
     /// The lord weighs every private war he leads: he answers on the first whose enemy holds a
@@ -185,11 +202,18 @@ public sealed class PatronageAffairs
                                      + _patronageRules.FavourSpentOnPromise + " of his favour.");
         }
 
-        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId));
+        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId, _feudBaronies.FeudsOf(lordClanId).Count));
     }
 
-    /// <summary>Why the lord would not promise the player a barony, as he is told it.</summary>
-    public string PromiseRefusal(PromiseResult result, string enemyClanId) =>
+    /// <summary>
+    /// Why the lord would not promise the player a barony, as he is told it. The count of the
+    /// lord's private wars says whether he speaks of one enemy or of several.
+    /// </summary>
+    public string PromiseRefusal(PromiseResult result, string enemyClanId, int feuds = 1) =>
+        result == PromiseResult.OnlyHouseTitle
+            ? feuds > 1
+                ? "His enemies hold only the lands their houses are named for, and those are not his to promise."
+                : "His enemy holds only the lands the house is named for, and those are not his to promise." :
         result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
         result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
         result == PromiseResult.OutsideHisRealm ? _names.Patron(enemyClanId) + "'s lands lie in another realm, "

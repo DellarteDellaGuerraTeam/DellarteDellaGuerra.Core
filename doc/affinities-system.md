@@ -23,8 +23,13 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
 the rents past 12,000 a year, at the daily round otherwise, and then not again until 7 days after
 the day they came. A man who can pay neither is told so with when they come again ("You cannot pay
 the fine of 15000 denars. The king's officers come again in 7 days. A fine keeps them away for a
-year."), and the Standing page's "Manor rents" row says the same while distraint is due. The day
-they came is saved with the campaign, so a load brings them back on the day they would have come.
+year."), and the Standing page's "Manor rents" row says the same while distraint is due, with
+"Take knighthood" on it and a "Distraint fine" row beneath ("Or pay the fine now, and the king's
+officers leave you in peace for a year.", 15000 denars, "Pay the fine (15000)"), so a liable man
+need not wait for the officers to pay; one who cannot is answered as above. Once the fine is paid
+the row says until when it keeps them away ("Your fine keeps the king's officers away until
+<date>."). A manor bought or granted is told first, and the officers it brings speak after it. The
+day they came is saved with the campaign, so a load brings them back on the day they would have come.
 
 ## How to play it
 
@@ -39,12 +44,16 @@ they came is saved with the campaign, so a load brings them back on the day they
   house's title gives, so a baron whose house holds a county reads as an earl. When a title makes
   his house an earl's or greater he is told so in the ladder's words ("You have risen from baron
   to earl."), and when it is lost ("You have fallen from earl to baron."); a knight who takes a
-  county hears "from knight to baron" and then "from baron to earl". The herald takes his first
-  look as the campaign session starts, so the first change after a load is told too. His own rung, which stops at
+  county hears "from knight to baron" and then "from baron to earl". The degree the herald last
+  saw is saved with the campaign, so a change made right after a load is told too, however soon
+  it comes; from a save made before he was saved, he takes his first look once the world is
+  mustered. His own rung, which stops at
   baron, still decides what he may ask a lord, whether he is dubbed and whether a barony lapses.
   Navy and gold, like the rest of DADG.
 - **Talk to a lord**: "I would speak of service and lordship" lets you enlist, ask for his
-  livery, knighthood, a manor, the promise of a barony, or your release. A line you have climbed
+  livery, knighthood, a manor, the promise of a barony, or your release. Each line says what it
+  needs and spends; the release says it gives up all your favour with him and any office he gave
+  you. A line you have climbed
   past is not offered: a baron is shown neither the place in a company nor the promise of a
   barony, only an esquire is shown the knighthood line, and the livery line is not shown before a
   lord who does not outrank you. A line still ahead of you stays, and its refusal says what you
@@ -72,7 +81,8 @@ they came is saved with the campaign, so a load brings them back on the day they
   won over the house that owns it, though only its garrison fought.
   Every change of favour is remembered with its cause and day: each deed, knighthood at a lord's
   hand, an office, a manor or a barony promised (each spends favour), an indenture you walk out of
-  (favour falls to 0), the half an heir inherits, and the console. A change that leaves the favour
+  (favour falls to 0; "Your indenture broken", or "Released from your indenture at your asking"
+  when the release was asked of him in talk and granted), the half an heir inherits, and the console. A change that leaves the favour
   where it was (already 100 or 0, or set to the same number) is not. Only the player's hero ever
   has favour moved, so each hero keeps his newest 20 changes. The Service page lists the newest 8
   under "Favour won and spent", newest first: the cause in the words of "Recent deeds" for a deed,
@@ -134,7 +144,9 @@ they came is saved with the campaign, so a load brings them back on the day they
   term that ran out, a house that is gone, a degree lost and war with the patron who gave the
   office still vacate it.
 - **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
-  the lord 20 days as a soldier. An heir under 18 is in wardship until he comes of age. The heir
+  the lord 20 days as a soldier ("1 of your manors awaits livery: pay the relief, or serve its lord
+  as a soldier.", "2 of your manors await livery: ..."). An heir under 18 is in wardship until he
+  comes of age. The heir
   of a titled house starts as a baron; any other heir loses a knight's or baron's degree and starts
   as an esquire. He is told the degree his house counts as, its title counted ("You succeed as
   duke." for a duke's house, though the ladder places him as a baron). The Estates page names the
@@ -437,8 +449,11 @@ his gift vacant. He does both himself, from the ledger.
   so this bars nothing in play; it guards a war staged across realms by console. A lord who leads
   several private wars weighs them all when asked for a promise: he promises from the first enemy,
   by war id, who holds a barony of his realm; with none, he answers on the war that tells most, an
-  enemy whose barony lies abroad (the refusal about another realm), else his first war ("His enemy
-  holds no barony he could give you."). A lord asked for
+  enemy whose barony lies abroad (the refusal about another realm), else an enemy who holds only
+  the title his house is known by, which is never promised ("His enemies hold only the lands their
+  houses are named for, and those are not his to promise.", or "His enemy holds only the lands the
+  house is named for, ..." with a single war), else his first war ("His enemy holds no barony he
+  could give you."). A lord asked for
   such a promise refuses before favour is weighed ("Courtenay's lands lie in another realm, and no
   barony there could be held of him."), the player has no such barony to give his word for, and a
   settlement gives none. An open promise whose barony comes to lie in another realm is void at the

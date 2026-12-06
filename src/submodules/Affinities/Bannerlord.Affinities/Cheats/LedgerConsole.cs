@@ -71,6 +71,7 @@ public sealed class LedgerConsole
         }
 
         Outcome outcome = rows[index].Action!();
+        outcome.FollowOn();
 
         return (outcome.Succeeded ? "OK: " : "REFUSED: ") + outcome.Message;
     }

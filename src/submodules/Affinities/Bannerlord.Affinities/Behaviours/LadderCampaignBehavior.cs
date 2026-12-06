@@ -55,8 +55,9 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
     }
 
     /// <summary>
-    /// The saved state has mustered the world by now, its listener coming first, so the herald
-    /// takes his first look before anything changes, and the first change after a load is told.
+    /// A herald who learned the house's degree from the save keeps it. One from a save that never
+    /// held it takes his first look here, once the world is mustered: the host's shires may not be
+    /// drawn yet as the session starts, and then his first look waits for the first round.
     /// </summary>
     private void OnSessionLaunched(CampaignGameStarter campaignGameStarter)
     {

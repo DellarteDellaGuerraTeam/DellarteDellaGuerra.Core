@@ -11,7 +11,10 @@ public enum FavourCause
     Promise,
     IndentureBroken,
     Inheritance,
-    Console
+    Console,
+
+    /// <summary>The retainer asked his lord for release from the indenture, and was granted it.</summary>
+    ReleaseGranted
 }
 
 /// <summary>

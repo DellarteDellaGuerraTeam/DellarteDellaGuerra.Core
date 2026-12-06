@@ -710,6 +710,31 @@ Feature: Standing and service in the bastard feudalism ladder
       When he chooses "Pay the fine"
       Then he is told "You cannot pay the fine of 15000 denars. The king's officers come again in 7 days. A fine keeps them away for a year."
 
+    # test: DistraintRowsTests.Rows_OfferTheFineBesideKnighthood_WhenTheEsquireIsLiable
+    Scenario: A liable esquire may pay the fine from the Standing page without waiting for the officers
+      Given an esquire whose manors bring in 18000 a year, pressed by the officers today
+      When the Standing page is drawn
+      Then the "Manor rents" row reads "Your manors make you liable to knighthood. Fees: 30000 denars. The king's officers come again in 7 days. A fine keeps them away for a year." and offers "Take knighthood"
+      And a "Distraint fine" row beneath it reads "Or pay the fine now, and the king's officers leave you in peace for a year." with "15000 denars", and offers "Pay the fine (15000)"
+
+    # test: DistraintRowsTests.Rows_SayUntilWhenTheFineKeepsTheOfficersAway_WhenTheEsquireHasPaidIt
+    Scenario: After the fine the Standing page says until when it keeps the officers away
+      Given an esquire who paid the fine on day 10
+      When the Standing page is drawn on day 12
+      Then the "Manor rents" row reads "An esquire worth 12000 a year is distrained to knighthood. Your fine keeps the king's officers away until" the date a year after day 10
+
+    # test: DistraintRowsTests.Rows_SayNothingOfAFine_WhenTheFineHasRunOut
+    Scenario: A fine run out is not spoken of
+      Given an esquire who paid the fine a year and a day ago, and whose rents have since fallen
+      When the Standing page is drawn
+      Then the "Manor rents" row says nothing of a fine
+
+    # test: DistraintRowsTests.Rows_SayWhatTheManorsAreWorth_ToAKnight
+    Scenario: A knight's rents are only what they are worth
+      Given a knight with manors
+      When the Standing page is drawn
+      Then the "Manor rents" row reads "What your manors are worth to you in a year."
+
   Rule: A house counts as the higher of its head's gentry rank and its feudal title, and a lord born counts as a knight
 
     # test: DignityRollTests.Of_ReturnsKnight_WhenTheHouseHasNoHead
@@ -1048,6 +1073,24 @@ Feature: Standing and service in the bastard feudalism ladder
       Then the ladder tells him "You have risen from knight to baron."
       And he is then told "You have risen from baron to duke."
 
+    # test: PeerageHeraldTests.Observe_SaysHeHasRisenFromBaronToDuke_WhenAKnightLoadedFromASaveTakesADukedomBeforeAnyLook
+    Scenario: The herald remembers from the save, so a rise right after a load is told
+      Given a save in which the herald last saw the player's house as a knight's
+      When the save is loaded and the house takes a ducal seat before the herald has looked again
+      Then he is told "You have risen from baron to duke." after the ladder's "You have risen from knight to baron."
+
+    # test: PeerageHeraldTests.TakeFirstLook_KeepsWhatTheSaveKnew_SoAChangeMadeBeforeTheLookIsStillTold
+    Scenario: A late first look does not swallow a change the save's herald would tell
+      Given a save in which the herald last saw the player's house as a knight's
+      When the house takes a ducal seat before the session's first look
+      Then the change is still told: "You have risen from baron to duke."
+
+    # test: PeerageHeraldTests.Read_ForgetsTheHouse_WhenTheSaveHeldNothingOfIt
+    Scenario: A save that never held the herald's look starts him afresh
+      Given the herald saw the player's house as a baron's
+      When a save is read that holds nothing of the herald
+      Then his next look proclaims nothing
+
   Rule: A fight won at a lord's side is a battle only when a house of the map was beaten
 
     # test: RecordBattleDeedUseCaseTests.Execute_WritesDownABattleWon_WhenAHouseOfTheMapWasBeaten
@@ -1359,6 +1402,19 @@ Feature: Standing and service in the bastard feudalism ladder
       When the house walks away from the indenture on day 21
       Then one change of favour is remembered, from 60 to 0, caused by the indenture broken, on day 21
 
+    # test: BreakIndentureUseCaseTests.Release_EndsTheIndentureAndTakesTheSameFavour_ButWritesItAsAReleaseGranted
+    Scenario: A release asked and granted costs the same favour but is written as a release
+      Given the head of a retained house with 60 favour with his lord
+      When he asks his release in talk and is granted it on day 21
+      Then the indenture is ended
+      And one change of favour is remembered, from 60 to 0, caused by the release granted, on day 21
+
+    # test: BreakIndentureUseCaseTests.Release_EndsNothing_WhenTheHouseServesNobody
+    Scenario: A house that serves nobody has no indenture to be released from
+      Given a house that wears nobody's livery
+      When it asks a release
+      Then nothing ends and nothing is remembered
+
     # test: BreakIndentureUseCaseTests.Execute_RemembersNothing_WhenTheRetainerWhoWalksAwayHadNoFavour
     Scenario: Walking away with no favour to lose is not remembered
       Given the head of a retained house with no favour with his lord
@@ -1470,6 +1526,7 @@ Feature: Standing and service in the bastard feudalism ladder
         | Manor           | A manor asked and given                    |
         | Promise         | A barony promised                          |
         | IndentureBroken | Your indenture broken                      |
+        | ReleaseGranted  | Released from your indenture at your asking |
         | Inheritance     | Inherited from the last head of your house |
         | Console         | Set by console                             |
 

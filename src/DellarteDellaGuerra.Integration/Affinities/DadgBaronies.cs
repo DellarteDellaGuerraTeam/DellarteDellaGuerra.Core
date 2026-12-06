@@ -29,6 +29,8 @@ public sealed class DadgBaronies : IBaronies
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         _promisableBaronies.Find(patronClanId, enemyClanId);
 
+    public bool HoldsHouseTitle(string enemyClanId) => _promisableBaronies.HoldsHouseTitle(enemyClanId);
+
     public string? NameOf(string titleId) => _titleRepository.GetTitle(titleId)?.Name;
 
     public string? SeatHolderOf(string titleId)

@@ -34,6 +34,13 @@ public sealed class LordRequests
 
     public bool Leave(TalkFacts facts) => facts.RetainedByHim;
 
+    /// <summary>
+    /// The request for release as the player says it, with its cost, as every request that spends
+    /// favour names what it spends: release costs all his favour with the lord and the offices he gave.
+    /// </summary>
+    public string LeaveWords() =>
+        "I ask to be released from my indenture. (You give up all the favour you have won, and any office that came with the livery)";
+
     /// <summary>Whether any request at all would be offered, so that the talk is worth opening.</summary>
     public bool Any(TalkFacts facts) =>
         Enlist(facts) || Discharge(facts) || Indenture(facts) || Dubbing(facts)

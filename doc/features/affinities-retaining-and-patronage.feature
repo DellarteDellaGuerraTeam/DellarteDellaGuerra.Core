@@ -2350,6 +2350,31 @@ Feature: Retaining and patronage in the affinities
       When I ask which manor he could spare
       Then he still holds it
 
+    # test: PatronageAffairsTests.ManorAnswer_TellsTheGrantFirst_AndLeavesTheKingsOfficersToFollowIt
+    Scenario: A manor granted is told before the king's officers it may bring
+      Given a retainer whose lord grants him a manor that makes him liable to knighthood
+      When the grant is told
+      Then he reads "neville grants you a manor for your service. It costs you 40 of his favour."
+      And only after it are the king's officers called
+
+    # test: PatronageAffairsTests.ManorAnswer_SetsNothingGoing_WhenTheManorIsRefused
+    Scenario: A manor refused calls no officers
+      Given a retainer whose lord refuses him a manor for want of favour
+      When the refusal is told
+      Then nothing follows it
+
+    # test: OutcomeTests.FollowOn_RunsWhatTheOutcomeSetsGoing_OnlyWhenAsked
+    Scenario: What an outcome sets going waits until the outcome has been shown
+      Given a purchase whose rents may bring the king's officers
+      When the purchase is made
+      Then the officers are not called until the purchase has been told
+
+    # test: OutcomeTests.FollowOn_DoesNothing_WhenTheOutcomeSetsNothingGoing
+    Scenario: An outcome that sets nothing going follows with nothing
+      Given a refusal
+      When it has been told
+      Then nothing more happens
+
   Rule: A lord at private war promises a knight a barony
 
     # test: MakePromiseUseCaseTests.Execute_RecordsAnOpenPromiseOfTheBarony_WhenTheKnightQualifies
@@ -2479,6 +2504,36 @@ Feature: Retaining and patronage in the affinities
       Given a patron whose enemy "courtenay" holds its lands in another realm
       When the player asks him for the promise of a barony
       Then the reason reads "courtenay's lands lie in another realm, and no barony there could be held of him."
+
+    # test: FeudBaroniesTests.MostTelling_IsTheWarWithAnEnemyWhoHoldsHisHouseTitle_WhenNoEnemyHoldsABaronyHeCouldGive
+    Scenario: The lord answers on the enemy who holds the title his house is known by when none holds a barony to give
+      Given a lord at private war with Kennedy, who holds nothing, and Maxwell, who holds only the title his house is known by
+      When the war he answers a request for a promise on is chosen
+      Then it is the war on Maxwell
+
+    # test: FeudBaroniesTests.MakePromise_RefusesAsOnlyHouseTitle_WhenEveryEnemyHoldsOnlyTheTitleHisHouseIsKnownBy
+    Scenario: A promise is refused for what it is when every enemy holds only the title his house is known by
+      Given a knight with 100 favour whose lord's enemies each hold only the title their house is known by
+      When the lord is asked to promise a barony
+      Then he refuses because his enemies hold only their houses' own titles, and nothing is promised
+
+    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenHeWagesSeveralWars
+    Scenario: The lord's answer says his enemies hold only the lands their houses are named for
+      Given a lord at private war with four houses, each holding only the title its house is known by
+      When the player asks him for the promise of a barony
+      Then the reason reads "His enemies hold only the lands their houses are named for, and those are not his to promise."
+
+    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemyHoldsOnlyTheLandsTheHouseIsNamedFor_WhenHeWagesOneWar
+    Scenario: With one enemy the lord speaks of one
+      Given a lord at private war with one house, which holds only the title it is known by
+      When the player asks him for the promise of a barony
+      Then the reason reads "His enemy holds only the lands the house is named for, and those are not his to promise."
+
+    # test: PatronageAffairsTests.PromiseRefusal_KeepsTheOldLine_WhenTheEnemyHoldsNoBaronyAtAll
+    Scenario: An enemy who holds no title at all is still said to hold no barony
+      Given a lord whose enemies hold no title at all
+      When the player asks him for the promise of a barony
+      Then the reason reads "His enemy holds no barony he could give you."
 
   Rule: A lord at private war gives a knight's house of his own livery his word
 
@@ -3070,6 +3125,12 @@ Feature: Retaining and patronage in the affinities
     Scenario: A baron is offered the talk before the lord whose livery he wears
       Given a baron who wears the livery of a lord of no higher degree
       Then he may ask him a manor or his release, and the talk is offered
+
+    # test: LordRequestsTests.LeaveWords_StateWhatTheReleaseCostsBeforeHeAsks
+    Scenario: The request for release says what it costs before it is chosen
+      Given a retainer before the lord whose livery he wears
+      When the talk offers him his release
+      Then the line reads "I ask to be released from my indenture. (You give up all the favour you have won, and any office that came with the livery)"
 
     # test: LordRequestsTests.Any_IsTrue_ForACommonerBeforeAKinsmanWhoIsNotHeadOfHisHouse_ForHeMayEnlist
     Scenario: A commoner is offered the talk before any lord, for he may enlist

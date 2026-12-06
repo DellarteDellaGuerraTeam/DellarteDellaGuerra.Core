@@ -25,6 +25,7 @@ public sealed class StandingPage : ILedgerPage
     private readonly DeedWords _deedWords;
     private readonly Retinue _retinue;
     private readonly DegreeShown _degreeShown;
+    private readonly DistraintRows _distraintRows;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
 
@@ -38,6 +39,7 @@ public sealed class StandingPage : ILedgerPage
         DeedWords deedWords,
         Retinue retinue,
         DegreeShown degreeShown,
+        DistraintRows distraintRows,
         StandingRules standingRules,
         Names names)
     {
@@ -50,6 +52,7 @@ public sealed class StandingPage : ILedgerPage
         _deedWords = deedWords;
         _retinue = retinue;
         _degreeShown = degreeShown;
+        _distraintRows = distraintRows;
         _standingRules = standingRules;
         _names = names;
     }
@@ -68,15 +71,17 @@ public sealed class StandingPage : ILedgerPage
         {
             LedgerRow.Heading("Your degree"),
             new LedgerRow("Degree", NextStep(degree), _names.Degree(degree)),
-            Renown(heroId, rank),
-            Income(clanId, rank),
-            new LedgerRow(
-                "Retinue",
-                "Added to your party's limit: " + _retinue.MenForDegreeOf(clanId) + " by your degree, "
-                + _retinue.MenFromManors(clanId)
-                + " for your manors, " + _retinue.MenFromRetainers(clanId) + " from retained houses.",
-                "+" + _retinue.MenOf(clanId) + " men")
+            Renown(heroId, rank)
         };
+
+        rows.AddRange(_distraintRows.Rows(
+            heroId, clanId, rank, _estateIncome.AnnualIncomeOf(clanId) + " a year", _campaignLookup.Today));
+        rows.Add(new LedgerRow(
+            "Retinue",
+            "Added to your party's limit: " + _retinue.MenForDegreeOf(clanId) + " by your degree, "
+            + _retinue.MenFromManors(clanId)
+            + " for your manors, " + _retinue.MenFromRetainers(clanId) + " from retained houses.",
+            "+" + _retinue.MenOf(clanId) + " men"));
 
         rows.Add(LedgerRow.Heading("Recent deeds"));
         rows.AddRange(Deeds(heroId));
@@ -123,26 +128,6 @@ public sealed class StandingPage : ILedgerPage
                 "Buy arms (" + _ladderAffairs.ArmsPriceToday + ")",
                 _ladderAffairs.BuyArms)
             : new LedgerRow("Renown", "Your name as it stands in the realm.", renown);
-    }
-
-    private LedgerRow Income(string clanId, Dignity rank)
-    {
-        string income = _estateIncome.AnnualIncomeOf(clanId) + " a year";
-
-        return _ladderAffairs.IsDistraintDue
-            ? new LedgerRow(
-                "Manor rents",
-                "Your manors make you liable to knighthood. Fees: " + _standingRules.KnightingFee + " denars. "
-                + _ladderAffairs.WhenTheOfficersReturn,
-                income,
-                "Take knighthood",
-                _ladderAffairs.TakeKnighthood)
-            : new LedgerRow(
-                "Manor rents",
-                rank >= Dignity.Knight
-                    ? "What your manors are worth to you in a year."
-                    : "An esquire worth " + _standingRules.DistraintAnnualIncome + " a year is distrained to knighthood.",
-                income);
     }
 
     private IEnumerable<LedgerRow> Deeds(string heroId)

@@ -16,7 +16,10 @@ public enum PromiseResult
     FavourTooLow,
     AlreadyPromised,
     NothingToPromise,
-    OutsideHisRealm
+    OutsideHisRealm,
+
+    /// <summary>The enemy holds only the title his house is known by, which is never promised.</summary>
+    OnlyHouseTitle
 }
 
 /// <summary>
@@ -90,7 +93,7 @@ public sealed class MakePromiseUseCase
 
         if (titleId is null)
         {
-            return PromiseResult.NothingToPromise;
+            return _baronies.HoldsHouseTitle(enemyClanId) ? PromiseResult.OnlyHouseTitle : PromiseResult.NothingToPromise;
         }
 
         _promiseRepository.Save(new Promise(

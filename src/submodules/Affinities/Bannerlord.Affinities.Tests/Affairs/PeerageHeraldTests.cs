@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Tests.Fakes;
@@ -101,6 +102,50 @@ public class PeerageHeraldTests
         HoldAs(Dignity.Baron, Dignity.Duke);
 
         Assert.Equal("You have risen from baron to duke.", _peerageHerald.Observe(Player));
+    }
+
+    [Fact]
+    public void Observe_SaysHeHasRisenFromBaronToDuke_WhenAKnightLoadedFromASaveTakesADukedomBeforeAnyLook()
+    {
+        HoldAs(Dignity.Knight, null);
+        _peerageHerald.Observe(Player);
+        PeerageHerald afterLoad = Loaded(_peerageHerald.Write());
+        HoldAs(Dignity.Baron, Dignity.Duke);
+
+        Assert.Equal("You have risen from baron to duke.", afterLoad.Observe(Player));
+    }
+
+    [Fact]
+    public void TakeFirstLook_KeepsWhatTheSaveKnew_SoAChangeMadeBeforeTheLookIsStillTold()
+    {
+        HoldAs(Dignity.Knight, null);
+        _peerageHerald.Observe(Player);
+        PeerageHerald afterLoad = Loaded(_peerageHerald.Write());
+        HoldAs(Dignity.Baron, Dignity.Duke);
+        afterLoad.TakeFirstLook(Player);
+
+        Assert.Equal("You have risen from baron to duke.", afterLoad.Observe(Player));
+    }
+
+    [Fact]
+    public void Read_ForgetsTheHouse_WhenTheSaveHeldNothingOfIt()
+    {
+        HoldAs(Dignity.Baron, Dignity.Baron);
+        _peerageHerald.Observe(Player);
+        _peerageHerald.Read(new List<string>());
+        HoldAs(Dignity.Baron, Dignity.Earl);
+
+        Assert.Null(_peerageHerald.Observe(Player));
+    }
+
+    /// <summary>A fresh herald as a load leaves him: forgotten as the behaviours register, then read from the save.</summary>
+    private PeerageHerald Loaded(List<string> lines)
+    {
+        var herald = new PeerageHerald(_rig.DignityRoll, new Notifier(NullLogger<Notifier>.Instance));
+        herald.Forget();
+        herald.Read(lines);
+
+        return herald;
     }
 
     private void HoldAs(Dignity rung, Dignity? peerage)

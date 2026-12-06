@@ -24,6 +24,7 @@ public sealed class ShireFarm : IAccountSource
     private readonly ISettlementRevenue _settlementRevenue;
     private readonly IOfficeRepository _officeRepository;
     private readonly RegionalPower _regionalPower;
+    private readonly FarmOwed _farmOwed;
     private readonly PowerRules _powerRules;
 
     public ShireFarm(
@@ -33,6 +34,7 @@ public sealed class ShireFarm : IAccountSource
         ISettlementRevenue settlementRevenue,
         IOfficeRepository officeRepository,
         RegionalPower regionalPower,
+        FarmOwed farmOwed,
         PowerRules powerRules)
     {
         _shireMap = shireMap;
@@ -41,6 +43,7 @@ public sealed class ShireFarm : IAccountSource
         _settlementRevenue = settlementRevenue;
         _officeRepository = officeRepository;
         _regionalPower = regionalPower;
+        _farmOwed = farmOwed;
         _powerRules = powerRules;
     }
 
@@ -65,7 +68,7 @@ public sealed class ShireFarm : IAccountSource
                     continue;
                 }
 
-                TakeFarm(lines, lordClanId, governorId, sheriffClanId, tax);
+                TakeFarm(lines, seat, lordClanId, governorId, sheriffClanId);
                 TakeDouceurs(lines, lordClanId, governorId, dominantClanId, tax);
             }
         }
@@ -74,11 +77,11 @@ public sealed class ShireFarm : IAccountSource
     }
 
     private void TakeFarm(
-        List<AccountLine> lines, string lordClanId, string? governorId, string? sheriffClanId, int tax)
+        List<AccountLine> lines, ShireSeat seat, string lordClanId, string? governorId, string? sheriffClanId)
     {
-        int farm = (int)(tax * _powerRules.FarmRate);
+        int farm = _farmOwed.FarmOn(seat, lordClanId, governorId);
 
-        if (governorId is null || governorId == lordClanId || farm <= 0 || _hostilities.AreHostile(lordClanId, governorId))
+        if (governorId is null || farm <= 0)
         {
             return;
         }

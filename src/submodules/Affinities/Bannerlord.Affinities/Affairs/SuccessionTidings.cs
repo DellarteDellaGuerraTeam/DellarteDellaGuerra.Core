@@ -35,12 +35,15 @@ public sealed class SuccessionTidings
 
         if (outcome.InLivery > 0)
         {
-            tidings.Add(outcome.InLivery + " of your manors await livery: pay the relief, or serve their lord as a soldier.");
+            tidings.Add(outcome.InLivery == 1
+                ? "1 of your manors awaits livery: pay the relief, or serve its lord as a soldier."
+                : outcome.InLivery + " of your manors await livery: pay the relief, or serve their lord as a soldier.");
         }
 
         if (outcome.InWardship > 0)
         {
-            tidings.Add(outcome.InWardship + " of your manors are held in wardship until you come of age.");
+            tidings.Add(outcome.InWardship + " of your manors " + (outcome.InWardship == 1 ? "is" : "are")
+                        + " held in wardship until you come of age.");
         }
 
         if (outcome.OfficesLost > 0)

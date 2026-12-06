@@ -9,6 +9,12 @@ public interface IBaronies
     /// <summary>A barony the enemy's side holds that the patron could award, or null.</summary>
     string? FindPromisable(string patronClanId, string enemyClanId);
 
+    /// <summary>
+    /// Whether the enemy holds the title his house is known by. A lord never promises that one, so
+    /// an enemy who holds it and nothing else he could give is still not an enemy without lands.
+    /// </summary>
+    bool HoldsHouseTitle(string enemyClanId);
+
     string? NameOf(string titleId);
 
     /// <summary>The house that holds the seat of the title today, or null when nobody does.</summary>

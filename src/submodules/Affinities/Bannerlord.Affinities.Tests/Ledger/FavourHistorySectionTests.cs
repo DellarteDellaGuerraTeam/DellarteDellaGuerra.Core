@@ -92,6 +92,7 @@ public class FavourHistorySectionTests
     [InlineData(FavourCause.Manor, "A manor asked and given")]
     [InlineData(FavourCause.Promise, "A barony promised")]
     [InlineData(FavourCause.IndentureBroken, "Your indenture broken")]
+    [InlineData(FavourCause.ReleaseGranted, "Released from your indenture at your asking")]
     [InlineData(FavourCause.Inheritance, "Inherited from the last head of your house")]
     [InlineData(FavourCause.Console, "Set by console")]
     public void Rows_NameEveryOtherCauseInPlainWords(FavourCause cause, string words)

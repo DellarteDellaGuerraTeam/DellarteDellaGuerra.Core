@@ -43,6 +43,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<Pronouns>();
         services.AddSingleton<Notifier>();
         services.AddSingleton<PeerageHerald>();
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<PeerageHerald>());
         services.AddSingleton<DistraintSummons>();
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<DistraintSummons>());
         services.AddSingleton<DistraintOfficers>();
@@ -79,6 +80,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<DubbingSection>();
         services.AddSingleton<DeedWords>();
         services.AddSingleton<FavourHistorySection>();
+        services.AddSingleton<DistraintRows>();
         services.AddSingleton<ShireFarmWords>();
         services.AddSingleton<ShireFarmSection>();
         services.AddSingleton<ILedgerPage, StandingPage>();

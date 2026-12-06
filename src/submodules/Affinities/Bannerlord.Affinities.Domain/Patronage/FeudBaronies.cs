@@ -9,7 +9,7 @@ namespace Bannerlord.Affinities.Domain.Patronage;
 /// A lord weighs every private war he leads for a barony to promise, in the order the host gives
 /// them, and promises from the first enemy who holds a barony of his own realm. When no enemy
 /// does, his answer is given on the war that tells most: an enemy whose barony lies abroad, then
-/// any enemy at all.
+/// an enemy who holds only the title his house is known by, then any enemy at all.
 /// </summary>
 public sealed class FeudBaronies
 {
@@ -57,6 +57,7 @@ public sealed class FeudBaronies
 
         return FirstGivable(patronClanId, (_, _) => false)
                ?? feuds.Where(feud => TitleOn(patronClanId, feud) is not null).Cast<Feud?>().FirstOrDefault()
+               ?? feuds.Where(feud => _baronies.HoldsHouseTitle(feud.EnemyClanId)).Cast<Feud?>().FirstOrDefault()
                ?? feuds[0];
     }
 

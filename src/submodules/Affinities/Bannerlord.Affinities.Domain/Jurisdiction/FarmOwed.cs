@@ -6,9 +6,10 @@ using Bannerlord.Affinities.Domain.Jurisdiction.Port;
 namespace Bannerlord.Affinities.Domain.Jurisdiction;
 
 /// <summary>
-/// The towns and villages of a shire on which a house pays the shire's farm to its governor. It
-/// asks what <see cref="ShireFarm"/> asks: a castle pays nothing itself, a seat that yields no tax
-/// owes nothing, a governor pays himself no farm, and none is owed to a governor at war with the lord.
+/// The farm a house pays a shire's governor, seat by seat, and the towns and villages it pays it
+/// on: a castle pays nothing itself, a seat that yields no tax owes nothing, a governor pays
+/// himself no farm, and none is owed to a governor at war with the lord. <see cref="ShireFarm"/>
+/// asks it what each seat pays, so the accounts and the ledger cannot disagree.
 /// </summary>
 public sealed class FarmOwed
 {
@@ -36,15 +37,24 @@ public sealed class FarmOwed
     {
         string? governorId = _shireMap.GovernorOf(shire);
 
-        if (governorId is null || governorId == lordClanId || _hostilities.AreHostile(lordClanId, governorId))
-        {
-            return new List<string>();
-        }
-
         return shire.Seats
-            .Where(seat => seat.Kind != SeatKind.Castle && _seats.LordClanOf(seat.SettlementId) == lordClanId)
-            .Where(seat => (int)(_settlementRevenue.DailyTaxOf(seat.SettlementId) * _powerRules.FarmRate) > 0)
+            .Where(seat => _seats.LordClanOf(seat.SettlementId) == lordClanId && FarmOn(seat, lordClanId, governorId) > 0)
             .Select(seat => seat.SettlementId)
             .ToList();
+    }
+
+    /// <summary>
+    /// The day's farm the lord of a seat pays the shire's governor on it: none on a castle, none on
+    /// a seat too poor to yield any, none to no governor, to himself or to a governor he is at war with.
+    /// </summary>
+    public int FarmOn(ShireSeat seat, string lordClanId, string? governorId)
+    {
+        if (seat.Kind == SeatKind.Castle || governorId is null || governorId == lordClanId
+            || _hostilities.AreHostile(lordClanId, governorId))
+        {
+            return 0;
+        }
+
+        return (int)(_settlementRevenue.DailyTaxOf(seat.SettlementId) * _powerRules.FarmRate);
     }
 }

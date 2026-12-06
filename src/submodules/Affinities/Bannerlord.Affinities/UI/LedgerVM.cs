@@ -107,5 +107,6 @@ public sealed class LedgerVM : ViewModel
         Outcome outcome = ledgerRow.Action();
         NoticeText = outcome.Message;
         Rewrite();
+        outcome.FollowOn();
     }
 }

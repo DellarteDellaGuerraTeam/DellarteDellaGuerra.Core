@@ -111,4 +111,12 @@ public class LordRequestsTests
 
         Assert.False(_lordRequests.Indenture(facts));
     }
+
+    [Fact]
+    public void LeaveWords_StateWhatTheReleaseCostsBeforeHeAsks()
+    {
+        Assert.Equal(
+            "I ask to be released from my indenture. (You give up all the favour you have won, and any office that came with the livery)",
+            _lordRequests.LeaveWords());
+    }
 }

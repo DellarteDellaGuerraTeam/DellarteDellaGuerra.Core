@@ -94,6 +94,20 @@ public sealed class PromisableBaroniesTests
         Assert.Null(NewFinder().Find(PatronClanId, EnemyClanId));
     }
 
+    [Fact]
+    public void HoldsHouseTitle_IsTrue_WhenTheEnemyHoldsOnlyTheBaronyHisHouseIsKnownBy()
+    {
+        AddEnemyTitle("barony_a", TitleRank.Baron);
+
+        Assert.True(NewFinder().HoldsHouseTitle(EnemyClanId));
+    }
+
+    [Fact]
+    public void HoldsHouseTitle_IsFalse_WhenTheEnemyHoldsNoTitle()
+    {
+        Assert.False(NewFinder().HoldsHouseTitle(EnemyClanId));
+    }
+
     private PromisableBaronies NewFinder() =>
         new(
             _fakeTitleRepository,

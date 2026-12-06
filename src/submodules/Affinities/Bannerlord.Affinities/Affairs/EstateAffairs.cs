@@ -67,7 +67,10 @@ public sealed class EstateAffairs
         return refusal is null ? null : Refusal(refusal.Value, manor);
     }
 
-    /// <summary>Buys the manor. The rents it adds may bring the king's officers at once.</summary>
+    /// <summary>
+    /// Buys the manor. The rents it adds may bring the king's officers at once, once the purchase
+    /// has been told.
+    /// </summary>
     public Outcome Buy(string manorId)
     {
         Manor? manor = _manorRepository.Find(manorId);
@@ -78,9 +81,7 @@ public sealed class EstateAffairs
             return new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
         }
 
-        _distraintOfficers.Call();
-
-        return new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.");
+        return new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.", _distraintOfficers.Call);
     }
 
     /// <summary>How a manor the player holds outright stands today, worded from who collects its rent.</summary>
@@ -134,8 +135,12 @@ public sealed class EstateAffairs
 
         MobileParty.MainParty.MemberRoster.AddToCounts(tenant, men);
 
-        return new Outcome(true, men + " of your tenants at " + village.Name + " answer your summons.");
+        return new Outcome(true, TenantsAnswer(men, village.Name.ToString()));
     }
+
+    /// <summary>The tiding of tenants called up: one tenant answers, several answer.</summary>
+    public string TenantsAnswer(int men, string villageName) =>
+        men + " of your tenants at " + villageName + (men == 1 ? " answers" : " answer") + " your summons.";
 
     public Outcome PayRelief(string manorId)
     {

@@ -26,4 +26,44 @@ public class PatronageAffairsTests
             "courtenay's lands lie in another realm, and no barony there could be held of him.",
             _patronageAffairs.PromiseRefusal(PromiseResult.OutsideHisRealm, "courtenay"));
     }
+
+    [Fact]
+    public void PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenHeWagesSeveralWars()
+    {
+        Assert.Equal(
+            "His enemies hold only the lands their houses are named for, and those are not his to promise.",
+            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", 4));
+    }
+
+    [Fact]
+    public void PromiseRefusal_SaysHisEnemyHoldsOnlyTheLandsTheHouseIsNamedFor_WhenHeWagesOneWar()
+    {
+        Assert.Equal(
+            "His enemy holds only the lands the house is named for, and those are not his to promise.",
+            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", 1));
+    }
+
+    [Fact]
+    public void ManorAnswer_TellsTheGrantFirst_AndLeavesTheKingsOfficersToFollowIt()
+    {
+        Outcome outcome = _patronageAffairs.ManorAnswer(ManorPetitionResult.Granted, "neville");
+
+        Assert.True(outcome.Succeeded);
+        Assert.Equal("neville grants you a manor for your service. It costs you 40 of his favour.", outcome.Message);
+        Assert.NotNull(outcome.Then);
+    }
+
+    [Fact]
+    public void ManorAnswer_SetsNothingGoing_WhenTheManorIsRefused()
+    {
+        Assert.Null(_patronageAffairs.ManorAnswer(ManorPetitionResult.FavourTooLow, "neville").Then);
+    }
+
+    [Fact]
+    public void PromiseRefusal_KeepsTheOldLine_WhenTheEnemyHoldsNoBaronyAtAll()
+    {
+        Assert.Equal(
+            "His enemy holds no barony he could give you.",
+            _patronageAffairs.PromiseRefusal(PromiseResult.NothingToPromise, "clifford", 4));
+    }
 }

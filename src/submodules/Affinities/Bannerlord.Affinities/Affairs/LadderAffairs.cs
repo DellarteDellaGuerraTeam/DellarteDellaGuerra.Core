@@ -125,9 +125,6 @@ public sealed class LadderAffairs
     public bool IsDistraintDue =>
         _distraintUseCase.IsDue(_campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
 
-    /// <summary>When the king's officers come again and what a fine buys, as of today.</summary>
-    public string WhenTheOfficersReturn => _distraintSummons.WhenTheyReturn(_campaignLookup.Today);
-
     /// <summary>The answer to a man pressed to knighthood who cannot pay its fees.</summary>
     public string CannotPayKnighthood(float today) =>
         "You cannot pay the " + KnightingFee + " denars knighthood costs. " + _distraintSummons.WhenTheyReturn(today);

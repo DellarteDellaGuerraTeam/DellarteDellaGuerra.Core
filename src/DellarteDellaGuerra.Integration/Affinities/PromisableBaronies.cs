@@ -39,4 +39,7 @@ public sealed class PromisableBaronies
             .FirstOrDefault()
             ?.Id;
     }
+
+    /// <summary>Whether the enemy holds a title his house is known by, the one title never promised.</summary>
+    public bool HoldsHouseTitle(string enemyClanId) => _suzeraintyPolicy.GetPrimaryTitle(enemyClanId) is not null;
 }

@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Registry;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -8,10 +11,11 @@ namespace Bannerlord.Affinities.Affairs;
 /// falls back, in the words the ladder's own herald uses up to baron. The ladder stops at baron, so
 /// everything at or below a baron's degree is the ladder's to proclaim, and this herald counts it
 /// as a baron's: a knight who takes a county hears "from knight to baron" from the ladder and
-/// "from baron to earl" from here. The first look at a house in a session says nothing, so the
-/// herald takes it as the session starts: the first change after a load is then told.
+/// "from baron to earl" from here. The degree he last saw is kept with the campaign, so a load
+/// brings back what he knew and the first change after it is told whenever it comes. A save that
+/// never held it gets its first look as the session starts, which says nothing.
 /// </summary>
-public sealed class PeerageHerald
+public sealed class PeerageHerald : ISavedState
 {
     private readonly DignityRoll _dignityRoll;
     private readonly Notifier _notifier;
@@ -24,6 +28,8 @@ public sealed class PeerageHerald
         _dignityRoll = dignityRoll;
         _notifier = notifier;
     }
+
+    public string Key => "AffinitiesPeerageHerald";
 
     /// <summary>Announces a change of the house's degree above a baron's since the last look, if there was one.</summary>
     public void Proclaim(string clanId)
@@ -56,16 +62,37 @@ public sealed class PeerageHerald
                + previous.Value.ToString().ToLowerInvariant() + " to " + degree.ToString().ToLowerInvariant() + ".";
     }
 
-    /// <summary>Takes the first look at the house without a word, as when the campaign session starts.</summary>
+    /// <summary>
+    /// Takes the first look at the house without a word, as when the campaign session starts. A
+    /// herald who already knows the house from the save keeps what he knew, so a change made since
+    /// is still told.
+    /// </summary>
     public void TakeFirstLook(string clanId)
     {
-        Observe(clanId);
+        if (clanId != _clanId)
+        {
+            Observe(clanId);
+        }
     }
 
     /// <summary>Forgets the house last seen, as when another campaign is loaded.</summary>
     public void Forget()
     {
         _clanId = null;
+    }
+
+    public List<string> Write() =>
+        _clanId is null ? new List<string>() : new List<string> { _clanId, _degree.ToString() };
+
+    public void Read(List<string> lines)
+    {
+        _clanId = null;
+
+        if (lines.Count >= 2 && Enum.TryParse(lines[1], out Dignity degree))
+        {
+            _clanId = lines[0];
+            _degree = degree;
+        }
     }
 
     private static Dignity AtLeastABaron(Dignity degree) => degree > Dignity.Baron ? degree : Dignity.Baron;

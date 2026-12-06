@@ -109,6 +109,29 @@ public class FeudBaroniesTests
         Assert.Equal(PromiseResult.NothingToPromise, result);
     }
 
+    [Fact]
+    public void MostTelling_IsTheWarWithAnEnemyWhoHoldsHisHouseTitle_WhenNoEnemyHoldsABaronyHeCouldGive()
+    {
+        OpenBothWars();
+        _rig.World.HousesWithTheirTitle.Add("maxwell");
+
+        Assert.Equal(_maxwellWar, _rig.FeudBaronies.MostTelling("neville"));
+    }
+
+    [Fact]
+    public void MakePromise_RefusesAsOnlyHouseTitle_WhenEveryEnemyHoldsOnlyTheTitleHisHouseIsKnownBy()
+    {
+        ArrangeKnightOfNeville();
+        OpenBothWars();
+        _rig.World.HousesWithTheirTitle.Add("kennedy");
+        _rig.World.HousesWithTheirTitle.Add("maxwell");
+
+        PromiseResult result = AskOnTheMostTellingWar();
+
+        Assert.Equal(PromiseResult.OnlyHouseTitle, result);
+        Assert.Empty(_rig.Promises.GetAll());
+    }
+
     private PromiseResult AskOnTheMostTellingWar()
     {
         Feud feud = _rig.FeudBaronies.MostTelling("neville")!.Value;

@@ -34,15 +34,19 @@ public sealed class Notifier
         _logger.LogInformation("Affinities tiding: {Tiding}", message);
     }
 
+    /// <summary>Tells the player what came of his attempt, then sets going what follows from it.</summary>
     public void Show(Outcome outcome)
     {
         if (outcome.Succeeded)
         {
             Announce(outcome.Message);
-            return;
+        }
+        else
+        {
+            Log(outcome.Message);
         }
 
-        Log(outcome.Message);
+        outcome.FollowOn();
     }
 
     public void Ask(string title, string question, string yes, string no, Action onYes, Action onNo)

@@ -222,6 +222,34 @@ public class BreakIndentureUseCaseTests
 
         Assert.Empty(rig.FavourHistory.Changes);
     }
+
+    [Fact]
+    public void Release_EndsTheIndentureAndTakesTheSameFavour_ButWritesItAsAReleaseGranted()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("retainer", "retainer-head");
+        rig.Indentures.Save(new Indenture("retainer", "lord", 2000, 4f));
+        rig.Favour.Set("retainer-head", "lord", 60);
+
+        Indenture? ended = rig.BreakIndenture.Release("retainer", 21f);
+
+        Assert.NotNull(ended);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+        Assert.Equal(
+            new FavourChange("retainer-head", "lord", 60, 0, FavourCause.ReleaseGranted, null, 21f),
+            Assert.Single(rig.FavourHistory.Changes));
+    }
+
+    [Fact]
+    public void Release_EndsNothing_WhenTheHouseServesNobody()
+    {
+        var rig = new Rig();
+        rig.World.AddHouse("retainer", "retainer-head");
+
+        Assert.Null(rig.BreakIndenture.Release("retainer", 21f));
+        Assert.Empty(rig.FavourHistory.Changes);
+    }
+
     private static void ArrangePromisedRetainer(Rig rig, PromiseStatus status)
     {
         rig.World.AddHouse("retainer", "retainer-head");

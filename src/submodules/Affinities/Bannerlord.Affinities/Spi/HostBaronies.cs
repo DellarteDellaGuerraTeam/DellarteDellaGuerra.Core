@@ -19,6 +19,8 @@ public sealed class HostBaronies : IBaronies, IFeuds
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         _baronies?.FindPromisable(patronClanId, enemyClanId);
 
+    public bool HoldsHouseTitle(string enemyClanId) => _baronies is not null && _baronies.HoldsHouseTitle(enemyClanId);
+
     public string? NameOf(string titleId) => _baronies?.NameOf(titleId);
 
     public string? SeatHolderOf(string titleId) => _baronies?.SeatHolderOf(titleId);

@@ -91,8 +91,8 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         Ask(starter, "promise", "{=!}Promise me a barony from your enemy's lands, and I am yours in this quarrel. (Needs "
             + _patronageRules.FavourForPromise + " favour, spends " + _patronageRules.FavourSpentOnPromise + ")",
             _lordRequests.Promise, () => _patronageAffairs.AskPromise(LordClanId), _lordAnswers.Promised());
-        Ask(starter, "leave", "{=!}I ask to be released from my indenture.",
-            _lordRequests.Leave, _patronageAffairs.LeaveLord, _lordAnswers.Released());
+        Ask(starter, "leave", "{=!}" + _lordRequests.LeaveWords(),
+            _lordRequests.Leave, _patronageAffairs.AskRelease, _lordAnswers.Released());
 
         starter.AddPlayerLine("affinities_never_mind", Options, BackToHub, "{=!}Never mind.", null, null);
         starter.AddDialogLine("affinities_answers", Answer, BackToHub, "{=!}{AFFINITIES_ANSWER}", null, null);
