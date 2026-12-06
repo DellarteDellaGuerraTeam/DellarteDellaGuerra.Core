@@ -46,8 +46,8 @@ day they came is saved with the campaign, so a load brings them back on the day 
   to earl."), and when it is lost ("You have fallen from earl to baron."); a knight who takes a
   county hears "from knight to baron" and then "from baron to earl". A change of degree is told
   after the tiding of what caused it ("You pay the fees and are knighted by distraint." before
-  "You have risen from esquire to knight."), or at the next tick of the campaign when no cause is
-  told. The degree the herald last
+  "You have risen from esquire to knight."), or at the next frame when no cause is
+  told, even while the game is paused. The degree the herald last
   saw is saved with the campaign, so a change made right after a load is told too, however soon
   it comes; from a save made before he was saved, he takes his first look once the world is
   mustered. His own rung, which stops at

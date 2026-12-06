@@ -1,4 +1,5 @@
 using System;
+using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Behaviours;
 using Bannerlord.Affinities.DI;
 using Bannerlord.Affinities.GameModels;
@@ -20,6 +21,7 @@ public class SubModule : MBSubModuleBase
 {
     private IServiceProvider _serviceProvider = null!;
     private LedgerHotKey _ledgerHotKey = null!;
+    private Notifier _notifier = null!;
 
     protected override void OnSubModuleLoad()
     {
@@ -28,6 +30,7 @@ public class SubModule : MBSubModuleBase
         _serviceProvider = new AffinitiesServiceContainer().Build();
         AffinitiesRuntimeServices.Set(_serviceProvider);
         _ledgerHotKey = _serviceProvider.GetRequiredService<LedgerHotKey>();
+        _notifier = _serviceProvider.GetRequiredService<Notifier>();
     }
 
     protected override void OnApplicationTick(float dt)
@@ -35,6 +38,9 @@ public class SubModule : MBSubModuleBase
         base.OnApplicationTick(dt);
 
         _ledgerHotKey.Poll();
+
+        // Told here rather than on the campaign tick, which stops while the game is paused or in a menu.
+        _notifier.TellConsequences();
     }
 
     protected override void InitializeGameStarter(Game game, IGameStarter starterObject)
@@ -61,7 +67,6 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SuccessionCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<PromiseRoundCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<AccountsCampaignBehavior>());
-        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<TidingsCampaignBehavior>());
 
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<LedgerAccessCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SettlementAffairsCampaignBehavior>());

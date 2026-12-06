@@ -1119,7 +1119,7 @@ Feature: Saved state, concluding a feud and the module wiring
       And "You have risen from esquire to knight." after it
 
     # test: NotifierTests.AnnounceConsequence_WaitsUntilTheConsequencesAreTold_WhenNoCauseIsTold
-    Scenario: A rise with no tiding of its cause is told at the next tick, once
+    Scenario: A rise with no tiding of its cause is told at the next frame, once
       Given the player rises from knight to baron and nothing else is told
-      When the campaign next ticks
+      When the game draws its next frame, paused or not
       Then he reads "You have risen from knight to baron." once

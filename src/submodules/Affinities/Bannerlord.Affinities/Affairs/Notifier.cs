@@ -34,7 +34,7 @@ public sealed class Notifier
     /// <summary>
     /// Tells what followed from something, such as a rise in degree, after the thing it followed
     /// from: it waits for the next tiding, which is its cause, and is told straight after it, or at
-    /// the next tick of the campaign when no cause is told.
+    /// the next frame when no cause is told, so that it never waits while the game is paused.
     /// </summary>
     public void AnnounceConsequence(string message)
     {
