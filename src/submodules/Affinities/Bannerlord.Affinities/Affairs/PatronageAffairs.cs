@@ -202,18 +202,19 @@ public sealed class PatronageAffairs
                                      + _patronageRules.FavourSpentOnPromise + " of his favour.");
         }
 
-        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId, _feudBaronies.FeudsOf(lordClanId).Count));
+        return new Outcome(false, PromiseRefusal(result, feud.Value.EnemyClanId, _feudBaronies.EveryEnemyHoldsOnlyHouseTitle(lordClanId)));
     }
 
     /// <summary>
-    /// Why the lord would not promise the player a barony, as he is told it. The count of the
-    /// lord's private wars says whether he speaks of one enemy or of several.
+    /// Why the lord would not promise the player a barony, as he is told it. He speaks of his
+    /// enemies together only when every one of them holds only the title his house is known by;
+    /// otherwise he names the house of the enemy he answers on.
     /// </summary>
-    public string PromiseRefusal(PromiseResult result, string enemyClanId, int feuds = 1) =>
+    public string PromiseRefusal(PromiseResult result, string enemyClanId, bool everyEnemyHoldsOnlyHouseTitle = false) =>
         result == PromiseResult.OnlyHouseTitle
-            ? feuds > 1
+            ? everyEnemyHoldsOnlyHouseTitle
                 ? "His enemies hold only the lands their houses are named for, and those are not his to promise."
-                : "His enemy holds only the lands the house is named for, and those are not his to promise." :
+                : _names.Patron(enemyClanId) + " holds only the lands the house is named for, and those are not his to promise." :
         result == PromiseResult.NotAKnight ? "Such a promise is made to a knight." :
         result == PromiseResult.NotRetained ? "He promises baronies to his own men. You are not of his affinity." :
         result == PromiseResult.OutsideHisRealm ? _names.Patron(enemyClanId) + "'s lands lie in another realm, "

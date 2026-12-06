@@ -10,10 +10,10 @@ public interface IBaronies
     string? FindPromisable(string patronClanId, string enemyClanId);
 
     /// <summary>
-    /// Whether the enemy holds the title his house is known by. A lord never promises that one, so
-    /// an enemy who holds it and nothing else he could give is still not an enemy without lands.
+    /// Whether the title his house is known by is the only title the enemy holds. A lord never
+    /// promises that one, so such an enemy is not an enemy without lands, though he has none to give.
     /// </summary>
-    bool HoldsHouseTitle(string enemyClanId);
+    bool HoldsOnlyHouseTitle(string enemyClanId);
 
     string? NameOf(string titleId);
 

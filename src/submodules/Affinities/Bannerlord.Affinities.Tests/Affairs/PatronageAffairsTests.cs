@@ -28,19 +28,19 @@ public class PatronageAffairsTests
     }
 
     [Fact]
-    public void PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenHeWagesSeveralWars()
+    public void PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenEveryEnemyDoes()
     {
         Assert.Equal(
             "His enemies hold only the lands their houses are named for, and those are not his to promise.",
-            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", 4));
+            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", everyEnemyHoldsOnlyHouseTitle: true));
     }
 
     [Fact]
-    public void PromiseRefusal_SaysHisEnemyHoldsOnlyTheLandsTheHouseIsNamedFor_WhenHeWagesOneWar()
+    public void PromiseRefusal_NamesTheHouse_WhenOnlyOneOfSeveralEnemiesHoldsOnlyItsHouseTitle()
     {
         Assert.Equal(
-            "His enemy holds only the lands the house is named for, and those are not his to promise.",
-            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", 1));
+            "clifford holds only the lands the house is named for, and those are not his to promise.",
+            _patronageAffairs.PromiseRefusal(PromiseResult.OnlyHouseTitle, "clifford", everyEnemyHoldsOnlyHouseTitle: false));
     }
 
     [Fact]
@@ -64,6 +64,6 @@ public class PatronageAffairsTests
     {
         Assert.Equal(
             "His enemy holds no barony he could give you.",
-            _patronageAffairs.PromiseRefusal(PromiseResult.NothingToPromise, "clifford", 4));
+            _patronageAffairs.PromiseRefusal(PromiseResult.NothingToPromise, "clifford"));
     }
 }

@@ -2517,17 +2517,27 @@ Feature: Retaining and patronage in the affinities
       When the lord is asked to promise a barony
       Then he refuses because his enemies hold only their houses' own titles, and nothing is promised
 
-    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenHeWagesSeveralWars
+    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemiesHoldOnlyTheLandsTheirHousesAreNamedFor_WhenEveryEnemyDoes
+    # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsTrue_WhenEachEnemyHoldsOnlyTheTitleHisHouseIsKnownBy
     Scenario: The lord's answer says his enemies hold only the lands their houses are named for
       Given a lord at private war with four houses, each holding only the title its house is known by
       When the player asks him for the promise of a barony
       Then the reason reads "His enemies hold only the lands their houses are named for, and those are not his to promise."
 
-    # test: PatronageAffairsTests.PromiseRefusal_SaysHisEnemyHoldsOnlyTheLandsTheHouseIsNamedFor_WhenHeWagesOneWar
-    Scenario: With one enemy the lord speaks of one
-      Given a lord at private war with one house, which holds only the title it is known by
+    # test: PatronageAffairsTests.PromiseRefusal_NamesTheHouse_WhenOnlyOneOfSeveralEnemiesHoldsOnlyItsHouseTitle
+    # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenOnlyOneOfTheEnemiesDoes
+    # test: FeudBaroniesTests.EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordIsAtPeace
+    Scenario: With one such enemy among several, or in a single war, the lord names the house
+      Given a lord at private war with Clifford, who holds only the title his house is known by, and with others who hold other lands
       When the player asks him for the promise of a barony
-      Then the reason reads "His enemy holds only the lands the house is named for, and those are not his to promise."
+      Then the reason reads "Clifford holds only the lands the house is named for, and those are not his to promise."
+
+    # test: PromisableBaroniesTests.HoldsOnlyHouseTitle_IsFalse_WhenTheEnemyHoldsAnotherTitleBesidesHisHouseTitle
+    # test: PromisableBaroniesTests.HoldsOnlyHouseTitle_IsTrue_WhenTheEnemyHoldsOnlyTheBaronyHisHouseIsKnownBy
+    Scenario: An enemy with other titles besides his house title is not said to hold only the lands his house is named for
+      Given a lord whose enemy holds the title his house is known by and an earldom, neither a barony the lord could give
+      When the player asks him for the promise of a barony
+      Then the reason reads "His enemy holds no barony he could give you."
 
     # test: PatronageAffairsTests.PromiseRefusal_KeepsTheOldLine_WhenTheEnemyHoldsNoBaronyAtAll
     Scenario: An enemy who holds no title at all is still said to hold no barony

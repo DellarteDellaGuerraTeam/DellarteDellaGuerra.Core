@@ -45,7 +45,7 @@ public sealed class FakeWorld :
     public List<string> Houses { get; } = new();
     public IReadOnlyList<Shire> Shires { get; set; } = new List<Shire>();
     public Dictionary<(string PatronClanId, string EnemyClanId), string> PromisableBaronies { get; } = new();
-    public HashSet<string> HousesWithTheirTitle { get; } = new();
+    public HashSet<string> HousesHoldingOnlyTheirTitle { get; } = new();
     public Dictionary<string, List<Feud>> Feuds { get; } = new();
     public HashSet<string> UngrantableTitles { get; } = new();
     public Dictionary<string, string> SeatHolders { get; } = new();
@@ -157,7 +157,7 @@ public sealed class FakeWorld :
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
         PromisableBaronies.TryGetValue((patronClanId, enemyClanId), out string? titleId) ? titleId : null;
 
-    public bool HoldsHouseTitle(string enemyClanId) => HousesWithTheirTitle.Contains(enemyClanId);
+    public bool HoldsOnlyHouseTitle(string enemyClanId) => HousesHoldingOnlyTheirTitle.Contains(enemyClanId);
 
     public IReadOnlyList<Feud> FeudsOf(string clanId) =>
         Feuds.TryGetValue(clanId, out List<Feud>? feuds) ? feuds : new List<Feud>();

@@ -450,9 +450,10 @@ his gift vacant. He does both himself, from the ledger.
   several private wars weighs them all when asked for a promise: he promises from the first enemy,
   by war id, who holds a barony of his realm; with none, he answers on the war that tells most, an
   enemy whose barony lies abroad (the refusal about another realm), else an enemy who holds only
-  the title his house is known by, which is never promised ("His enemies hold only the lands their
-  houses are named for, and those are not his to promise.", or "His enemy holds only the lands the
-  house is named for, ..." with a single war), else his first war ("His enemy holds no barony he
+  the title his house is known by and no other title, which is never promised ("His enemies hold only
+  the lands their houses are named for, and those are not his to promise." when every enemy he is at
+  feud with is such, else "<House> holds only the lands the house is named for, and those are not
+  his to promise."), else his first war ("His enemy holds no barony he
   could give you."). A lord asked for
   such a promise refuses before favour is weighed ("Courtenay's lands lie in another realm, and no
   barony there could be held of him."), the player has no such barony to give his word for, and a

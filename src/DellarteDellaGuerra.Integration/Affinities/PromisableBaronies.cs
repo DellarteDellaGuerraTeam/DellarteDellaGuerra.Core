@@ -40,6 +40,15 @@ public sealed class PromisableBaronies
             ?.Id;
     }
 
-    /// <summary>Whether the enemy holds a title his house is known by, the one title never promised.</summary>
-    public bool HoldsHouseTitle(string enemyClanId) => _suzeraintyPolicy.GetPrimaryTitle(enemyClanId) is not null;
+    /// <summary>
+    /// Whether the title the enemy's house is known by, the one title never promised, is the only
+    /// title he holds.
+    /// </summary>
+    public bool HoldsOnlyHouseTitle(string enemyClanId)
+    {
+        string? primaryTitleId = _suzeraintyPolicy.GetPrimaryTitle(enemyClanId)?.Id;
+
+        return primaryTitleId is not null
+               && _titleRepository.GetTitlesByClan(enemyClanId).All(title => title.Id == primaryTitleId);
+    }
 }

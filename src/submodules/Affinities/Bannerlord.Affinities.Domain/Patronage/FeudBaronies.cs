@@ -57,8 +57,19 @@ public sealed class FeudBaronies
 
         return FirstGivable(patronClanId, (_, _) => false)
                ?? feuds.Where(feud => TitleOn(patronClanId, feud) is not null).Cast<Feud?>().FirstOrDefault()
-               ?? feuds.Where(feud => _baronies.HoldsHouseTitle(feud.EnemyClanId)).Cast<Feud?>().FirstOrDefault()
+               ?? feuds.Where(feud => _baronies.HoldsOnlyHouseTitle(feud.EnemyClanId)).Cast<Feud?>().FirstOrDefault()
                ?? feuds[0];
+    }
+
+    /// <summary>
+    /// Whether the lord has enemies and every one of them holds only the title his house is known by,
+    /// so that the lord speaks of them all at once.
+    /// </summary>
+    public bool EveryEnemyHoldsOnlyHouseTitle(string patronClanId)
+    {
+        IReadOnlyList<Feud> feuds = FeudsOf(patronClanId);
+
+        return feuds.Count > 0 && feuds.All(feud => _baronies.HoldsOnlyHouseTitle(feud.EnemyClanId));
     }
 
     /// <summary>The barony of the enemy's the lord could award on the war, wherever it lies, or null.</summary>

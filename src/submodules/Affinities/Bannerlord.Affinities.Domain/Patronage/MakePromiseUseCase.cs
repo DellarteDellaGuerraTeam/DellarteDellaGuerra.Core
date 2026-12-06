@@ -93,7 +93,7 @@ public sealed class MakePromiseUseCase
 
         if (titleId is null)
         {
-            return _baronies.HoldsHouseTitle(enemyClanId) ? PromiseResult.OnlyHouseTitle : PromiseResult.NothingToPromise;
+            return _baronies.HoldsOnlyHouseTitle(enemyClanId) ? PromiseResult.OnlyHouseTitle : PromiseResult.NothingToPromise;
         }
 
         _promiseRepository.Save(new Promise(

@@ -113,7 +113,7 @@ public class FeudBaroniesTests
     public void MostTelling_IsTheWarWithAnEnemyWhoHoldsHisHouseTitle_WhenNoEnemyHoldsABaronyHeCouldGive()
     {
         OpenBothWars();
-        _rig.World.HousesWithTheirTitle.Add("maxwell");
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
 
         Assert.Equal(_maxwellWar, _rig.FeudBaronies.MostTelling("neville"));
     }
@@ -123,13 +123,38 @@ public class FeudBaroniesTests
     {
         ArrangeKnightOfNeville();
         OpenBothWars();
-        _rig.World.HousesWithTheirTitle.Add("kennedy");
-        _rig.World.HousesWithTheirTitle.Add("maxwell");
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("kennedy");
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
 
         PromiseResult result = AskOnTheMostTellingWar();
 
         Assert.Equal(PromiseResult.OnlyHouseTitle, result);
         Assert.Empty(_rig.Promises.GetAll());
+    }
+
+    [Fact]
+    public void EveryEnemyHoldsOnlyHouseTitle_IsTrue_WhenEachEnemyHoldsOnlyTheTitleHisHouseIsKnownBy()
+    {
+        OpenBothWars();
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("kennedy");
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
+
+        Assert.True(_rig.FeudBaronies.EveryEnemyHoldsOnlyHouseTitle("neville"));
+    }
+
+    [Fact]
+    public void EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenOnlyOneOfTheEnemiesDoes()
+    {
+        OpenBothWars();
+        _rig.World.HousesHoldingOnlyTheirTitle.Add("maxwell");
+
+        Assert.False(_rig.FeudBaronies.EveryEnemyHoldsOnlyHouseTitle("neville"));
+    }
+
+    [Fact]
+    public void EveryEnemyHoldsOnlyHouseTitle_IsFalse_WhenTheLordIsAtPeace()
+    {
+        Assert.False(_rig.FeudBaronies.EveryEnemyHoldsOnlyHouseTitle("neville"));
     }
 
     private PromiseResult AskOnTheMostTellingWar()

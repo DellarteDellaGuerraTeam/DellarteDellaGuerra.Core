@@ -95,17 +95,26 @@ public sealed class PromisableBaroniesTests
     }
 
     [Fact]
-    public void HoldsHouseTitle_IsTrue_WhenTheEnemyHoldsOnlyTheBaronyHisHouseIsKnownBy()
+    public void HoldsOnlyHouseTitle_IsTrue_WhenTheEnemyHoldsOnlyTheBaronyHisHouseIsKnownBy()
     {
         AddEnemyTitle("barony_a", TitleRank.Baron);
 
-        Assert.True(NewFinder().HoldsHouseTitle(EnemyClanId));
+        Assert.True(NewFinder().HoldsOnlyHouseTitle(EnemyClanId));
     }
 
     [Fact]
-    public void HoldsHouseTitle_IsFalse_WhenTheEnemyHoldsNoTitle()
+    public void HoldsOnlyHouseTitle_IsFalse_WhenTheEnemyHoldsAnotherTitleBesidesHisHouseTitle()
     {
-        Assert.False(NewFinder().HoldsHouseTitle(EnemyClanId));
+        AddEnemyTitle("earldom_a", TitleRank.Earl);
+        AddEnemyTitle("barony_a", TitleRank.Baron);
+
+        Assert.False(NewFinder().HoldsOnlyHouseTitle(EnemyClanId));
+    }
+
+    [Fact]
+    public void HoldsOnlyHouseTitle_IsFalse_WhenTheEnemyHoldsNoTitle()
+    {
+        Assert.False(NewFinder().HoldsOnlyHouseTitle(EnemyClanId));
     }
 
     private PromisableBaronies NewFinder() =>
