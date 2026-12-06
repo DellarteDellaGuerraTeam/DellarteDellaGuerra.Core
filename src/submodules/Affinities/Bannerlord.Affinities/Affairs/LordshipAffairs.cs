@@ -16,6 +16,8 @@ namespace Bannerlord.Affinities.Affairs;
 /// </summary>
 public sealed class LordshipAffairs
 {
+    private const int IllWilledNamed = 3;
+
     private readonly CampaignLookup _campaignLookup;
     private readonly IRealms _realms;
     private readonly IOfficeRepository _officeRepository;
@@ -94,12 +96,14 @@ public sealed class LordshipAffairs
                    + _retainingRules.LeaveBelowGoodLordship + ".";
         }
 
-        int illWilled = _suitors.KeptAwayByIllWill(playerClanId).Count;
+        IReadOnlyList<string> illWilled = _suitors.KeptAwayByIllWill(playerClanId);
 
-        if (illWilled > 0)
+        // Named, and what would mend it, in few enough words for two lines of the ledger.
+        if (illWilled.Count > 0)
         {
-            return (illWilled == 1 ? "1 house of your realm thinks" : illWilled + " houses of your realm think")
-                   + " too ill of you to take your fee.";
+            return _names.Patrons(illWilled, IllWilledNamed) + (illWilled.Count == 1 ? " thinks" : " think")
+                   + " too ill of you: their " + (illWilled.Count == 1 ? "head's" : "heads'")
+                   + " relation with you must rise to " + _retainingRules.WillingnessRelation + " or more.";
         }
 
         return WhereTheNameStands(playerClanId, name);

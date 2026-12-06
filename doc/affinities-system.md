@@ -28,14 +28,22 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   Affinity, Shires) showing where you stand and with buttons for what you can do now. The
   campaign clock stands still while it is open and goes on at the speed it had when it closes.
   Opening it recognises at once a title or renown
-  won since the last daily round, so the degree it shows is never a day behind. Navy and gold,
-  like the rest of DADG.
+  won since the last daily round, so the degree it shows is never a day behind. The degree it
+  shows (its headline, the "Degree" row of the Standing page, and `affinities.status`) is the one
+  his house counts as, as every other house's is read: the higher of his rung and the peerage his
+  house's title gives, so a baron whose house holds a county reads as an earl. When a title makes
+  his house an earl's or greater he is told so in the ladder's words ("You have risen from baron
+  to earl."), and when it is lost ("You have fallen from earl to baron."); a knight who takes a
+  county hears "from knight to baron" and then "from baron to earl". His own rung, which stops at
+  baron, still decides what he may ask a lord, whether he is dubbed and whether a barony lapses.
+  Navy and gold, like the rest of DADG.
 - **Talk to a lord**: "I would speak of service and lordship" lets you enlist, ask for his
   livery, knighthood, a manor, the promise of a barony, or your release. A line you have climbed
   past is not offered: a baron is shown neither the place in a company nor the promise of a
   barony, only an esquire is shown the knighthood line, and the livery line is not shown before a
   lord who does not outrank you. A line still ahead of you stays, and its refusal says what you
-  lack.
+  lack. The opening line itself is offered only when at least one request under it would be, so a
+  baron before a lord of no higher degree, with whom he has no dealings, is not offered it.
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
   office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
@@ -81,7 +89,11 @@ Distraint is paid one of two ways: knighthood by wealth costs 30,000 denars in f
   says why a manor pays no rent (ravaged, at war with its lord, no lord), and shows "Sell" only
   when the sale would go through; otherwise the row says what stands in the way. A lord's demesne
   is listed by its village and names the seat that village is bound to: "At Wainfleet. Your
-  demesne: it goes with the lordship of Tattershall Castle."
+  demesne: it goes with the lordship of Tattershall Castle." The demesne goes with the seat the
+  moment the seat changes hands, as its offices do, and the daily round looks again as a safety
+  net; a change of hands forfeits nothing, forfeiture waits for the daily round. A man who holds
+  no land reads "Land is sold to an esquire or better, and a lord grants it to his own men. A seat
+  brings with it the demesne of its villages."
 - **Offices** pay a yearly fee from their patron and add to your weight in the shire. The Offices
   page opens on the shire you stand in. Under its offices, "The shires of your realm" lists every
   shire of your realm with its government and how many of its offices are held; "Show" turns the
@@ -297,7 +309,10 @@ his gift vacant. He does both himself, from the ledger.
   lord is listed only when the player's good lordship is at least 10 points above that lord's, and
   no house is listed while his good lordship is below 25. When nobody is listed the page says
   why: he is of no realm, his livery is full, his name is below 25, or houses of his realm think
-  too ill of him (the page counts the houses that only their ill will keeps away). When none of
+  too ill of him. Then the page names the houses that only their ill will keeps away, three at
+  most and the rest counted, and what would mend it: "Percy, Neville, Grey and 2 more think too
+  ill of you: their heads' relation with you must rise to 0 or more." (0 is the relation the
+  rules ask of a willing house). When none of
   those is the reason it says where his name stands and what raises one ("A name rises with
   battles and wars won, a seat taken, a word kept and your own men rewarded."), and, when a house
   is kept away only by its present lord's name, the lowest name that would win a house today
@@ -393,7 +408,8 @@ ledger exactly as the screen does; `affinities.open_ledger [page]` opens the scr
 `lord <verb> <clan>`, `settle_war`, `succession`, `draw_accounts` set the stage.
 `set_rank` takes a degree by its name, Commoner to Baron; a Baron set this way is a knight again
 at the next daily round unless the house holds a title, and so is a head set to Baron or above
-with `set_house_rank`. Both commands say so in their answer. The daily round is the game's own
+with `set_house_rank`. Both commands say so in their answer when the house holds no title, and
+say nothing of a lapse when it holds one. The daily round is the game's own
 daily tick, which comes every 24 hours counted from the hour the campaign began and not at
 midnight (a load re-times it from the hour of loading): a Baron set at hour 8 of one day can
 still be a baron at hour 1 of the next, and is a knight within 24 hours of the command.
@@ -403,7 +419,8 @@ reading under it: "No house called 'player'. Your own house is 'player_faction'.
 house (`set_good_lordship`, `victory`, `settle_war` winners, `set_house_rank`, `house_victory`,
 `add_days_served`, `lord <verb> <clan>`, `affinities <clan>`), and "No house or see called
 'player'. Your own house is 'player_faction'." where a see will do as well (`set_favour`, `deed`,
-`accounts`). A house is a clan with a head; the player's own clan id is read from the campaign.
+`accounts`). An unknown id is not a mistake of usage, so every one of them answers with the
+refusal alone and no usage line. A house is a clan with a head; the player's own clan id is read from the campaign.
 `affinities.victory <clan>` stages a battle won over a house at that lord's side, the kind that
 opens knighthood; `affinities.deed SkirmishWon <clan>` stages a fight with bandits won there.
 `affinities.add_days_served <lordClanId> <1-1000>` writes down days the player served that house

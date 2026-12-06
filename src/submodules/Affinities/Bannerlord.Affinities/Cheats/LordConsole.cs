@@ -52,11 +52,17 @@ public sealed class LordConsole
             return Report(_patronageAffairs.LeaveLord());
         }
 
-        Clan? clan = args.Count < 2 ? null : _campaignLookup.Clan(args[1]);
+        if (args.Count < 2)
+        {
+            return Usage;
+        }
 
+        Clan? clan = _campaignLookup.Clan(args[1]);
+
+        // An id that names no house is refused on its own: it is not a mistake of usage.
         if (clan?.Leader is null)
         {
-            return _knownIds.NoHouse(args.Count < 2 ? "" : args[1]) + "\n" + Usage;
+            return _knownIds.NoHouse(args[1]);
         }
 
         return args[0] == "enlist" ? Report(_serviceAffairs.Enlist(clan.Leader))

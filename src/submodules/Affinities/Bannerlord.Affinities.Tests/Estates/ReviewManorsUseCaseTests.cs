@@ -106,6 +106,45 @@ public sealed class ReviewManorsUseCaseTests
     }
 
     [Fact]
+    public void FollowTheLords_HandsTheDemesneToTheNewLord_WhenTheSeatChangesHands()
+    {
+        var rig = ManorScene.Create();
+        rig.World.AddHouse("newlord", "newlordH");
+        rig.Manors.Save(ManorScene.Demesne("d1", ManorScene.Lord));
+        rig.World.LordBySettlement[ManorScene.Village] = "newlord";
+
+        rig.ReviewManors.FollowTheLords();
+
+        Assert.Equal("newlord", rig.Manors.Find("d1")!.HolderClanId);
+    }
+
+    [Fact]
+    public void FollowTheLords_LeavesChurchDemesneAlone_WhenTheVillageHasALord()
+    {
+        var rig = ManorScene.Create();
+        rig.Manors.Save(ManorScene.Demesne("d1", null) with { IsChurchLand = true });
+
+        rig.ReviewManors.FollowTheLords();
+
+        Assert.Null(rig.Manors.Find("d1")!.HolderClanId);
+    }
+
+    [Fact]
+    public void FollowTheLords_ForfeitsNothingAndStartsNoClock_ThoughAHolderIsLongAtWarWithTheLord()
+    {
+        var rig = ManorScene.Create();
+        rig.Manors.Save(ManorScene.Lesser("m1", ManorScene.Holder) with { HostileSinceDay = 10f });
+        rig.Manors.Save(ManorScene.Lesser("m2", ManorScene.Holder));
+        rig.World.SetAtWar(ManorScene.Holder, ManorScene.Lord);
+
+        rig.ReviewManors.FollowTheLords();
+
+        Assert.Equal(ManorScene.Holder, rig.Manors.Find("m1")!.HolderClanId);
+        Assert.Equal(10f, rig.Manors.Find("m1")!.HostileSinceDay);
+        Assert.Null(rig.Manors.Find("m2")!.HostileSinceDay);
+    }
+
+    [Fact]
     public void Execute_ForfeitsTheManorToTheLord_OnTheThirtiethDayOfWar()
     {
         var rig = ManorScene.Create();

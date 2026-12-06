@@ -31,6 +31,22 @@ public sealed class ReviewManorsUseCase
         _extantHouses = extantHouses;
     }
 
+    /// <summary>
+    /// Hands every demesne to whoever lords over its village now, and does nothing else: no
+    /// forfeiture falls due. Called the moment a seat changes hands, so that the demesne goes with
+    /// the lordship at once rather than at the next daily look.
+    /// </summary>
+    public void FollowTheLords()
+    {
+        foreach (Manor manor in _manorRepository.GetAll())
+        {
+            if (manor.IsDemesne && !manor.IsChurchLand)
+            {
+                FollowTheLord(manor);
+            }
+        }
+    }
+
     /// <summary>Returns the manors that were forfeited today, as they stood before the forfeiture.</summary>
     public IReadOnlyList<Manor> Execute(float day)
     {

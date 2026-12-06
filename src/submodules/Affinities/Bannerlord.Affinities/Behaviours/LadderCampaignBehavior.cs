@@ -19,6 +19,7 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
     private readonly LadderAffairs _ladderAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly ComeOfAgeUseCase _comeOfAgeUseCase;
+    private readonly PeerageHerald _peerageHerald;
     private readonly Notifier _notifier;
 
     private float _lastDistraintSummonsDay = float.MinValue;
@@ -29,6 +30,7 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
         LadderAffairs ladderAffairs,
         ServiceAffairs serviceAffairs,
         ComeOfAgeUseCase comeOfAgeUseCase,
+        PeerageHerald peerageHerald,
         Notifier notifier)
     {
         _campaignLookup = campaignLookup;
@@ -36,11 +38,14 @@ public sealed class LadderCampaignBehavior : CampaignBehaviorBase
         _ladderAffairs = ladderAffairs;
         _serviceAffairs = serviceAffairs;
         _comeOfAgeUseCase = comeOfAgeUseCase;
+        _peerageHerald = peerageHerald;
         _notifier = notifier;
     }
 
     public override void RegisterEvents()
     {
+        // The degree the herald saw is the campaign's that was left, not this one's.
+        _peerageHerald.Forget();
         CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
     }
 

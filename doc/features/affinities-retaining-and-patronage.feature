@@ -1740,6 +1740,32 @@ Feature: Retaining and patronage in the affinities
       When he reads why no house would take his fee
       Then it reads "Your name for good lordship stands at 24. No house takes the fee of a lord whose name is below 25."
 
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_NamesTheHouseAndWhatWouldMendIt_WhenOneHouseThinksTooIllOfHim
+    Scenario: The page names the house that thinks too ill of him, and what would mend it
+      Given a baron at 50 with no suitors, and a free gentleman "percy" of his realm whose head stands at -1 with him
+      When he reads why no house would take his fee
+      Then it reads "percy thinks too ill of you: their head's relation with you must rise to 0 or more."
+
+    # test: LordshipAffairsTests.WhyNoSuitorsOf_NamesThreeHousesAndCountsTheRest_WhenMoreThanThreeThinkTooIllOfHim
+    Scenario: The page names three of the houses that think too ill of him and counts the rest
+      Given a baron at 50 with no suitors, and five free gentlemen of his realm whose heads stand at -1 with him
+      When he reads why no house would take his fee
+      Then it reads "percy, neville, grey and 2 more think too ill of you: their heads' relation with you must rise to 0 or more."
+      And the relation it asks is the one the rules ask of a willing house, still 0
+
+    # test: NamesTests.Patrons_NamesTheFirstThreeHousesAndCountsTheRest
+    Scenario Outline: Houses are named in a sentence, three at most, the rest counted
+      When the houses "<houses>" are named with three at most
+      Then they read "<named>"
+
+      Examples:
+        | houses                            | named                           |
+        | percy                             | percy                           |
+        | percy,neville                     | percy and neville               |
+        | percy,neville,grey                | percy, neville and grey         |
+        | percy,neville,grey,stanley        | percy, neville, grey and 1 more |
+        | percy,neville,grey,stanley,talbot | percy, neville, grey and 2 more |
+
   Rule: A lord retains a suitor by his own hand, and the player decides who wears his livery
 
     # test: RetainSuitorUseCaseTests.Execute_SealsTheIndentureForTheHousesFeeOnTheDay_WhenTheHouseIsASuitor
@@ -2781,6 +2807,74 @@ Feature: Retaining and patronage in the affinities
         | earl  |
         | duke  |
         | king  |
+
+  Rule: The talk of service and lordship opens only when the lord could be asked something
+
+    # test: LordRequestsTests.Any_IsFalse_ForABaronBeforeALordWhoDoesNotOutrankHim
+    Scenario: A baron is not offered the talk before a lord who does not outrank him
+      Given a baron who is in no company and wears no livery
+      And the head of a house who does not outrank him
+      When the baron speaks to him
+      Then "I would speak of service and lordship." is not offered, so the talk never leads to "Never mind." alone
+
+    # test: LordRequestsTests.Any_IsTrue_ForABaronBeforeALordWhoOutranksHim_ForHeMayAskHisLivery
+    Scenario: A baron is offered the talk before a lord who outranks him
+      Given a baron who wears no livery, before the head of a house who outranks him
+      Then he may ask the lord's livery, and the talk is offered
+
+    # test: LordRequestsTests.Any_IsTrue_ForABaronWhoWearsTheLordsLivery_ForHeMayAskAManorOrHisRelease
+    Scenario: A baron is offered the talk before the lord whose livery he wears
+      Given a baron who wears the livery of a lord of no higher degree
+      Then he may ask him a manor or his release, and the talk is offered
+
+    # test: LordRequestsTests.Any_IsTrue_ForACommonerBeforeAKinsmanWhoIsNotHeadOfHisHouse_ForHeMayEnlist
+    Scenario: A commoner is offered the talk before any lord, for he may enlist
+      Given a commoner in no company, before a lord who is not the head of his house
+      Then he may ask a place in the lord's company, and the talk is offered
+
+    # test: LordRequestsTests.Any_IsFalse_BeforeAKinsmanWhoIsNotHeadOfHisHouse_WhenTheBaronHasNoDealingsWithHim
+    Scenario: Only the head of a house is asked for livery, land or a promise
+      Given a baron with no dealings with a lord who is not the head of his house, though the house outranks him
+      Then nothing could be asked of that lord, and the talk is not offered
+
+    # test: LordRequestsTests.Enlist_IsNotOffered_ToAManAlreadyInACompany
+    Scenario: A man already in a company is not offered a place in another
+      Given a man who may soldier and is already in a lord's company
+      Then the line to enlist is not offered
+
+    # test: LordRequestsTests.Discharge_IsOffered_OnlyBeforeTheLordHeSoldiersFor
+    Scenario: Leave to quit a company is asked of its own lord
+      Given a soldier in a lord's company
+      Then he may ask that lord leave to quit, and the talk is offered
+      But he is not offered the line before another lord
+
+    # test: LordRequestsTests.Dubbing_IsOffered_OnlyToAnEsquireBeforeAHouseThatMakesKnights
+    Scenario Outline: Only an esquire asks knighthood, and only of a house that makes knights
+      Given a <rank> before the head of a house
+      Then the knighthood line is <offered> when the house makes knights, and never when it does not
+
+      Examples:
+        | rank      | offered     |
+        | gentleman | not offered |
+        | esquire   | offered     |
+        | knight    | not offered |
+
+    # test: LordRequestsTests.Promise_IsOffered_WhileTheBaronyIsStillAheadOfHim
+    Scenario Outline: The promise of a barony is asked while it is still ahead
+      Given a <rank> before the head of a house
+      Then the line to ask the promise of a barony is <offered>
+
+      Examples:
+        | rank      | offered     |
+        | gentleman | not offered |
+        | esquire   | offered     |
+        | knight    | offered     |
+        | baron     | not offered |
+
+    # test: LordRequestsTests.Indenture_IsNotOffered_BeforeTheLordWhoseLiveryHeWearsAlready
+    Scenario: A man does not ask the livery he already wears
+      Given a man who wears the livery of a lord who outranks him
+      Then the line to ask that lord's livery is not offered
 
   Rule: What a lord answers is said of a lady as "she"
 

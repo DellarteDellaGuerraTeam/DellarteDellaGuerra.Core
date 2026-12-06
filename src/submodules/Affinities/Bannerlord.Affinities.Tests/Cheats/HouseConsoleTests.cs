@@ -18,7 +18,7 @@ public class HouseConsoleTests
         _rig.StandingLadder.Place("lesser-head", Dignity.Esquire, 0f);
         var campaignLookup = new CampaignLookup();
         _houseConsole = new HouseConsole(
-            campaignLookup, _rig.World, _rig.World, _rig.VictoryRoll, _rig.Affinity, _rig.StandingLadder,
+            campaignLookup, _rig.World, _rig.World, _rig.VictoryRoll, _rig.World, _rig.Affinity, _rig.StandingLadder,
             _rig.DignityRoll, new KnownIds(campaignLookup, _rig.World, _rig.ShireMap));
     }
 
@@ -40,7 +40,7 @@ public class HouseConsoleTests
     {
         string answer = _houseConsole.SetHouseRank(new List<string> { "player", "Knight" });
 
-        Assert.StartsWith("No house called 'player'.\nUsage: affinities.set_house_rank", answer);
+        Assert.Equal("No house called 'player'.", answer);
         Assert.Equal("lesser-head", Assert.Single(_rig.Standings.GetAll()).HeroId);
     }
 
@@ -49,7 +49,7 @@ public class HouseConsoleTests
     {
         string answer = _houseConsole.HouseVictory(new List<string> { "player" });
 
-        Assert.StartsWith("No house called 'player'.\nUsage: affinities.house_victory", answer);
+        Assert.Equal("No house called 'player'.", answer);
         Assert.Null(_rig.VictoryRoll.Find("player"));
     }
 
@@ -59,6 +59,33 @@ public class HouseConsoleTests
         string answer = _houseConsole.HouseVictory(new List<string> { "lesser" });
 
         Assert.StartsWith("Usage: affinities.house_victory", answer);
+    }
+
+    [Theory]
+    [InlineData(Dignity.Baron)]
+    [InlineData(Dignity.Earl)]
+    public void LapseNote_SaysTheRankLapsesWithoutATitle_WhenTheHouseHoldsNone(Dignity rank)
+    {
+        string note = _houseConsole.LapseNote(rank, "greater");
+
+        Assert.Equal(
+            " Without a title the rank lapses to Knight at the next daily tick: within 24 hours, not at midnight.", note);
+    }
+
+    [Theory]
+    [InlineData(Dignity.Baron)]
+    [InlineData(Dignity.Earl)]
+    public void LapseNote_SaysNothingOfALapse_WhenTheHouseHoldsATitle(Dignity rank)
+    {
+        _rig.World.PeerageByClan["greater"] = Dignity.Baron;
+
+        Assert.Equal("", _houseConsole.LapseNote(rank, "greater"));
+    }
+
+    [Fact]
+    public void LapseNote_SaysNothingOfALapse_BelowABaronsRung()
+    {
+        Assert.Equal("", _houseConsole.LapseNote(Dignity.Knight, "greater"));
     }
 
     [Fact]

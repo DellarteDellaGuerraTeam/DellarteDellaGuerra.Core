@@ -756,6 +756,33 @@ Feature: Saved state, concluding a feud and the module wiring
       When the house console is asked to set a house's rank with nothing given
       Then its usage says that Baron or above lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title
 
+    # test: HouseConsoleTests.LapseNote_SaysTheRankLapsesWithoutATitle_WhenTheHouseHoldsNone
+    Scenario Outline: Setting the head of an untitled house to baron or above warns of the lapse
+      Given a house with a head that holds no title
+      When the house console sets the rank of that house to <rank>
+      Then its answer ends " Without a title the rank lapses to Knight at the next daily tick: within 24 hours, not at midnight."
+
+      Examples:
+        | rank  |
+        | Baron |
+        | Earl  |
+
+    # test: HouseConsoleTests.LapseNote_SaysNothingOfALapse_WhenTheHouseHoldsATitle
+    Scenario Outline: Setting the head of a titled house to baron or above gives no warning of a lapse
+      Given a house with a head that holds a barony
+      When the house console sets the rank of that house to <rank>
+      Then its answer says nothing of a lapse, as with "The head of greater stands as Baron; the house reads as Earl's."
+
+      Examples:
+        | rank  |
+        | Baron |
+        | Earl  |
+
+    # test: HouseConsoleTests.LapseNote_SaysNothingOfALapse_BelowABaronsRung
+    Scenario: Setting a head below a baron's rung gives no warning of a lapse
+      When the house console sets the rank of an untitled house to Knight
+      Then its answer says nothing of a lapse
+
     # test: HouseConsoleTests.SetHouseRank_AnswersWithItsUsageAndPlacesNobody_WhenTheRankIsNoDegree
     # test: HouseConsoleTests.Houses_AnswersWithItsUsage_WhenTheRankIsNoDegree
     Scenario Outline: The house console takes only a degree by its name
@@ -848,7 +875,7 @@ Feature: Saved state, concluding a feud and the module wiring
     # test: ServiceConsoleTests.AddDaysServed_NamesTheHouse_WhenNoSuchHouseIsKnown
     Scenario: The service console refuses a house nobody knows
       When the service console is told to add 5 days served under a house called "nobody"
-      Then it answers that there is no house called "nobody"
+      Then it answers "No house called 'nobody'." alone, without its usage
 
     # test: KnownIdsTests.IsHouse_IsTrue_ForAClanWithAHead
     # test: KnownIdsTests.IsHouse_IsFalse_ForAnIdThatNamesNoClan
@@ -932,12 +959,12 @@ Feature: Saved state, concluding a feud and the module wiring
     # test: HouseConsoleTests.SetHouseRank_SaysTheIdNamesNoHouseAndPlacesNobody_WhenThereIsNoSuchHouse
     Scenario: The house console places the head of no house that does not exist
       When the house console sets the rank of the house "player" to Knight
-      Then it answers "No house called 'player'." before its usage, and nobody is placed
+      Then it answers "No house called 'player'." alone, without its usage, and nobody is placed
 
     # test: HouseConsoleTests.HouseVictory_SaysTheIdNamesNoHouseAndWritesNoVictory_WhenThereIsNoSuchHouse
     Scenario: The house console writes no victory for a house that does not exist
       When the house console writes down a victory of the house "player"
-      Then it answers "No house called 'player'." before its usage, and no victory is written
+      Then it answers "No house called 'player'." alone, without its usage, and no victory is written
 
     # test: HouseConsoleTests.HouseVictory_AnswersWithItsUsageAlone_WhenTheHouseWearsNoLivery
     Scenario: A house that exists but wears no livery is told the usage alone
@@ -948,7 +975,7 @@ Feature: Saved state, concluding a feud and the module wiring
     # test: LordConsoleTests.Ask_SaysTheIdNamesNoHouse_WhenTheLordsClanIsUnknown
     Scenario Outline: The lord console asks nothing of a lord that does not exist
       When the lord console is told to "<verb>" with the clan "player"
-      Then it answers "No house called 'player'." before its usage
+      Then it answers "No house called 'player'." alone, without its usage
 
       Examples:
         | verb      |
@@ -957,6 +984,16 @@ Feature: Saved state, concluding a feud and the module wiring
         | dubbing   |
         | manor     |
         | promise   |
+
+    # test: LordConsoleTests.Ask_AnswersWithItsUsage_WhenNoClanIsGiven
+    Scenario Outline: The lord console wants a clan for a request made of a lord
+      When the lord console is told to "<verb>" with no clan given
+      Then it answers with its usage
+
+      Examples:
+        | verb    |
+        | enlist  |
+        | promise |
 
     # test: SurveyConsoleTests.Affinities_RefusesAnIdThatNamesNoHouse_RatherThanReadingItAsAHouseAtFifty
     Scenario: The survey console does not read out a house that does not exist

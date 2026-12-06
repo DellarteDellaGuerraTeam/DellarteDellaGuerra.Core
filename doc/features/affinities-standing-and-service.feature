@@ -913,6 +913,77 @@ Feature: Standing and service in the bastard feudalism ladder
       And he is still an earl
       And nothing is proclaimed
 
+  Rule: The player is told the degree his house counts as, and its rise or fall above a baron's in the ladder's words
+
+    # test: DegreeShownTests.Of_IsAnEarl_ForABaronWhoseHouseHoldsACounty
+    Scenario: The degree shown is the house's, though the ladder stops at baron
+      Given the player stands as a baron on the ladder and his house holds a county
+      When the Standing page or affinities.status reads his degree
+      Then it reads Earl
+      And his own rung on the ladder, which decides who may enlist, who is dubbed and the lapse of a barony, is still Baron
+
+    # test: DegreeShownTests.Headline_NamesTheDegreeOfHisHouse_WhenItsTitleCountsAboveHisRung
+    Scenario: The ledger's headline names the degree of his house
+      Given Robert, a baron on the ladder whose house holds a county and who wears no livery
+      When the ledger's headline is written
+      Then it reads "Robert, earl, no lord's man"
+
+    # test: DegreeShownTests.Headline_NamesHisRung_WhenHisHouseHoldsNoGreaterTitle
+    Scenario: The headline names his rung when his house holds no greater title
+      Given Robert, a baron whose house holds a barony
+      When the ledger's headline is written
+      Then it reads "Robert, baron, no lord's man"
+
+    # test: DegreeShownTests.Headline_NamesTheLordWhoseLiveryHeWears
+    Scenario: The headline names the lord whose livery he wears
+      Given Robert, whose house holds a county and wears the livery of "york"
+      When the ledger's headline is written
+      Then it reads "Robert, earl, of the affinity of york"
+
+    # test: PeerageHeraldTests.Observe_SaysNothing_TheFirstTimeItSeesTheHouse
+    Scenario: The first look at the player's house in a session proclaims nothing
+      Given a campaign just loaded in which the player's house counts as an earl's
+      When his degree is first looked at
+      Then nothing is proclaimed
+
+    # test: PeerageHeraldTests.Observe_SaysHeHasRisenFromBaronToEarl_WhenHisHouseComesToHoldACounty
+    Scenario: A baron whose house comes to hold a county is told so
+      Given the player's house counts as a baron's
+      When it comes to hold a county and his standing is next recognised
+      Then he is told "You have risen from baron to earl."
+
+    # test: PeerageHeraldTests.Observe_SaysHeHasRisenFromBaronToEarl_WhenAKnightTakesACounty_ForTheLadderSaysKnightToBaron
+    Scenario: A knight who takes a county hears the ladder's rise, then the peerage's
+      Given the player is a knight whose house holds no title
+      When his house takes a county and he is ennobled
+      Then the ladder tells him "You have risen from knight to baron."
+      And he is then told "You have risen from baron to earl."
+
+    # test: PeerageHeraldTests.Observe_SaysHeHasFallenFromEarlToBaron_WhenTheCountyIsLostAndABaronyKept
+    Scenario: An earl's house that loses its county and keeps a barony is told so
+      Given the player's house counts as an earl's
+      When it loses the county and keeps a barony
+      Then he is told "You have fallen from earl to baron."
+
+    # test: PeerageHeraldTests.Observe_SaysHeHasFallenFromEarlToBaron_WhenEveryTitleIsLost_ForTheLapseToKnightIsTheLaddersToTell
+    Scenario: An earl's house that loses every title falls to baron, and the ladder tells the rest
+      Given the player's house counts as an earl's
+      When it loses every title and his standing is next recognised
+      Then he is told "You have fallen from earl to baron."
+      And when his barony then lapses the daily round tells him "Your house holds no title any more. You are a knight again." and this herald says nothing more
+
+    # test: PeerageHeraldTests.Observe_SaysNothing_OfAChangeAtOrBelowABaronsDegree
+    Scenario: A change at or below a baron's degree is the ladder's to proclaim
+      Given the player rises from esquire to knight, and from knight to baron
+      When his degree is looked at after each
+      Then this herald proclaims nothing, the ladder having said it
+
+    # test: PeerageHeraldTests.Observe_SaysNothing_ForTheFirstLookAfterItForgets
+    Scenario: Another campaign loaded is not taken for a change of degree
+      Given the herald saw the player's house as a baron's
+      When another campaign is loaded, in which his house counts as an earl's
+      Then the first look proclaims nothing
+
   Rule: A fight won at a lord's side is a battle only when a house of the map was beaten
 
     # test: RecordBattleDeedUseCaseTests.Execute_WritesDownABattleWon_WhenAHouseOfTheMapWasBeaten

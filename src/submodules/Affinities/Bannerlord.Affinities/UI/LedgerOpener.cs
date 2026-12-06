@@ -15,21 +15,18 @@ public sealed class LedgerOpener
     private readonly IReadOnlyList<ILedgerPage> _ledgerPages;
     private readonly CampaignLookup _campaignLookup;
     private readonly LadderAffairs _ladderAffairs;
-    private readonly PatronageAffairs _patronageAffairs;
-    private readonly Names _names;
+    private readonly DegreeShown _degreeShown;
 
     public LedgerOpener(
         IEnumerable<ILedgerPage> ledgerPages,
         CampaignLookup campaignLookup,
         LadderAffairs ladderAffairs,
-        PatronageAffairs patronageAffairs,
-        Names names)
+        DegreeShown degreeShown)
     {
         _ledgerPages = ledgerPages.ToList();
         _campaignLookup = campaignLookup;
         _ladderAffairs = ladderAffairs;
-        _patronageAffairs = patronageAffairs;
-        _names = names;
+        _degreeShown = degreeShown;
     }
 
     public IReadOnlyList<ILedgerPage> Pages => _ledgerPages;
@@ -60,13 +57,5 @@ public sealed class LedgerOpener
         ScreenManager.PushScreen(new LedgerScreen(_ledgerPages, Headline, firstPage));
     }
 
-    public string Headline()
-    {
-        string who = Hero.MainHero.Name + ", " + _names.Degree(_ladderAffairs.Rank).ToLowerInvariant();
-        string? lordClanId = _patronageAffairs.LordClanId;
-
-        return lordClanId is null
-            ? who + ", no lord's man"
-            : who + ", of the affinity of " + _names.Patron(lordClanId);
-    }
+    public string Headline() => _degreeShown.Headline(Hero.MainHero.Name.ToString(), _campaignLookup.PlayerClanId!);
 }

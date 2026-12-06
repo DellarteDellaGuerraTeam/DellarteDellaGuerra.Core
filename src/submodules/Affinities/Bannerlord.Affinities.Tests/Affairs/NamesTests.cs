@@ -12,6 +12,19 @@ public class NamesTests
 {
     private readonly Names _names = new(new CampaignLookup(), new Rig().ShireMap, new PlaceNames());
 
+    [Theory]
+    [InlineData("percy", "percy")]
+    [InlineData("percy,neville", "percy and neville")]
+    [InlineData("percy,neville,grey", "percy, neville and grey")]
+    [InlineData("percy,neville,grey,stanley", "percy, neville, grey and 1 more")]
+    [InlineData("percy,neville,grey,stanley,talbot", "percy, neville, grey and 2 more")]
+    public void Patrons_NamesTheFirstThreeHousesAndCountsTheRest(string patronIds, string expected)
+    {
+        string named = _names.Patrons(patronIds.Split(','), 3);
+
+        Assert.Equal(expected, named);
+    }
+
     [Fact]
     public void Government_IsAPalatinateOfTheChurch_WhenTheSeeHoldsTheShireAsACountyPalatine()
     {

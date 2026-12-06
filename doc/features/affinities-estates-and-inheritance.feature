@@ -592,6 +592,31 @@ Feature: Estates and inheritance
       When the manors are reviewed
       Then nothing is forfeited and no hostile clock starts
 
+    # test: ReviewManorsUseCaseTests.FollowTheLords_HandsTheDemesneToTheNewLord_WhenTheSeatChangesHands
+    Scenario: The demesne follows a new lord the moment the seat changes hands
+      Given the demesne is held by "lord"
+      And the seat its village is bound to passes to "newlord"
+      When the demesnes follow their lords on the change of owner, before any daily review
+      Then "newlord" holds the demesne
+
+    # test: ReviewManorsUseCaseTests.FollowTheLords_LeavesChurchDemesneAlone_WhenTheVillageHasALord
+    Scenario: Church demesne follows no lord when a seat changes hands
+      Given a church demesne in a village that has a lord
+      When the demesnes follow their lords on a change of owner
+      Then nobody holds it
+
+    # test: ReviewManorsUseCaseTests.FollowTheLords_ForfeitsNothingAndStartsNoClock_ThoughAHolderIsLongAtWarWithTheLord
+    Scenario: A change of owner forfeits nothing: forfeiture waits for the daily review
+      Given "holder" holds a manor whose hostile clock started on day 10, and another with no clock, and is at war with "lord"
+      When the demesnes follow their lords on a change of owner
+      Then "holder" keeps both manors, the first clock still reads day 10, and no clock starts on the second
+
+    # test: EstateAffairsTests.HowLandIsHad_SaysWhoBuysLandWhoGrantsItAndThatASeatBringsItsDemesne
+    Scenario: The Estates page tells a man who holds no land how land is had, whatever his degree
+      Given a player of any degree, a baron among them, whose house holds no manor
+      When he reads the Estates page
+      Then it reads "You hold no land" with "Land is sold to an esquire or better, and a lord grants it to his own men. A seat brings with it the demesne of its villages."
+
     # test: ReviewManorsUseCaseTests.Execute_StartsTheHostileClock_WhenTheHolderIsFirstFoundAtWarWithTheLord
     Scenario: The hostile clock starts the first day the holder is found at war with the lord
       Given "holder" holds a lesser manor and falls out with "lord" on day 10

@@ -42,9 +42,11 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<ICalendar>(provider => provider.GetRequiredService<Names>());
         services.AddSingleton<Pronouns>();
         services.AddSingleton<Notifier>();
+        services.AddSingleton<PeerageHerald>();
         services.AddSingleton<LadderAffairs>();
         services.AddSingleton<ServiceAffairs>();
         services.AddSingleton<PatronageAffairs>();
+        services.AddSingleton<LordRequests>();
         services.AddSingleton<PatronOffers>();
         services.AddSingleton<LordshipAffairs>();
         services.AddSingleton<PromiseAffairs>();
@@ -61,6 +63,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<Whereabouts>();
         services.AddSingleton<OfficesInGiftSection>();
         services.AddSingleton<ShireShown>();
+        services.AddSingleton<DegreeShown>();
         services.AddSingleton<RealmShiresSection>();
         services.AddSingleton<BaronyPromisesSection>();
         services.AddSingleton<DubbingSection>();

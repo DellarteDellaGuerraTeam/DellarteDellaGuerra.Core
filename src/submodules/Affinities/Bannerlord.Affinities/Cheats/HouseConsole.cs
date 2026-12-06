@@ -21,6 +21,7 @@ public sealed class HouseConsole
     private readonly IHouseholds _households;
     private readonly IOverlords _overlords;
     private readonly IVictoryRoll _victoryRoll;
+    private readonly IPeerage _peerage;
     private readonly Affinity _affinity;
     private readonly StandingLadder _standingLadder;
     private readonly DignityRoll _dignityRoll;
@@ -31,6 +32,7 @@ public sealed class HouseConsole
         IHouseholds households,
         IOverlords overlords,
         IVictoryRoll victoryRoll,
+        IPeerage peerage,
         Affinity affinity,
         StandingLadder standingLadder,
         DignityRoll dignityRoll,
@@ -40,6 +42,7 @@ public sealed class HouseConsole
         _households = households;
         _overlords = overlords;
         _victoryRoll = victoryRoll;
+        _peerage = peerage;
         _affinity = affinity;
         _standingLadder = standingLadder;
         _dignityRoll = dignityRoll;
@@ -49,7 +52,7 @@ public sealed class HouseConsole
     /// <summary>
     /// Puts the player on a rung of the ladder. The ladder ends at baron: the ranks above come
     /// with titles, not with a place on it. A baron's rung is held with a title, so the answer
-    /// says that it lapses without one.
+    /// says that it lapses when his house holds none.
     /// </summary>
     public string SetRank(List<string> args)
     {
@@ -61,36 +64,48 @@ public sealed class HouseConsole
 
         _standingLadder.Place(_campaignLookup.PlayerHeroId!, rank, _campaignLookup.Today);
 
-        return "You are now " + _standingLadder.RankOf(_campaignLookup.PlayerHeroId!) + "." + LapseNote(rank);
+        return "You are now " + _standingLadder.RankOf(_campaignLookup.PlayerHeroId!) + "."
+               + LapseNote(rank, _campaignLookup.PlayerClanId!);
     }
 
+    /// <summary>
+    /// Puts the head of a house on a rung. An id that names no house is refused on its own: it is
+    /// not a mistake of usage.
+    /// </summary>
     public string SetHouseRank(List<string> args)
     {
-        string? headId = args.Count < 1 ? null : _households.HeadOf(args[0]);
-
-        if (args.Count < 2 || headId is null || !IsADegree(args[1], out Dignity rank))
+        if (args.Count >= 1 && !_knownIds.IsHouse(args[0]))
         {
-            return NoSuchHouse(args)
-                   + "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
+            return _knownIds.NoHouse(args[0]);
+        }
+
+        if (args.Count < 2 || !IsADegree(args[1], out Dignity rank))
+        {
+            return "Usage: affinities.set_house_rank <clanId> <" + string.Join("|", Enum.GetNames(typeof(Dignity)))
                    + ">  (the house must have a head; a title it holds still counts above the rank; Baron or above"
                    + " lapses to Knight at the next daily tick, within 24 hours, unless the house holds a title)";
         }
 
+        string headId = _households.HeadOf(args[0])!;
         _standingLadder.Place(headId, rank, _campaignLookup.Today);
 
         return "The head of " + args[0] + " stands as " + _standingLadder.RankOf(headId) + "; the house reads as "
-               + _dignityRoll.Of(args[0]) + "'s." + LapseNote(rank);
+               + _dignityRoll.Of(args[0]) + "'s." + LapseNote(rank, args[0]);
     }
 
     /// <summary>Writes down that the house won a battle today at the side of the lord whose livery it wears.</summary>
     public string HouseVictory(List<string> args)
     {
+        if (args.Count >= 1 && !_knownIds.IsHouse(args[0]))
+        {
+            return _knownIds.NoHouse(args[0]);
+        }
+
         string? lordClanId = args.Count < 1 ? null : _affinity.LordOf(args[0]);
 
         if (lordClanId is null)
         {
-            return NoSuchHouse(args)
-                   + "Usage: affinities.house_victory <retainerClanId>  (the house must wear a lord's livery)";
+            return "Usage: affinities.house_victory <retainerClanId>  (the house must wear a lord's livery)";
         }
 
         _victoryRoll.Save(new SharedVictory(args[0], lordClanId, _campaignLookup.Today));
@@ -111,13 +126,13 @@ public sealed class HouseConsole
                + string.Join("\n", houses.Select(clanId => clanId + " | lord " + (_affinity.LordOf(clanId) ?? "-")));
     }
 
-    /// <summary>A line that says the id names no house, to go before the usage; empty when it names one or none was given.</summary>
-    private string NoSuchHouse(List<string> args) =>
-        args.Count < 1 || _knownIds.IsHouse(args[0]) ? string.Empty : _knownIds.NoHouse(args[0]) + "\n";
-
-    // The game's day turns every 24 hours counted from the hour the campaign began, not at midnight.
-    private string LapseNote(Dignity rank) =>
-        rank >= Dignity.Baron
+    /// <summary>
+    /// What an answer that sets a rank adds about its lapse: a baron's rung or above is held with a
+    /// title, so the note is given only when the house holds none. The game's day turns every 24
+    /// hours counted from the hour the campaign began, not at midnight.
+    /// </summary>
+    public string LapseNote(Dignity rank, string clanId) =>
+        rank >= Dignity.Baron && _peerage.PeerageOf(clanId) is null
             ? " Without a title the rank lapses to Knight at the next daily tick: within 24 hours, not at midnight."
             : string.Empty;
 

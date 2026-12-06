@@ -14,9 +14,8 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// What the player can ask of a lord face to face: a place in his company, his livery, knighthood,
 /// a manor, or the promise of a barony. Each request says what favour it needs and spends, and a
-/// refusal says why. A request the player has climbed past is not his to make: a baron is offered
-/// no place in a company and no promise of a barony, only an esquire asks knighthood, and nobody
-/// asks the livery of a lord who does not outrank him.
+/// refusal says why. Which requests are offered, and so whether the talk opens at all, is decided
+/// by <see cref="LordRequests"/>.
 /// </summary>
 public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
 {
@@ -32,6 +31,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
     private readonly PatronageAffairs _patronageAffairs;
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
+    private readonly LordRequests _lordRequests;
     private readonly Notifier _notifier;
     private readonly Pronouns _pronouns;
 
@@ -42,6 +42,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         PatronageAffairs patronageAffairs,
         PatronageRules patronageRules,
         StandingRules standingRules,
+        LordRequests lordRequests,
         Notifier notifier,
         Pronouns pronouns)
     {
@@ -51,6 +52,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         _patronageAffairs = patronageAffairs;
         _patronageRules = patronageRules;
         _standingRules = standingRules;
+        _lordRequests = lordRequests;
         _notifier = notifier;
         _pronouns = pronouns;
     }
@@ -71,27 +73,23 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         starter.AddDialogLine("affinities_hears", LordHears, Options, "{=!}{AFFINITIES_GREETING}", Greet, null);
 
         Ask(starter, "enlist", "{=!}Take me into your company. I will fight for your wages.",
-            () => _serviceAffairs.Current is null && _serviceAffairs.MaySoldier, () => _serviceAffairs.Enlist(Lord));
+            _lordRequests.Enlist, () => _serviceAffairs.Enlist(Lord));
         Ask(starter, "discharge", "{=!}I ask leave to quit your company.",
-            () => _serviceAffairs.Current?.LordClanId == LordClanId, _serviceAffairs.Discharge);
+            _lordRequests.Discharge, _serviceAffairs.Discharge);
         Ask(starter, "indenture", "{=!}I would wear your livery and be your man, in peace and war. (Needs "
             + _patronageRules.FavourForIndenture + " favour)",
-            () => IsHeadOfHouse && _patronageAffairs.LordClanId != LordClanId && !IsNoGreaterThanThePlayer,
-            () => _patronageAffairs.SeekIndenture(LordClanId));
+            _lordRequests.Indenture, () => _patronageAffairs.SeekIndenture(LordClanId));
         Ask(starter, "dubbing", "{=!}I have fought at your side. I ask knighthood at your hand. (Needs "
             + _standingRules.FavourForDubbing + " favour, spends " + _standingRules.FavourSpentOnDubbing + ")",
-            () => IsHeadOfHouse && _ladderAffairs.Rank == Dignity.Esquire && _patronageAffairs.MakesKnights(LordClanId),
-            () => _patronageAffairs.AskDubbing(LordClanId));
+            _lordRequests.Dubbing, () => _patronageAffairs.AskDubbing(LordClanId));
         Ask(starter, "manor", "{=!}Your man asks a manor of you, to hold of your gift. (Needs "
             + _patronageRules.FavourForManor + " favour, spends " + _patronageRules.FavourSpentOnManor + ")",
-            () => IsHeadOfHouse && _patronageAffairs.LordClanId == LordClanId,
-            () => _patronageAffairs.PetitionManor(LordClanId));
+            _lordRequests.Manor, () => _patronageAffairs.PetitionManor(LordClanId));
         Ask(starter, "promise", "{=!}Promise me a barony from your enemy's lands, and I am yours in this quarrel. (Needs "
             + _patronageRules.FavourForPromise + " favour, spends " + _patronageRules.FavourSpentOnPromise + ")",
-            () => IsHeadOfHouse && _patronageRules.PromiseIsAheadOf(_ladderAffairs.Rank),
-            () => _patronageAffairs.AskPromise(LordClanId));
+            _lordRequests.Promise, () => _patronageAffairs.AskPromise(LordClanId));
         Ask(starter, "leave", "{=!}I ask to be released from my indenture.",
-            () => _patronageAffairs.LordClanId == LordClanId, _patronageAffairs.LeaveLord);
+            _lordRequests.Leave, _patronageAffairs.LeaveLord);
 
         starter.AddPlayerLine("affinities_never_mind", Options, BackToHub, "{=!}Never mind.", null, null);
         starter.AddDialogLine("affinities_answers", Answer, BackToHub, "{=!}{AFFINITIES_ANSWER}", null, null);
@@ -101,16 +99,23 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
 
     private string LordClanId => Lord.Clan.StringId;
 
-    private bool IsHeadOfHouse => Lord.Clan.Leader == Lord;
+    /// <summary>How the player stands with the lord he is speaking to, read afresh each time a line is weighed.</summary>
+    private TalkFacts Facts() => new(
+        IsHeadOfHouse: Lord.Clan.Leader == Lord,
+        IsEnlisted: _serviceAffairs.Current is not null,
+        MaySoldier: _serviceAffairs.MaySoldier,
+        SoldiersForHim: _serviceAffairs.Current?.LordClanId == LordClanId,
+        RetainedByHim: _patronageAffairs.LordClanId == LordClanId,
+        LordIsGreater: _patronageAffairs.BarToIndenture(LordClanId) != IndentureResult.LordNotGreater,
+        MakesKnights: _patronageAffairs.MakesKnights(LordClanId),
+        Rank: _ladderAffairs.Rank);
 
-    private bool IsNoGreaterThanThePlayer =>
-        _patronageAffairs.BarToIndenture(LordClanId) == IndentureResult.LordNotGreater;
-
-    private void Ask(CampaignGameStarter starter, string id, string line, Func<bool> isOffered, Func<Outcome> ask)
+    private void Ask(
+        CampaignGameStarter starter, string id, string line, Func<TalkFacts, bool> isOffered, Func<Outcome> ask)
     {
         starter.AddPlayerLine(
             "affinities_ask_" + id, Options, Answer, line,
-            () => isOffered(),
+            () => isOffered(Facts()),
             () =>
             {
                 Outcome outcome = ask();
@@ -139,7 +144,8 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
                && lord.Clan is not null
                && lord.Clan != Clan.PlayerClan
                && !lord.IsPrisoner
-               && !lord.MapFaction.IsAtWarWith(Hero.MainHero.MapFaction);
+               && !lord.MapFaction.IsAtWarWith(Hero.MainHero.MapFaction)
+               && _lordRequests.Any(Facts());
     }
 
     private bool Greet()

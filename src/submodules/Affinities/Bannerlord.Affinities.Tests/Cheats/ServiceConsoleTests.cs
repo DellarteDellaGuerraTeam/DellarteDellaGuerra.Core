@@ -38,7 +38,7 @@ public class ServiceConsoleTests
     {
         string answer = _serviceConsole.AddDaysServed(new List<string> { "nobody", "5" });
 
-        Assert.StartsWith("No house called 'nobody'.", answer);
+        Assert.Equal("No house called 'nobody'.", answer);
     }
 
     [Fact]

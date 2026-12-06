@@ -41,7 +41,7 @@ public sealed class EstatesPage : ILedgerPage
 
         if (held.Count == 0)
         {
-            rows.Add(new LedgerRow("You hold no land", "An esquire may buy a manor of its lord, or be granted one by his own."));
+            rows.Add(new LedgerRow("You hold no land", _estateAffairs.HowLandIsHad));
         }
 
         rows.AddRange(held.SelectMany(Held));

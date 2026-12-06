@@ -29,6 +29,16 @@ public class LordConsoleTests
     {
         string answer = _lordConsole.Ask(new List<string> { verb, "player" });
 
-        Assert.StartsWith("No house called 'player'.\nUsage: affinities.lord", answer);
+        Assert.Equal("No house called 'player'.", answer);
+    }
+
+    [Theory]
+    [InlineData("enlist")]
+    [InlineData("promise")]
+    public void Ask_AnswersWithItsUsage_WhenNoClanIsGiven(string verb)
+    {
+        string answer = _lordConsole.Ask(new List<string> { verb });
+
+        Assert.StartsWith("Usage: affinities.lord", answer);
     }
 }

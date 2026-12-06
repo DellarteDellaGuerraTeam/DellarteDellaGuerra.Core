@@ -18,6 +18,7 @@ public sealed class LadderAffairs
     private readonly EnnobleUseCase _ennobleUseCase;
     private readonly LapseBaronyUseCase _lapseBaronyUseCase;
     private readonly StandingRules _standingRules;
+    private readonly PeerageHerald _peerageHerald;
 
     public LadderAffairs(
         CampaignLookup campaignLookup,
@@ -28,7 +29,8 @@ public sealed class LadderAffairs
         DistraintUseCase distraintUseCase,
         EnnobleUseCase ennobleUseCase,
         LapseBaronyUseCase lapseBaronyUseCase,
-        StandingRules standingRules)
+        StandingRules standingRules,
+        PeerageHerald peerageHerald)
     {
         _campaignLookup = campaignLookup;
         _standingRepository = standingRepository;
@@ -39,6 +41,7 @@ public sealed class LadderAffairs
         _ennobleUseCase = ennobleUseCase;
         _lapseBaronyUseCase = lapseBaronyUseCase;
         _standingRules = standingRules;
+        _peerageHerald = peerageHerald;
     }
 
     public Dignity Rank => _standingLadder.RankOf(_campaignLookup.PlayerHeroId ?? "");
@@ -86,7 +89,8 @@ public sealed class LadderAffairs
 
     /// <summary>
     /// Raises the player to what his renown or his house's titles already make him. Both proclaim
-    /// themselves through the herald when they raise him.
+    /// themselves through the herald when they raise him, and a title that makes his house an
+    /// earl's or greater, or one lost, is proclaimed after them.
     /// </summary>
     public void RecogniseStanding()
     {
@@ -97,6 +101,7 @@ public sealed class LadderAffairs
 
         ClaimArmsByRenown();
         Ennoble();
+        _peerageHerald.Proclaim(_campaignLookup.PlayerClanId!);
     }
 
     /// <summary>Returns whether the player's renown earned him arms just now.</summary>

@@ -24,6 +24,7 @@ public sealed class StandingPage : ILedgerPage
     private readonly DeedTariff _deedTariff;
     private readonly DeedWords _deedWords;
     private readonly Retinue _retinue;
+    private readonly DegreeShown _degreeShown;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
 
@@ -36,6 +37,7 @@ public sealed class StandingPage : ILedgerPage
         DeedTariff deedTariff,
         DeedWords deedWords,
         Retinue retinue,
+        DegreeShown degreeShown,
         StandingRules standingRules,
         Names names)
     {
@@ -47,6 +49,7 @@ public sealed class StandingPage : ILedgerPage
         _deedTariff = deedTariff;
         _deedWords = deedWords;
         _retinue = retinue;
+        _degreeShown = degreeShown;
         _standingRules = standingRules;
         _names = names;
     }
@@ -58,10 +61,13 @@ public sealed class StandingPage : ILedgerPage
         string heroId = _campaignLookup.PlayerHeroId!;
         string clanId = _campaignLookup.PlayerClanId!;
         Dignity rank = _ladderAffairs.Rank;
+
+        // The degree is the house's, a title counted; arms and distraint below go by his own rung.
+        Dignity degree = _degreeShown.Of(clanId);
         var rows = new List<LedgerRow>
         {
             LedgerRow.Heading("Your degree"),
-            new LedgerRow("Degree", NextStep(rank), _names.Degree(rank)),
+            new LedgerRow("Degree", NextStep(degree), _names.Degree(degree)),
             Renown(heroId, rank),
             Income(clanId, rank),
             new LedgerRow(

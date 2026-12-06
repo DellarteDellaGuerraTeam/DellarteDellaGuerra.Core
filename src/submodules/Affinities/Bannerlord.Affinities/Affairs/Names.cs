@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Jurisdiction;
@@ -28,6 +30,25 @@ public sealed class Names : ICalendar
         }
 
         return _campaignLookup.Clan(patronId)?.Name.ToString() ?? _shireMap.SeeNameOf(patronId) ?? patronId;
+    }
+
+    /// <summary>
+    /// Houses as a sentence names them: "Percy", "Percy and Neville", "Percy, Neville and Grey",
+    /// and past the most named, the rest counted: "Percy, Neville, Grey and 2 more".
+    /// </summary>
+    public string Patrons(IReadOnlyList<string> patronIds, int mostNamed)
+    {
+        List<string> named = patronIds.Take(mostNamed).Select(Patron).ToList();
+        int rest = patronIds.Count - named.Count;
+
+        if (rest > 0)
+        {
+            return string.Join(", ", named) + " and " + rest + " more";
+        }
+
+        return named.Count <= 1
+            ? string.Join("", named)
+            : string.Join(", ", named.Take(named.Count - 1)) + " and " + named[named.Count - 1];
     }
 
     public bool IsSee(string patronId) => _shireMap.IsSee(patronId);

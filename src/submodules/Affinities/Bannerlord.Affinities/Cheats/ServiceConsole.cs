@@ -39,7 +39,7 @@ public sealed class ServiceConsole
 
         if (!_knownIds.IsHouse(args[0]))
         {
-            return _knownIds.NoHouse(args[0]) + "\n" + Usage;
+            return _knownIds.NoHouse(args[0]);
         }
 
         string heroId = _campaignLookup.PlayerHeroId!;

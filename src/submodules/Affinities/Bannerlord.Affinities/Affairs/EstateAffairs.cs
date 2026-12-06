@@ -40,6 +40,10 @@ public sealed class EstateAffairs
         _estateRules = estateRules;
     }
 
+    /// <summary>How land is come by, told to a player who holds none, whatever his degree.</summary>
+    public string HowLandIsHad =>
+        LandIsSoldTo + ", and a lord grants it to his own men. A seat brings with it the demesne of its villages.";
+
     public int PriceOf(Manor manor) => _purchaseManorUseCase.PriceOf(manor);
 
     public int ProceedsOf(Manor manor) => _sellManorUseCase.ProceedsOf(manor);
@@ -147,10 +151,13 @@ public sealed class EstateAffairs
                 : new Outcome(false, "That manor is not waiting on livery.");
     }
 
+    private string LandIsSoldTo =>
+        "Land is sold to an " + _estateRules.MinimumRankToBuy.ToString().ToLowerInvariant() + " or better";
+
     private string Refusal(PurchaseResult result, Manor manor) =>
         result == PurchaseResult.NotForSale ? "That manor is not for sale." :
         result == PurchaseResult.AlreadyYours ? "That manor is already yours." :
-        result == PurchaseResult.RankTooLow ? "Land is sold to an " + _estateRules.MinimumRankToBuy.ToString().ToLowerInvariant() + " or better." :
+        result == PurchaseResult.RankTooLow ? LandIsSoldTo + "." :
         result == PurchaseResult.SellerHostile ? "You are at war with its holder." :
         result == PurchaseResult.LordHostile ? "You are at war with the lord of the village." :
         result == PurchaseResult.CannotAfford ? "It costs " + PriceOf(manor) + " denars, which you do not have." :

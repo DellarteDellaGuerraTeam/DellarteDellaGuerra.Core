@@ -66,6 +66,33 @@ public class LordshipAffairsTests
             "Your name for good lordship stands at 24. No house takes the fee of a lord whose name is below 25.", why);
     }
 
+    [Fact]
+    public void WhyNoSuitorsOf_NamesTheHouseAndWhatWouldMendIt_WhenOneHouseThinksTooIllOfHim()
+    {
+        ArrangeRealm("percy", Dignity.Gentleman);
+        _rig.World.Relations[("percy", "baron")] = -1;
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("baron");
+
+        Assert.Equal("percy thinks too ill of you: their head's relation with you must rise to 0 or more.", why);
+    }
+
+    [Fact]
+    public void WhyNoSuitorsOf_NamesThreeHousesAndCountsTheRest_WhenMoreThanThreeThinkTooIllOfHim()
+    {
+        foreach (string clanId in new[] { "percy", "neville", "grey", "stanley", "talbot" })
+        {
+            ArrangeRealm(clanId, Dignity.Gentleman);
+            _rig.World.Relations[(clanId, "baron")] = -1;
+        }
+
+        string why = _lordshipAffairs.WhyNoSuitorsOf("baron");
+
+        Assert.Equal(
+            "percy, neville, grey and 2 more think too ill of you: their heads' relation with you must rise to 0 or more.",
+            why);
+    }
+
     private void ArrangeRealm(string clanId, Dignity dignity)
     {
         new HouseBuilder(_rig).House(clanId, dignity);

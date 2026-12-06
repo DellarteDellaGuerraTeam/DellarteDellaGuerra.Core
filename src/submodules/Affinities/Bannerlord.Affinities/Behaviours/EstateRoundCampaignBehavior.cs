@@ -6,12 +6,15 @@ using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Microsoft.Extensions.Logging;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Settlements;
 
 namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// The round of the manors: each day the demesnes follow their lords and forfeitures fall due;
-/// each week the richest lords go to the land market.
+/// each week the richest lords go to the land market. A demesne also follows its lord the moment
+/// a seat changes hands, so the new lord holds it at once; the daily look stays as the safety net.
 /// </summary>
 public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
 {
@@ -47,6 +50,7 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
     {
         CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
         CampaignEvents.WeeklyTickEvent.AddNonSerializedListener(this, OnWeeklyTick);
+        CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
     }
 
     public override void SyncData(IDataStore dataStore)
@@ -69,6 +73,22 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
                 _notifier.Announce(manor.Name + " is forfeit: you stayed at war with the lord of its village too long.");
             }
         }
+    }
+
+    private void OnSettlementOwnerChanged(
+        Settlement settlement,
+        bool openToClaim,
+        Hero newOwner,
+        Hero oldOwner,
+        Hero capturerHero,
+        ChangeOwnerOfSettlementAction.ChangeOwnerOfSettlementDetail detail)
+    {
+        if (!_muster.IsReady)
+        {
+            return;
+        }
+
+        _reviewManorsUseCase.FollowTheLords();
     }
 
     private void OnWeeklyTick()
