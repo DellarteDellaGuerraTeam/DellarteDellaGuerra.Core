@@ -4,7 +4,7 @@ dependencies:
 - repo_url: alirezarezvani/claude-skills
   name: adversarial-reviewer
   host: github.com
-  resolved_commit: d3cc4c620288c571a95efc898edc91f522acaa7f
+  resolved_commit: 40b19f35dbeb989f87fae219f700cbc7af635a61
   version: unknown
   virtual_path: engineering-team/skills/adversarial-reviewer
   is_virtual: true
@@ -40,9 +40,9 @@ dependencies:
   materialization_repo_url: JoeFwd/dadg-agent
   name: dadg-agent
   host: github.com
-  resolved_commit: 30d95d2929f2b4b0a5e4d793879e00e94a16e504
-  resolved_ref: v0.3.6
-  version: 0.3.6
+  resolved_commit: eb33d8d71daf01f05948434194913321a8de0cf1
+  resolved_ref: v0.3.7
+  version: 0.3.7
   package_type: apm_package
   deployed_files:
   - .agents/skills/bannerlord-agent-settings
@@ -71,6 +71,9 @@ dependencies:
   - .agents/skills/dadg-project-context/references/war-sails-ships.md
   - .agents/skills/dadg-tools-refactor
   - .agents/skills/dadg-tools-refactor/SKILL.md
+  - .agents/skills/dadg-worktree-playtest
+  - .agents/skills/dadg-worktree-playtest/SKILL.md
+  - .agents/skills/dadg-worktree-playtest/references/commands.md
   - .claude/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md
   - .claude/skills/bannerlord-agent-settings
   - .claude/skills/bannerlord-agent-settings/SKILL.md
@@ -98,9 +101,12 @@ dependencies:
   - .claude/skills/dadg-project-context/references/war-sails-ships.md
   - .claude/skills/dadg-tools-refactor
   - .claude/skills/dadg-tools-refactor/SKILL.md
+  - .claude/skills/dadg-worktree-playtest
+  - .claude/skills/dadg-worktree-playtest/SKILL.md
+  - .claude/skills/dadg-worktree-playtest/references/commands.md
   - .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md
   deployed_file_hashes:
-    .agents/skills/bannerlord-agent-settings/SKILL.md: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
+    .agents/skills/bannerlord-agent-settings/SKILL.md: sha256:5279f774504991dd29b16ea21b6fa5f24962878af6a3ed2e3db58edfc6ebea5d
     .agents/skills/bannerlord-scotland-settlement-placement/SKILL.md: sha256:be0ba883d87fce6a0c9f9d22531cd133223e738a5c858f12aaa183315692343f
     .agents/skills/bannerlord-scotland-settlement-placement/agents/openai.yaml: sha256:76cd2ad72a4cfebe5aa92231d0a67d3320672178916e6ca0b4b818d048a948be
     .agents/skills/bannerlord-scotland-settlement-placement/assets/crown-of-scotland-locations.kmz: sha256:783f86376a636e8e6e7309548a31761b25827173ccbc1019f218dad0f12e0b49
@@ -121,8 +127,10 @@ dependencies:
     .agents/skills/dadg-project-context/references/navmesh-setup-and-repair.md: sha256:e400d72264d61c0cb36161ca17070df4927da1cf2152769a3c62f38886c16090
     .agents/skills/dadg-project-context/references/war-sails-ships.md: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
     .agents/skills/dadg-tools-refactor/SKILL.md: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
+    .agents/skills/dadg-worktree-playtest/SKILL.md: sha256:7a97bd110dbaa198d545fc72059ab8b3d3efda83a61e09e099351285b8f4bec4
+    .agents/skills/dadg-worktree-playtest/references/commands.md: sha256:5f57c02b088d163b0ebb793ef9bc8f0a99dd0010e0714aa8c3cd8f5fa8e8e022
     .claude/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
-    .claude/skills/bannerlord-agent-settings/SKILL.md: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
+    .claude/skills/bannerlord-agent-settings/SKILL.md: sha256:5279f774504991dd29b16ea21b6fa5f24962878af6a3ed2e3db58edfc6ebea5d
     .claude/skills/bannerlord-scotland-settlement-placement/SKILL.md: sha256:be0ba883d87fce6a0c9f9d22531cd133223e738a5c858f12aaa183315692343f
     .claude/skills/bannerlord-scotland-settlement-placement/agents/openai.yaml: sha256:76cd2ad72a4cfebe5aa92231d0a67d3320672178916e6ca0b4b818d048a948be
     .claude/skills/bannerlord-scotland-settlement-placement/assets/crown-of-scotland-locations.kmz: sha256:783f86376a636e8e6e7309548a31761b25827173ccbc1019f218dad0f12e0b49
@@ -143,15 +151,17 @@ dependencies:
     .claude/skills/dadg-project-context/references/navmesh-setup-and-repair.md: sha256:e400d72264d61c0cb36161ca17070df4927da1cf2152769a3c62f38886c16090
     .claude/skills/dadg-project-context/references/war-sails-ships.md: sha256:47142a73429c3a64ced0a9250b4534036edf287c3733ee4ca4e1a89a9751ced5
     .claude/skills/dadg-tools-refactor/SKILL.md: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
+    .claude/skills/dadg-worktree-playtest/SKILL.md: sha256:7a97bd110dbaa198d545fc72059ab8b3d3efda83a61e09e099351285b8f4bec4
+    .claude/skills/dadg-worktree-playtest/references/commands.md: sha256:5f57c02b088d163b0ebb793ef9bc8f0a99dd0010e0714aa8c3cd8f5fa8e8e022
     .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
-  content_hash: sha256:562b54a595a9a3d78bd4a6dbce2237a00e292b604a6174937c8bf19a0fc17fbd
+  content_hash: sha256:0d9adde7178cd79a6ba4c16d5bd40daf85ef1dcd60f516fb5d971e9751e03fba
 - repo_url: joefwd/bannerlord-agent
   materialization_repo_url: JoeFwd/bannerlord-agent
   name: bannerlord-agent
   host: github.com
-  resolved_commit: 09cddd4ac7c95cd5c0a27825809e4afc9c82ca58
-  resolved_ref: v0.2.4
-  version: 0.2.4
+  resolved_commit: 3e958a72a7781d1e2bf91f9f7ac5e525f0768333
+  resolved_ref: v0.2.5
+  version: 0.2.5
   depth: 2
   resolved_by: JoeFwd/dadg-agent
   package_type: apm_package
@@ -309,7 +319,7 @@ dependencies:
     .codex/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md: sha256:252933fded3fc9438a530ebc033ed94dee09b2fef1b7ba81594c89c781c67ddb
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/jb-pause-guard.ps1: sha256:b9b0cd0323fef3f8fad1b1a2b720583772b99f466ae251c259cd3d1358e657c3
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/session-start.ps1: sha256:6c85e41a38541e92297dfc8dde4485dc375304b7634f83b0ba95e48ebacfdb9c
-  content_hash: sha256:ea42ed869a56261b0b536c53701b480bb06fa9d5422b00f6e9a136d1c7bfda8c
+  content_hash: sha256:da32637a165bb08198f869151d0ef622a3371e1801e2fe2d833f3b6e080fc650
 deployments:
 - kind: project-relative
   target: claude
@@ -391,7 +401,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
+  content_hash: sha256:5279f774504991dd29b16ea21b6fa5f24962878af6a3ed2e3db58edfc6ebea5d
 - kind: project-relative
   target: claude
   value: .claude/skills/bannerlord-crafting-offsets
@@ -979,6 +989,33 @@ deployments:
   content_hash: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
 - kind: project-relative
   target: claude
+  value: .claude/skills/dadg-worktree-playtest
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dadg-worktree-playtest/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: sha256:7a97bd110dbaa198d545fc72059ab8b3d3efda83a61e09e099351285b8f4bec4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/dadg-worktree-playtest/references/commands.md
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: sha256:5f57c02b088d163b0ebb793ef9bc8f0a99dd0010e0714aa8c3cd8f5fa8e8e022
+- kind: project-relative
+  target: claude
   value: .claude/skills/ponytail
   runtime: null
   scope: project
@@ -1030,7 +1067,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:ef1bfdcfb60d1ff73036983085ec8ef6ff6a53de298df27a08e27df34b44ad5d
+  content_hash: sha256:5279f774504991dd29b16ea21b6fa5f24962878af6a3ed2e3db58edfc6ebea5d
 - kind: project-relative
   target: codex
   value: .agents/skills/bannerlord-crafting-offsets
@@ -1616,6 +1653,33 @@ deployments:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
   content_hash: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
+- kind: project-relative
+  target: codex
+  value: .agents/skills/dadg-worktree-playtest
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/dadg-worktree-playtest/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: sha256:7a97bd110dbaa198d545fc72059ab8b3d3efda83a61e09e099351285b8f4bec4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/dadg-worktree-playtest/references/commands.md
+  runtime: null
+  scope: project
+  owners:
+  - joefwd/dadg-agent
+  active_owner: joefwd/dadg-agent
+  content_hash: sha256:5f57c02b088d163b0ebb793ef9bc8f0a99dd0010e0714aa8c3cd8f5fa8e8e022
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail
