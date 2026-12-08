@@ -28,7 +28,7 @@ namespace DellarteDellaGuerra.Tournament.Jousting.Api.Missions.MissionObjects
             {
                 MBList<Agent> agents = new();
                 agents = Mission.Current.GetNearbyAgents(GameEntity.GetGlobalFrame().origin.AsVec2, 7, agents);
-                if (agents.Any(x => x.Team.TeamIndex == _teamIndex)) _missionController.RestartMatch();
+                if (agents.Any(x => x != null && x.IsHuman && x.Team != null && x.Team.TeamIndex == _teamIndex)) _missionController.RestartMatch();
             }
         }
     }
