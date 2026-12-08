@@ -25,7 +25,6 @@ internal static class NavalXmlSelector
     private static readonly string[] NoNavalXmls =
     {
         "culture/dadg_no_naval_cultures",
-        "clans/dadg_no_naval_clans",
         "dadg_no_naval_settlements",
     };
 
