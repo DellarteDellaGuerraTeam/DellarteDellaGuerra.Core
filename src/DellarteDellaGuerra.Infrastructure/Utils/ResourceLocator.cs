@@ -134,20 +134,6 @@ namespace DellarteDellaGuerra.Infrastructure.Utils
 
         /**
          * <summary>
-         * Gets the path to the horse_neck.xml file in the ModuleData/CustomXml folder.
-         * Its existence is checked.
-         * </summary>
-         * <returns>
-         * The first found among all of the mod's modules or null if not found.
-         * </returns>
-         */
-        public static string? GetHorseNeckXmlFilePath()
-        {
-            return GetCustomXmlFile("horse_neck.xml");
-        }
-
-        /**
-         * <summary>
          * Gets the path to the dadg_battle_scenes.xml file in the ModuleData folder.
          * Its existence is checked.
          * </summary>
