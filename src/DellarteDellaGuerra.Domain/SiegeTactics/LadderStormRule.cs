@@ -29,6 +29,10 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
     public sealed class LadderStormRule
     {
         private const float UndefendedHoldSeconds = 10f;
+        // The defenders open the outer gate for a few seconds to let men in or out: Caister's opened at
+        // t138 and t157 and shut 4 to 6 s later, and each time 220 to 232 attackers were barred from
+        // the ladders and let back.
+        private const float OpenForGoodSeconds = 10f;
 
         // While this share of the formation is still outside, the storm keeps going even with the
         // lane undefended: handed back to vanilla at Dartmouth, 42 men of the right formation walked
@@ -68,6 +72,12 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
                                             shareStillOutside >= StillOutsideToKeepStorming;
 
             return !laneHasGate && !laneIsBreached && !outerGateIsOpen && laddersUp > 0 && isDefendedOrStillClimbing;
+        }
+
+        /// <summary>Whether the outer gate has stood open long enough to be the way in.</summary>
+        public bool IsGateOpenForGood(float secondsOpen)
+        {
+            return secondsOpen >= OpenForGoodSeconds;
         }
 
         /// <summary>

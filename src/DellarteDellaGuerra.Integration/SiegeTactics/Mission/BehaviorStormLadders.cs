@@ -141,9 +141,9 @@ public class BehaviorStormLadders : BehaviorComponent
             _lastDefendedTime = now;
         }
 
-        var outerGate = (Formation.Team?.TeamAI as TeamAISiegeComponent)?.OuterGate;
+        var outerGateIsOpen = TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<AttackersThroughOpenGateMissionLogic>()?.IsOuterGateOpenForGood == true;
         var isStorming = lane != null && _ladderStormRule.ShouldStorm(
-            lane.HasGate, lane.IsBreach, outerGate != null && (outerGate.IsGateOpen || outerGate.IsDestroyed),
+            lane.HasGate, lane.IsBreach, outerGateIsOpen,
             Ladders(lane).Count(ladder => ladder.HasCompletedAction()), now - _lastDefendedTime,
             _laneLadderSplit.ShareStillOutside(Formation));
 

@@ -12,7 +12,7 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
     /// walking back and forth, 20 to 55 m from the feet.
     ///
     /// The places lie in arcs round the ladder's base, out from the wall, nearest first, like
-    /// vanilla's queue: 300 men fit within 13 m.
+    /// vanilla's queue, with an aisle to the foot left clear: 300 men fit within 14 m.
     ///
     /// Only a short queue waits at the foot. Every man of a lane queued there made one crowd at the
     /// ladder feet. The rest of the formation stands in ranks at the lane's waiting spot, where
@@ -25,6 +25,11 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
         // Vanilla's attacker queue packs its men 0.8 m apart in arcs 0.8 m apart.
         private const float ArcStepMetres = 0.8f;
         private const float SpacingMetres = 0.8f;
+
+        // Half the aisle left clear straight out from the foot. At Brougham's L213 the queue stood on the
+        // slope in front of the ladder's one-metre entry, and its climbers stood 3 s and more pushing
+        // through: 2 or 3 men on the ladder against 6 on its partner, whose queue stood off to one side.
+        private const float AisleHalfMetres = 0.8f;
 
         // Vanilla's attacker queue spreads its arcs over three quarters of a half turn each side.
         private const float ArcRadians = (float)(Math.PI * 3 / 4);
@@ -57,6 +62,12 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
                 for (var man = 0; man < men && places.Count < count; man++)
                 {
                     var angle = heading - ArcRadians / 2 + ArcRadians * man / (men - 1);
+
+                    if (Math.Abs(Math.Sin(angle - heading) * radius) < AisleHalfMetres)
+                    {
+                        continue;
+                    }
+
                     places.Add(((float)(foot.X + Math.Cos(angle) * radius), (float)(foot.Y + Math.Sin(angle) * radius), arc));
                 }
             }

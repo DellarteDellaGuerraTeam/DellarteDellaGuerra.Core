@@ -160,6 +160,18 @@ public class LadderStormRuleShould
     }
 
     [Fact]
+    public void TakeAGateOpenForAFewSecondsForADefendersSally()
+    {
+        Assert.False(_ladderStormRule.IsGateOpenForGood(6f));
+    }
+
+    [Fact]
+    public void TakeAGateOpenForTenSecondsAsTheWayIn()
+    {
+        Assert.True(_ladderStormRule.IsGateOpenForGood(10f));
+    }
+
+    [Fact]
     public void SendEveryManWhenFewerThanAHandfulAreLeft()
     {
         Assert.Equal(new[] { 1, 0 }, _ladderStormRule.PickFeeders(new[] { 5f, 2f }, new[] { false, false }));

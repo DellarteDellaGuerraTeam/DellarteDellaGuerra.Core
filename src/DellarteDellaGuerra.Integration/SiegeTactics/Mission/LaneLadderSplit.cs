@@ -103,11 +103,19 @@ public class LaneLadderSplit
         return string.Join(" ", _ladderOfMan
             .GroupBy(pair => pair.Value)
             .Select(group => $"{group.Key.WeaponSide}#{group.Key.OnWallNavMeshId}={group.Count()}" +
-                             $"/w{group.Count(pair => _placeOfMan.ContainsKey(pair.Key))}")) +
+                             $"/w{group.Count(pair => _placeOfMan.ContainsKey(pair.Key))}" +
+                             $"/c{ClimbersOf(group.Key, isUpTheWall: false)}+{ClimbersOf(group.Key, isUpTheWall: true)}")) +
+               $" stalled={_ladderOrders.Stalled}" +
                (_waitingRanks == null
                    ? " ranks=none"
                    : $" ranks={_waitingRanks.Count}@({_waitingRanks.Front.x:F0},{_waitingRanks.Front.y:F0}) cover={_waitingRanks.InCover}/{_waitingRanks.CoverPlaces}") +
                $" raisers=[{_ladderRaisers.Describe()}]";
+    }
+
+    // The ladder's climbers making for its foot, or for the wall walk past its top.
+    private int ClimbersOf(SiegeLadder ladder, bool isUpTheWall)
+    {
+        return _ladderOrders.Climbers().Count(climber => climber.Approach.Ladder == ladder && climber.IsUpTheWall == isUpTheWall);
     }
 
     public void ReleaseAll()

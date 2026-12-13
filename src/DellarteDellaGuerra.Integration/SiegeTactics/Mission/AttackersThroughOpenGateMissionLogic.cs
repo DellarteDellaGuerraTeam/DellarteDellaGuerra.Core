@@ -13,7 +13,8 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// a raised ladder is often the pathfinder's shorter way in: at Corfe the gate was opened from
 /// inside at t202, and by t250 up to 98 men stood at each ladder foot in vanilla's slow queue while
 /// the gate stood open. Every attacker still outside is barred from the ladders' faces; men on a
-/// ladder or already inside are left alone.
+/// ladder or already inside are left alone. A gate counts as open once it has stood open a while
+/// (LadderStormRule.IsGateOpenForGood), not while the defenders open it for a moment.
 /// </summary>
 public class AttackersThroughOpenGateMissionLogic : MissionLogic
 {
@@ -24,6 +25,10 @@ public class AttackersThroughOpenGateMissionLogic : MissionLogic
     private readonly HashSet<Agent> _barred = new();
 
     private float _nextCheckTime;
+    private float? _openSince;
+
+    /// <summary>Whether the outer gate has stood open long enough to be the way in.</summary>
+    public bool IsOuterGateOpenForGood { get; private set; }
 
     public AttackersThroughOpenGateMissionLogic(LadderStormRule ladderStormRule, ILoggerFactory loggerFactory)
     {
@@ -58,7 +63,17 @@ public class AttackersThroughOpenGateMissionLogic : MissionLogic
 
         if (!(outerGate.IsGateOpen || outerGate.IsDestroyed))
         {
+            _openSince = null;
+            IsOuterGateOpenForGood = false;
             LiftBars(ladderFaces);
+            return;
+        }
+
+        _openSince ??= now;
+        IsOuterGateOpenForGood = _ladderStormRule.IsGateOpenForGood(now - _openSince.Value);
+
+        if (!IsOuterGateOpenForGood)
+        {
             return;
         }
 

@@ -16,6 +16,14 @@ public class LadderQueueRuleShould
     }
 
     [Fact]
+    public void LeaveAnAisleToTheFootClearForItsClimbers()
+    {
+        var places = _ladderQueueRule.ArcPlaces((0f, 0f), (0f, -1f), 100);
+
+        Assert.All(places, place => Assert.True(System.Math.Abs(place.X) >= 0.8f));
+    }
+
+    [Fact]
     public void LayTheArcsOutFromTheWall()
     {
         var places = _ladderQueueRule.ArcPlaces((0f, 0f), (0f, -1f), 100);
@@ -24,11 +32,11 @@ public class LadderQueueRuleShould
     }
 
     [Fact]
-    public void FitThreeHundredMenWithinThirteenMetres()
+    public void FitThreeHundredMenWithinFourteenMetres()
     {
         var places = _ladderQueueRule.ArcPlaces((0f, 0f), (1f, 0f), 300);
 
-        Assert.All(places, place => Assert.True(Distance(place, (0f, 0f)) <= 13f));
+        Assert.All(places, place => Assert.True(Distance(place, (0f, 0f)) <= 14f));
     }
 
     [Fact]
