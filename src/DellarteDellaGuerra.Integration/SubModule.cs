@@ -56,6 +56,9 @@ using TaleWorlds.ObjectSystem;
 using ILogger = DellarteDellaGuerra.Domain.Common.Logging.Port.ILogger;
 using TournamentSettlementAccessModel = DellarteDellaGuerra.Tournament.Api.DadgSettlementAccessModel;
 using DellarteDellaGuerra.Integration.Combat;
+using DellarteDellaGuerra.PrisonBreak.Missions;
+using DellarteDellaGuerra.PrisonBreak.Noise;
+using DellarteDellaGuerra.PrisonBreak.Prisoner;
 
 namespace DellarteDellaGuerra.Integration
 {
@@ -127,6 +130,8 @@ namespace DellarteDellaGuerra.Integration
 
             campaignGameStarter.AddBehavior(new AddedHideoutVisibilityCampaignBehavior());
             campaignGameStarter.AddBehavior(new DadgWandererDialogueBehavior());
+            campaignGameStarter.AddBehavior(new PrisonBreakRescueDialogueBehavior());
+            campaignGameStarter.AddBehavior(new PrisonBreakStoneHintBehavior());
             campaignGameStarter.AddBehavior(new NavmeshDiagnosticsCampaignBehavior(
                 _serviceProvider.GetRequiredService<ILoggerFactory>()));
 
@@ -205,6 +210,11 @@ namespace DellarteDellaGuerra.Integration
                 .Disable(Campaign.Current.CampaignBehaviorManager);
             OrphanedFigureheads.Remove();
             _serviceProvider.GetRequiredService<DadgBattleSceneLoader>().Load();
+
+            // SandBox installs its mission manager in this same callback and loads first.
+            Campaign.Current.CampaignMissionManager = new PrisonBreakCampaignMissionManager(
+                Campaign.Current.CampaignMissionManager,
+                _serviceProvider.GetRequiredService<PrisonBreakMissionOpener>());
         }
 
         public override void OnBeforeMissionBehaviorInitialize(Mission mission)

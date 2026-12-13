@@ -62,6 +62,14 @@ using DellarteDellaGuerra.Tournament.Api;
 using DellarteDellaGuerra.Tournament.Jousting.Api.Missions;
 using DellarteDellaGuerra.Tournament.Reward.Spi;
 using DellarteDellaGuerra.Tournament.Reward.Spi.Mapper;
+using DellarteDellaGuerra.Domain.PrisonBreak.Guards;
+using DellarteDellaGuerra.Domain.PrisonBreak.Missions;
+using DellarteDellaGuerra.Domain.PrisonBreak.Noise;
+using DellarteDellaGuerra.Domain.PrisonBreak.Prisoner;
+using DellarteDellaGuerra.PrisonBreak.Guards;
+using DellarteDellaGuerra.PrisonBreak.Missions;
+using DellarteDellaGuerra.PrisonBreak.Noise;
+using DellarteDellaGuerra.PrisonBreak.Prisoner;
 using Harmony.DependencyInjection;
 using Harmony.DependencyInjection.Patches;
 using Microsoft.Extensions.DependencyInjection;
@@ -175,6 +183,28 @@ public class DadgServiceContainer
         services.AddTransient<ShipSwivelGunCrewMissionLogic>();
         services.AddTransient<ShipRudderVisualMissionLogic>();
         services.AddTransient<NavalRaidSailMissionLogic>();
+        services.AddSingleton<PrisonBreakGuardCount>();
+        services.AddSingleton<FootstepNoise>();
+        services.AddSingleton<PrisonBreakFootstepHearing>();
+        services.AddSingleton<PrisonBreakReinforcement>();
+        services.AddSingleton<ThrownNoise>();
+        services.AddSingleton<PrisonBreakStoneHint>();
+        services.AddSingleton<PrisonBreakCorpseSearch>();
+        services.AddSingleton<PrisonBreakCorpseSearchOrders>();
+        services.AddSingleton<PrisonBreakReinforcementSpawner>();
+        services.AddSingleton<PrisonBreakPrisonerAgent>();
+        services.AddSingleton<PrisonBreakGuardAgents>();
+        services.AddSingleton<PrisonBreakExit>();
+        services.AddSingleton<PrisonBreakOutcome>();
+        services.AddSingleton<PrisonBreakPrisonerSide>();
+        services.AddSingleton<PrisonBreakGuardAlarm>();
+        services.AddSingleton<PrisonBreakExitDoors>();
+        services.AddSingleton<PrisonBreakStonePouch>();
+        services.AddSingleton<PrisonBreakStoneHintNotice>();
+        services.AddSingleton<PrisonBreakGuardSight>();
+        services.AddSingleton<PrisonBreakNoiseMuffler>();
+        services.AddSingleton<PrisonBreakControllerFactory>();
+        services.AddSingleton<PrisonBreakMissionOpener>();
     }
 
     private static void RegisterTitleServices(IServiceCollection services)
