@@ -93,7 +93,8 @@ public class SiegeAssaultDiagnosticsMissionLogic : MissionLogic
             $"behavior={f.AI.ActiveBehavior?.GetType().Name ?? "null"} " +
             $"aiOwned={f.IsAIOwned} aiCtrl={f.IsAIControlled} splittable={f.IsSplittableByAI} " +
             $"convenient={f.IsConvenientForTransfer} inside={f.QuerySystem.InsideCastleUnitCountIncludingUnpositioned} " +
-            $"gateLane={siegeAi.OuterGate != null && siegeAi.OuterGate.DefenseSide == f.AI.Side}]"));
+            $"gateLane={siegeAi.OuterGate != null && siegeAi.OuterGate.DefenseSide == f.AI.Side} " +
+            GateApproachText(f, siegeAi) + "]"));
 
         return $"lanes={lanes.Count} usable={usableLanes.Count} breach={breachLanes.Count} target={targetLanes.Count} " +
                $"| split: aiOwnedInf={aiOwnedInfantry.Count} convenientInf={convenientInfantry.Count} canSplit={canSplitInfantry} " +
@@ -104,8 +105,38 @@ public class SiegeAssaultDiagnosticsMissionLogic : MissionLogic
 
     private static string GateText(CastleGate? gate)
     {
-        return gate == null
-            ? "null"
-            : $"[side={gate.DefenseSide} state={gate.State} open={gate.IsGateOpen} destroyed={gate.IsDestroyed}]";
+        if (gate == null)
+        {
+            return "null";
+        }
+
+        var hitPoints = gate.GameEntity.GetFirstScriptOfType<DestructableComponent>()?.HitPoint;
+
+        return $"[side={gate.DefenseSide} state={gate.State} open={gate.IsGateOpen} destroyed={gate.IsDestroyed} " +
+               $"hp={hitPoints:F0} users={gate.UserCountNotInStruckAction}]";
+    }
+
+    // What the formation is doing about the gates: its movement order (AttackEntity = hitting a
+    // gate, Move = walking to a wall or gate frame, Charge), where its median stands, how far that
+    // is from each gate, and whether it has a gate among its detachments (opening it from inside).
+    // A formation between the gates that is neither attacking nor using the inner gate is stalled.
+    private static string GateApproachText(Formation formation, TeamAISiegeComponent siegeAi)
+    {
+        var median = formation.CachedMedianPosition.GetNavMeshVec3();
+        var order = formation.GetReadonlyMovementOrderReference().OrderEnum;
+
+        return $"order={order} median=({median.x:F0},{median.y:F0},{median.z:F0}) " +
+               $"dOuter={GateDistance(siegeAi.OuterGate, median)} dInner={GateDistance(siegeAi.InnerGate, median)} " +
+               $"usesOuter={UsesGate(formation, siegeAi.OuterGate)} usesInner={UsesGate(formation, siegeAi.InnerGate)}";
+    }
+
+    private static string GateDistance(CastleGate? gate, TaleWorlds.Library.Vec3 position)
+    {
+        return gate == null ? "-" : gate.GameEntity.GlobalPosition.Distance(position).ToString("F0");
+    }
+
+    private static bool UsesGate(Formation formation, CastleGate? gate)
+    {
+        return gate != null && formation.Detachments.Contains(gate);
     }
 }

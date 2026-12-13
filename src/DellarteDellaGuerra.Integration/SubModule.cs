@@ -229,6 +229,14 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FirearmSmokeMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<RemoveSiegeTowerSpawnersMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeAssaultDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeLadderDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FallenLadderDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeCrossingDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<StrandedAgentMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefendersOffLaddersMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<AttackersThroughOpenGateMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachLanesMissionLogic>());
         mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CapacityWeightedAssaultMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());

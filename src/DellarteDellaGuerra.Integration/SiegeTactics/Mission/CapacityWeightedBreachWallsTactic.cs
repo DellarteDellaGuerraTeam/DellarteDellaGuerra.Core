@@ -1,5 +1,6 @@
 using System.Linq;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
+using DellarteDellaGuerra.Domain.SiegeTactics;
 using TaleWorlds.MountAndBlade;
 
 namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
@@ -35,6 +36,11 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// Writing SetLastAssignedFormation means the vanilla preservation loop carries the corrected
 /// pairing forward rather than reverting it next tick. Only AI.Side moves; no units are
 /// transferred, so the IsConvenientForTransfer lock does not apply.
+///
+/// The swap only re-pairs lanes that already hold a formation. A lane that opens later, for
+/// instance a gate the cannons bring down when no ram was deployed, never got one. Observed at
+/// Framlingham: 399 and 398 men stayed on the ladders while the open gate (capacity 60) stood
+/// empty. ManUnmannedOpenLane sends the largest formation of a narrower lane through it.
 /// </summary>
 public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
 {
@@ -43,18 +49,127 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
     private const int RunawaySizeMargin = 20;
 
     private readonly ILogger _logger;
+    private readonly UnmannedOpenLaneRule _unmannedOpenLaneRule;
+    private readonly GateCourtRule _gateCourtRule;
+    private readonly LadderStormRule _ladderStormRule;
+    private readonly StarvedLadderLaneTopUp _starvedLadderLaneTopUp;
 
     private float _nextRepairTime;
 
-    public CapacityWeightedBreachWallsTactic(Team team, ILogger logger) : base(team)
+    public CapacityWeightedBreachWallsTactic(Team team, ILogger logger, UnmannedOpenLaneRule unmannedOpenLaneRule,
+        GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule)
+        : base(team)
     {
         _logger = logger;
+        _unmannedOpenLaneRule = unmannedOpenLaneRule;
+        _gateCourtRule = gateCourtRule;
+        _ladderStormRule = ladderStormRule;
+        _starvedLadderLaneTopUp = new StarvedLadderLaneTopUp(team, starvedLadderLaneRule, logger);
     }
 
     public override void TickOccasionally()
     {
         base.TickOccasionally();
         RepairRunawayLane();
+        ManUnmannedOpenLane();
+        TopUpStarvedLadderLane();
+        LetCourtFormationsBreakTheInnerGate();
+        LetLadderFormationsStorm();
+    }
+
+    // Gives every lane formation BehaviorStormLadders and restores its weight factor, which the lane
+    // assignments reset to 0. Its own AI weight stays 0 until a ladder of its lane is up.
+    private void LetLadderFormationsStorm()
+    {
+        foreach (var formation in Team.FormationsIncludingEmpty.Where(f => f.CountOfUnits > 0))
+        {
+            if (!(formation.AI.GetBehavior<BehaviorAssaultWalls>()?.WeightFactor > 0f))
+            {
+                continue;
+            }
+
+            if (formation.AI.GetBehavior<BehaviorStormLadders>() == null)
+            {
+                formation.AI.AddAiBehavior(new BehaviorStormLadders(formation, _ladderStormRule, _logger));
+            }
+
+            formation.AI.SetBehaviorWeight<BehaviorStormLadders>(1f);
+        }
+    }
+
+    // Gives every melee formation BehaviorBreakInnerGate and restores its weight factor, which the
+    // lane assignments reset to 0. The behaviour's own AI weight stays 0 unless the formation
+    // stands in the court between the gates before a shut inner gate.
+    private void LetCourtFormationsBreakTheInnerGate()
+    {
+        foreach (var formation in Team.FormationsIncludingEmpty.Where(f => f.CountOfUnits > 0 && !f.QuerySystem.IsRangedFormation))
+        {
+            if (formation.AI.GetBehavior<BehaviorBreakInnerGate>() == null)
+            {
+                formation.AI.AddAiBehavior(new BehaviorBreakInnerGate(formation, _gateCourtRule, _logger));
+            }
+
+            formation.AI.SetBehaviorWeight<BehaviorBreakInnerGate>(1f);
+        }
+    }
+
+    private void TopUpStarvedLadderLane()
+    {
+        var now = TaleWorlds.MountAndBlade.Mission.Current.CurrentTime;
+
+        if (now >= _nextRepairTime && _starvedLadderLaneTopUp.TopUp())
+        {
+            _nextRepairTime = now + RepairCooldown;
+        }
+    }
+
+    private void ManUnmannedOpenLane()
+    {
+        var now = TaleWorlds.MountAndBlade.Mission.Current.CurrentTime;
+
+        if (now < _nextRepairTime)
+        {
+            return;
+        }
+
+        var lanes = TeamAISiegeComponent.SiegeLanes?
+            .Where(lane => !lane.CalculateIsLaneUnusable())
+            .ToList();
+
+        if (lanes == null || lanes.Count < 2)
+        {
+            return;
+        }
+
+        var reassignment = _unmannedOpenLaneRule.FindReassignment(lanes.Select(ToAssaultLane).ToList());
+
+        if (reassignment == null)
+        {
+            return;
+        }
+
+        var donorLane = lanes[reassignment.Value.FromLane];
+        var openLane = lanes[reassignment.Value.ToLane];
+        var formation = donorLane.GetLastAssignedFormation(Team.TeamIndex);
+
+        // The donor lane forgets the formation first: vanilla's preservation loop walks the lanes in
+        // order and would otherwise hand it back to whichever of the two lanes it reaches first.
+        donorLane.SetLastAssignedFormation(Team.TeamIndex, null);
+        AssignToLane(formation, openLane);
+        _nextRepairTime = now + RepairCooldown;
+
+        _logger.Info($"[siege-ai] manned open lane: {formation.FormationIndex}[n={formation.CountOfUnits}] " +
+                     $"{donorLane.LaneSide}[cap={donorLane.CalculateLaneCapacity():F0}] -> " +
+                     $"{openLane.LaneSide}[cap={openLane.CalculateLaneCapacity():F0}]");
+    }
+
+    // A ladder lane also reports IsOpen once its ladders are up; only a gate or a breach is an opening.
+    private AssaultLane ToAssaultLane(SiegeLane lane, int index)
+    {
+        var formation = lane.GetLastAssignedFormation(Team.TeamIndex);
+        var isOpening = lane.IsOpen && (lane.HasGate || lane.IsBreach);
+
+        return new AssaultLane(index, isOpening, lane.CalculateLaneCapacity(), formation?.CountOfUnits ?? 0);
     }
 
     private void RepairRunawayLane()
