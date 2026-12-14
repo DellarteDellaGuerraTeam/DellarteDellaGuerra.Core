@@ -22,7 +22,7 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
     /// fight on the wall walk keeps crossing that line, so the storm only stops once the lane has
     /// stayed undefended for a while: at Brough it flapped on and off four times in 30 s.
     ///
-    /// Storming also stops once the outer gate is open: the gate is then the way in. Vanilla keeps
+    /// Storming also stops once the gates are open (IsWayInOpen): they are then the way in. Vanilla keeps
     /// moving a formation between the gate lane and its own lane from then on, and at Brough the
     /// storm started and stopped with it every 9 s.
     /// </summary>
@@ -74,10 +74,34 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
             return !laneHasGate && !laneIsBreached && !outerGateIsOpen && laddersUp > 0 && isDefendedOrStillClimbing;
         }
 
+        /// <summary>
+        /// Whether a ladder lane's formation should march its men straight to their waiting places
+        /// before any of its ladders is up. Left to vanilla until then, the whole formation walked to
+        /// the ladders' wait position in one block and only then spread to its places once the first
+        /// ladder rose. The march is for a formation with every man still outside and a waiting spot
+        /// to stand at; a gate lane, a breach or open gates keep their own way in.
+        /// </summary>
+        public bool ShouldMarchToRanks(bool laneHasGate, bool laneIsBreached, bool wayInIsOpen, bool laneHasWaitingSpot,
+            int laddersUp, float shareStillOutside)
+        {
+            return !laneHasGate && !laneIsBreached && !wayInIsOpen && laneHasWaitingSpot && laddersUp == 0 &&
+                   shareStillOutside >= 1f;
+        }
+
         /// <summary>Whether the outer gate has stood open long enough to be the way in.</summary>
         public bool IsGateOpenForGood(float secondsOpen)
         {
             return secondsOpen >= OpenForGoodSeconds;
+        }
+
+        /// <summary>
+        /// Whether the gates are the way in: the outer gate and the inner one behind it are both open.
+        /// The outer gate alone leads only into the court between them: at Clun it stood open from t80
+        /// with the inner gate shut, the 320 men outside were barred from the ladders, and 31 got in.
+        /// </summary>
+        public bool IsWayInOpen(bool outerGateIsOpen, bool innerGateIsOpen)
+        {
+            return outerGateIsOpen && innerGateIsOpen;
         }
 
         /// <summary>

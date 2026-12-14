@@ -127,8 +127,8 @@ public class BehaviorBreakInnerGate : BehaviorComponent
         RefreshPaths(innerGate.GameEntity.GlobalPosition, outerGate.GameEntity.GlobalPosition);
         var lane = TeamAISiegeComponent.SiegeLanes?.FirstOrDefault(l => l.LaneSide == Formation.AI.Side);
         var shouldBreak = _gateCourtRule.ShouldBreakInnerGate(
-            lane != null && (lane.IsBreach || lane.HasGate), _pathToCourtSide < float.MaxValue,
-            _pathToInnerSide < float.MaxValue, Formation.AI.ActiveBehavior == this);
+            lane is { IsBreach: true }, lane is { HasGate: true }, outerGate.IsGateOpen || outerGate.IsDestroyed,
+            _pathToCourtSide < float.MaxValue, _pathToInnerSide < float.MaxValue, Formation.AI.ActiveBehavior == this);
 
         return shouldBreak ? innerGate : null;
     }

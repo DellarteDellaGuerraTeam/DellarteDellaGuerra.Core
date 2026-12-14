@@ -17,6 +17,10 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 ///   refill the queue. Lanes whose ladders have no wait position queue every man at the foot.
 /// - A man over the wall is let go.
 ///
+/// Before any ladder is up, the formation marches its men straight to their waiting places (March):
+/// left to vanilla until then, it walked to the ladders in one block and spread out only once the
+/// first ladder rose.
+///
 /// Vanilla's own ladder queue sends two men up at a time at a fifth of their speed: with it,
 /// Stokesay's four ladders took 4.2 climbs per report against 8.3 with DADG's climbers. The split is
 /// used by the AI's storm and for a player's formation ordered over the wall. Men raising a ladder
@@ -83,6 +87,45 @@ public class LaneLadderSplit
         }
     }
 
+    /// <summary>
+    /// Sends each man straight to his waiting place before any of the lane's ladders is up. The men
+    /// nearest each ladder are let go to raise it (LadderRaisers): the game never takes a man on a
+    /// scripted move to a raising point, and with every man sent to his place no ladder rose at
+    /// Coventry in 195 s (run 73). Men taken to raise a ladder are left to it.
+    /// </summary>
+    public void March(Formation formation, IReadOnlyList<SiegeLadder> ladders)
+    {
+        RanksFor(ladders, formation.CountOfUnits);
+
+        if (_waitingRanks is not { } waitingRanks)
+        {
+            return;
+        }
+
+        waitingRanks.ForgetAllBut(formation);
+        var now = TaleWorlds.MountAndBlade.Mission.Current.CurrentTime;
+
+        foreach (var agent in _ladderRaisers.Free(formation, ladders, now))
+        {
+            waitingRanks.Leave(agent, liftScriptedMove: true);
+        }
+
+        formation.ApplyActionOnEachUnit(agent =>
+        {
+            if (agent.IsUsingGameObject || agent.AIMoveToGameObjectIsEnabled() || agent.IsDetachedFromFormation ||
+                _ladderRaisers.IsFree(agent, now))
+            {
+                waitingRanks.Leave(agent, liftScriptedMove: true);
+                return;
+            }
+
+            waitingRanks.Stand(agent);
+        });
+    }
+
+    /// <summary>Where the lane's ranks stand, or null when its ladders have no wait position.</summary>
+    public Vec3? RanksFront => _waitingRanks?.Front;
+
     /// <summary>The share of the formation still outside the wall.</summary>
     public float ShareStillOutside(Formation formation)
     {
@@ -124,6 +167,9 @@ public class LaneLadderSplit
         {
             Release(agent);
         }
+
+        // Men marched to their places before any ladder rose are held by the ranks alone.
+        _waitingRanks?.LeaveAll();
     }
 
     // A man keeps the ladder he was first held to, so the lane's first ladder up took all the men

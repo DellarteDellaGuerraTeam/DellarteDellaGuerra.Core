@@ -11,15 +11,25 @@ public class CapacityWeightedAssaultMissionLogic : MissionLogic
     private readonly GateCourtRule _gateCourtRule;
     private readonly LadderStormRule _ladderStormRule;
     private readonly StarvedLadderLaneRule _starvedLadderLaneRule;
+    private readonly GateOpeningRule _gateOpeningRule;
+    private readonly StormTargetRule _stormTargetRule;
+    private readonly FlankPartyRule _flankPartyRule;
+    private readonly RamCrewRule _ramCrewRule;
 
     public CapacityWeightedAssaultMissionLogic(ILoggerFactory loggerFactory, UnmannedOpenLaneRule unmannedOpenLaneRule,
-        GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule)
+        GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule,
+        GateOpeningRule gateOpeningRule, StormTargetRule stormTargetRule, FlankPartyRule flankPartyRule,
+        RamCrewRule ramCrewRule)
     {
         _loggerFactory = loggerFactory;
         _unmannedOpenLaneRule = unmannedOpenLaneRule;
         _gateCourtRule = gateCourtRule;
         _ladderStormRule = ladderStormRule;
         _starvedLadderLaneRule = starvedLadderLaneRule;
+        _gateOpeningRule = gateOpeningRule;
+        _stormTargetRule = stormTargetRule;
+        _flankPartyRule = flankPartyRule;
+        _ramCrewRule = ramCrewRule;
     }
 
     // MissionCombatantsLogic.EarlyStart gives the attacker team a TacticBreachWalls option. Swapping
@@ -36,6 +46,7 @@ public class CapacityWeightedAssaultMissionLogic : MissionLogic
         attackers.RemoveTacticOption(typeof(TacticBreachWalls));
         attackers.AddTacticOption(new CapacityWeightedBreachWallsTactic(
             attackers, _loggerFactory.CreateLogger<CapacityWeightedBreachWallsTactic>(), _unmannedOpenLaneRule,
-            _gateCourtRule, _ladderStormRule, _starvedLadderLaneRule));
+            _gateCourtRule, _ladderStormRule, _starvedLadderLaneRule, _gateOpeningRule,
+            _stormTargetRule, _flankPartyRule, _ramCrewRule));
     }
 }

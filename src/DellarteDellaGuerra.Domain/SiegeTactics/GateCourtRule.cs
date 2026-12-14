@@ -16,18 +16,24 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
     /// feet, and a path-length test left out Eilan Donan's breach rubble, from which the court is
     /// a winding walk away. A formation already breaking the gate keeps at it, wherever it stands,
     /// until another way in opens or the gate falls.
+    ///
+    /// The gate lane qualifies only once its outer gate is open or broken. The path to the court
+    /// is found through a shut outer gate too, so with a ram the gate-lane formation left it at the
+    /// start of the battle to stand before the shut outer gate: Coventry's ram never moved, and
+    /// vanilla held every ladder until it did (run 75).
     /// </summary>
     public sealed class GateCourtRule
     {
-        public bool ShouldBreakInnerGate(bool laneIsBreachOrGate, bool canReachCourtSide, bool canReachInnerSide,
-            bool isBreakingGate)
+        public bool ShouldBreakInnerGate(bool laneIsBreach, bool laneIsGate, bool outerGateIsOpen, bool canReachCourtSide,
+            bool canReachInnerSide, bool isBreakingGate)
         {
             if (canReachInnerSide)
             {
                 return false;
             }
 
-            return isBreakingGate || (laneIsBreachOrGate && canReachCourtSide);
+            var laneLeadsToCourt = laneIsBreach || (laneIsGate && outerGateIsOpen);
+            return isBreakingGate || (laneLeadsToCourt && canReachCourtSide);
         }
     }
 }

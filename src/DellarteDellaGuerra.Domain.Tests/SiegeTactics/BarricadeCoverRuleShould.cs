@@ -41,8 +41,8 @@ public class BarricadeCoverRuleShould
 
         Assert.Equal(20, places.Count);
         Assert.All(places, place => Assert.True(place.Y < -30f));
-        Assert.Equal(-34f, places[0].Y, 3);
-        Assert.Equal(-37f, places[19].Y, 3);
+        Assert.Equal(-32f, places[0].Y, 3);
+        Assert.Equal(-35f, places[19].Y, 3);
         Assert.Equal(3, places[19].Arc);
     }
 

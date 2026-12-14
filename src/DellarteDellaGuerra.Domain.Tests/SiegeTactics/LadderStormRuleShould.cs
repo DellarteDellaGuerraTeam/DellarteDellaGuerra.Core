@@ -172,6 +172,59 @@ public class LadderStormRuleShould
     }
 
     [Fact]
+    public void MarchToTheRanksBeforeAnyLadderIsUp()
+    {
+        Assert.True(_ladderStormRule.ShouldMarchToRanks(laneHasGate: false, laneIsBreached: false, wayInIsOpen: false,
+            laneHasWaitingSpot: true, laddersUp: 0, shareStillOutside: 1f));
+    }
+
+    [Fact]
+    public void StopMarchingOnceALadderIsUp()
+    {
+        Assert.False(_ladderStormRule.ShouldMarchToRanks(laneHasGate: false, laneIsBreached: false, wayInIsOpen: false,
+            laneHasWaitingSpot: true, laddersUp: 1, shareStillOutside: 1f));
+    }
+
+    [Fact]
+    public void NotMarchMenBackOnceSomeAreOverTheWall()
+    {
+        Assert.False(_ladderStormRule.ShouldMarchToRanks(laneHasGate: false, laneIsBreached: false, wayInIsOpen: false,
+            laneHasWaitingSpot: true, laddersUp: 0, shareStillOutside: 0.8f));
+    }
+
+    [Fact]
+    public void NotMarchALaneWithNoWaitingSpot()
+    {
+        Assert.False(_ladderStormRule.ShouldMarchToRanks(laneHasGate: false, laneIsBreached: false, wayInIsOpen: false,
+            laneHasWaitingSpot: false, laddersUp: 0, shareStillOutside: 1f));
+    }
+
+    [Fact]
+    public void LeaveTheGateLaneToItsGateBeforeTheLaddersRise()
+    {
+        Assert.False(_ladderStormRule.ShouldMarchToRanks(laneHasGate: true, laneIsBreached: false, wayInIsOpen: false,
+            laneHasWaitingSpot: true, laddersUp: 0, shareStillOutside: 1f));
+    }
+
+    [Fact]
+    public void NotTakeTheOuterGateAsTheWayInWhileTheInnerGateIsShut()
+    {
+        Assert.False(_ladderStormRule.IsWayInOpen(outerGateIsOpen: true, innerGateIsOpen: false));
+    }
+
+    [Fact]
+    public void TakeBothGatesOpenAsTheWayIn()
+    {
+        Assert.True(_ladderStormRule.IsWayInOpen(outerGateIsOpen: true, innerGateIsOpen: true));
+    }
+
+    [Fact]
+    public void NotTakeAnOpenInnerGateAsTheWayInWhileTheOuterGateIsShut()
+    {
+        Assert.False(_ladderStormRule.IsWayInOpen(outerGateIsOpen: false, innerGateIsOpen: true));
+    }
+
+    [Fact]
     public void SendEveryManWhenFewerThanAHandfulAreLeft()
     {
         Assert.Equal(new[] { 1, 0 }, _ladderStormRule.PickFeeders(new[] { 5f, 2f }, new[] { false, false }));

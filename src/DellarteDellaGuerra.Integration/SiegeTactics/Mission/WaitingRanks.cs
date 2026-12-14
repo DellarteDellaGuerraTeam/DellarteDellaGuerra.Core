@@ -90,6 +90,24 @@ public class WaitingRanks
         Send(agent, new Vec3(_places[place].X, _places[place].Y, _height));
     }
 
+    /// <summary>Frees the places of men who fell or left the formation.</summary>
+    public void ForgetAllBut(Formation formation)
+    {
+        foreach (var agent in _placeOfMan.Keys.Where(agent => !agent.IsActive() || agent.Formation != formation).ToList())
+        {
+            Leave(agent, liftScriptedMove: true);
+        }
+    }
+
+    /// <summary>Frees every place and lifts every man's scripted move.</summary>
+    public void LeaveAll()
+    {
+        foreach (var agent in _placeOfMan.Keys.ToList())
+        {
+            Leave(agent, liftScriptedMove: true);
+        }
+    }
+
     /// <summary>
     /// Frees a man's place. His scripted move is lifted only when nothing steers him next: a man
     /// called to the queue or up a ladder is sent on at once.

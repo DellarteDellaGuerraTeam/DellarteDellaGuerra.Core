@@ -232,7 +232,7 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeLadderDiagnosticsMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FallenLadderDiagnosticsMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeCrossingDiagnosticsMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<StrandedAgentMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefenderMopUpMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefendersOffLaddersMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<AttackersThroughOpenGateMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());

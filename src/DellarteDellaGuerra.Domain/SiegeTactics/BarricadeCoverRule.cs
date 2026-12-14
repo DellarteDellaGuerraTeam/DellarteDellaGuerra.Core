@@ -15,9 +15,10 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
         // room round it.
         private const int Ranks = 4;
         private const float SpacingMetres = 1f;
-        // The first rank stands 4 m back, leaving the barricade's foot to the archers who shoot over
-        // it: at 1 m, Lancaster's infantry would have stood in the archers' places behind its pavises.
-        private const float FirstRankMetres = 4f;
+        // The first rank stands 2 m back from the barricade's centre, about 1.5 m behind it, leaving its
+        // foot to the archers who shoot over it: at 1 m, Lancaster's infantry would have stood in the
+        // archers' places behind its pavises. At 4 m the men stood too far back to look sheltered.
+        private const float FirstRankMetres = 2f;
         // Further out, a barricade is no longer on the lane's way to its ladders.
         private const float ReachMetres = 60f;
         // The ranks run a metre past each end of the barricade.

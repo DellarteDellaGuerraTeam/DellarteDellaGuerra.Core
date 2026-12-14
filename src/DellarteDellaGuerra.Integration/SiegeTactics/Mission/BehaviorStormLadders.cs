@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Domain.SiegeTactics;
+using TaleWorlds.Engine;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
@@ -15,10 +17,18 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// TakeControl order, given before the wall is taken rather than after. Ladders still down, or
 /// pushed back, keep being raised by the formation as BehaviorAssaultWalls does.
 ///
-/// The charge is at the enemy formation nearest the lane's own ladders, and each man still outside
+/// The charge is at the enemy formation nearest the lane's own ladders that the men over the wall
+/// can reach (StormTarget), and each man still outside
 /// is held to one of his own lane's ladders until he is over the wall (LaneLadderSplit), where the
 /// ladder's own queue lines him up. A free charge took Brough's left formation over to the right
 /// ladders, so about 570 men queued at two ladders while the other two stood empty.
+///
+/// Once over the wall, men send a few of their number to open the gates (GateOpeners), and a
+/// stalled formation sends part of its idle men round the fight when a way round exists (FlankParty).
+///
+/// Before any of the lane's ladders is up, the formation marches each man straight to his waiting
+/// place (LadderStormRule.ShouldMarchToRanks, LaneLadderSplit.March) instead of vanilla's walk to the
+/// ladders in one block.
 ///
 /// The split is lifted as soon as the formation leaves AI control: a player's order to follow him
 /// or fall back must not leave his men barred from ladders.
@@ -33,17 +43,25 @@ public class BehaviorStormLadders : BehaviorComponent
     private readonly LadderStormRule _ladderStormRule;
     private readonly ILogger _logger;
     private readonly LaneLadderSplit _laneLadderSplit;
+    private readonly GateOpeners _gateOpeners;
+    private readonly StormTarget _stormTarget;
+    private readonly FlankParty _flankParty;
 
     private bool _wasStorming;
+    private bool _isMarching;
     private float _lastDefendedTime;
     private float _nextClimberLogTime;
 
-    public BehaviorStormLadders(Formation formation, LadderStormRule ladderStormRule, ILogger logger)
+    public BehaviorStormLadders(Formation formation, LadderStormRule ladderStormRule, GateOpeningRule gateOpeningRule,
+        StormTargetRule stormTargetRule, FlankPartyRule flankPartyRule, ILogger logger)
         : base(formation)
     {
         _ladderStormRule = ladderStormRule;
         _logger = logger;
         _laneLadderSplit = new LaneLadderSplit(ladderStormRule);
+        _gateOpeners = new GateOpeners(gateOpeningRule, logger);
+        _stormTarget = new StormTarget(stormTargetRule, ladderStormRule, logger);
+        _flankParty = new FlankParty(flankPartyRule, ladderStormRule, logger);
         BehaviorCoherence = 0f;
         CurrentOrder = MovementOrder.MovementOrderCharge;
     }
@@ -54,6 +72,8 @@ public class BehaviorStormLadders : BehaviorComponent
     {
         RaiseLaddersThatAreDown();
         SteerClimbers();
+        _gateOpeners.Tick(Formation);
+        _flankParty.Tick(Formation);
         CalculateCurrentOrder();
         Formation.SetMovementOrder(CurrentOrder);
         Formation.SetFacingOrder(FacingOrder.FacingOrderLookAtEnemy);
@@ -62,11 +82,15 @@ public class BehaviorStormLadders : BehaviorComponent
     public override void OnBehaviorCanceled()
     {
         _laneLadderSplit.ReleaseAll();
+        _gateOpeners.ReleaseAll(Formation);
+        _flankParty.LetGo(Formation, "storm_stopped");
     }
 
     public override void OnLostAIControl()
     {
         _laneLadderSplit.ReleaseAll();
+        _gateOpeners.ReleaseAll(Formation);
+        _flankParty.LetGo(Formation, "player_control");
     }
 
     private void SteerClimbers()
@@ -76,6 +100,12 @@ public class BehaviorStormLadders : BehaviorComponent
         if (lane == null)
         {
             _laneLadderSplit.ReleaseAll();
+            return;
+        }
+
+        if (_isMarching)
+        {
+            _laneLadderSplit.March(Formation, Ladders(lane).ToList());
             return;
         }
 
@@ -93,21 +123,19 @@ public class BehaviorStormLadders : BehaviorComponent
     protected override void CalculateCurrentOrder()
     {
         var lane = Lane();
-        var target = lane == null ? null : EnemyNearest(LaddersCentre(lane));
+
+        if (_isMarching && _laneLadderSplit.RanksFront is { } front)
+        {
+            var ranks = new WorldPosition(TaleWorlds.MountAndBlade.Mission.Current.Scene, UIntPtr.Zero, front, false);
+            CurrentOrder = MovementOrder.MovementOrderMove(ranks);
+            return;
+        }
+
+        var target = lane == null ? null : _stormTarget.Choose(Formation, LaddersCentre(lane));
 
         CurrentOrder = target == null
             ? MovementOrder.MovementOrderCharge
             : MovementOrder.MovementOrderChargeToTarget(target);
-    }
-
-    private Formation? EnemyNearest(Vec2 point)
-    {
-        return TaleWorlds.MountAndBlade.Mission.Current.Teams
-            .Where(team => team.IsEnemyOf(Formation.Team))
-            .SelectMany(team => team.FormationsIncludingEmpty)
-            .Where(formation => formation.CountOfUnits > 0)
-            .OrderBy(formation => formation.CachedMedianPosition.AsVec2.DistanceSquared(point))
-            .FirstOrDefault();
     }
 
     private static Vec2 LaddersCentre(SiegeLane lane)
@@ -141,11 +169,27 @@ public class BehaviorStormLadders : BehaviorComponent
             _lastDefendedTime = now;
         }
 
-        var outerGateIsOpen = TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<AttackersThroughOpenGateMissionLogic>()?.IsOuterGateOpenForGood == true;
+        var wayInIsOpen = TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<AttackersThroughOpenGateMissionLogic>()?.IsWayInOpenForGood == true;
+        var laddersUp = lane == null ? 0 : Ladders(lane).Count(ladder => ladder.HasCompletedAction());
+        var shareStillOutside = _laneLadderSplit.ShareStillOutside(Formation);
         var isStorming = lane != null && _ladderStormRule.ShouldStorm(
-            lane.HasGate, lane.IsBreach, outerGateIsOpen,
-            Ladders(lane).Count(ladder => ladder.HasCompletedAction()), now - _lastDefendedTime,
-            _laneLadderSplit.ShareStillOutside(Formation));
+            lane.HasGate, lane.IsBreach, wayInIsOpen, laddersUp, now - _lastDefendedTime, shareStillOutside);
+        var isMarching = lane != null && !isStorming && TaleWorlds.MountAndBlade.Mission.Current.IsDeploymentFinished &&
+                         _ladderStormRule.ShouldMarchToRanks(
+            lane.HasGate, lane.IsBreach, wayInIsOpen, Ladders(lane).Any(ladder => ladder.InitialWaitPosition != null),
+            laddersUp, shareStillOutside);
+
+        if (isMarching != _isMarching)
+        {
+            _isMarching = isMarching;
+            _logger.Info($"[siege-ai] ladder march {(isMarching ? "started" : "stopped")}: " +
+                         $"{Formation.FormationIndex}[n={Formation.CountOfUnits}] side={Formation.AI.Side} ladders up={laddersUp}");
+
+            if (!isMarching && !isStorming)
+            {
+                _laneLadderSplit.ReleaseAll();
+            }
+        }
 
         if (isStorming != _wasStorming)
         {
@@ -156,13 +200,13 @@ public class BehaviorStormLadders : BehaviorComponent
                          $"ladders up={(lane == null ? 0 : Ladders(lane).Count(ladder => ladder.HasCompletedAction()))} " +
                          $"defended={lane?.IsDefended()} outside={_laneLadderSplit.ShareStillOutside(Formation):P0}");
 
-            if (!isStorming)
+            if (!isStorming && !isMarching)
             {
                 _laneLadderSplit.ReleaseAll();
             }
         }
 
-        return isStorming ? StormWeight : 0f;
+        return isStorming || isMarching ? StormWeight : 0f;
     }
 
     private void RaiseLaddersThatAreDown()

@@ -188,10 +188,14 @@ public class DadgServiceContainer
         services.AddSingleton<UnmannedOpenLaneRule>();
         services.AddSingleton<GateCourtRule>();
         services.AddSingleton<LadderStormRule>();
-        services.AddSingleton<StrandedAgentRule>();
+        services.AddSingleton<GateOpeningRule>();
+        services.AddSingleton<StormTargetRule>();
+        services.AddSingleton<FlankPartyRule>();
+        services.AddSingleton<DefenderMopUpRule>();
         services.AddSingleton<StarvedLadderLaneRule>();
+        services.AddSingleton<RamCrewRule>();
         services.AddSingleton<BreachHoldRule>();
-        services.AddTransient<StrandedAgentMissionLogic>();
+        services.AddTransient<DefenderMopUpMissionLogic>();
         services.AddTransient<DefendersOffLaddersMissionLogic>();
         services.AddTransient<AttackersThroughOpenGateMissionLogic>();
         services.AddTransient<PlayerLadderOrdersMissionLogic>();

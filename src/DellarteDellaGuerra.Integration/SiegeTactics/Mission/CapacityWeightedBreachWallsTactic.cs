@@ -52,29 +52,54 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
     private readonly UnmannedOpenLaneRule _unmannedOpenLaneRule;
     private readonly GateCourtRule _gateCourtRule;
     private readonly LadderStormRule _ladderStormRule;
+    private readonly GateOpeningRule _gateOpeningRule;
+    private readonly StormTargetRule _stormTargetRule;
+    private readonly FlankPartyRule _flankPartyRule;
     private readonly StarvedLadderLaneTopUp _starvedLadderLaneTopUp;
+    private readonly RamCrewTopUp _ramCrewTopUp;
 
     private float _nextRepairTime;
 
     public CapacityWeightedBreachWallsTactic(Team team, ILogger logger, UnmannedOpenLaneRule unmannedOpenLaneRule,
-        GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule)
+        GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule,
+        GateOpeningRule gateOpeningRule, StormTargetRule stormTargetRule, FlankPartyRule flankPartyRule,
+        RamCrewRule ramCrewRule)
         : base(team)
     {
         _logger = logger;
         _unmannedOpenLaneRule = unmannedOpenLaneRule;
         _gateCourtRule = gateCourtRule;
         _ladderStormRule = ladderStormRule;
+        _gateOpeningRule = gateOpeningRule;
+        _stormTargetRule = stormTargetRule;
+        _flankPartyRule = flankPartyRule;
         _starvedLadderLaneTopUp = new StarvedLadderLaneTopUp(team, starvedLadderLaneRule, logger);
+        _ramCrewTopUp = new RamCrewTopUp(team, ramCrewRule, logger);
     }
 
     public override void TickOccasionally()
     {
         base.TickOccasionally();
+        ReleaseTheLadders();
         RepairRunawayLane();
+        _ramCrewTopUp.TopUp();
         ManUnmannedOpenLane();
         TopUpStarvedLadderLane();
         LetCourtFormationsBreakTheInnerGate();
         LetLadderFormationsStorm();
+    }
+
+    // Vanilla holds every ladder while a ram is still on its way (BatteringRam.HoldLadders), so the
+    // ladders and the ram reach the walls together. DADG's approaches are long and the defenders
+    // have cannons: the ladder formations waited 120-200 s under fire for the ram, and at Coventry
+    // they lost two thirds of their men before a ladder rose (run 76). Without a ram every ladder
+    // was up by 26 s (run 74).
+    private void ReleaseTheLadders()
+    {
+        if (Team.TeamAI is TeamAISiegeComponent siegeAi && !siegeAi.AreLaddersReady)
+        {
+            siegeAi.SetAreLaddersReady(true);
+        }
     }
 
     // Gives every lane formation BehaviorStormLadders and restores its weight factor, which the lane
@@ -90,7 +115,8 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
 
             if (formation.AI.GetBehavior<BehaviorStormLadders>() == null)
             {
-                formation.AI.AddAiBehavior(new BehaviorStormLadders(formation, _ladderStormRule, _logger));
+                formation.AI.AddAiBehavior(new BehaviorStormLadders(formation, _ladderStormRule, _gateOpeningRule,
+                    _stormTargetRule, _flankPartyRule, _logger));
             }
 
             formation.AI.SetBehaviorWeight<BehaviorStormLadders>(1f);
@@ -190,8 +216,14 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
         if (assigned.Count < 2) return;
 
         var crowded = assigned.OrderByDescending(pair => pair.Formation.CountOfUnits).First();
-        var roomiest = assigned.OrderByDescending(pair => pair.Lane.CalculateLaneCapacity()).First();
-        if (crowded.Lane == roomiest.Lane) return;
+        // A gate lane counts only once its gate is open: with a ram, the shut gate lane reported more
+        // room than a ladder lane, and the swap sent the infantry block to wait behind the ram while
+        // the ladder lanes started with 1-3 men (run 77). RamCrewTopUp crews the ram instead.
+        var roomiest = assigned
+            .Where(pair => !pair.Lane.HasGate || pair.Lane.IsOpen)
+            .OrderByDescending(pair => pair.Lane.CalculateLaneCapacity())
+            .FirstOrDefault();
+        if (roomiest.Lane == null || crowded.Lane == roomiest.Lane) return;
         if (roomiest.Lane.CalculateLaneCapacity() <= crowded.Lane.CalculateLaneCapacity()) return;
 
         var crowdedCount = crowded.Formation.CountOfUnits;
