@@ -194,6 +194,9 @@ public class DadgServiceContainer
         services.AddSingleton<DefenderMopUpRule>();
         services.AddSingleton<StarvedLadderLaneRule>();
         services.AddSingleton<RamCrewRule>();
+        services.AddSingleton<WallCapRule>();
+        services.AddSingleton<WallCapSettings>();
+        services.AddTransient<WallCapMissionLogic>();
         services.AddSingleton<BreachHoldRule>();
         services.AddTransient<DefenderMopUpMissionLogic>();
         services.AddTransient<DefendersOffLaddersMissionLogic>();

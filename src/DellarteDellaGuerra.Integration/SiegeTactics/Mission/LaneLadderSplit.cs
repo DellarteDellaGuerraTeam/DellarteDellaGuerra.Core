@@ -230,7 +230,9 @@ public class LaneLadderSplit
     // The handful nearest the foot climb; everyone else keeps or takes a waiting place.
     private void Climb(LadderApproach approach, List<Agent> men)
     {
-        var pickable = men.Where(agent => !_ladderOrders.IsStalled(agent)).ToList();
+        // The wall cap experiment (WallCapMissionLogic): no one new goes up while the cap stands on the wall.
+        var mayClimb = TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<WallCapMissionLogic>()?.MayClimb(approach.Ladder.WeaponSide) ?? true;
+        var pickable = men.Where(agent => !_ladderOrders.IsStalled(agent) && (mayClimb || _ladderOrders.IsClimbing(agent, approach))).ToList();
         var climbers = new HashSet<Agent>(_ladderStormRule.PickFeeders(
                 pickable.Select(approach.MetresToFoot).ToList(),
                 pickable.Select(agent => _ladderOrders.IsClimbing(agent, approach)).ToList())
