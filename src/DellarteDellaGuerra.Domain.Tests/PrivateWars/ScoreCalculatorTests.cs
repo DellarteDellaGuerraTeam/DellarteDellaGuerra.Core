@@ -90,5 +90,38 @@ namespace DellarteDellaGuerra.Domain.Tests.PrivateWars
 
             Assert.Equal(100f, _calculator.Compute(obs, daysElapsed: 0f));
         }
+
+        [Fact]
+        public void Breakdown_SplitsTheScoreIntoItsTerms()
+        {
+            var obs = PrivateWarTestData.NoControl with
+            {
+                AttackerHoldsMainGoal = true,
+                DefenderSideTownsHeldByAttacker = 1,
+                AttackerSideCastlesHeldByDefender = 1,
+                DefenderClanPrisonersHeldByAttackerSide = 1,
+                AccumulatedBattleScore = 4f
+            };
+
+            var breakdown = _calculator.Breakdown(obs, daysElapsed: 10f);
+
+            Assert.Equal(50f, breakdown.MainGoal);
+            Assert.Equal(20f, breakdown.Fiefs);
+            Assert.Equal(5f, breakdown.Prisoners);
+            Assert.Equal(4f, breakdown.Battles);
+            Assert.Equal(10f, breakdown.Fatigue);
+            Assert.Equal(89f, breakdown.Total);
+        }
+
+        [Fact]
+        public void Breakdown_ClampsTheTotalButNotItsTerms()
+        {
+            var obs = PrivateWarTestData.NoControl;
+
+            var breakdown = _calculator.Breakdown(obs, daysElapsed: 300f);
+
+            Assert.Equal(-300f, breakdown.Fatigue);
+            Assert.Equal(-100f, breakdown.Total);
+        }
     }
 }

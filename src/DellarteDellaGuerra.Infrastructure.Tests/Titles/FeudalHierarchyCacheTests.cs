@@ -67,6 +67,20 @@ public class FeudalHierarchyCacheTests
         Assert.False(_wars.AreAllies("vassal", "defender"));
     }
 
+    [Fact]
+    public void AddingAWarAnnouncesIt_RestoringASaveDoesNot()
+    {
+        var added = new List<string>();
+        _wars.WarAdded += war => added.Add(war.Id);
+        var declared = new PrivateWar("war_2", "defender", "attacker", [], [], "claim", "duchy_a", "seat",
+            new Dictionary<string, string>(), 0, 0, 0, 0, PrivateWarStatus.Active);
+
+        _wars.Add(declared);
+        _wars.Initialise([declared]);
+
+        Assert.Equal(["war_2"], added);
+    }
+
     private sealed class TestHierarchy(SuzeraintyPolicy policy, InMemoryTitleRegistry titles,
         XmlFeudalStructure structure) : IVersionedSuzerainProvider
     {

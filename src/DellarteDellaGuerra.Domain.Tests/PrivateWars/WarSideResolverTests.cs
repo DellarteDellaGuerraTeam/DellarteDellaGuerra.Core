@@ -115,6 +115,58 @@ namespace DellarteDellaGuerra.Domain.Tests.PrivateWars
             Assert.Null(resolver.ResolveSide("F_vassal", war, getSuzerain));
         }
 
+        [Fact]
+        public void ResolveMembership_Principal_IsItsOwnAnchor()
+        {
+            var war = PrivateWarTestData.War(attacker: "A", defender: "D");
+
+            var membership = new WarSideResolver().ResolveMembership("D", war, Suzerain());
+
+            Assert.Equal(new SideMembership(WarSide.Defender, SideMembershipReason.Principal, "D"), membership);
+        }
+
+        [Fact]
+        public void ResolveMembership_Vassal_FollowsTheNearestBelligerentAncestor()
+        {
+            // A_sub -> A_vassal -> A: the walk stops at the principal two links up.
+            var war = PrivateWarTestData.War(attacker: "A", defender: "D");
+
+            var membership = new WarSideResolver().ResolveMembership(
+                "A_sub", war, Suzerain(("A_sub", "A_vassal"), ("A_vassal", "A")));
+
+            Assert.Equal(new SideMembership(WarSide.Attacker, SideMembershipReason.Follower, "A"), membership);
+        }
+
+        [Fact]
+        public void ResolveMembership_VassalOfASupporter_FollowsTheSupporter()
+        {
+            var war = PrivateWarTestData.War(attacker: "A", defender: "D", attackerSupporters: new[] { "V" });
+
+            var membership = new WarSideResolver().ResolveMembership(
+                "V_vassal", war, Suzerain(("V", "D"), ("V_vassal", "V")));
+
+            Assert.Equal(new SideMembership(WarSide.Attacker, SideMembershipReason.Follower, "V"), membership);
+        }
+
+        [Fact]
+        public void ResolveMembership_Supporters_NameWhetherTheyAreForeign()
+        {
+            var war = PrivateWarTestData.War(attacker: "A", defender: "D", defenderSupporters: new[] { "X", "F" })
+                with { ForeignSupporters = new[] { "F" } };
+            var resolver = new WarSideResolver();
+
+            Assert.Equal(SideMembershipReason.Supporter, resolver.ResolveMembership("X", war, Suzerain())?.Reason);
+            Assert.Equal(SideMembershipReason.ForeignSupporter, resolver.ResolveMembership("F", war, Suzerain())?.Reason);
+        }
+
+        [Fact]
+        public void ResolveMembership_UninvolvedClan_IsNull()
+        {
+            var war = PrivateWarTestData.War(attacker: "A", defender: "D");
+
+            Assert.Null(new WarSideResolver().ResolveMembership("X", war, Suzerain(("X", "Y"))));
+        }
+
         private static Func<string, string?> Suzerain(params (string clan, string suzerain)[] links)
             => new MapSuzerainProvider(links).GetSuzerain;
     }

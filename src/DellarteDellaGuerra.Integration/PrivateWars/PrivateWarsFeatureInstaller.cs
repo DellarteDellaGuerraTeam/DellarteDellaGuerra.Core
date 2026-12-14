@@ -54,6 +54,7 @@ namespace DellarteDellaGuerra.Integration.PrivateWars
                 _suzeraintyPolicy, _inMemoryTitleRegistry, _xmlFeudalStructure);
             starter.AddBehavior(feudalHierarchy);
             _privateWarsApi.SetSuzerainProvider(feudalHierarchy);
+            _privateWarsApi.SetTitleNameProvider(new TitleNameAdapter(_inMemoryTitleRegistry, _xmlFeudalStructure));
 
             var privateWarConfig = _configurationProvider.Config?.PrivateWarConfig;
             _privateWarsApi.SetNameplateColors(
