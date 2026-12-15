@@ -131,11 +131,30 @@ public class BehaviorStormLadders : BehaviorComponent
             return;
         }
 
+        // Vanilla's CancelChargeOrder takes the formation off both gates whenever its charge target
+        // changes. At York the defenders' small formations swapped places every 1-12 s, and the gate
+        // openers were recalled ten times without one man reaching the inner gate (run 100).
+        if (_gateOpeners.AreOpening(Formation) && IsStillCharging())
+        {
+            return;
+        }
+
         var target = lane == null ? null : _stormTarget.Choose(Formation, LaddersCentre(lane));
 
         CurrentOrder = target == null
             ? MovementOrder.MovementOrderCharge
             : MovementOrder.MovementOrderChargeToTarget(target);
+    }
+
+    private bool IsStillCharging()
+    {
+        if (CurrentOrder.OrderEnum == MovementOrder.MovementOrderEnum.Charge)
+        {
+            return true;
+        }
+
+        return CurrentOrder.OrderEnum == MovementOrder.MovementOrderEnum.ChargeToTarget
+               && CurrentOrder.TargetFormation?.CountOfUnits > 0;
     }
 
     private static Vec2 LaddersCentre(SiegeLane lane)

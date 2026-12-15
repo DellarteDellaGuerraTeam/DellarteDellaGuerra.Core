@@ -8,7 +8,10 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 
 /// <summary>
 /// Hands men from the largest ladder lane's formation to the ram lane's while the ram pushes at a
-/// shut gate (see RamCrewRule): the men nearest the ram, outside the walls and on no machine.
+/// shut gate (see RamCrewRule): the men nearest the ram, outside the walls and on no machine. Only
+/// foot men without a bow or crossbow count as its crew: at Framlingham the ram lane fell to 60
+/// archers once its mixed formation, its infantry shot off the ram, turned cavalry, and the ram
+/// stood still with a "full" crew (run 99).
 /// </summary>
 public class RamCrewTopUp
 {
@@ -57,7 +60,7 @@ public class RamCrewTopUp
             return false;
         }
 
-        var count = _ramCrewRule.MenToHandOver(true, ramLane.Formation.CountOfUnits, giver.Formation.CountOfUnits);
+        var count = _ramCrewRule.MenToHandOver(true, CrewOf(ramLane.Formation), giver.Formation.CountOfUnits);
 
         if (count == 0)
         {
@@ -75,7 +78,7 @@ public class RamCrewTopUp
             }
         });
 
-        var men = candidates.OrderBy(agent => agent.Position.AsVec2.DistanceSquared(ramPosition)).Take(count).ToList();
+        var men = candidates.Where(IsRamCrew).OrderBy(agent => agent.Position.AsVec2.DistanceSquared(ramPosition)).Take(count).ToList();
         men.ForEach(agent => agent.Formation = ramLane.Formation);
 
         _logger.Info($"[siege-ai] crewed the ram: {men.Count} men {giver.Formation.FormationIndex}[{giver.Lane.LaneSide}] -> " +
@@ -83,5 +86,18 @@ public class RamCrewTopUp
                      $"now n={giver.Formation.CountOfUnits}/{ramLane.Formation.CountOfUnits}");
 
         return men.Count > 0;
+    }
+
+    private static int CrewOf(Formation formation)
+    {
+        var crew = 0;
+        formation.ApplyActionOnEachUnit(agent => crew += IsRamCrew(agent) ? 1 : 0);
+
+        return crew;
+    }
+
+    private static bool IsRamCrew(Agent agent)
+    {
+        return !agent.HasMount && !agent.IsRangedCached;
     }
 }

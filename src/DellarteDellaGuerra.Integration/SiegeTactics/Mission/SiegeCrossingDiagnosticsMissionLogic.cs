@@ -13,7 +13,7 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// Diagnostic for two things a playtest otherwise has to catch live. Which breach each attacking
 /// formation goes in by: an attacker whose face turns inside is credited to the breached wall
 /// nearest him, and the totals per formation are logged every ReportInterval. And where defenders
-/// leave the walls: a defender whose height drops more than FallMetres within a sample is logged
+/// leave the walls: a man of either side whose height drops more than FallMetres within a sample is logged
 /// with where he stood, where he landed, his face and his formation's behaviour.
 /// </summary>
 public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
@@ -25,22 +25,25 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
     private const float WalkSlackMetres = 3f;
 
     private readonly LadderStormRule _ladderStormRule;
+    private readonly LadderTops _ladderTops;
     private readonly ILogger _logger;
     private readonly Dictionary<Agent, bool> _wasInside = new();
-    private readonly Dictionary<Agent, Vec3> _lastDefenderPosition = new();
+    private readonly Dictionary<Agent, Vec3> _lastPosition = new();
     private readonly Dictionary<string, int> _crossings = new();
-    private readonly Dictionary<Agent, Vec3> _secondLastDefenderPosition = new();
-    private readonly Dictionary<Agent, string> _lastDefenderAction = new();
-    private readonly Dictionary<Agent, string> _lastBlowOnDefender = new();
-    private readonly Dictionary<Agent, int> _lastDefenderFace = new();
+    private readonly Dictionary<Agent, Vec3> _secondLastPosition = new();
+    private readonly Dictionary<Agent, string> _lastAction = new();
+    private readonly Dictionary<Agent, string> _lastBlow = new();
+    private readonly Dictionary<Agent, int> _lastFace = new();
     private bool _hasLoggedCrenelGuards;
+    private Dictionary<string, Vec3>? _tops;
 
     private float _nextSampleTime;
     private float _nextReportTime;
 
-    public SiegeCrossingDiagnosticsMissionLogic(LadderStormRule ladderStormRule, ILoggerFactory loggerFactory)
+    public SiegeCrossingDiagnosticsMissionLogic(LadderStormRule ladderStormRule, LadderTops ladderTops, ILoggerFactory loggerFactory)
     {
         _ladderStormRule = ladderStormRule;
+        _ladderTops = ladderTops;
         _logger = loggerFactory.CreateLogger<SiegeCrossingDiagnosticsMissionLogic>();
     }
 
@@ -56,6 +59,7 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
 
         _nextSampleTime = now + SampleInterval;
         LogCrenelGuardsOnce();
+        LogLadderTopsOnce();
 
         var waysIn = WaysIn();
 
@@ -65,10 +69,10 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
             {
                 CountCrossing(agent, waysIn);
             }
-            else if (agent.Team?.Side == BattleSideEnum.Defender)
-            {
-                LogFall(agent, now);
-            }
+
+            // Attackers too: the user watched attackers fall through a Caister crenel by a ladder top
+            // that the defenders-only log never showed (run 92).
+            LogFall(agent, now);
         }
 
         if (now >= _nextReportTime && _crossings.Count > 0)
@@ -111,30 +115,31 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
     private void LogFall(Agent agent, float now)
     {
         var position = agent.Position;
-        var hadPosition = _lastDefenderPosition.TryGetValue(agent, out var last);
-        var hadSecondLast = _secondLastDefenderPosition.TryGetValue(agent, out var secondLast);
+        var hadPosition = _lastPosition.TryGetValue(agent, out var last);
+        var hadSecondLast = _secondLastPosition.TryGetValue(agent, out var secondLast);
         var face = agent.GetCurrentNavigationFaceId();
-        var hadFace = _lastDefenderFace.TryGetValue(agent, out var lastFace);
-        _lastDefenderFace[agent] = face;
-        _lastDefenderAction.TryGetValue(agent, out var lastAction);
-        _secondLastDefenderPosition[agent] = last;
-        _lastDefenderPosition[agent] = position;
-        _lastDefenderAction[agent] = agent.GetCurrentAction(0).GetName() + "/" + agent.GetCurrentAction(1).GetName();
+        var hadFace = _lastFace.TryGetValue(agent, out var lastFace);
+        _lastFace[agent] = face;
+        _lastAction.TryGetValue(agent, out var lastAction);
+        _secondLastPosition[agent] = last;
+        _lastPosition[agent] = position;
+        _lastAction[agent] = agent.GetCurrentAction(0).GetName() + "/" + agent.GetCurrentAction(1).GetName();
 
         if (!hadPosition || last.z - position.z <= FallMetres || hadFace && IsWalkDown(lastFace, face, last, position))
         {
             return;
         }
 
-        _lastBlowOnDefender.TryGetValue(agent, out var lastBlow);
-        _logger.Info($"[siege-fall-why t={now:F1}] defender {agent.Index} before=" +
+        _lastBlow.TryGetValue(agent, out var lastBlow);
+        var side = agent.Team?.Side == BattleSideEnum.Attacker ? "attacker" : "defender";
+        _logger.Info($"[siege-fall-why t={now:F1}] {side} {agent.Index} before=" +
                      (hadSecondLast ? $"({secondLast.x:F1},{secondLast.y:F1},{secondLast.z:F1})" : "-") +
                      $" actionBefore={lastAction ?? "-"} lastBlow={lastBlow ?? "-"}");
 
-        _logger.Info($"[siege-fall t={now:F1}] defender {agent.Index} from ({last.x:F1},{last.y:F1},{last.z:F1}) to " +
+        _logger.Info($"[siege-fall t={now:F1}] {side} {agent.Index} from ({last.x:F1},{last.y:F1},{last.z:F1}) to " +
                      $"({position.x:F1},{position.y:F1},{position.z:F1}) face={agent.GetCurrentNavigationFaceId()} " +
                      $"formation={agent.Formation?.FormationIndex.ToString() ?? "none"} " +
-                     $"behavior={agent.Formation?.AI.ActiveBehavior?.GetType().Name ?? "-"} {Surroundings(last)}");
+                     $"behavior={agent.Formation?.AI.ActiveBehavior?.GetType().Name ?? "-"} {Surroundings(last)} {NearestLadderTop(last)}");
     }
 
     // Who stood around the spot he fell from: the nearest attacker (distance, height difference,
@@ -155,18 +160,40 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
         return $"{attacker} defendersWithin{CrowdMetres:F1}m={crowd}";
     }
 
-    // The last blow each defender took: when, from which side, and its blow flags (KnockBack,
+    // The last blow each man took: when, from which side, and its blow flags (KnockBack,
     // KnockDown...). A fall right after a knock-back blow is a push, not a walk.
     public override void OnAgentHit(Agent affectedAgent, Agent affectorAgent, in MissionWeapon affectorWeapon, in Blow blow,
         in AttackCollisionData attackCollisionData)
     {
-        if (affectedAgent?.Team?.Side != BattleSideEnum.Defender || !affectedAgent.IsHuman)
+        if (affectedAgent?.Team == null || !affectedAgent.IsHuman)
         {
             return;
         }
 
-        _lastBlowOnDefender[affectedAgent] = $"t{Mission.CurrentTime:F1} by={affectorAgent?.Team?.Side.ToString() ?? "-"} " +
+        _lastBlow[affectedAgent] = $"t{Mission.CurrentTime:F1} by={affectorAgent?.Team?.Side.ToString() ?? "-"} " +
                                              $"flags={blow.BlowFlag} damage={blow.InflictedDamage}";
+    }
+
+    private void LogLadderTopsOnce()
+    {
+        if (_tops != null)
+        {
+            return;
+        }
+
+        _tops = _ladderTops.Of(Mission);
+        _logger.Info("[siege-ladder-top] " + string.Join(" ; ", _tops.Select(top => $"{top.Key}=({top.Value.x:F1},{top.Value.y:F1},{top.Value.z:F1})")));
+    }
+
+    private string NearestLadderTop(Vec3 spot)
+    {
+        if (_tops == null || _tops.Count == 0)
+        {
+            return "ladderTop=-";
+        }
+
+        var nearest = _tops.OrderBy(top => top.Value.AsVec2.Distance(spot.AsVec2)).First();
+        return $"ladderTop={nearest.Key} d={nearest.Value.AsVec2.Distance(spot.AsVec2):F1}";
     }
 
     // Once per mission: whether the crenel guards exist at runtime and which body flags they carry.
@@ -196,9 +223,16 @@ public class SiegeCrossingDiagnosticsMissionLogic : MissionLogic
 
     // A man running down stairs drops 3 m a second as well. He walked if the navmesh leads from
     // where he stood to where he is now about as far as he moved: Stokesay's wall stairs and
-    // Coventry's courtyard stairs were logged as falls.
+    // Coventry's courtyard stairs were logged as falls. A drop off a ladder is always a fall: down
+    // the ladder's own face the path is as short as the drop, and 11 of 17 drops off Framlingham's
+    // L203 went unlogged (run 99).
     private bool IsWalkDown(int fromFace, int toFace, Vec3 from, Vec3 to)
     {
+        if (Mission.ActiveMissionObjects.OfType<SiegeLadder>().Any(ladder => ladder.OnWallNavMeshId == fromFace))
+        {
+            return false;
+        }
+
         var moved = from.AsVec2.Distance(to.AsVec2);
 
         return Mission.Scene.GetPathDistanceBetweenAIFaces(fromFace, toFace, from.AsVec2, to.AsVec2, 0.3f, moved + WalkSlackMetres,

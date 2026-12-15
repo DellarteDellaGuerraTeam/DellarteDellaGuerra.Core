@@ -1,14 +1,40 @@
+using DellarteDellaGuerra.Domain.SiegeTactics.Port;
+
 namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 
 /// <summary>
-/// The wall caps (see WallCapRule), changed with dadg.wall_cap; 0 is off. Attackers are uncapped:
-/// capping them halved the climbs and made the wall fight slower, not smaller (run 79). Defenders
-/// are capped at 40 a lane wall: Lincoln kept its uncapped pace while its largest lane's wall stayed
-/// at 40 with the rest waiting below (run 86); 15 and 25 sped the assaults up.
+/// The anti-blob wall caps' numbers in use. SquareMetresPerMan and LadderTopRadius come from the
+/// configuration (see AntiBlobSettings) the first time a siege asks; the caps can be changed for the
+/// rest of the game with dadg.wall_cap, where 0 turns a cap off. 3.5 m2 a man puts about 14 a side on
+/// Framlingham's cramped left lane.
+///
+/// The rest is fixed. 40 a side at most: with men on their way counted, Lincoln's lanes held 40 and
+/// fell for 53 attackers against 95 uncapped (run 89); in every scene since, the space cap was lower.
+/// An attacker counts only while a defender is within FightRadius; defenders count within WallRadius
+/// of the lane's defence point; both within WallHeightBand of the wall walk's height.
 /// </summary>
 public class WallCapSettings
 {
-    public int AttackerCap { get; set; }
+    private const int MaxMenOnWall = 40;
 
-    public int DefenderCap { get; set; } = 40;
+    public WallCapSettings(IAntiBlobConfiguration antiBlobConfiguration)
+    {
+        var settings = antiBlobConfiguration.AntiBlobSettings;
+        SquareMetresPerMan = settings.SquareMetresPerMan;
+        LadderTopRadius = settings.LadderTopRadius;
+    }
+
+    public int AttackerCap { get; set; } = MaxMenOnWall;
+
+    public int DefenderCap { get; set; } = MaxMenOnWall;
+
+    public float SquareMetresPerMan { get; set; }
+
+    public float LadderTopRadius { get; }
+
+    public float FightRadius => 6f;
+
+    public float WallRadius => 15f;
+
+    public float WallHeightBand => 2.5f;
 }

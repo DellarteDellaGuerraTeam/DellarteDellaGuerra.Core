@@ -1,3 +1,4 @@
+using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 using System;
 using System.Linq;
 using Bannerlord.ExpandedTemplate.API;
@@ -222,23 +223,57 @@ namespace DellarteDellaGuerra.Integration
                 _serviceProvider.GetRequiredService<PrisonBreakMissionOpener>());
         }
 
+        // The siege diagnostics log several lines a second (the ladder-top trace ten times a second),
+        // so they are off unless the configuration turns them on for a playtest.
+        private void AddSiegeDiagnostics(Mission mission)
+        {
+            if (!_serviceProvider.GetRequiredService<ISiegeFeatureToggle>().IsSiegeDiagnosticsEnabled)
+            {
+                return;
+            }
+
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeAssaultDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeLadderDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FallenLadderDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<GateLeverDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeCrossingDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<MeleeOutcomeDiagnosticsMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<LadderTopTraceMissionLogic>());
+        }
+
+        // DADG's siege AI, unless the configuration keeps vanilla's; the wall caps only with it.
+        private void AddSiegeAi(Mission mission)
+        {
+            var siegeFeatureToggle = _serviceProvider.GetRequiredService<ISiegeFeatureToggle>();
+
+            if (!siegeFeatureToggle.IsSiegeAiEnabled)
+            {
+                return;
+            }
+
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefenderMopUpMissionLogic>());
+
+            if (siegeFeatureToggle.IsAntiBlobEnabled)
+            {
+                mission.AddMissionBehavior(_serviceProvider.GetRequiredService<WallCapMissionLogic>());
+            }
+
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefendersOffLaddersMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<AttackersThroughOpenGateMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<GateFightsFirstMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachLanesMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CapacityWeightedAssaultMissionLogic>());
+        }
+
         public override void OnBeforeMissionBehaviorInitialize(Mission mission)
         {
             base.OnBeforeMissionBehaviorInitialize(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FirearmReloadMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FirearmSmokeMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<RemoveSiegeTowerSpawnersMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeAssaultDiagnosticsMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeLadderDiagnosticsMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<FallenLadderDiagnosticsMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<SiegeCrossingDiagnosticsMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefenderMopUpMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<WallCapMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefendersOffLaddersMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<AttackersThroughOpenGateMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());
-            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachLanesMissionLogic>());
-        mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CapacityWeightedAssaultMissionLogic>());
+            AddSiegeDiagnostics(mission);
+            AddSiegeAi(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<VisorToggleMissionLogic>());

@@ -26,6 +26,7 @@ public class LadderApproach
 
     // A man this close below the wall walk's height and this near the ladder's top is up.
     private const float TopHeightMetres = 1.5f;
+    private const float OffTheGroundMetres = 0.5f;
     private const float TopReachMetres = 4f;
 
     // A waiting place this far above or below the ladder's base is on the wall or down a ditch.
@@ -108,6 +109,15 @@ public class LadderApproach
     public bool IsAtTheTop(Agent agent)
     {
         return agent.Position.z >= _walkHeight - TopHeightMetres && agent.Position.AsVec2.Distance(WallTop.AsVec2) <= TopReachMetres;
+    }
+
+    /// <summary>
+    /// Whether a man is on the ladder itself: on its face, off the ground and not yet at the top.
+    /// </summary>
+    public bool IsOnTheLadder(Agent agent)
+    {
+        return agent.GetCurrentNavigationFaceId() == Ladder.OnWallNavMeshId && MetresAboveFoot(agent) > OffTheGroundMetres &&
+               !IsAtTheTop(agent);
     }
 
     public float MetresToFoot(Agent agent)

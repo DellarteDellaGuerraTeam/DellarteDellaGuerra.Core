@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DellarteDellaGuerra.Domain.SiegeTactics;
@@ -78,12 +79,20 @@ public class LaneLadderSplit
         var menOfLadder = raised.ToDictionary(ladder => ladder, _ => new List<Agent>());
         formation.ApplyActionOnEachUnit(agent => Hold(agent, raised, menOfLadder));
 
-        foreach (var ladder in raised)
+        var approaches = raised
+            .Select(ladder => (Ladder: ladder, Approach: ApproachTo(ladder, ladders)))
+            .Where(pair => pair.Approach != null)
+            .ToList();
+        var climbing = approaches.Sum(pair => menOfLadder[pair.Ladder]
+            .Count(agent => _ladderOrders.IsClimbing(agent, pair.Approach!) || pair.Approach!.IsOnTheLadder(agent)));
+        var side = approaches.FirstOrDefault().Ladder?.WeaponSide;
+        var mayStart = side == null
+            ? int.MaxValue
+            : TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<WallCapMissionLogic>()?.AttackersWhoMayStartClimbing(side.Value, climbing) ?? int.MaxValue;
+
+        foreach (var (ladder, approach) in approaches)
         {
-            if (ApproachTo(ladder, ladders) is { } approach)
-            {
-                Climb(approach, menOfLadder[ladder]);
-            }
+            mayStart -= Climb(approach!, menOfLadder[ladder], mayStart);
         }
     }
 
@@ -227,16 +236,24 @@ public class LaneLadderSplit
         menOfLadder[ladder].Add(agent);
     }
 
-    // The handful nearest the foot climb; everyone else keeps or takes a waiting place.
-    private void Climb(LadderApproach approach, List<Agent> men)
+    // The handful nearest the foot climb; everyone else keeps or takes a waiting place. Of the new
+    // climbers, at most mayStart go: the room the wall cap leaves (WallCapMissionLogic). A man
+    // already on the ladder always climbs on, whatever the cap or the handful: sent back to a
+    // waiting place, he stopped halfway up and blocked the ladder. Returns how many new climbers
+    // were sent.
+    private int Climb(LadderApproach approach, List<Agent> men, int mayStart)
     {
-        // The wall cap experiment (WallCapMissionLogic): no one new goes up while the cap stands on the wall.
-        var mayClimb = TaleWorlds.MountAndBlade.Mission.Current.GetMissionBehavior<WallCapMissionLogic>()?.MayClimb(approach.Ladder.WeaponSide) ?? true;
-        var pickable = men.Where(agent => !_ladderOrders.IsStalled(agent) && (mayClimb || _ladderOrders.IsClimbing(agent, approach))).ToList();
-        var climbers = new HashSet<Agent>(_ladderStormRule.PickFeeders(
+        var onTheLadder = men.Where(approach.IsOnTheLadder).ToList();
+        var pickable = men.Where(agent => !onTheLadder.Contains(agent) && !_ladderOrders.IsStalled(agent)).ToList();
+        var picked = _ladderStormRule.PickFeeders(
                 pickable.Select(approach.MetresToFoot).ToList(),
                 pickable.Select(agent => _ladderOrders.IsClimbing(agent, approach)).ToList())
-            .Select(man => pickable[man]));
+            .Select(man => pickable[man])
+            .ToList();
+        var newClimbers = picked.Where(agent => !_ladderOrders.IsClimbing(agent, approach)).Take(Math.Max(0, mayStart)).ToList();
+        var climbers = new HashSet<Agent>(picked.Where(agent => _ladderOrders.IsClimbing(agent, approach))
+            .Concat(newClimbers)
+            .Concat(onTheLadder));
 
         foreach (var agent in climbers)
         {
@@ -260,6 +277,8 @@ public class LaneLadderSplit
         {
             _waitingRanks!.Stand(agent);
         }
+
+        return newClimbers.Count;
     }
 
     // The ranks stand at the lane's ladders' wait position, the front rank square to the way to

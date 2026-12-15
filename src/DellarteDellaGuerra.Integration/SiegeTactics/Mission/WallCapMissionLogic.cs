@@ -10,48 +10,60 @@ using TaleWorlds.MountAndBlade;
 namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 
 /// <summary>
-/// Keeps each ladder lane's wall to the caps of the experiment (see WallCapRule). A lane's wall is
-/// the walk within WallRadius of its defence point (vanilla's DefenderOrigin) and within WallDrop
-/// of its height. Attackers ask MayClimb before going up a ladder. Melee defenders of the lane
-/// beyond the cap wait at the lane's vanilla wait position; one is let go for each man the wall is
-/// short of the cap, and a waiting man is let go at once when an attacker comes near him.
+/// Keeps each ladder lane's wall to its caps (see WallCapRule), with the numbers of WallCapSettings.
+/// A lane's wall is the walk within WallRadius of its defence point (vanilla's DefenderOrigin) and
+/// within WallHeightBand of its height. Attackers count while fighting within LadderTopRadius of one
+/// of the lane's ladder tops, and ask how many more may start up the lane's ladders. Melee defenders of the lane beyond
+/// the cap wait at the lane's vanilla wait position: every defender on the wall and every man of the
+/// lane on his way up counts, one is let go for each place free, and a waiting man is let go at once
+/// when an attacker comes near him.
 /// </summary>
 public class WallCapMissionLogic : MissionLogic
 {
     private const float TickSeconds = 0.5f;
     private const float LogSeconds = 10f;
-    private const float WallRadius = 15f;
-    private const float WallDrop = 2.5f;
     private const float ThreatRadius = 6f;
-    private const float ClimbSeconds = 20f;
 
     private readonly WallCapSettings _wallCapSettings;
+    private readonly LaneWallCaps _laneWallCaps;
+    private readonly LaneLadderTops _laneLadderTops;
     private readonly WallCapRule _wallCapRule;
     private readonly ILogger _logger;
     private readonly Dictionary<FormationAI.BehaviorSide, int> _attackersOnWall = new();
     private readonly Dictionary<FormationAI.BehaviorSide, HashSet<Agent>> _heldBack = new();
-    private readonly Dictionary<Agent, float> _letGoAt = new();
+    private readonly Dictionary<FormationAI.BehaviorSide, int> _attackersOnTheirWay = new();
     private float _nextTick;
     private float _nextLog;
 
-    public WallCapMissionLogic(WallCapSettings wallCapSettings, WallCapRule wallCapRule, ILoggerFactory loggerFactory)
+    public WallCapMissionLogic(WallCapSettings wallCapSettings, LaneWallCaps laneWallCaps, LaneLadderTops laneLadderTops, WallCapRule wallCapRule,
+        ILoggerFactory loggerFactory)
     {
         _wallCapSettings = wallCapSettings;
+        _laneWallCaps = laneWallCaps;
+        _laneLadderTops = laneLadderTops;
         _wallCapRule = wallCapRule;
         _logger = loggerFactory.CreateLogger<WallCapMissionLogic>();
     }
 
-    public bool MayClimb(FormationAI.BehaviorSide side)
+    /// <summary>
+    /// How many more attackers may be sent up the lane's ladders, given the men already sent to them
+    /// or on their rungs.
+    /// </summary>
+    public int AttackersWhoMayStartClimbing(FormationAI.BehaviorSide side, int onTheirWay)
     {
         _attackersOnWall.TryGetValue(side, out var onWall);
-        return _wallCapRule.MayClimb(onWall, _wallCapSettings.AttackerCap);
+        _attackersOnTheirWay[side] = onTheirWay;
+
+        return _wallCapRule.RoomOnTheWall(onWall, onTheirWay, _laneWallCaps.AttackerCapOf(side));
     }
 
-    public void SetCaps(int attackerCap, int defenderCap)
+    public void SetCaps(int attackerCap, int defenderCap, float squareMetresPerMan)
     {
         _wallCapSettings.AttackerCap = attackerCap;
         _wallCapSettings.DefenderCap = defenderCap;
-        _logger.Info($"[siege-cap] caps set: attackers={attackerCap} defenders={defenderCap}");
+        _wallCapSettings.SquareMetresPerMan = squareMetresPerMan;
+        _laneWallCaps.Forget();
+        _logger.Info($"[siege-cap] caps set: attackers={attackerCap} defenders={defenderCap} perMan={squareMetresPerMan:F1}m2");
     }
 
     public override void OnMissionTick(float dt)
@@ -78,9 +90,12 @@ public class WallCapMissionLogic : MissionLogic
             _nextLog = now + LogSeconds;
         }
 
-        foreach (var lane in TeamAISiegeComponent.SiegeLanes.Where(lane => !lane.HasGate && !lane.IsBreach))
+        var ladderLanes = TeamAISiegeComponent.SiegeLanes.Where(lane => !lane.HasGate && !lane.IsBreach).ToList();
+        var tops = ladderLanes.SelectMany(lane => _laneLadderTops.Of(lane).Select(top => (lane.LaneSide, Top: top))).ToList();
+
+        foreach (var lane in ladderLanes)
         {
-            CapLane(lane, now, shouldLog);
+            CapLane(lane, tops, now, shouldLog);
         }
     }
 
@@ -92,14 +107,20 @@ public class WallCapMissionLogic : MissionLogic
         }
 
         _heldBack.Clear();
-        _letGoAt.Clear();
     }
 
-    private void CapLane(SiegeLane lane, float now, bool shouldLog)
+    private void CapLane(SiegeLane lane, List<(FormationAI.BehaviorSide Side, Vec3 Top)> tops, float now, bool shouldLog)
     {
         var wall = lane.DefenderOrigin.GetGroundVec3();
+        var caps = _laneWallCaps.Of(lane, wall, _wallCapSettings.WallRadius, _wallCapSettings.WallHeightBand);
         var onWall = Mission.Agents.Where(agent => agent.IsHuman && agent.IsActive() && IsOnWall(agent.Position, wall)).ToList();
-        _attackersOnWall[lane.LaneSide] = onWall.Count(agent => agent.Team?.Side == BattleSideEnum.Attacker);
+        // Only attackers fighting at the ladders take a place: men on a quiet stretch held a Framlingham
+        // lane full for 150 s (run 92), and men fighting at its tower door, 10 m along the wall, kept
+        // its clear ladders idle (run 95). A wall with no defenders left counts none.
+        var attackersOnWall = Mission.Agents
+            .Where(agent => agent.IsHuman && agent.IsActive() && agent.Team?.Side == BattleSideEnum.Attacker && IsAtALadderTopOf(lane.LaneSide, agent.Position, tops))
+            .ToList();
+        _attackersOnWall[lane.LaneSide] = attackersOnWall.Count(IsFighting);
 
         if (!_heldBack.TryGetValue(lane.LaneSide, out var held))
         {
@@ -110,42 +131,43 @@ public class WallCapMissionLogic : MissionLogic
         held.RemoveWhere(agent => !agent.IsActive());
         var reserve = ReserveSpot(lane, wall);
         var defenders = DefendersOf(lane);
+        var defendersOnWall = onWall.Where(agent => agent.Team?.Side == BattleSideEnum.Defender).ToList();
 
-        if (reserve == null)
+        if (reserve == null || !_wallCapRule.HoldsDefenders(caps.Defenders, IsOuterGateOpen()))
         {
-            LetGo(held, held.ToList(), now);
+            LetGo(held, held.ToList());
         }
         else
         {
-            KeepTheCap(held, defenders, reserve.Value, wall, IsUnderAttack(lane), now);
+            KeepTheCap(held, defenders, defendersOnWall, reserve.Value, wall, caps.Defenders);
         }
 
         if (shouldLog)
         {
-            _logger.Info($"[siege-cap t={now:F1}] side={lane.LaneSide} caps={_wallCapSettings.AttackerCap}/{_wallCapSettings.DefenderCap} " +
-                         $"attackersOnWall={_attackersOnWall[lane.LaneSide]} defendersOnWall={onWall.Count(agent => agent.Team?.Side == BattleSideEnum.Defender)} " +
-                         $"laneDefenders={defenders.Count} heldBack={held.Count} onWallOrClimbing={OnTheWallOrClimbing(defenders, held, wall, now)} wallZ={wall.z:F1} reserve={(reserve == null ? "none" : $"{reserve.Value.GetGroundVec3().z:F1}")}");
+            _attackersOnTheirWay.TryGetValue(lane.LaneSide, out var attackersOnTheirWay);
+            _logger.Info($"[siege-cap t={now:F1}] side={lane.LaneSide} caps={caps.Attackers}/{caps.Defenders} " +
+                         $"attackersOnWall={_attackersOnWall[lane.LaneSide]} attackersIdle={attackersOnWall.Count - _attackersOnWall[lane.LaneSide]} attackersOnTheirWay={attackersOnTheirWay} defendersOnWall={defendersOnWall.Count} " +
+                         $"defendersOnTheirWay={OnTheirWay(defenders, held, wall).Count} laneDefenders={defenders.Count} heldBack={held.Count} wallZ={wall.z:F1} " +
+                         $"reserve={(reserve == null ? "none" : $"{reserve.Value.GetGroundVec3().z:F1}")}");
         }
     }
 
-    private void KeepTheCap(HashSet<Agent> held, List<Agent> defenders, WorldPosition reserve, Vec3 wall, bool isUnderAttack, float now)
+    private void KeepTheCap(HashSet<Agent> held, List<Agent> defenders, List<Agent> defendersOnWall, WorldPosition reserve, Vec3 wall, int defenderCap)
     {
-        LetGo(held, held.Where(agent => Mission.HasAnyAgentsOfSideInRange(agent.Position, ThreatRadius, BattleSideEnum.Attacker)).ToList(), now);
-        var onWallOrClimbing = OnTheWallOrClimbing(defenders, held, wall, now);
-        var toLetGo = _wallCapRule.DefendersToLetGo(onWallOrClimbing, held.Count, _wallCapSettings.DefenderCap, isUnderAttack);
+        LetGo(held, held.Where(IsThreatened).ToList());
+        var onTheWall = defendersOnWall.Count(agent => !held.Contains(agent));
+        var onTheirWay = OnTheirWay(defenders, held, wall);
+        var room = _wallCapRule.RoomOnTheWall(onTheWall, onTheirWay.Count, defenderCap);
 
-        if (toLetGo > 0)
+        if (room > 0)
         {
-            LetGo(held, held.OrderBy(agent => agent.Position.DistanceSquared(wall)).Take(toLetGo).ToList(), now);
+            LetGo(held, held.OrderBy(agent => agent.Position.DistanceSquared(wall)).Take(room).ToList());
             return;
         }
 
-        var free = defenders.Where(agent => !held.Contains(agent)).ToList();
-        var toHold = _wallCapRule.DefendersToHoldBack(free.Count, onWallOrClimbing, _wallCapSettings.DefenderCap, isUnderAttack);
-        var newlyHeld = free
-            .Where(agent => !IsOnWall(agent.Position, wall) && !IsClimbing(agent, now) && !agent.IsUsingGameObject &&
-                            !agent.IsDetachedFromFormation &&
-                            !Mission.HasAnyAgentsOfSideInRange(agent.Position, ThreatRadius, BattleSideEnum.Attacker))
+        var toHold = _wallCapRule.DefendersToHoldBack(onTheWall, onTheirWay.Count, defenderCap);
+        var newlyHeld = onTheirWay
+            .Where(agent => !agent.IsUsingGameObject && !agent.IsDetachedFromFormation)
             .OrderByDescending(agent => agent.Position.DistanceSquared(wall))
             .Take(toHold)
             .ToList();
@@ -158,32 +180,37 @@ public class WallCapMissionLogic : MissionLogic
         }
     }
 
-    // Vanilla's SiegeLane.IsUnderAttack waits for 30 attackers in the lane's region: the reserves of
-    // every right lane stayed below for a minute while their wall was short (run 80).
-    private bool IsUnderAttack(SiegeLane lane)
+    // The lane's men neither held back nor on the wall yet: all walk up to it, and count against the
+    // cap until they arrive. Counted for 20 s after being let go, a slow climber dropped out of the
+    // count and another went up. A man fighting an attacker below is not on his way.
+    private List<Agent> OnTheirWay(List<Agent> defenders, HashSet<Agent> held, Vec3 wall)
     {
-        return _attackersOnWall[lane.LaneSide] > 0 ||
-               lane.PrimarySiegeWeapons.OfType<SiegeLadder>().Any(ladder => ladder.State == SiegeLadder.LadderState.OnWall);
+        return defenders.Where(agent => !held.Contains(agent) && !IsOnWall(agent.Position, wall) && !IsThreatened(agent)).ToList();
     }
 
-    // The lane's free men on the wall, and those let go who are still on their way up.
-    private int OnTheWallOrClimbing(List<Agent> defenders, HashSet<Agent> held, Vec3 wall, float now)
+    private bool IsOuterGateOpen()
     {
-        return defenders.Count(agent => !held.Contains(agent) && (IsOnWall(agent.Position, wall) || IsClimbing(agent, now)));
+        var outerGate = (Mission.DefenderTeam?.TeamAI as TeamAISiegeComponent)?.OuterGate;
+
+        return outerGate != null && (outerGate.IsGateOpen || outerGate.IsDestroyed);
     }
 
-    private bool IsClimbing(Agent agent, float now)
+    private bool IsFighting(Agent attacker)
     {
-        return _letGoAt.TryGetValue(agent, out var letGoAt) && now - letGoAt < ClimbSeconds;
+        return Mission.HasAnyAgentsOfSideInRange(attacker.Position, _wallCapSettings.FightRadius, BattleSideEnum.Defender);
     }
 
-    private void LetGo(HashSet<Agent> held, List<Agent> agents, float now)
+    private bool IsThreatened(Agent agent)
+    {
+        return Mission.HasAnyAgentsOfSideInRange(agent.Position, ThreatRadius, BattleSideEnum.Attacker);
+    }
+
+    private void LetGo(HashSet<Agent> held, List<Agent> agents)
     {
         foreach (var agent in agents)
         {
             agent.DisableScriptedMovement();
             held.Remove(agent);
-            _letGoAt[agent] = now;
         }
     }
 
@@ -203,7 +230,7 @@ public class WallCapMissionLogic : MissionLogic
     }
 
     // The lane's vanilla wait position, when it lies off the wall; no reserve otherwise.
-    private static WorldPosition? ReserveSpot(SiegeLane lane, Vec3 wall)
+    private WorldPosition? ReserveSpot(SiegeLane lane, Vec3 wall)
     {
         var keyPosition = lane.DefensePoints.FirstOrDefault();
         var spot = keyPosition?.WaitPosition?.Position ?? keyPosition?.DefenseWaitFrame.Origin;
@@ -216,8 +243,27 @@ public class WallCapMissionLogic : MissionLogic
         return spot;
     }
 
-    private static bool IsOnWall(Vec3 position, Vec3 wall)
+    private bool IsOnWall(Vec3 position, Vec3 wall)
     {
-        return position.AsVec2.DistanceSquared(wall.AsVec2) <= WallRadius * WallRadius && MathF.Abs(position.z - wall.z) <= WallDrop;
+        return IsNear(position, wall, _wallCapSettings.WallRadius);
+    }
+
+    // Near a ladder top of this lane, and nearer it than any other lane's: Caister's R213 and L312
+    // tops lie 7.7 m apart, and men between them counted against both lanes (run 97).
+    private bool IsAtALadderTopOf(FormationAI.BehaviorSide side, Vec3 position, List<(FormationAI.BehaviorSide Side, Vec3 Top)> tops)
+    {
+        if (tops.Count == 0)
+        {
+            return false;
+        }
+
+        var nearest = tops.OrderBy(top => top.Top.AsVec2.DistanceSquared(position.AsVec2)).First();
+
+        return nearest.Side == side && IsNear(position, nearest.Top, _wallCapSettings.LadderTopRadius);
+    }
+
+    private bool IsNear(Vec3 position, Vec3 spot, float radius)
+    {
+        return position.AsVec2.DistanceSquared(spot.AsVec2) <= radius * radius && MathF.Abs(position.z - spot.z) <= _wallCapSettings.WallHeightBand;
     }
 }

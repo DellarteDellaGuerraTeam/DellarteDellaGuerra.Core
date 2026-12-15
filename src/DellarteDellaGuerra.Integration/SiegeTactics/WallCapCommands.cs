@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 using TaleWorlds.Library;
 
@@ -17,12 +18,15 @@ public class WallCapCommands
             return "Run it in a siege battle.";
         }
 
-        if (args.Count != 2 || !int.TryParse(args[0], out var attackerCap) || !int.TryParse(args[1], out var defenderCap))
+        var squareMetresPerMan = 3.5f;
+
+        if (args.Count is < 2 or > 3 || !int.TryParse(args[0], out var attackerCap) || !int.TryParse(args[1], out var defenderCap) ||
+            args.Count == 3 && !float.TryParse(args[2], NumberStyles.Float, CultureInfo.InvariantCulture, out squareMetresPerMan))
         {
-            return "Usage: dadg.wall_cap <attackers per lane wall> <defenders per lane wall>; 0 turns a cap off.";
+            return "Usage: dadg.wall_cap <most attackers per lane wall> <most defenders per lane wall> [m2 of wall walk per man, both sides counted, default 3.5]; 0 turns a cap off.";
         }
 
-        wallCap.SetCaps(attackerCap, defenderCap);
-        return $"Wall caps: attackers {attackerCap}, defenders {defenderCap} per ladder lane wall (kept for later battles).";
+        wallCap.SetCaps(attackerCap, defenderCap, squareMetresPerMan);
+        return $"Wall caps: at most {attackerCap} attackers and {defenderCap} defenders per ladder lane wall, one man per {squareMetresPerMan:F1} m2 (kept for later battles).";
     }
 }

@@ -13,4 +13,13 @@
     <EnablePrivateWars>true</EnablePrivateWars>
     <EnableClaimWarDeclarations>false</EnableClaimWarDeclarations>
   </PrivateWarConfig>
+  <SiegeConfig>
+    <EnableSiegeAi>true</EnableSiegeAi>
+    <EnableAntiBlob>true</EnableAntiBlob>
+    <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>
+    <AntiBlobConfig>
+      <SquareMetresPerMan>3.5</SquareMetresPerMan>
+      <LadderTopRadius>6</LadderTopRadius>
+    </AntiBlobConfig>
+  </SiegeConfig>
 </DadgConfiguration>

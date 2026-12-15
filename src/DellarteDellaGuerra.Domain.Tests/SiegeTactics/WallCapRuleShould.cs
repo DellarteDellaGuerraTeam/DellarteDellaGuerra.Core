@@ -7,62 +7,110 @@ public class WallCapRuleShould
     private readonly WallCapRule _wallCapRule = new();
 
     [Fact]
-    public void LetMenClimbBelowTheCap()
+    public void CapACrampedWallBelowTheConfiguredCap()
     {
-        Assert.True(_wallCapRule.MayClimb(attackersOnTheWall: 14, attackerCap: 15));
+        Assert.Equal(14, _wallCapRule.CapForTheSpace(wallSquareMetres: 100f, configuredCap: 40, squareMetresPerMan: 3.5f));
     }
 
     [Fact]
-    public void StopTheClimbOnceTheCapStandsOnTheWall()
+    public void GiveMoreRoomPerManWithAHigherDensitySetting()
     {
-        Assert.False(_wallCapRule.MayClimb(attackersOnTheWall: 15, attackerCap: 15));
+        Assert.Equal(12, _wallCapRule.CapForTheSpace(wallSquareMetres: 100f, configuredCap: 40, squareMetresPerMan: 4f));
     }
 
     [Fact]
-    public void LetEveryoneClimbWithoutACap()
+    public void KeepTheConfiguredCapOnAWideWall()
     {
-        Assert.True(_wallCapRule.MayClimb(attackersOnTheWall: 200, attackerCap: 0));
+        Assert.Equal(40, _wallCapRule.CapForTheSpace(wallSquareMetres: 400f, configuredCap: 40, squareMetresPerMan: 3.5f));
     }
 
     [Fact]
-    public void HoldBackTheDefendersBeyondTheCapBeforeTheLaneIsAttacked()
+    public void NeverCapATinyWallBelowTen()
     {
-        Assert.Equal(105, _wallCapRule.DefendersToHoldBack(freeDefenders: 120, onTheWallOrClimbing: 0, defenderCap: 15, laneIsUnderAttack: false));
+        Assert.Equal(10, _wallCapRule.CapForTheSpace(wallSquareMetres: 12f, configuredCap: 40, squareMetresPerMan: 3.5f));
+    }
+
+    [Fact]
+    public void LeaveTheCapOffWhenItIsTurnedOff()
+    {
+        Assert.Equal(0, _wallCapRule.CapForTheSpace(wallSquareMetres: 85f, configuredCap: 0, squareMetresPerMan: 3.5f));
+    }
+
+    [Fact]
+    public void HoldDefendersWhileTheOuterGateIsShut()
+    {
+        Assert.True(_wallCapRule.HoldsDefenders(defenderCap: 40, outerGateIsOpen: false));
+    }
+
+    [Fact]
+    public void HoldNoDefendersOnceTheOuterGateIsOpen()
+    {
+        Assert.False(_wallCapRule.HoldsDefenders(defenderCap: 40, outerGateIsOpen: true));
+    }
+
+    [Fact]
+    public void HoldNoDefendersWithoutACap()
+    {
+        Assert.False(_wallCapRule.HoldsDefenders(defenderCap: 0, outerGateIsOpen: false));
+    }
+
+    [Fact]
+    public void LeaveRoomForTheMenMissingFromTheCap()
+    {
+        Assert.Equal(10, _wallCapRule.RoomOnTheWall(onTheWall: 30, onTheirWay: 0, cap: 40));
+    }
+
+    [Fact]
+    public void CountTheMenOnTheirWayAgainstTheCap()
+    {
+        Assert.Equal(0, _wallCapRule.RoomOnTheWall(onTheWall: 30, onTheirWay: 10, cap: 40));
+    }
+
+    [Fact]
+    public void LeaveRoomForOneManWhenOneDiesOnAFullWall()
+    {
+        Assert.Equal(1, _wallCapRule.RoomOnTheWall(onTheWall: 29, onTheirWay: 10, cap: 40));
+    }
+
+    [Fact]
+    public void LeaveNoRoomOnAWallPastItsCap()
+    {
+        Assert.Equal(0, _wallCapRule.RoomOnTheWall(onTheWall: 55, onTheirWay: 3, cap: 40));
+    }
+
+    [Fact]
+    public void LeaveEveryoneRoomWithoutACap()
+    {
+        Assert.Equal(int.MaxValue, _wallCapRule.RoomOnTheWall(onTheWall: 200, onTheirWay: 50, cap: 0));
+    }
+
+    [Fact]
+    public void HoldBackTheDefendersOnTheirWayBeyondTheCap()
+    {
+        Assert.Equal(26, _wallCapRule.DefendersToHoldBack(onTheWall: 0, onTheirWay: 66, cap: 40));
+    }
+
+    [Fact]
+    public void HoldBackTheDefendersOnTheirWayWhenOthersAlreadyFillTheWall()
+    {
+        Assert.Equal(10, _wallCapRule.DefendersToHoldBack(onTheWall: 35, onTheirWay: 15, cap: 40));
+    }
+
+    [Fact]
+    public void HoldBackOnlyMenOnTheirWayNeverMenOnTheWall()
+    {
+        Assert.Equal(5, _wallCapRule.DefendersToHoldBack(onTheWall: 60, onTheirWay: 5, cap: 40));
     }
 
     [Fact]
     public void HoldBackNoOneWhileTheWallIsShortOfTheCap()
     {
-        Assert.Equal(0, _wallCapRule.DefendersToHoldBack(freeDefenders: 30, onTheWallOrClimbing: 8, defenderCap: 15, laneIsUnderAttack: true));
+        Assert.Equal(0, _wallCapRule.DefendersToHoldBack(onTheWall: 25, onTheirWay: 10, cap: 40));
     }
 
     [Fact]
-    public void HoldBackNewcomersOnceTheWallHasItsCap()
+    public void HoldBackNoOneWithoutACap()
     {
-        Assert.Equal(5, _wallCapRule.DefendersToHoldBack(freeDefenders: 20, onTheWallOrClimbing: 15, defenderCap: 15, laneIsUnderAttack: true));
-    }
-
-    [Fact]
-    public void LetGoAManForEachMissingOnTheWall()
-    {
-        Assert.Equal(15, _wallCapRule.DefendersToLetGo(onTheWallOrClimbing: 0, heldBack: 47, defenderCap: 15, laneIsUnderAttack: true));
-    }
-
-    [Fact]
-    public void KeepTheReserveWhileTheWallHasItsCap()
-    {
-        Assert.Equal(0, _wallCapRule.DefendersToLetGo(onTheWallOrClimbing: 15, heldBack: 47, defenderCap: 15, laneIsUnderAttack: true));
-    }
-
-    [Fact]
-    public void KeepTheReserveBeforeTheLaneIsAttacked()
-    {
-        Assert.Equal(0, _wallCapRule.DefendersToLetGo(onTheWallOrClimbing: 0, heldBack: 47, defenderCap: 15, laneIsUnderAttack: false));
-    }
-
-    [Fact]
-    public void LetEveryoneGoWithoutACap()
-    {
-        Assert.Equal(47, _wallCapRule.DefendersToLetGo(onTheWallOrClimbing: 0, heldBack: 47, defenderCap: 0, laneIsUnderAttack: true));
+        Assert.Equal(0, _wallCapRule.DefendersToHoldBack(onTheWall: 0, onTheirWay: 120, cap: 0));
     }
 }
