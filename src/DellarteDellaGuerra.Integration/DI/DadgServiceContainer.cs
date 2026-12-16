@@ -10,6 +10,10 @@ using DellarteDellaGuerra.DisplayCompilingShaders.Providers;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders.Ports;
+using DellarteDellaGuerra.Domain.GraphicsQuality;
+using DellarteDellaGuerra.Domain.GraphicsQuality.Ports;
+using DellarteDellaGuerra.GraphicsQuality;
+using DellarteDellaGuerra.Infrastructure.GraphicsQuality;
 using DellarteDellaGuerra.Domain.PoliticalMap;
 using DellarteDellaGuerra.Domain.PoliticalMap.Port;
 using DellarteDellaGuerra.Domain.PoliticalMap.Overlay;
@@ -128,6 +132,7 @@ public class DadgServiceContainer
         services.AddSingleton<DadgCampaignTimeModel>();
         services.AddSingleton<DadgCampaignStartButtonAdder>();
         services.AddSingleton<VanillaCampaignButtonsRemover>();
+        services.AddSingleton<CampaignButtonsQualityGuard>();
     }
 
     private static void RegisterEvent<TEvent>(IServiceCollection services)
@@ -163,6 +168,11 @@ public class DadgServiceContainer
         services.AddSingleton<ICompilingShaderNotifierConfig>(sp =>
             new CompilingShaderNotifierConfig(sp.GetRequiredService<DadgConfigWatcher>()));
         services.AddSingleton<DisplayShaderNumber>();
+        services.AddSingleton<NativeGraphicsQualitySettings>();
+        services.AddSingleton<IGraphicsQualityReader>(sp => sp.GetRequiredService<NativeGraphicsQualitySettings>());
+        services.AddSingleton<IGraphicsQualityWriter>(sp => sp.GetRequiredService<NativeGraphicsQualitySettings>());
+        services.AddSingleton<ILowGraphicsQualityWarning, LowGraphicsQualityPopup>();
+        services.AddSingleton<WarnLowGraphicsQuality>();
     }
 
     private static void RegisterMissionServices(IServiceCollection services)

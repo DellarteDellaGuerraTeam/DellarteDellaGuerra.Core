@@ -96,6 +96,7 @@ namespace DellarteDellaGuerra.Integration
             var currentModule = TaleWorlds.MountAndBlade.Module.CurrentModule;
             _serviceProvider.GetRequiredService<DadgCampaignStartButtonAdder>().AddDadgCampaignStartButton(currentModule);
             _serviceProvider.GetRequiredService<VanillaCampaignButtonsRemover>().RemoveVanillaCampaignOptions(currentModule);
+            _serviceProvider.GetRequiredService<CampaignButtonsQualityGuard>().GuardCampaignButtons(currentModule);
         }
 
         protected override void OnSubModuleLoad()
