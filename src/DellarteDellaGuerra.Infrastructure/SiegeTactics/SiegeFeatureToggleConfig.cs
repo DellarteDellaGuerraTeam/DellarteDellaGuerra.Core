@@ -6,10 +6,10 @@ using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 namespace DellarteDellaGuerra.Infrastructure.SiegeTactics
 {
     /// <summary>
-    /// Reads the siege AI's switches and the anti-blob numbers from the configuration. The switches
+    /// Reads the siege AI's switches and the wall caps' numbers from the configuration. The switches
     /// are read when each battle starts, the numbers once, the first time a siege asks for them.
     /// </summary>
-    public class SiegeFeatureToggleConfig : ISiegeFeatureToggle, IAntiBlobConfiguration
+    public class SiegeFeatureToggleConfig : ISiegeFeatureToggle, IWallCapConfiguration
     {
         private readonly IConfigurationProvider<DadgConfig> _configProvider;
 
@@ -20,17 +20,17 @@ namespace DellarteDellaGuerra.Infrastructure.SiegeTactics
 
         public bool IsSiegeAiEnabled => Siege.EnableSiegeAi;
 
-        public bool IsAntiBlobEnabled => Siege.EnableAntiBlob;
+        public bool AreWallCapsEnabled => Siege.EnableWallCaps;
 
         public bool IsSiegeDiagnosticsEnabled => Siege.EnableSiegeDiagnostics;
 
-        public AntiBlobSettings AntiBlobSettings
+        public WallCapLimits WallCapLimits
         {
             get
             {
-                var config = Siege.AntiBlobConfig ?? new AntiBlobConfig();
+                var config = Siege.WallCapConfig ?? new WallCapConfig();
 
-                return new AntiBlobSettings(config.SquareMetresPerMan, config.LadderTopRadius);
+                return new WallCapLimits(config.SquareMetresPerMan, config.LadderTopRadius);
             }
         }
 

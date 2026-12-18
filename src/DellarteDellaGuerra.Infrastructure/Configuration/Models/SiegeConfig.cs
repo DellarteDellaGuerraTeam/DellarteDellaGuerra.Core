@@ -7,13 +7,13 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Models
         [XmlElement(ElementName = "EnableSiegeAi")]
         public bool EnableSiegeAi { get; set; } = true;
 
-        [XmlElement(ElementName = "EnableAntiBlob")]
-        public bool EnableAntiBlob { get; set; } = true;
+        [XmlElement(ElementName = "EnableWallCaps")]
+        public bool EnableWallCaps { get; set; } = true;
 
         [XmlElement(ElementName = "EnableSiegeDiagnostics")]
         public bool EnableSiegeDiagnostics { get; set; }
 
-        [XmlElement(ElementName = "AntiBlobConfig")]
-        public AntiBlobConfig AntiBlobConfig { get; set; } = new AntiBlobConfig();
+        [XmlElement(ElementName = "WallCapConfig")]
+        public WallCapConfig WallCapConfig { get; set; } = new WallCapConfig();
     }
 }

@@ -7,12 +7,12 @@ namespace DellarteDellaGuerra.Infrastructure.Tests.SiegeTactics;
 public class SiegeFeatureToggleConfigTests
 {
     [Fact]
-    public void SiegeAiAndAntiBlobAreOnWhenTheConfigurationIsMissing()
+    public void SiegeAiAndWallCapsAreOnWhenTheConfigurationIsMissing()
     {
         var toggle = new SiegeFeatureToggleConfig(new FixedConfiguration(null));
 
         Assert.True(toggle.IsSiegeAiEnabled);
-        Assert.True(toggle.IsAntiBlobEnabled);
+        Assert.True(toggle.AreWallCapsEnabled);
         Assert.False(toggle.IsSiegeDiagnosticsEnabled);
     }
 
@@ -27,34 +27,34 @@ public class SiegeFeatureToggleConfigTests
     }
 
     [Fact]
-    public void AntiBlobNumbersDefaultWhenTheConfigurationDoesNotMentionThem()
+    public void WallCapNumbersDefaultWhenTheConfigurationDoesNotMentionThem()
     {
-        var settings = new SiegeFeatureToggleConfig(new FixedConfiguration(new DadgConfig())).AntiBlobSettings;
+        var limits = new SiegeFeatureToggleConfig(new FixedConfiguration(new DadgConfig())).WallCapLimits;
 
-        Assert.Equal(3.5f, settings.SquareMetresPerMan);
-        Assert.Equal(6f, settings.LadderTopRadius);
+        Assert.Equal(3.5f, limits.SquareMetresPerMan);
+        Assert.Equal(6f, limits.LadderTopRadius);
     }
 
     [Fact]
-    public void SiegeAiAndAntiBlobAreOffWhenTheConfigurationTurnsThemOff()
+    public void SiegeAiAndWallCapsAreOffWhenTheConfigurationTurnsThemOff()
     {
-        var config = new DadgConfig { SiegeConfig = new SiegeConfig { EnableSiegeAi = false, EnableAntiBlob = false } };
+        var config = new DadgConfig { SiegeConfig = new SiegeConfig { EnableSiegeAi = false, EnableWallCaps = false } };
 
         var toggle = new SiegeFeatureToggleConfig(new FixedConfiguration(config));
 
         Assert.False(toggle.IsSiegeAiEnabled);
-        Assert.False(toggle.IsAntiBlobEnabled);
+        Assert.False(toggle.AreWallCapsEnabled);
     }
 
     [Fact]
-    public void AntiBlobNumbersComeFromTheConfiguration()
+    public void WallCapNumbersComeFromTheConfiguration()
     {
-        var antiBlob = new AntiBlobConfig { LadderTopRadius = 3f, SquareMetresPerMan = 4f };
-        var config = new DadgConfig { SiegeConfig = new SiegeConfig { AntiBlobConfig = antiBlob } };
+        var wallCaps = new WallCapConfig { LadderTopRadius = 3f, SquareMetresPerMan = 4f };
+        var config = new DadgConfig { SiegeConfig = new SiegeConfig { WallCapConfig = wallCaps } };
 
-        var settings = new SiegeFeatureToggleConfig(new FixedConfiguration(config)).AntiBlobSettings;
+        var limits = new SiegeFeatureToggleConfig(new FixedConfiguration(config)).WallCapLimits;
 
-        Assert.Equal(3f, settings.LadderTopRadius);
-        Assert.Equal(4f, settings.SquareMetresPerMan);
+        Assert.Equal(3f, limits.LadderTopRadius);
+        Assert.Equal(4f, limits.SquareMetresPerMan);
     }
 }

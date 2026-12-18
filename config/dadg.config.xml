@@ -15,11 +15,11 @@
   </PrivateWarConfig>
   <SiegeConfig>
     <EnableSiegeAi>true</EnableSiegeAi>
-    <EnableAntiBlob>true</EnableAntiBlob>
+    <EnableWallCaps>true</EnableWallCaps>
     <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>
-    <AntiBlobConfig>
+    <WallCapConfig>
       <SquareMetresPerMan>3.5</SquareMetresPerMan>
       <LadderTopRadius>6</LadderTopRadius>
-    </AntiBlobConfig>
+    </WallCapConfig>
   </SiegeConfig>
 </DadgConfiguration>

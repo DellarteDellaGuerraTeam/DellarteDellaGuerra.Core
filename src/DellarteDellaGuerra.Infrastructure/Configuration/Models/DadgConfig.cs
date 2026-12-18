@@ -52,7 +52,7 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Models
 
         /**
          * <summary>
-         * Gets or sets whether the new siege AI and its anti-blob wall caps are on, and the caps' numbers.
+         * Gets or sets whether the new siege AI and its ladder lanes' wall caps are on, and the caps' numbers.
          * </summary>
          */
         [XmlElement(ElementName = "SiegeConfig")]

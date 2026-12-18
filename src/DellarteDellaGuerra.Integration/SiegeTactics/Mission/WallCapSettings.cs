@@ -3,8 +3,8 @@ using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 
 /// <summary>
-/// The anti-blob wall caps' numbers in use. SquareMetresPerMan and LadderTopRadius come from the
-/// configuration (see AntiBlobSettings) the first time a siege asks; the caps can be changed for the
+/// The ladder lanes' wall caps' numbers in use. SquareMetresPerMan and LadderTopRadius come from the
+/// configuration (see WallCapLimits) the first time a siege asks; the caps can be changed for the
 /// rest of the game with dadg.wall_cap, where 0 turns a cap off. 3.5 m2 a man puts about 14 a side on
 /// Framlingham's cramped left lane.
 ///
@@ -17,11 +17,11 @@ public class WallCapSettings
 {
     private const int MaxMenOnWall = 40;
 
-    public WallCapSettings(IAntiBlobConfiguration antiBlobConfiguration)
+    public WallCapSettings(IWallCapConfiguration wallCapConfiguration)
     {
-        var settings = antiBlobConfiguration.AntiBlobSettings;
-        SquareMetresPerMan = settings.SquareMetresPerMan;
-        LadderTopRadius = settings.LadderTopRadius;
+        var limits = wallCapConfiguration.WallCapLimits;
+        SquareMetresPerMan = limits.SquareMetresPerMan;
+        LadderTopRadius = limits.LadderTopRadius;
     }
 
     public int AttackerCap { get; set; } = MaxMenOnWall;

@@ -253,7 +253,7 @@ namespace DellarteDellaGuerra.Integration
 
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefenderMopUpMissionLogic>());
 
-            if (siegeFeatureToggle.IsAntiBlobEnabled)
+            if (siegeFeatureToggle.AreWallCapsEnabled)
             {
                 mission.AddMissionBehavior(_serviceProvider.GetRequiredService<WallCapMissionLogic>());
             }

@@ -6,7 +6,7 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics.Port
         bool IsSiegeAiEnabled { get; }
 
         /// <summary>Whether the siege AI keeps each ladder lane's wall to its caps (see WallCapRule).</summary>
-        bool IsAntiBlobEnabled { get; }
+        bool AreWallCapsEnabled { get; }
 
         /// <summary>Whether sieges write their diagnostic lines (falls, ladders, melee, ladder-top trace) to the log.</summary>
         bool IsSiegeDiagnosticsEnabled { get; }

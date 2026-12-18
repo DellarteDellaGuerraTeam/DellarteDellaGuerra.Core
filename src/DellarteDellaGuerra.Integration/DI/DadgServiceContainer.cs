@@ -199,7 +199,7 @@ public class DadgServiceContainer
         services.AddSingleton<RamCrewRule>();
         services.AddSingleton(sp => new SiegeFeatureToggleConfig(sp.GetRequiredService<DadgConfigWatcher>()));
         services.AddSingleton<ISiegeFeatureToggle>(sp => sp.GetRequiredService<SiegeFeatureToggleConfig>());
-        services.AddSingleton<IAntiBlobConfiguration>(sp => sp.GetRequiredService<SiegeFeatureToggleConfig>());
+        services.AddSingleton<IWallCapConfiguration>(sp => sp.GetRequiredService<SiegeFeatureToggleConfig>());
         services.AddSingleton<WallCapRule>();
         services.AddSingleton<WallCapSettings>();
         services.AddSingleton<WallSpace>();
