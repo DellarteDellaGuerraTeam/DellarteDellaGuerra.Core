@@ -17,6 +17,7 @@ using DellarteDellaGuerra.Infrastructure.SiegeEngines;
 using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
 using DellarteDellaGuerra.Integration.DI;
+using DellarteDellaGuerra.Hideouts;
 using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
@@ -130,6 +131,7 @@ namespace DellarteDellaGuerra.Integration
             if (game.GameType is not Campaign || starterObject is not CampaignGameStarter campaignGameStarter) return;
 
             campaignGameStarter.AddBehavior(new AddedHideoutVisibilityCampaignBehavior());
+            campaignGameStarter.AddBehavior(new HideoutSneakOptionsRemover());
             campaignGameStarter.AddBehavior(new DadgWandererDialogueBehavior());
             campaignGameStarter.AddBehavior(new PrisonBreakRescueDialogueBehavior());
             campaignGameStarter.AddBehavior(new PrisonBreakStoneHintBehavior());
@@ -144,6 +146,8 @@ namespace DellarteDellaGuerra.Integration
 
             campaignGameStarter.AddModel(new DadgMapWeatherModel(
                 campaignGameStarter.Models.OfType<MapWeatherModel>().Last()));
+            campaignGameStarter.AddModel(new DadgHideoutModel(
+                campaignGameStarter.Models.OfType<HideoutModel>().Last()));
             campaignGameStarter.AddModel(_serviceProvider.GetRequiredService<DadgTournamentModel>());
             var joustRequirementsProvider = _serviceProvider.GetRequiredService<IJoustRequirementsProvider>();
             SettlementAccessModel settlementAccessModel = new TournamentSettlementAccessModel(
