@@ -34,6 +34,7 @@ using DellarteDellaGuerra.Integration.Visor;
 using DellarteDellaGuerra.Integration.Visor.MapConversation;
 using DellarteDellaGuerra.Integration.Visor.Mission;
 using DellarteDellaGuerra.Infrastructure.CharacterCreation.Patches;
+using DellarteDellaGuerra.Infrastructure.Configuration.Mcm;
 using DellarteDellaGuerra.Infrastructure.Configuration.Models;
 using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 using DellarteDellaGuerra.Infrastructure.Scene;
@@ -129,6 +130,9 @@ public class DadgServiceContainer
         services.AddSingleton<DadgConfigFileReader>();
         services.AddSingleton<DadgConfigWatcher>();
         services.AddSingleton<IConfigurationProvider<DadgConfig>>(sp => sp.GetRequiredService<DadgConfigWatcher>());
+        services.AddSingleton<DadgConfigXmlMerger>();
+        services.AddSingleton<DadgConfigFileWriter>();
+        services.AddSingleton<McmConfigPage>();
         RegisterEvent<SubModuleLoadEvent>(services);
         services.AddSingleton<DadgScriptComponentRegistrar>();
         services.AddSingleton<DadgUIExtenderRegistrar>();

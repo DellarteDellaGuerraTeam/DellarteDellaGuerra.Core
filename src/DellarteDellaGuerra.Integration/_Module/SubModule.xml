@@ -17,6 +17,7 @@
     <DependedModule Id="CustomBattle" DependentVersion="$gameversion$"/>
     <DependedModule Id="StoryMode" DependentVersion="$gameversion$"/>
     <DependedModule Id="NavalDLC" DependentVersion="v1.3.7" Optional="true"/>
+    <DependedModule Id="Bannerlord.MBOptionScreen" DependentVersion="v5.13.1" Optional="true"/>
   </DependedModules>
   <!-- Community Dependency Metadata -->
   <!-- https://github.com/BUTR/Bannerlord.BLSE#community-dependency-metadata -->
@@ -30,6 +31,8 @@
     <DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" version="$gameversion$.*"/>
     <!-- War Sails is optional, but when present it must load before DADG: DADG's item and naval XML assume it. -->
     <DependedModuleMetadata id="NavalDLC" order="LoadBeforeThis" version="v1.3.7.*" optional="true"/>
+    <!-- MCM is optional: when present it shows dadg.config.xml as a settings page, so it must load first. -->
+    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v5.13.1.*" optional="true"/>
   </DependedModuleMetadatas>
   <SubModules>
     <SubModule>

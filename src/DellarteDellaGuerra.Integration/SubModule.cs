@@ -11,6 +11,7 @@ using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
 using DellarteDellaGuerra.Firearm;
 using DellarteDellaGuerra.Heraldry;
 using DellarteDellaGuerra.Integration.Visor.Mission;
+using DellarteDellaGuerra.Infrastructure.Configuration.Mcm;
 using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 using DellarteDellaGuerra.Infrastructure.Campaign;
 using DellarteDellaGuerra.Infrastructure.Events;
@@ -53,6 +54,7 @@ using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.Core;
+using TaleWorlds.ModuleManager;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ObjectSystem;
 using ILogger = DellarteDellaGuerra.Domain.Common.Logging.Port.ILogger;
@@ -67,6 +69,7 @@ namespace DellarteDellaGuerra.Integration
 {
     public class SubModule : MBSubModuleBase
     {
+        private const string McmModuleId = "Bannerlord.MBOptionScreen";
         private readonly ILogger _logger;
         private IServiceProvider _serviceProvider;
 
@@ -100,6 +103,13 @@ namespace DellarteDellaGuerra.Integration
             _serviceProvider.GetRequiredService<DadgCampaignStartButtonAdder>().AddDadgCampaignStartButton(currentModule);
             _serviceProvider.GetRequiredService<VanillaCampaignButtonsRemover>().RemoveVanillaCampaignOptions(currentModule);
             _serviceProvider.GetRequiredService<CampaignButtonsQualityGuard>().GuardCampaignButtons(currentModule);
+
+            // MCM builds its settings provider in this same callback and loads before DADG. Without the
+            // module, MCM's types do not exist, so the page is never created.
+            if (ModuleHelper.IsModuleActive(McmModuleId))
+            {
+                _serviceProvider.GetRequiredService<McmConfigPage>().Register();
+            }
         }
 
         protected override void OnSubModuleLoad()
