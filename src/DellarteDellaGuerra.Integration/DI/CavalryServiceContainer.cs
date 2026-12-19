@@ -10,6 +10,7 @@ public static class CavalryServiceContainer
     public static IServiceCollection AddDadgCavalry(this IServiceCollection services)
     {
         services.AddTransient<CavalryChargeCycleMissionLogic>();
+        services.AddTransient<BraceAgainstCavalryMissionLogic>();
         services.AddTransient<CavalryCombatLogMissionLogic>();
         services.AddTransient<CavalrySpeedLogMissionLogic>();
         services.AddSingleton<IPatch, GallopWhenCavalryChargesPatch>();

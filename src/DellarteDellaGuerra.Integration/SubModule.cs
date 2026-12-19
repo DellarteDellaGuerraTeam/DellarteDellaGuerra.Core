@@ -285,6 +285,7 @@ namespace DellarteDellaGuerra.Integration
             AddSiegeDiagnostics(mission);
             AddSiegeAi(mission);
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalryChargeCycleMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BraceAgainstCavalryMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalryCombatLogMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalrySpeedLogMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
