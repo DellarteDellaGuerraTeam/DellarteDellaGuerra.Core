@@ -258,12 +258,21 @@ namespace DellarteDellaGuerra.Integration
                 mission.AddMissionBehavior(_serviceProvider.GetRequiredService<WallCapMissionLogic>());
             }
 
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<WaitingShieldsMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<DefendersOffLaddersMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<AttackersThroughOpenGateMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<GateFightsFirstMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachLanesMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CapacityWeightedAssaultMissionLogic>());
+        }
+
+        // Vanilla sets each AI man's shield back to his formation's arrangement in Agent.Tick, every
+        // half second; this runs straight after the agents' tick, so a siege's waiting attackers keep
+        // their shields raised without a frame down.
+        protected override void AfterAsyncTickTick(float dt)
+        {
+            Mission.Current?.GetMissionBehavior<WaitingShieldsMissionLogic>()?.KeepRaised();
         }
 
         public override void OnBeforeMissionBehaviorInitialize(Mission mission)

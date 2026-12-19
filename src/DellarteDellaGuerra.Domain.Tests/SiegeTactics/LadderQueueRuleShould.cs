@@ -70,6 +70,46 @@ public class LadderQueueRuleShould
     }
 
     [Fact]
+    public void PutAShieldBearerInTheFrontRankEvenWhenARearPlaceIsNearer()
+    {
+        var places = new[] { (0f, 0f, 0), (4f, 0f, 0), (0f, -1f, 1), (4f, -1f, 1) };
+
+        Assert.Equal(1, _ladderQueueRule.PlaceFor(places, new int[0], (4f, -1.5f), hasShield: true));
+    }
+
+    [Fact]
+    public void PutAShieldBearerInTheNextRankOnceTheFrontRankIsFull()
+    {
+        var places = new[] { (0f, 0f, 0), (0f, -1f, 1), (0f, -2f, 2) };
+
+        Assert.Equal(1, _ladderQueueRule.PlaceFor(places, new[] { 0 }, (0f, -2f), hasShield: true));
+    }
+
+    [Fact]
+    public void KeepAManWithoutAShieldOutOfTheFrontRank()
+    {
+        var places = new[] { (0f, 0f, 0), (0f, -1f, 1), (0f, -2f, 2) };
+
+        Assert.Equal(1, _ladderQueueRule.PlaceFor(places, new int[0], (0f, 0.5f), hasShield: false));
+    }
+
+    [Fact]
+    public void LetAManWithoutAShieldIntoTheFrontRankOnceTheRanksBehindAreFull()
+    {
+        var places = new[] { (0f, 0f, 0), (0f, -1f, 1), (0f, -2f, 2) };
+
+        Assert.Equal(0, _ladderQueueRule.PlaceFor(places, new[] { 1, 2 }, (0f, -2f), hasShield: false));
+    }
+
+    [Fact]
+    public void GiveNoRankPlaceWhenEveryPlaceIsTaken()
+    {
+        var places = new[] { (0f, 0f, 0), (0f, -1f, 1) };
+
+        Assert.Equal(-1, _ladderQueueRule.PlaceFor(places, new[] { 0, 1 }, (0f, 0f), hasShield: true));
+    }
+
+    [Fact]
     public void StepTheNearestManOnTheNextArcIntoAnEmptiedPlace()
     {
         var places = new[] { (0f, 0f, 0), (1f, 4f, 1), (1f, 1f, 1), (0f, 2f, 2) };

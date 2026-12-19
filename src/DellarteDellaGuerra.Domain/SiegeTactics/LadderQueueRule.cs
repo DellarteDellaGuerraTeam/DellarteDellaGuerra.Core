@@ -89,6 +89,30 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
         }
 
         /// <summary>
+        /// The free place nearest a man joining the ranks, or -1 when every place is taken. Men with
+        /// shields stand in front: a shield-bearer takes the frontmost rank that has a free place,
+        /// and a man without one keeps out of the front rank while there is room behind it.
+        /// </summary>
+        public int PlaceFor(IReadOnlyList<(float X, float Y, int Arc)> places, IReadOnlyCollection<int> taken, (float X, float Y) man,
+            bool hasShield)
+        {
+            var free = Enumerable.Range(0, places.Count).Where(place => !taken.Contains(place)).ToList();
+
+            if (free.Count == 0)
+            {
+                return -1;
+            }
+
+            var frontRank = free.Min(place => places[place].Arc);
+            var behindFront = free.Where(place => places[place].Arc > 0).ToList();
+            var allowed = hasShield
+                ? free.Where(place => places[place].Arc == frontRank).ToList()
+                : behindFront.Count > 0 ? behindFront : free;
+
+            return allowed.OrderBy(place => SquaredMetres(places[place], man)).First();
+        }
+
+        /// <summary>
         /// The taken place whose man steps into an emptied place: the nearest one on the next arc out
         /// that has anyone on it, or -1 when nobody stands further out. Each man moves about a metre.
         /// </summary>

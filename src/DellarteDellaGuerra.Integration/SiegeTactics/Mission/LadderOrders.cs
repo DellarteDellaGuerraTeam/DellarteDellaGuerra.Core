@@ -22,13 +22,15 @@ public class LadderOrders
     private const float StalledSeconds = 30f;
 
     private readonly LadderStormRule _ladderStormRule;
+    private readonly WaitingStanceRule _waitingStanceRule;
     private readonly LadderFaceBars _ladderFaceBars;
     private readonly Dictionary<Agent, (LadderApproach Approach, int Place, float Since)> _orders = new();
     private readonly Dictionary<Agent, float> _stalledUntil = new();
 
-    public LadderOrders(LadderStormRule ladderStormRule)
+    public LadderOrders(LadderStormRule ladderStormRule, WaitingStanceRule waitingStanceRule)
     {
         _ladderStormRule = ladderStormRule;
+        _waitingStanceRule = waitingStanceRule;
         _ladderFaceBars = new LadderFaceBars(ladderStormRule);
     }
 
@@ -65,6 +67,9 @@ public class LadderOrders
     public void SendUp(Agent agent, LadderApproach approach)
     {
         _ladderFaceBars.Bar(agent, approach.Ladder);
+
+        // A climber's shield is his own again, as before the queue.
+        WaitingShields()?.Lower(agent);
 
         var now = TaleWorlds.MountAndBlade.Mission.Current.CurrentTime;
         var isOnThisLadder = _orders.TryGetValue(agent, out var order) && order.Approach == approach;
@@ -103,7 +108,8 @@ public class LadderOrders
 
     /// <summary>
     /// Sends a man to his waiting place round his ladder's base, barred from the other ladders like
-    /// a climber, so that the place he is sent on to next is still his own ladder's.
+    /// a climber, so that the place he is sent on to next is still his own ladder's. He faces the
+    /// wall there, shield up (WaitingStanceRule).
     /// </summary>
     public void SendToWait(Agent agent, LadderApproach approach, int place, WorldPosition target)
     {
@@ -114,13 +120,16 @@ public class LadderOrders
             return;
         }
 
-        agent.SetScriptedPosition(ref target, addHumanLikeDelay: false);
+        agent.SetScriptedPositionAndDirection(ref target, approach.Inward.RotationInRadians, addHumanLikeDelay: false);
         _orders[agent] = (approach, place, TaleWorlds.MountAndBlade.Mission.Current.CurrentTime);
+
+        WaitingShields()?.Raise(agent, _waitingStanceRule.GuardFor(approach.Places[place].Arc));
     }
 
     public void Release(Agent agent)
     {
         _ladderFaceBars.Lift(agent);
+        WaitingShields()?.Lower(agent);
 
         if (_orders.Remove(agent) && agent.IsActive())
         {
@@ -134,5 +143,10 @@ public class LadderOrders
         {
             Release(agent);
         }
+    }
+
+    private static WaitingShieldsMissionLogic? WaitingShields()
+    {
+        return TaleWorlds.MountAndBlade.Mission.Current?.GetMissionBehavior<WaitingShieldsMissionLogic>();
     }
 }

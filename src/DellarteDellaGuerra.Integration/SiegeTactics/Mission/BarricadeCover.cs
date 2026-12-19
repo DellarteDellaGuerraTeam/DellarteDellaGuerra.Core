@@ -20,15 +20,17 @@ public class BarricadeCover
     private const float ClosestPlacesMetres = 0.8f;
 
     private readonly BarricadeCoverRule _barricadeCoverRule = new();
+    private readonly WaitingStanceRule _waitingStanceRule = new();
     private List<(Vec3 Centre, List<Vec2> Corners)>? _barricades;
 
     /// <summary>
     /// The places behind every barricade sheltering the lane whose men wait at
-    /// <paramref name="waitingSpot"/> for the ladders at <paramref name="ladders"/>.
+    /// <paramref name="waitingSpot"/> for the ladders at <paramref name="ladders"/>: each with its rank
+    /// back from the barricade and the way its man faces, over the barricade to the ladders.
     /// </summary>
-    public List<Vec3> PlacesFor(Vec2 waitingSpot, Vec2 ladders, IReadOnlyList<Vec2> otherWaitingSpots)
+    public List<(Vec3 Position, int Rank, Vec2 Facing)> PlacesFor(Vec2 waitingSpot, Vec2 ladders, IReadOnlyList<Vec2> otherWaitingSpots)
     {
-        var places = new List<Vec3>();
+        var places = new List<(Vec3 Position, int Rank, Vec2 Facing)>();
 
         foreach (var (centre, corners) in Barricades())
         {
@@ -43,9 +45,11 @@ public class BarricadeCover
             var right = new Vec2(toward.y, -toward.x);
             var across = corners.Select(corner => (corner - centre.AsVec2).DotProduct(right)).ToList();
             var width = across.Max() - across.Min();
+            var (facingX, facingY) = _waitingStanceRule.Facing((centre.x, centre.y), (ladders.x, ladders.y));
+            var facing = new Vec2(facingX, facingY);
             var behind = _barricadeCoverRule.Places((centre.x, centre.y), (ladders.x, ladders.y), width)
-                .Select(place => new Vec3(place.X, place.Y, centre.z))
-                .Where(place => places.All(taken => taken.AsVec2.Distance(place.AsVec2) >= ClosestPlacesMetres));
+                .Select(place => (Position: new Vec3(place.X, place.Y, centre.z), Rank: place.Arc, Facing: facing))
+                .Where(place => places.All(taken => taken.Position.AsVec2.Distance(place.Position.AsVec2) >= ClosestPlacesMetres));
             places.AddRange(behind.ToList());
         }
 

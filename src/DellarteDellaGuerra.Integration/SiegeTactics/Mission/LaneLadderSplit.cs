@@ -31,6 +31,7 @@ public class LaneLadderSplit
 {
     private readonly LadderStormRule _ladderStormRule;
     private readonly LadderQueueRule _ladderQueueRule = new();
+    private readonly WaitingStanceRule _waitingStanceRule = new();
     private readonly LadderLean _ladderLean = new();
     private readonly BarricadeCover _barricadeCover = new();
     private readonly LadderRaisers _ladderRaisers = new();
@@ -48,7 +49,7 @@ public class LaneLadderSplit
     public LaneLadderSplit(LadderStormRule ladderStormRule)
     {
         _ladderStormRule = ladderStormRule;
-        _ladderOrders = new LadderOrders(ladderStormRule);
+        _ladderOrders = new LadderOrders(ladderStormRule, _waitingStanceRule);
     }
 
     public void Steer(Formation formation, IReadOnlyList<SiegeLadder> ladders)
@@ -316,7 +317,7 @@ public class LaneLadderSplit
             .Select(ladder => ladder.InitialWaitPosition.GlobalPosition.AsVec2)
             .ToList();
         var cover = _barricadeCover.PlacesFor(front.AsVec2, laddersCentre.AsVec2, otherSpots);
-        _waitingRanks = new WaitingRanks(_ladderQueueRule, front, laddersCentre.AsVec2 - front.AsVec2, width, cover);
+        _waitingRanks = new WaitingRanks(_ladderQueueRule, _waitingStanceRule, front, laddersCentre.AsVec2, width, cover);
     }
 
     private void Wait(Agent agent, LadderApproach approach)

@@ -208,6 +208,7 @@ public class DadgServiceContainer
         services.AddTransient<WallCapMissionLogic>();
         services.AddSingleton<BreachHoldRule>();
         services.AddTransient<DefenderMopUpMissionLogic>();
+        services.AddTransient<WaitingShieldsMissionLogic>();
         services.AddTransient<DefendersOffLaddersMissionLogic>();
         services.AddTransient<AttackersThroughOpenGateMissionLogic>();
         services.AddTransient<GateFightsFirstMissionLogic>();
