@@ -58,6 +58,7 @@ using TaleWorlds.ObjectSystem;
 using ILogger = DellarteDellaGuerra.Domain.Common.Logging.Port.ILogger;
 using TournamentSettlementAccessModel = DellarteDellaGuerra.Tournament.Api.DadgSettlementAccessModel;
 using DellarteDellaGuerra.Integration.Combat;
+using DellarteDellaGuerra.Integration.Cavalry.Mission;
 using DellarteDellaGuerra.PrisonBreak.Missions;
 using DellarteDellaGuerra.PrisonBreak.Noise;
 using DellarteDellaGuerra.PrisonBreak.Prisoner;
@@ -283,6 +284,9 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<RemoveSiegeTowerSpawnersMissionLogic>());
             AddSiegeDiagnostics(mission);
             AddSiegeAi(mission);
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalryChargeCycleMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalryCombatLogMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CavalrySpeedLogMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BannerSurcoatMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<TournamentRecapBannerMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<VisorToggleMissionLogic>());

@@ -114,6 +114,7 @@ public class DadgServiceContainer
         RegisterDisplayServices(services);
         RegisterMissionServices(services);
         services.AddDadgCombat();
+        services.AddDadgCavalry();
         RegisterPatches(services, warSailsActive);
         services.AddHarmonyPatching();
 
