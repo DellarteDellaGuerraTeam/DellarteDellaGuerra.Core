@@ -25,20 +25,15 @@ namespace DellarteDellaGuerra.Domain.Cavalry
         private const float MinimumStalledSeconds = 6f;
         private const float MaximumContactSeconds = 15f;
         private const float HalfOutRatio = 0.5f;
-        private const float HaltedSpeedRatio = 0.15f;
-        private const float MinimumWithdrawSeconds = 4f;
-        private const float MinimumHaltedSeconds = 2f;
         private const float MaximumWithdrawSeconds = 20f;
         /// <summary>How close an enemy may come to a reforming formation before it charges at once.</summary>
         public const float EnemyNearDistance = 50f;
 
         private const float ReadyRatio = 0.6f;
-        private const float SettledSpeedRatio = 0.25f;
         private const float MinimumReformSeconds = 1f;
         private const float MaximumReformSeconds = 4f;
 
         private float? _contactSince;
-        private float? _haltedSince;
         private float _phaseSince;
 
         public CavalryChargePhase Phase { get; private set; } = CavalryChargePhase.Charging;
@@ -60,7 +55,6 @@ namespace DellarteDellaGuerra.Domain.Cavalry
                 Phase = next;
                 _phaseSince = situation.Time;
                 _contactSince = null;
-                _haltedSince = null;
             }
 
             return Phase;
@@ -95,43 +89,25 @@ namespace DellarteDellaGuerra.Domain.Cavalry
                 : CavalryChargePhase.Charging;
         }
 
-        // The ride-out ends once half the riders are clear. A formation that has come to a halt short of
-        // that (blocked, or held back by the map edge) is clear enough: standing still is the one thing
-        // it must not do. A formation wheeling round slows for a moment too, so only a halt that lasts
-        // counts.
+        // The ride-out ends once half the riders are clear. CavalryRideOut only picks reachable points,
+        // so a formation that never gets there is a rare case the time limit covers.
         private CavalryChargePhase AfterWithdrawing(CavalryChargeSituation situation)
         {
             var withdrawing = situation.Time - _phaseSince;
-            var halfOut = situation.RunUpRatio >= HalfOutRatio;
-            var halted = HaltedFor(situation) >= MinimumHaltedSeconds && withdrawing >= MinimumWithdrawSeconds;
 
-            return halfOut || halted || withdrawing >= MaximumWithdrawSeconds
+            return situation.RunUpRatio >= HalfOutRatio || withdrawing >= MaximumWithdrawSeconds
                 ? CavalryChargePhase.Reforming
                 : CavalryChargePhase.Withdrawing;
         }
 
-        private float HaltedFor(CavalryChargeSituation situation)
-        {
-            if (situation.SpeedRatio >= HaltedSpeedRatio)
-            {
-                _haltedSince = null;
-                return 0f;
-            }
-
-            _haltedSince ??= situation.Time;
-            return situation.Time - _haltedSince.Value;
-        }
-
         // A brief turn for most of the stragglers to come out, never a halt: parked horsemen are what
-        // pursuing infantry catches, so any enemy coming near sends them in at once. A formation that has
-        // all but stopped has no stragglers left to wait for.
+        // pursuing infantry catches, so any enemy coming near sends them in at once.
         private CavalryChargePhase AfterReforming(CavalryChargeSituation situation)
         {
             var reforming = situation.Time - _phaseSince;
             var ready = situation.RunUpRatio >= ReadyRatio && reforming >= MinimumReformSeconds;
-            var settled = situation.SpeedRatio < SettledSpeedRatio;
 
-            return ready || settled || situation.EnemyNear || reforming >= MaximumReformSeconds
+            return ready || situation.EnemyNear || reforming >= MaximumReformSeconds
                 ? CavalryChargePhase.Charging
                 : CavalryChargePhase.Reforming;
         }
