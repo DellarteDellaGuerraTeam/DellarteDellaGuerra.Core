@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Xml.Serialization;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Infrastructure.Configuration.Models;
 using DellarteDellaGuerra.Infrastructure.Utils;
@@ -19,12 +18,14 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Providers
     {
         private const string ConfigFileName = "dadg.config.xml";
         private readonly ILogger _logger;
+        private readonly DadgConfigFileReader _dadgConfigFileReader;
         private readonly FileSystemWatcher? _configWatcher;
         private DadgConfig? _config;
 
-        public DadgConfigWatcher(ILoggerFactory loggerFactory)
+        public DadgConfigWatcher(ILoggerFactory loggerFactory, DadgConfigFileReader dadgConfigFileReader)
         {
             _logger = loggerFactory.CreateLogger<DadgConfigWatcher>();
+            _dadgConfigFileReader = dadgConfigFileReader;
             _configWatcher = InitialiseConfigWatcher();
         }
 
@@ -58,11 +59,14 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Providers
             {
                 Path = configFolderPath,
                 Filter = ConfigFileName,
-                NotifyFilter = NotifyFilters.LastWrite,
+                // FileName too: editors that save by writing a temporary file and renaming it over the
+                // config (JetBrains "safe write", sed -i) raise only a rename.
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName,
                 EnableRaisingEvents = true
             };
             watcher.Changed += OnConfigChanged;
             watcher.Created += OnConfigChanged;
+            watcher.Renamed += OnConfigChanged;
             LoadConfig();
             return watcher;
         }
@@ -83,12 +87,9 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Providers
                 return;
             }
             
-            var serialiser = new XmlSerializer(typeof(DadgConfig));
-
             try
             {
-                using var writer = new FileStream(configFilePath, FileMode.Open);
-                _config = (DadgConfig) serialiser.Deserialize(writer);
+                _config = _dadgConfigFileReader.Read(configFilePath);
             }
             catch (InvalidOperationException e)
             {

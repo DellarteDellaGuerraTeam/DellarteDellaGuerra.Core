@@ -126,6 +126,7 @@ public class DadgServiceContainer
         services.AddSingleton<ILoggerFactory>(sp =>
             new LoggerFactory(
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+        services.AddSingleton<DadgConfigFileReader>();
         services.AddSingleton<DadgConfigWatcher>();
         services.AddSingleton<IConfigurationProvider<DadgConfig>>(sp => sp.GetRequiredService<DadgConfigWatcher>());
         RegisterEvent<SubModuleLoadEvent>(services);
