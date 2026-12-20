@@ -458,8 +458,9 @@ holders are taken to do their duty: no duties are raised for them.
   (`GameMenuManager.RefreshMenuOptions`). The option opens a window that sets out the duty and
   its case; each way of doing it is labelled by its act alone ("Hand over 20 measures of food"),
   a closed one greyed with a short reason in brackets ("(you carry 7)"), and what each way costs
-  and earns is set out in the window's text, one line per way, and in the way's hint, with the
-  full reason when it is closed. "Not now" leaves it open. Every way pays the office's
+  and earns is in the way's hint, shown when it is pointed at, with the full reason when it is
+  closed. The window's text is the matter alone: the game's window has a fixed height, and a
+  long text leaves the list of choices no room. "Not now" leaves it open. Every way pays the office's
   perquisites: 150 denars for a bailiff, 400 for a steward or a constable, 300 for a justice,
   600 for a sheriff or a warden.
   - The audit: "The accounts are short." "Make good the shortfall yourself" costs 300 denars
@@ -970,8 +971,9 @@ in `QuarrelRules`.
   in the tick an encounter begins. The window pauses the campaign, sets out the matter and offers
   each answer by its act alone ("Take Beauchamp into your livery: for 900 denars a year" is
   labelled "Take Beauchamp into your livery"), a closed one greyed with a short reason in
-  brackets ("(not gold enough)"); what each answer costs and what decides it is set out in the
-  window's text, one line per answer, and in its hint, with the full reason when it is closed.
+  brackets ("(not gold enough)"); what each answer costs and what decides it is in its hint,
+  shown when it is pointed at, with the full reason when it is closed; the window's text is the
+  matter alone, so the list of answers has room.
   Every window of choices in the module is laid out so (the duties, the messengers, "Ask who
   holds office here"). "Not yet" sends him away until the next day, as does an answer that
   cannot be given (too little gold).
@@ -1180,7 +1182,7 @@ count them) and the player's own, never for bandits.
   the Offices page's own refusal ("It asks favour of 30.", "Your house stands above its patron's.").
   The last line counts the vacant places open to the player's petition. When one is open the window has
   "Petition for a place", which lists every vacant place in another's gift by its name, "Steward of
-  Dover", with whose gift it is and the favour spent on the asking in the window's text and the
+  Dover", with whose gift it is and the favour spent on the asking in the
   hint ("Steward of Dover: in the gift of Cobham; 15 of your favour is spent on the asking."); a
   closed one is greyed out with a short reason in brackets ("Steward of Dover (it asks favour of
   30)") and its whole refusal shown when pointed at. Choosing

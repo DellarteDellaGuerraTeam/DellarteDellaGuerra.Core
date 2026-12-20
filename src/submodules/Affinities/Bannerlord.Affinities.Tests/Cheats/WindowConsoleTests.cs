@@ -41,9 +41,8 @@ public class WindowConsoleTests
         Raise();
 
         Assert.Equal(
-            "A messenger\nBeaumont asks your help.\n\n- Maintain beaumont (500 denars): your weight goes with beaumont's.\n"
-            + "- Leave beaumont to the law: beaumont goes alone.\n"
-            + "1. Maintain beaumont (500 denars) (not gold enough) [closed] | Your weight goes with beaumont's. You have not 500 denars to spend.\n"
+            "A messenger\nBeaumont asks your help.\n"
+            + "1. Maintain beaumont (500 denars; not gold enough) [closed] | Your weight goes with beaumont's. You have not 500 denars to spend.\n"
             + "2. Leave beaumont to the law | Beaumont goes alone.",
             _windowConsole.Window());
     }

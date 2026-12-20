@@ -29,8 +29,9 @@ public readonly struct WindowChoice
 /// <summary>
 /// Lays a window of choices out so each label stays short: the label is the act alone, with its
 /// short reason in brackets when it is closed ("Hand over 20 measures of food (you carry 0)"); what
-/// each costs and earns goes in the window's text, one line per choice under the matter, and in the
-/// choice's hint, with the full reason when it is closed.
+/// each costs and earns goes in the choice's hint, with the full reason when it is closed. It does
+/// not go in the window's text: the game's window has a fixed height, and a long text leaves the
+/// list of choices no room (seen in a game: three choices squeezed into a sliver).
 /// </summary>
 public sealed class ChoiceLayout
 {
@@ -50,8 +51,20 @@ public sealed class ChoiceLayout
         return colon < 0 ? "" : choice.Line.Substring(colon + Separator.Length).TrimEnd('.');
     }
 
-    public string Label(WindowChoice choice) =>
-        Act(choice) + (choice.IsOpen || choice.ShortReason.Length == 0 ? "" : " (" + choice.ShortReason + ")");
+    public string Label(WindowChoice choice)
+    {
+        string act = Act(choice);
+
+        if (choice.IsOpen || choice.ShortReason.Length == 0)
+        {
+            return act;
+        }
+
+        // An act that already ends in brackets ("... (500 denars)") takes the reason into them.
+        return act.EndsWith(")", System.StringComparison.Ordinal)
+            ? act.Substring(0, act.Length - 1) + "; " + choice.ShortReason + ")"
+            : act + " (" + choice.ShortReason + ")";
+    }
 
     public string Hint(WindowChoice choice)
     {
@@ -59,17 +72,6 @@ public sealed class ChoiceLayout
         string said = statement.Length == 0 ? "" : Capitalised(statement) + ".";
 
         return choice.IsOpen || choice.Reason.Length == 0 ? said : (said + " " + choice.Reason).Trim();
-    }
-
-    /// <summary>The window's text with one line per choice that has costs and earnings to tell.</summary>
-    public string Text(string text, IReadOnlyList<WindowChoice> choices)
-    {
-        List<string> lines = choices
-            .Where(choice => Statement(choice).Length > 0)
-            .Select(choice => "- " + Act(choice) + ": " + Statement(choice) + ".")
-            .ToList();
-
-        return lines.Count == 0 ? text : text + "\n\n" + string.Join("\n", lines);
     }
 
     private static string Capitalised(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);

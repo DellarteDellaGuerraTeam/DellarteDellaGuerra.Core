@@ -144,18 +144,17 @@ public sealed class Notifier
         string title, string text, IReadOnlyList<WindowChoice> choices,
         string confirm, string leave, Action<string> onChosen, Action? onLeave = null, string? matter = null)
     {
-        string laidOut = _choiceLayout.Text(text, choices);
         List<ShownChoice> shown = choices
             .Select(choice => new ShownChoice(_choiceLayout.Label(choice), choice.IsOpen, _choiceLayout.Hint(choice), () => onChosen(choice.Id)))
             .ToList();
-        int serial = _windowKeeper.Keep(title, laidOut, shown, onLeave, matter).Serial;
+        int serial = _windowKeeper.Keep(title, text, shown, onLeave, matter).Serial;
         List<InquiryElement> elements = shown
             .Select((choice, index) => new InquiryElement(index, choice.Label, null, choice.IsOpen, choice.Hint))
             .ToList();
 
         MBInformationManager.ShowMultiSelectionInquiry(
             new MultiSelectionInquiryData(
-                title, laidOut, elements, true, 1, 1, confirm, leave,
+                title, text, elements, true, 1, 1, confirm, leave,
                 chosen =>
                 {
                     if (chosen.Count > 0 && chosen[0].Identifier is int index)

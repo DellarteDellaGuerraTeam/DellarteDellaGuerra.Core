@@ -36,23 +36,21 @@ public class WindowTests
     }
 
     [Fact]
-    public void Text_SetsOutWhatEachChoiceCostsAndEarns_OneLineEach()
+    public void Window_KeepsItsTextToTheMatter_SoTheChoicesHaveRoom()
     {
-        Assert.Equal(
-            "What will you do?\n\n- Hand over 20 measures of food: 400 denars, +4 favour with york.\n"
-            + "- Keep the rolls true: 400 denars, +4 favour with york.",
-            _choiceLayout.Text("What will you do?", new[] { Food, Rolls }));
+        ChooseDuty();
+
+        Assert.Equal("What will you do?", _notifier.Window!.Text);
     }
 
     [Fact]
-    public void Window_IsTheOpenChoice_WithItsLaidOutTextAndShortLabels()
+    public void Window_IsTheOpenChoice_WithItsShortLabels()
     {
         ChooseDuty();
 
         OpenWindow window = _notifier.Window!;
 
         Assert.Equal("Steward of warwick", window.Title);
-        Assert.StartsWith("What will you do?\n\n- Hand over", window.Text);
         Assert.Equal(new[] { "Hand over 20 measures of food (you carry 7)", "Keep the rolls true" }, window.Choices.Select(choice => choice.Label));
         Assert.Equal(new[] { false, true }, window.Choices.Select(choice => choice.IsOpen));
     }

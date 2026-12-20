@@ -354,12 +354,12 @@ Feature: Things come to you
     Scenario: A choice's hint says what it costs and earns, and why it is closed
       Then "400 denars, +4 favour with York. You carry 7 measures of food; 20 are asked."
 
-    # test: WindowTests.Text_SetsOutWhatEachChoiceCostsAndEarns_OneLineEach
-    Scenario: The window's text sets out each choice's cost, one line each
-      Then it ends "- Keep the rolls true: 400 denars, +4 favour with York."
+    # test: WindowTests.Window_KeepsItsTextToTheMatter_SoTheChoicesHaveRoom
+    Scenario: The window's text is the matter alone, so the list of choices has room
+      Then the text is "What will you do?" and no choice's cost is repeated in it
 
-    # test: WindowTests.Window_IsTheOpenChoice_WithItsLaidOutTextAndShortLabels
-    Scenario: The window on the screen is known with its laid-out text and short labels
+    # test: WindowTests.Window_IsTheOpenChoice_WithItsShortLabels
+    Scenario: The window on the screen is known with its text and short labels
       Then its choices read "Hand over 20 measures of food (you carry 7)" and "Keep the rolls true"
 
     # test: SuitorMessengersTests.Show_AHouseSeekingTheFee_SaysTheFee_AndOffersToTakeRefuseOrLetItWait
