@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bannerlord.Affinities.Domain.Duties;
 
 namespace Bannerlord.Affinities.Affairs;
@@ -30,7 +31,10 @@ public sealed class DutyTidingWords
         return dutyEvent.Kind switch
         {
             DutyEventKind.Laid => "Your duty as " + office + ": " + task + ", " + _dutyWords.Before(dutyEvent.Duty) + ". "
-                                  + _dutyWords.Stakes(dutyEvent.Office, dutyEvent.PatronId),
+                                  + How(dutyEvent.Duty) + " " + _dutyWords.Stakes(dutyEvent.Office, dutyEvent.PatronId)
+                                  + (dutyEvent.Duty.Kind == DutyKind.SeeToWalls
+                                      ? " Paying for the repair yourself costs " + dutyEvent.Duty.Amount.ToString("N0", CultureInfo.InvariantCulture) + " denars."
+                                      : ""),
             DutyEventKind.Warned => _dutyRules.WarningDaysBefore + " days remain to " + task + ", your duty as " + office + ".",
             DutyEventKind.Hindered => Hindrance(dutyEvent) + ", so your duty as " + office + " is laid on you again: " + task
                                       + ", " + _dutyWords.Before(dutyEvent.Duty) + ".",
@@ -56,6 +60,12 @@ public sealed class DutyTidingWords
               + ", and he would see it win."
             : _names.Patron(duty.Case.LordId) + " lets you know that " + _names.Patron(duty.Case.LordsManId)
               + ", who wears the same badge as you, should win at " + Court(duty.Kind) + ".";
+
+    /// <summary>Where and how the duty is taken up: "Ride there and take it up from the town's menu."</summary>
+    private string How(Duty duty) =>
+        duty.PlaceId is null
+            ? "Find a band in the shire and beat it."
+            : "Ride there and take it up from the " + _names.KindOfPlace(duty.PlaceId) + "'s menu.";
 
     private string Hindrance(DutyEvent dutyEvent)
     {

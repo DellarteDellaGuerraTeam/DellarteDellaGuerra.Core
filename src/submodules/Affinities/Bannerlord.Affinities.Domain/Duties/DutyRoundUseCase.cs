@@ -15,7 +15,7 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// office he holds lays its first duty a few days after he took it and the next a cadence after
 /// that. A duty near its day is warned of once. A duty past its day is neglect, which costs favour
 /// with the patron and, a second time in a row, the office itself, which the talk of the shire
-/// hears of. A duty that was hindered is no neglect: with the player a prisoner it is laid again;
+/// hears of, and the patron will not hear him for that office again for a year. A duty that was hindered is no neglect: with the player a prisoner it is laid again;
 /// at a place besieged, raided or held by his enemy, or in the field with no band abroad, it is set
 /// aside and the next duty comes in its turn. Only the player's offices raise duties.
 /// </summary>
@@ -29,6 +29,7 @@ public sealed class DutyRoundUseCase
     private readonly OfficeRegister _officeRegister;
     private readonly IRumourMill _rumourMill;
     private readonly DutyRules _dutyRules;
+    private readonly IPetitionBars _petitionBars;
 
     public DutyRoundUseCase(
         IDutyRepository dutyRepository,
@@ -38,8 +39,10 @@ public sealed class DutyRoundUseCase
         DutyDischarge dutyDischarge,
         OfficeRegister officeRegister,
         IRumourMill rumourMill,
-        DutyRules dutyRules)
+        DutyRules dutyRules,
+        IPetitionBars petitionBars)
     {
+        _petitionBars = petitionBars;
         _dutyRepository = dutyRepository;
         _officeRepository = officeRepository;
         _layDutyUseCase = layDutyUseCase;
@@ -52,6 +55,7 @@ public sealed class DutyRoundUseCase
 
     public IReadOnlyList<DutyEvent> Execute(string heroId, string clanId, float day)
     {
+        _petitionBars.LiftBy(day);
         IReadOnlyList<Office> held = _officeRepository.HeldBy(clanId);
         DropOrphans(held);
         var events = new List<DutyEvent>();
@@ -188,6 +192,11 @@ public sealed class DutyRoundUseCase
         _officeRegister.Vacate(office);
         _dutyRepository.RemoveCycle(office.Id);
         _rumourMill.Spread(RumourKind.TurnedOutForNeglect, day, clanId, patronId, office.SeatId, office.Id);
+
+        if (patronId is not null)
+        {
+            _petitionBars.Bar(clanId, office.Id, patronId, day + _dutyRules.BarredForNeglectDays);
+        }
 
         return new DutyEvent(DutyEventKind.TurnedOut, office, duty, patronId, favour);
     }

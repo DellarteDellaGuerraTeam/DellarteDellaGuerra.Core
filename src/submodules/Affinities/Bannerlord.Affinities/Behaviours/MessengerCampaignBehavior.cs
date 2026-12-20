@@ -105,15 +105,14 @@ public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
         }
 
         (Messenger messenger, MessengerShown shown) = next.Value;
-        List<(string Id, string Label, bool IsOpen, string Hint)> choices = shown.Choices
-            .Select(choice => (choice.Id, choice.Label, choice.IsOpen, choice.Hint))
-            .ToList();
+        List<WindowChoice> choices = shown.Choices.Select(choice => choice.InWindow).ToList();
         _showingId = messenger.Id;
 
         _notifier.Choose(
             shown.Title, shown.Text, choices, "So be it", shown.Leave,
             choiceId => Answer(messenger.Id, choiceId, playerClanId),
-            () => Hold(messenger.Id, shown.LeaveHoldDays));
+            () => Hold(messenger.Id, shown.LeaveHoldDays),
+            WindowMatters.MessengerNumbered + messenger.Id);
     }
 
     private void Answer(int messengerId, string choiceId, string playerClanId)

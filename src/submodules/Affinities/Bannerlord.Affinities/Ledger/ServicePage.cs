@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Service.Port;
@@ -27,6 +28,7 @@ public sealed class ServicePage : ILedgerPage
     private readonly PatronageRules _patronageRules;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
+    private readonly IFeuds _feuds;
 
     public ServicePage(
         CampaignLookup campaignLookup,
@@ -38,8 +40,10 @@ public sealed class ServicePage : ILedgerPage
         NextRewardWords nextRewardWords,
         PatronageRules patronageRules,
         StandingRules standingRules,
-        Names names)
+        Names names,
+        IFeuds feuds)
     {
+        _feuds = feuds;
         _campaignLookup = campaignLookup;
         _serviceAffairs = serviceAffairs;
         _patronageAffairs = patronageAffairs;
@@ -148,7 +152,7 @@ public sealed class ServicePage : ILedgerPage
             return Livery(patronId, favour);
         }
 
-        return "Your lord. " + _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(patronId));
+        return "Your lord. " + _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(patronId), _feuds.FeudsOf(patronId).Count > 0);
     }
 
     /// <summary>

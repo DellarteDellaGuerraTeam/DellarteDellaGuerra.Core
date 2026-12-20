@@ -87,6 +87,31 @@ public class HouseWordsTests
     }
 
     [Fact]
+    public void Answer_NeverNamesThePlayersHouseToHisFace_AmongTheHousesOfHisBadge()
+    {
+        foreach (string retainer in new[] { "fitzhugh", Player, "sutton" })
+        {
+            _rig.Indentures.Save(new Indenture(retainer, "warwick", 2000, 0f));
+        }
+
+        Assert.Equal(
+            "I am no man's man. My house holds no office. 2 houses wear my badge beside your own: fitzhugh and sutton. "
+            + "And you are my man.",
+            Answer("warwick"));
+    }
+
+    [Fact]
+    public void Answer_SpeaksOfThePlayerAsHisLord_AndOfAnOfficeOfThePlayersGift_ToHisFace()
+    {
+        _rig.Indentures.Save(new Indenture("beaumont", Player, 3500, 0f));
+        _rig.Offices.Save(new Office("kenilworth:Bailiff", OfficeKind.Bailiff, "kenilworth", "Warwickshire", "beaumont", Player));
+
+        Assert.Equal(
+            "I wear your livery. My house is Bailiff of kenilworth, of your gift. No house wears my badge. I am your man.",
+            Answer("beaumont"));
+    }
+
+    [Fact]
     public void Answer_SaysWhoseFeudItIs_WhenOneSideHasNoLord()
     {
         _rig.Indentures.Save(new Indenture("beaumont", "warwick", 3500, 0f));

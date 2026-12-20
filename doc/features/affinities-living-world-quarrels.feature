@@ -345,6 +345,88 @@ Feature: Things come to you
 
   Rule: Every choice says what it costs and what decides it, and every end is told
 
+    # test: WindowTests.Label_IsTheActAlone_WithTheShortReasonInBrackets_WhenTheChoiceIsClosed
+    Scenario: A choice is labelled by its act alone
+      Then "Hand over 20 measures of food (you carry 7)" is the label of a closed choice, under 60 letters
+      And "Keep the rolls true" is the label of an open one
+
+    # test: WindowTests.Hint_SaysWhatTheChoiceCostsAndEarns_AndTheFullReasonWhenClosed
+    Scenario: A choice's hint says what it costs and earns, and why it is closed
+      Then "400 denars, +4 favour with York. You carry 7 measures of food; 20 are asked."
+
+    # test: WindowTests.Text_SetsOutWhatEachChoiceCostsAndEarns_OneLineEach
+    Scenario: The window's text sets out each choice's cost, one line each
+      Then it ends "- Keep the rolls true: 400 denars, +4 favour with York."
+
+    # test: WindowTests.Window_IsTheOpenChoice_WithItsLaidOutTextAndShortLabels
+    Scenario: The window on the screen is known with its laid-out text and short labels
+      Then its choices read "Hand over 20 measures of food (you carry 7)" and "Keep the rolls true"
+
+    # test: SuitorMessengersTests.Show_AHouseSeekingTheFee_SaysTheFee_AndOffersToTakeRefuseOrLetItWait
+    Scenario: The suitor's choice says the fee after its act
+      Then "Take Beauchamp into your livery: for ... denars a year"
+
+    # test: WhoHoldsWordsTests.ChoiceLine_PutsThePlaceFirst_AndWhoseGiftAndTheFavourSpentAfter
+    Scenario: A place to petition for is labelled by its name
+      Then "Steward of Dover: in the gift of Cobham; 15 of your favour is spent on the asking." is labelled "Steward of Dover"
+
+    # test: WhoHoldsWordsTests.ChoiceShortReason_IsTheRefusalUpToItsFirstPause
+    Scenario: A closed place's short reason is its refusal up to its first pause
+      Then "it asks favour of 30"
+
+  Rule: The module's windows close with the campaign, and a test answers them from the console
+
+    # test: WindowTests.ForgetWindows_ClosesTheOpenWindow_AndDropsTheWindowsWaitingToBeRaised
+    Scenario: Leaving the campaign closes the module's windows
+      Given a duty's window is open and a messenger's waits to be raised
+      When the campaign ends
+      Then neither is shown, and answering the old window does nothing
+
+    # test: WindowTests.AWindowForgotten_DoesNothing_WhenItsOwnButtonIsPressedAfterwards
+    Scenario: A forgotten window's button does nothing
+      Then pressing it does not act
+
+    # test: WindowTests.AWindowReplaced_DoesNothing_WhenItsOwnButtonIsPressed
+    Scenario: A window replaced by another does nothing
+      Then only the newer window acts
+
+    # test: WindowTests.Settled_ClosesTheWindowOfThatMatterOnly_WithoutActing
+    Scenario: A matter settled from the console closes its window
+      When the stewardship's duty is done from the console
+      Then its window closes without acting, and a window of another matter stays
+
+    # test: WindowTests.AnswerWindow_TakesTheChoiceByItsPlace_AndTheWindowIsGone
+    Scenario: A window answered by the number of its choice
+      Then the choice is taken and the window is gone
+
+    # test: WindowTests.AnswerWindow_RefusesAClosedChoice_OrAPlaceThatIsNotThere
+    Scenario: A closed choice or one not there cannot be answered
+      Then nothing is taken and the window stays
+
+    # test: WindowTests.LeaveWindow_DoesWhatEscWould
+    Scenario: A window left
+      Then what Esc does is done and the window is gone
+
+    # test: WindowConsoleTests.Window_SaysNoWindowIsOpen_WhenNoneIs
+    Scenario: affinities.window with no window open
+      Then "No window is open."
+
+    # test: WindowConsoleTests.Window_ReadsTheTitleTheTextAndTheNumberedChoices
+    Scenario: affinities.window reads the window
+      Then it prints the title, the text and "2. Leave beaumont to the law | Beaumont goes alone."
+
+    # test: WindowConsoleTests.Answer_TakesAnOpenChoice_AndRefusesAClosedOneOrOneNotThere
+    Scenario: affinities.window_answer takes a choice
+      Then "You choose: Leave beaumont to the law." and "The window has no choice 3; it has 2."
+
+    # test: WindowConsoleTests.Answer_Cancel_LeavesTheWindowAsEscWould
+    Scenario: affinities.window_answer cancel
+      Then "You leave the window: A messenger."
+
+    # test: WindowConsoleTests.Answer_GivesTheUsage_WhenNoNumberIsGiven
+    Scenario: affinities.window_answer without a number
+      Then "Usage: affinities.window_answer <number|cancel>"
+
     # test: QuarrelWordsTests.Text_TellsTheLordOfHisMansQuarrel_AndHowTheLawOfTheShireStands
     Scenario: The messenger of his man's quarrel
       Then he reads "Your man Beaumont is at law with Clinton, who wears Willoughby's badge, over the mill at Stoneleigh."
@@ -477,7 +559,7 @@ Feature: Things come to you
 
     # test: SuitorMessengersTests.Show_AHouseSeekingTheFee_SaysTheFee_AndOffersToTakeRefuseOrLetItWait
     Scenario: The suitor's window
-      Then it offers "Take Beauchamp into your livery", "Refuse Beauchamp" and "Let Beauchamp wait"
+      Then it offers "Take Beauchamp into your livery: for ... denars a year", "Refuse Beauchamp" and "Let Beauchamp wait"
 
     # test: SuitorMessengersTests.Answer_Refuse_KeepsTheHouseAwayForFourWeeks_AndTheMessengerGoes
     Scenario: He refuses

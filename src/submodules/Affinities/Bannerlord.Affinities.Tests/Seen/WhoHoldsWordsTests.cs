@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Seen;
 using Xunit;
@@ -118,5 +119,26 @@ public class WhoHoldsWordsTests
 
         Assert.Equal("Steward of Dover", _whoHoldsWords.ChoiceLabel(closed));
         Assert.Equal("Your house stands above its patron's.", _whoHoldsWords.ChoiceHint(closed));
+    }
+
+    [Fact]
+    public void ChoiceLine_PutsThePlaceFirst_AndWhoseGiftAndTheFavourSpentAfter()
+    {
+        var layout = new ChoiceLayout();
+        var open = new WindowChoice("dover:Steward", _whoHoldsWords.ChoiceLine(Vacant("Steward of Dover")), true);
+
+        Assert.Equal("Steward of Dover: in the gift of Cobham; 15 of your favour is spent on the asking.",
+            _whoHoldsWords.ChoiceLine(Vacant("Steward of Dover")));
+        Assert.Equal("Steward of Dover", layout.Label(open));
+    }
+
+    [Fact]
+    public void ChoiceShortReason_IsTheRefusalUpToItsFirstPause()
+    {
+        OfficeHeld tooLittle = Vacant("Steward of Dover", refusal: "It asks favour of 30.");
+        OfficeHeld above = Vacant("Steward of Dover", refusal: "Your house stands above its patron's, and he will not have you.");
+
+        Assert.Equal("it asks favour of 30", _whoHoldsWords.ChoiceShortReason(tooLittle));
+        Assert.Equal("your house stands above its patron's", _whoHoldsWords.ChoiceShortReason(above));
     }
 }

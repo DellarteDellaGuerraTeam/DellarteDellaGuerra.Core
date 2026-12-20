@@ -56,6 +56,26 @@ public sealed class WhoHoldsWords
     public string ChoiceLabel(OfficeHeld office) =>
         MayPetition(office) ? office.OfficeName + " (-" + office.FavourSpent + " favour)" : office.OfficeName;
 
+    /// <summary>The place as one line of the window: its name, then whose gift it is and what the asking spends.</summary>
+    public string ChoiceLine(OfficeHeld office) =>
+        office.OfficeName + ": in the gift of " + office.PatronName
+        + (MayPetition(office) ? "; " + office.FavourSpent + " of your favour is spent on the asking." : ".");
+
+    /// <summary>Why the place is closed to the player, in a few words for brackets: the refusal up to its first pause.</summary>
+    public string ChoiceShortReason(OfficeHeld office)
+    {
+        if (office.Refusal is null)
+        {
+            return "";
+        }
+
+        string reason = office.Refusal.TrimEnd('.');
+        int pause = reason.IndexOfAny(new[] { ',', ';' });
+        string shortened = pause < 0 ? reason : reason.Substring(0, pause);
+
+        return char.ToLowerInvariant(shortened[0]) + shortened.Substring(1);
+    }
+
     /// <summary>What the player is shown when he points at the place: whose gift it is, or why it is closed to him.</summary>
     public string ChoiceHint(OfficeHeld office) =>
         MayPetition(office) ? "In the gift of " + office.PatronName + "." : office.Refusal!;

@@ -53,6 +53,23 @@ public class LayDutyUseCaseTests
     }
 
     [Fact]
+    public void Execute_NeverSeatsTheNextCase_AtTheSamePlace_OrOverTheSameThing_AsTheLast()
+    {
+        ShireFixtures.Govern(_duty.Rig, ShireFixtures.Royal(
+            DutyRig.Shire, DutyRig.Crown, ShireFixtures.Town("warwick"), ShireFixtures.Town("coventry"), ShireFixtures.Village("stoneleigh")));
+        Office office = _duty.MakeSheriff();
+
+        Duty first = Lay(office, DutyKind.HoldCountyCourt)!;
+        DutyCycle cycle = _duty.Duties.FindCycle(office.Id)!;
+        Duty second = _duty.Lay.Execute(office, cycle, DutyRig.Player, 16f, DutyKind.HoldCountyCourt)!;
+
+        Assert.Equal(first.PlaceId, cycle.LastCasePlaceId);
+        Assert.Equal(first.Case!.ThingId, cycle.LastCaseThingId);
+        Assert.NotEqual(first.PlaceId, second.PlaceId);
+        Assert.NotEqual(first.Case.ThingId, second.Case!.ThingId);
+    }
+
+    [Fact]
     public void Execute_SeatsTheShiresCourt_AtACastle_WhenTheShireHasNoTown()
     {
         ShireFixtures.Govern(_duty.Rig, ShireFixtures.Royal(

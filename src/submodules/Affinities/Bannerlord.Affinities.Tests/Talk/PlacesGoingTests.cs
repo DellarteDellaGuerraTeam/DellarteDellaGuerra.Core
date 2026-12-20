@@ -50,6 +50,16 @@ public class PlacesGoingTests
     }
 
     [Fact]
+    public void Told_SaysNothingOfAnOffice_WhosePatronTurnedThePlayerOutOfItForNeglect()
+    {
+        PlayerIs(Dignity.Esquire);
+        _rig.Offices.Save(new Office("warwick_town:Steward", OfficeKind.Steward, "warwick_town", "warwick"));
+        _rig.PetitionBars.Bar(Player, "warwick_town:Steward", Lord, 400f);
+
+        Assert.DoesNotContain(Told(), opening => opening.ThingId == "warwick_town:Steward");
+    }
+
+    [Fact]
     public void Told_OffersHisLivery_ToAGentlemanHeCouldRetain()
     {
         PlayerIs(Dignity.Gentleman);

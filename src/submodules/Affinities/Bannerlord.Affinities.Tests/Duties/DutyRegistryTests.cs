@@ -30,6 +30,31 @@ public class DutyRegistryTests
     }
 
     [Fact]
+    public void Read_RestoresACaseBetweenTenants_AndTheLastCaseOfACycle()
+    {
+        var registry = new DutyRegistry(_saveLine);
+        registry.Save(new Duty("s", DutyKind.HoldCountyCourt, 3f, 13f, "warwick", 0, false,
+            new CourtCase("ashow", "stoneleigh", "common", "warwick", true, BetweenTenants: true)));
+        registry.SaveCycle(new DutyCycle("s", 1f, 17f, 1, 0, LastCaseThingId: "common", LastCasePlaceId: "warwick"));
+
+        var loaded = new DutyRegistry(_saveLine);
+        loaded.Read(registry.Write());
+
+        Assert.True(loaded.Find("s")!.Case!.BetweenTenants);
+        Assert.Equal(registry.FindCycle("s"), loaded.FindCycle("s"));
+    }
+
+    [Fact]
+    public void Read_OfASaveMadeBeforeTenantsWentToLaw_TakesEveryCaseAsBetweenHouses()
+    {
+        var registry = new DutyRegistry(_saveLine);
+
+        registry.Read(new List<string> { "D|s|HoldCountyCourt|1|11|warwick|0|0|beaumont|clinton|mill|warwick|1||" });
+
+        Assert.False(registry.Find("s")!.Case!.BetweenTenants);
+    }
+
+    [Fact]
     public void Read_OfASaveMadeBeforeDuties_HoldsNone()
     {
         var registry = new DutyRegistry(_saveLine);

@@ -191,7 +191,7 @@ Feature: Offices are jobs
 
     # test: DutyChoiceWordsTests.Label_OfFoodAndMen_SaysHowManyAreAsked_AndHowManyThePlayerHas_WithTheReasonWhenTooFew
     Scenario: The men's choice says the least seasoned go
-      Then it reads "Leave your 10 least seasoned men (you have 3 to spare)", and companions, the wounded and prisoners are not given
+      Then it reads "Leave your 10 least seasoned men", its short reason "you have 3 to spare", and companions, the wounded and prisoners are not given
 
     # test: DoDutyUseCaseTests.Execute_RefusesToPayForTheWalls_FromAPurseTooLight
     Scenario: A purse too light cannot pay for the walls
@@ -569,13 +569,21 @@ Feature: Offices are jobs
     Scenario: The window sets out the duty, its day and its case
       Then it reads "Your duty as Sheriff of Warwickshire is to hold the county court at Warwick, before ..."
 
-    # test: DutyChoiceWordsTests.Label_OfTheRolls_SaysWhatKeepingThemTrueEarns_AndWhatPickingsPay
-    Scenario: The ways of the rolls say what they earn
-      Then "Keep the rolls true: 400 denars, +4 favour with York." and "Take your pickings from the rolls: 800 denars, no favour with York; take them often and you will be known to be corrupt."
+    # test: DutyChoiceWordsTests.Label_OfTheAudit_SaysWhatMakingGoodTheShortfall_NamingTheClerk_AndPickingsBring
+    Scenario: The ways of the audit say what they cost and earn
+      Then "Make good the shortfall yourself: you pay 300 denars; 400 denars from the office, +4 favour with York."
+      And "Name the clerk who took it: 400 denars, +2 favour with York; Giles thinks the less of you."
+      And "Take your pickings from the rolls: 800 denars, no favour with York; take them often and you will be known to be corrupt."
+      And the window says "The accounts are short."
+
+    # test: DutyChoiceWordsTests.Label_OfTheRents_SaysWhatRemittingThePoorsRents_GatheringAll_AndPickingsBring
+    Scenario: The ways of the rents say what they cost and earn
+      Then "Remit the rents of the poor: 150 denars, -2 favour with York; the headman thinks the better of you."
+      And "Gather all the rents due: 150 denars, +4 favour with York."
 
     # test: DutyChoiceWordsTests.Label_OfFoodAndMen_SaysHowManyAreAsked_AndHowManyThePlayerHas_WithTheReasonWhenTooFew
     Scenario: Food and men say how many are asked and had
-      Then "Leave your 10 least seasoned men (you have 3 to spare): ..." is greyed with "Your companions, the wounded and prisoners are not given."
+      Then "Leave your 10 least seasoned men" is greyed with "(you have 3 to spare)", and its hint says "Your companions, the wounded and prisoners are not given."
 
     # test: DutyChoiceWordsTests.Label_OfTheWalls_SaysWhatPayingCosts_AndThatReportingEarnsNoFavour
     Scenario: The walls say what paying costs
@@ -583,11 +591,15 @@ Feature: Offices are jobs
 
     # test: DutyChoiceWordsTests.Done_TellsWhatTheDutyBrought
     Scenario: The player is told what a duty brought
-      Then "Your duty as Constable of Kenilworth is done. You pay 1000 denars. You receive 400 denars. Your favour with York is now 4."
+      Then "Your duty as Constable of Kenilworth is done. You pay 1000 denars toward the works of Kenilworth. You receive 400 denars. Your favour with York rises by 4, to 4."
 
-    # test: DutyChoiceWordsTests.Done_NamesWhomTheJudgementFoundFor
-    Scenario: A judgement done names whom it found for
-      Then "Your duty as Sheriff of Warwickshire is done: you find for Clinton. You receive 1100 denars."
+    # test: DutyChoiceWordsTests.Done_NamesWhomTheJudgementFoundFor_AndEveryChangeItMade
+    Scenario: A judgement done names whom it found for, and every change it made
+      Then "Your duty as Sheriff of Warwickshire is done: you find for Clinton. You receive 1100 denars: 600 from the office and 500 from Clinton. Your favour with York does not move; it stands at 0. Your favour with Beauchamp falls by 5. Clinton thinks the better of you (+5). Beaumont thinks the less of you (-5)."
+
+    # test: DutyChoiceWordsTests.Done_OfTheClerkNamed_SaysWhoThinksTheLessOfThePlayer
+    Scenario: The clerk named, the notable thinks the less of the player
+      Then "... Your favour with York rises by 2, to 2. Giles thinks the less of you (-5)."
 
     # test: DutyChoiceWordsTests.Refusal_SaysWhyTheDutyWasNotDone
     Scenario: A refusal says why
@@ -623,7 +635,20 @@ Feature: Offices are jobs
 
     # test: DutyTidingWordsTests.Of_ADutyLaid_SaysWhatItAsks_ByWhen_AndWhatItEarnsAndCosts
     Scenario: The map tells a duty laid
-      Then "Your duty as Sheriff of Warwickshire: hold the county court at Warwick, before ... Done, it earns 4 favour with York and 600 denars; left undone, it costs 6 favour."
+      Then "Your duty as Sheriff of Warwickshire: hold the county court at Warwick, before ... Ride there and take it up from the town's menu. Done, it earns 4 favour with York and 600 denars; left undone, it costs 6 favour."
+
+    # test: DutyTidingWordsTests.Of_ADutyLaid_SaysWhoseMenuItIsTakenUpFrom
+    Scenario: The map says whose menu a duty is taken up from
+      Then a duty at Kenilworth says "Ride there and take it up from the castle's menu."
+      And a duty at Stoneleigh says "Ride there and take it up from the village's menu."
+
+    # test: DutyTidingWordsTests.Of_ADutyOfTheFieldLaid_SaysToFindABandAndBeatIt
+    Scenario: The map says how a duty of the field is done
+      Then it says "Find a band in the shire and beat it."
+
+    # test: DutyTidingWordsTests.Of_TheWallsDutyLaid_SaysWhatPayingForTheRepairCosts
+    Scenario: The map says what paying for the walls costs
+      Then it ends "Paying for the repair yourself costs 1,000 denars."
 
     # test: DutyTidingWordsTests.Of_ADutyNearItsDay_SaysHowFewDaysRemain
     Scenario: The map warns of a duty near its day
@@ -656,7 +681,8 @@ Feature: Offices are jobs
 
     # test: DutyTidingWordsTests.DeedWords_NameTheDeedsOfDuty
     Scenario: The ledger names the deeds of duty
-      Then "A duty of office done", "A duty of office neglected", "Your lord's man upheld at law", "Your lord's man found against at law", "Known to sell judgements"
+      Then "A duty of office done", "A duty of office neglected", "Your lord's man upheld at law", "Your lord's man found against at law", "Known to be corrupt in office"
+      And "Your lord's own cause upheld at law", "Your lord's own cause found against at law", "A shortfall laid on the clerk who took it", "The rents of the poor remitted"
 
   # ---------------------------------------------------------------------------------------------
   # Wiring
@@ -672,3 +698,117 @@ Feature: Offices are jobs
     # test: DutyRegistrationsTests.Build_BindsThePortsOfTheDuties_ToTheGameAndTheSavedState
     Scenario: The duties' ports are bound to the saved state and the game
       Then the duties, the judgements, the draw and the party's provisions are the module's own
+
+  # ---------------------------------------------------------------------------------------------
+  # The menu, the audit and the rents, the bar of neglect, and cases between tenants
+  # ---------------------------------------------------------------------------------------------
+
+  Rule: Every open duty at a settlement has its own menu option, and the menu follows the duties
+
+    # test: DutyAffairsTests.DueAtFor_GivesEveryOpenDutyAtTheSettlement_TheSoonestDueFirst
+    Scenario: Two duties due at one town give two menu options
+      Given the player is Sheriff of Warwickshire and Steward of Warwick, each with a duty due at Warwick
+      Then Warwick's menu offers both, the stewardship's first as it is due sooner
+      And Kenilworth's menu offers none
+
+    # test: DutyAffairsTests.Touched_NamesThePlacesWhoseMenuGainedOrLostADuty_ButNotForAWarning
+    Scenario: A duty laid or lapsed while the player stands in the menu changes its options at once
+      When a duty is laid at Warwick and a warning is given at Kenilworth
+      Then Warwick's menu is refreshed and Kenilworth's is not
+
+  Rule: The audit and the rents are choices with a cost
+
+    # test: DoDutyUseCaseTests.Execute_TheAuditsShortfall_MadeGoodFromThePurse_IsADutyDone
+    Scenario: The shortfall made good from the purse
+      When the steward makes good the shortfall of 300 denars
+      Then it is a duty done, with 4 favour with York
+
+    # test: DoDutyUseCaseTests.Execute_TheAuditsShortfall_CannotBeMadeGood_FromAPurseTooLight
+    Scenario: A purse too light cannot make good the shortfall
+      Then making it good is refused
+
+    # test: DoDutyUseCaseTests.Execute_TheAuditsShortfall_LaidOnTheClerk_EarnsHalfTheFavour_AndTheNotableThinksTheLess
+    Scenario: The clerk named
+      When the steward names the clerk who took it
+      Then York's favour rises by 2 and the notable of Warwick thinks the less of the player
+
+    # test: DoDutyUseCaseTests.Execute_TheClerkNamed_WithNoNotableThere_TheHouseHoldingThePlaceThinksTheLess
+    Scenario: The clerk named where there is no notable
+      Then the head of the house holding the place thinks the less of the player
+
+    # test: DoDutyUseCaseTests.Execute_TheRentsOfThePoorRemitted_CostThePatronsFavour_AndTheVillageThinksTheBetter
+    Scenario: The rents of the poor remitted
+      When the bailiff remits the rents of the poor
+      Then York's favour falls by 2 and the headman of Stoneleigh thinks the better of the player
+
+    # test: DoDutyUseCaseTests.Execute_TheAudit_IsNoLongerFreeMoney_ItsWaysAreTheShortfallsThree
+    Scenario: The audit's ways are the shortfall's three
+      Then the audit offers making good, naming the clerk and pickings, and no free way
+
+  Rule: A house turned out for neglect is not heard for that office by that patron for a year
+
+    # test: DutyRoundUseCaseTests.Execute_BarsTheHouseTurnedOut_FromThatOfficeOfThatPatron_ForAYear_AndLiftsTheBarAfter
+    Scenario: The bar is laid when the player is turned out, and lifted after a year
+      When the player is turned out of the shrievalty on day 27
+      Then York will not hear him for it until day 111, and hears him again from that day
+
+    # test: PetitionOfficeUseCaseTests.Execute_RefusesWithBarredForNeglect_WhileThePatronWillNotHearTheHouseForThatOffice
+    Scenario: A petition for the office he was turned out of is refused
+      Then it is refused as barred for neglect, while another office of the same patron is granted
+
+    # test: PetitionOfficeUseCaseTests.Execute_HearsTheHouseAgain_OnceTheBarIsLifted
+    Scenario: Heard again once the bar is lifted
+      Then the petition is granted
+
+    # test: PlacesGoingTests.Told_SaysNothingOfAnOffice_WhosePatronTurnedThePlayerOutOfItForNeglect
+    Scenario: No lord tells of the barred office as a place going
+      Then the office is not among the places going
+
+    # test: PetitionBarRegistryTests.Read_RestoresEveryBarThatWasWritten
+    Scenario: The bars survive a save
+      Then each bar is read back with its day
+
+    # test: PetitionBarRegistryTests.Read_OfASaveFromBeforeThereWereBars_LoadsNone_AndSkipsABrokenLine
+    Scenario: An older save loads with no bar
+      Then no house is barred
+
+  Rule: A case never repeats the last, and tenants go to law when houses cannot
+
+    # test: LayDutyUseCaseTests.Execute_NeverSeatsTheNextCase_AtTheSamePlace_OrOverTheSameThing_AsTheLast
+    Scenario: The next case is at another place, over another thing
+      Given the shire has the towns of Warwick and Coventry
+      When two county courts are laid one after the other
+      Then the second is at the other town and over another thing
+
+    # test: CourtCasesTests.Draw_NeverRepeatsTheThingOfTheLastCase
+    Scenario: The thing of the last case is never drawn again
+      Then no case after one over the mill is over the mill
+
+    # test: CourtCasesTests.Draw_SetsTheTenantsOfTwoVillagesAtLaw_WhenNoHouseCouldBe
+    Scenario: No house could be at law
+      Given the shire has the villages of Stoneleigh and Ashow and only the player's house holds anything
+      Then the tenants of Ashow and of Stoneleigh are at law, with no lord to lean
+
+    # test: CourtCasesTests.Draw_SetsTheTenantsAtLaw_ByADraw_WhenOneHouseAloneCouldBe
+    Scenario: One house alone could be at law
+      Then a draw decides between that house against the commons and the tenants
+
+    # test: JudgeCaseUseCaseTests.Execute_ACaseBetweenTenants_SoldForAGift_IsCorrupt_ButMovesNoHouse
+    Scenario: Tenants' judgement sold for a gift
+      Then the player receives 100 denars in kind, it is a corrupt act, and no house's regard moves
+
+    # test: JudgeCaseUseCaseTests.Execute_ACaseBetweenTenants_JudgedAsTheRightLies_IsADutyDone
+    Scenario: Tenants' case judged as the right lies
+      Then it is a duty done
+
+    # test: DutyRegistryTests.Read_RestoresACaseBetweenTenants_AndTheLastCaseOfACycle
+    Scenario: A tenants' case and the last case survive a save
+      Then both are read back
+
+    # test: DutyRegistryTests.Read_OfASaveMadeBeforeTenantsWentToLaw_TakesEveryCaseAsBetweenHouses
+    Scenario: An older save's cases are between houses
+      Then the case read is not between tenants
+
+    # test: JudgeCaseUseCaseTests.Execute_WhenTheLordsOwnHouseIsFoundAgainst_TheCauseSaysHisOwnCause
+    Scenario: The lord's own cause found against
+      Then the deed is "Your lord's own cause found against at law"

@@ -24,7 +24,7 @@ public sealed class ShireFactsReader
         _names = names;
     }
 
-    public ShireFacts? Read(string? shireId)
+    public ShireFacts? Read(string? shireId, string? playerClanId = null)
     {
         Shire? shire = shireId is null ? null : _shireMap.Find(shireId);
 
@@ -35,23 +35,26 @@ public sealed class ShireFactsReader
 
         ShirePower power = _regionalPower.Assess(shire);
         int skipped = power.DominantClanId is null ? 0 : 1;
-        var greatest = power.Houses.Skip(skipped).Take(3 - skipped).Select(house => _names.Patron(house.ClanId)).ToList();
+        var greatest = power.Houses.Skip(skipped).Take(3 - skipped).Select(house => House(house.ClanId, playerClanId)).ToList();
         string government = _names.Government(shire);
+        string? governorId = _shireMap.GovernorOf(shire);
+        string? sheriffId = HolderId(shire.Id, OfficeKind.Sheriff);
+        string? justiceId = HolderId(shire.Id, OfficeKind.JusticeOfThePeace);
 
         return new ShireFacts(
             shire.Name,
             "a " + char.ToLowerInvariant(government[0]) + government.Substring(1),
-            _names.Patron(_shireMap.GovernorOf(shire)),
-            Holder(shire.Id, OfficeKind.Sheriff),
-            Holder(shire.Id, OfficeKind.JusticeOfThePeace),
-            power.DominantClanId is null ? null : _names.Patron(power.DominantClanId),
-            greatest);
+            governorId is not null && governorId == playerClanId ? "you" : _names.Patron(governorId),
+            sheriffId is null ? null : _names.Patron(sheriffId),
+            justiceId is null ? null : _names.Patron(justiceId),
+            power.DominantClanId is null ? null : House(power.DominantClanId, playerClanId),
+            greatest,
+            SheriffIsYou: sheriffId is not null && sheriffId == playerClanId,
+            JusticeIsYou: justiceId is not null && justiceId == playerClanId);
     }
 
-    private string? Holder(string shireId, OfficeKind kind)
-    {
-        Office? office = _officeRepository.InShire(shireId).FirstOrDefault(each => each.Kind == kind);
+    private string House(string clanId, string? playerClanId) => clanId == playerClanId ? ShireWords.YourHouse : _names.Patron(clanId);
 
-        return office?.HolderClanId is null ? null : _names.Patron(office.HolderClanId);
-    }
+    private string? HolderId(string shireId, OfficeKind kind) =>
+        _officeRepository.InShire(shireId).FirstOrDefault(each => each.Kind == kind)?.HolderClanId;
 }

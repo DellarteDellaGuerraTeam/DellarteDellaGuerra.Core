@@ -1572,6 +1572,12 @@ Feature: Standing and service in the bastard feudalism ladder
       When his lord's row reads his favour of 60
       Then it reads "Would hear a petition for a manor, or promise you a barony in his feud."
 
+    # test: NextRewardWordsTests.For_PromisesABaronyInAFeudShouldOneCome_WhenTheLordIsAtNoPrivateWar
+    Scenario: A lord at no private war promises a barony in a feud to come
+      Given the player is a knight and the man of a lord at no private war
+      When his lord's row reads his favour of 50
+      Then it reads "Would promise you a barony in a feud, should one come. At 60 he would grant a manor."
+
     # test: NextRewardWordsTests.For_SpeaksOfThePromiseAndThenTheManor_ToAKnightBelowTheManorsFavour
     Scenario Outline: A knight below the manor's favour hears of the promise first
       Given the player is a knight and the man of a lord

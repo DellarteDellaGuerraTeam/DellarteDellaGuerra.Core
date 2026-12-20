@@ -12,14 +12,16 @@ using TaleWorlds.Localization;
 namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
-/// The duty waiting at a settlement, as a menu option of the town, castle or village there for
-/// as long as the duty is open: "Hold the county court (your duty as Sheriff of Warwickshire)".
-/// It opens a window that sets out the duty, a case when there is one, and each way of doing it
-/// with what it costs and earns; a way the player cannot afford is greyed with the reason.
+/// The duties waiting at a settlement, one menu option of the town, castle or village there for
+/// each open duty, for as long as it is open: "Hold the county court (your duty as Sheriff of
+/// Warwickshire)". A house holds two offices at most, so two options are enough. Each opens a
+/// window that sets out the duty, a case when there is one, and each way of doing it with what it
+/// costs and earns; a way the player cannot afford is greyed with the reason.
 /// </summary>
 public sealed class DutyMenuCampaignBehavior : CampaignBehaviorBase
 {
-    private const string OptionText = "AFFINITIES_DUTY";
+    private const int DutiesShown = 2;
+    private const string OptionText = "AFFINITIES_DUTY_";
 
     private readonly Muster _muster;
     private readonly DutyAffairs _dutyAffairs;
@@ -45,29 +47,34 @@ public sealed class DutyMenuCampaignBehavior : CampaignBehaviorBase
     {
         foreach (string menuId in new[] { "town", "castle", "village" })
         {
-            starter.AddGameMenuOption(
-                menuId, "affinities_duty_" + menuId, "{=!}{" + OptionText + "}", CanDoDuty, args => Open(), false, 2);
+            for (int place = 0; place < DutiesShown; place++)
+            {
+                int shown = place;
+                starter.AddGameMenuOption(
+                    menuId, "affinities_duty_" + menuId + "_" + shown, "{=!}{" + OptionText + shown + "}",
+                    args => CanDoDuty(args, shown), args => Open(shown), false, 2 + shown);
+            }
         }
     }
 
-    private bool CanDoDuty(MenuCallbackArgs args)
+    private bool CanDoDuty(MenuCallbackArgs args, int place)
     {
-        (Duty Duty, Office Office)? due = Due();
+        (Duty Duty, Office Office)? due = Due(place);
 
         if (due is null)
         {
             return false;
         }
 
-        MBTextManager.SetTextVariable(OptionText, _dutyAffairs.MenuOption(due.Value.Duty, due.Value.Office));
+        MBTextManager.SetTextVariable(OptionText + place, _dutyAffairs.MenuOption(due.Value.Duty, due.Value.Office));
         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
 
         return true;
     }
 
-    private void Open()
+    private void Open(int place)
     {
-        (Duty Duty, Office Office)? due = Due();
+        (Duty Duty, Office Office)? due = Due(place);
 
         if (due is null)
         {
@@ -75,13 +82,11 @@ public sealed class DutyMenuCampaignBehavior : CampaignBehaviorBase
         }
 
         (Duty duty, Office office) = due.Value;
-        List<(string Id, string Label, bool IsOpen, string Hint)> choices = _dutyAffairs.Choices(duty, office)
-            .Select(choice => (choice.Id, choice.Label, choice.IsOpen, choice.Hint))
-            .ToList();
+        List<WindowChoice> choices = _dutyAffairs.Choices(duty, office).Select(choice => choice.InWindow).ToList();
 
         _notifier.Choose(
             _dutyAffairs.Title(duty, office), _dutyAffairs.Text(duty, office), choices, "So be it", "Not now",
-            choiceId => Do(office.Id, choiceId));
+            choiceId => Do(office.Id, choiceId), matter: WindowMatters.DutyOf + office.Id);
     }
 
     private void Do(string officeId, string choiceId)
@@ -94,9 +99,12 @@ public sealed class DutyMenuCampaignBehavior : CampaignBehaviorBase
         _notifier.Show(_dutyAffairs.Do(officeId, choice));
 
         // Redraws the menu, so the option of a duty done disappears.
-        GameMenu.SwitchToMenu(Campaign.Current.CurrentMenuContext.GameMenu.StringId);
+        if (Campaign.Current.CurrentMenuContext?.GameMenu is { } menu)
+        {
+            GameMenu.SwitchToMenu(menu.StringId);
+        }
     }
 
-    private (Duty Duty, Office Office)? Due() =>
-        _muster.IsReady && Settlement.CurrentSettlement is not null ? _dutyAffairs.DueAt(Settlement.CurrentSettlement.StringId) : null;
+    private (Duty Duty, Office Office)? Due(int place) =>
+        _muster.IsReady && Settlement.CurrentSettlement is not null ? _dutyAffairs.DueAt(Settlement.CurrentSettlement.StringId, place) : null;
 }

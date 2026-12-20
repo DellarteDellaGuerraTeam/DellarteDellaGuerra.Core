@@ -69,8 +69,13 @@ public sealed class OfficesPage : ILedgerPage
                 "Offices are in a patron's gift: the lord of the seat, or whoever governs the shire."));
         }
 
-        rows.AddRange(held.Select(Held));
-        rows.AddRange(_dutyRows.Rows());
+        // Each office's open duty stands directly under the office it belongs to.
+        foreach (Office office in held)
+        {
+            rows.Add(Held(office));
+            rows.AddRange(_dutyRows.RowsOf(clanId, office.Id));
+        }
+
         rows.AddRange(_officesInGiftSection.Rows());
 
         Shire? shire = _realmShiresSection.Shown();

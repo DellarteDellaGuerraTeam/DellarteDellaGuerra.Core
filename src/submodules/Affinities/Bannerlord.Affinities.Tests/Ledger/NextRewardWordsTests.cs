@@ -41,6 +41,15 @@ public class NextRewardWordsTests
     }
 
     [Fact]
+    public void For_PromisesABaronyInAFeudShouldOneCome_WhenTheLordIsAtNoPrivateWar()
+    {
+        Assert.Equal(
+            "Would promise you a barony in a feud, should one come. At 60 he would grant a manor.",
+            _nextRewardWords.For(Dignity.Knight, 50, false, atFeud: false));
+        Assert.DoesNotContain("in his feud", _nextRewardWords.For(Dignity.Knight, 60, false, atFeud: false));
+    }
+
+    [Fact]
     public void For_SpeaksOfKnighthood_ToAnEsquire()
     {
         Assert.Equal(

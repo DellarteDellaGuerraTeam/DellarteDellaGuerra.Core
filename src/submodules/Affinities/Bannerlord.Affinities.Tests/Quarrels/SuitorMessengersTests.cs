@@ -39,8 +39,9 @@ public class SuitorMessengersTests
 
         Assert.Equal("A house seeks your fee", shown.Title);
         Assert.StartsWith("beauchamp sends to say they would wear your livery, for a fee of ", shown.Text);
-        Assert.Equal(new[] { "Take beauchamp into your livery", "Refuse beauchamp", "Let beauchamp wait: they stay among the houses that would take your fee" },
-            shown.Choices.Select(choice => choice.Label));
+        Assert.StartsWith("Take beauchamp into your livery: for ", shown.Choices[0].Label);
+        Assert.Equal(new[] { "Refuse beauchamp", "Let beauchamp wait: they stay among the houses that would take your fee" },
+            shown.Choices.Skip(1).Select(choice => choice.Label));
     }
 
     [Fact]
@@ -66,6 +67,7 @@ public class SuitorMessengersTests
 
         Assert.False(take.IsOpen);
         Assert.StartsWith("You cannot show them a season's fee: ", take.Hint);
+        Assert.Equal("you cannot show them a season's fee", take.ShortReason);
     }
 
     [Fact]

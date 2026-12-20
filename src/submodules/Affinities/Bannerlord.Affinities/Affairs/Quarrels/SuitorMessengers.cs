@@ -43,12 +43,29 @@ public sealed class SuitorMessengers : IMessengerMatter
                       + " denars a year. To retain them you must show them a season's fee in gold.";
         var choices = new[]
         {
-            new MessengerChoice(Take, "Take " + suitor + " into your livery", whyNot is null, whyNot ?? ""),
+            new MessengerChoice(
+                Take, "Take " + suitor + " into your livery: for " + _lordshipAffairs.FeeOf(suitorId) + " denars a year", whyNot is null,
+                whyNot ?? "", ShortOf(whyNot)),
             new MessengerChoice(Refuse, "Refuse " + suitor, true, ""),
             new MessengerChoice(Wait, "Let " + suitor + " wait: they stay among the houses that would take your fee", true, "")
         };
 
         return new MessengerShown("A house seeks your fee", text, choices, "Not yet");
+    }
+
+    /// <summary>Why the suitor cannot be taken, up to its first pause, for brackets: "you cannot show them a season's fee".</summary>
+    private static string ShortOf(string? whyNot)
+    {
+        if (string.IsNullOrEmpty(whyNot))
+        {
+            return "";
+        }
+
+        string reason = whyNot!.TrimEnd('.');
+        int pause = reason.IndexOfAny(new[] { ':', ',', ';' });
+        string shortened = pause < 0 ? reason : reason.Substring(0, pause);
+
+        return char.ToLowerInvariant(shortened[0]) + shortened.Substring(1);
     }
 
     public MessengerAnswer Answer(Messenger messenger, string choiceId, string playerClanId, float day)

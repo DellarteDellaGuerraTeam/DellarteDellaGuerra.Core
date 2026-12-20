@@ -34,6 +34,10 @@ public sealed class DeedTariff
         kind == DeedKind.DutyNeglected ? _dutyRules.FavourForNeglect :
         kind == DeedKind.LordsManMaintained ? _dutyRules.FavourForMaintainingLordsMan :
         kind == DeedKind.LordsManFailed ? _dutyRules.FavourForFailingLordsMan :
+        kind == DeedKind.LordsOwnCauseUpheld ? _dutyRules.FavourForMaintainingLordsMan :
+        kind == DeedKind.LordsOwnCauseFailed ? _dutyRules.FavourForFailingLordsMan :
+        kind == DeedKind.ClerkNamed ? _dutyRules.FavourForClerkNamed :
+        kind == DeedKind.RentsRemitted ? _dutyRules.FavourForRentsRemitted :
         kind == DeedKind.JusticeSold ? _dutyRules.FavourForSoldJustice :
         kind == DeedKind.MusterAnswered ? _musterRules.FavourForAnswering :
         kind == DeedKind.MusterShirked ? _musterRules.FavourForShirking :

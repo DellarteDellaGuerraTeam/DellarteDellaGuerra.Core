@@ -108,6 +108,23 @@ public class DutyRoundUseCaseTests
     }
 
     [Fact]
+    public void Execute_BarsTheHouseTurnedOut_FromThatOfficeOfThatPatron_ForAYear_AndLiftsTheBarAfter()
+    {
+        _duty.MakeSheriff(day: 0f);
+        _duty.RoundOn(3f);
+        _duty.RoundOn(13f);
+        _duty.RoundOn(17f);
+
+        _duty.RoundOn(27f);
+
+        Assert.Equal(27f + _duty.Rules.BarredForNeglectDays, _duty.Rig.PetitionBars.BarredUntil(DutyRig.Player, DutyRig.Sheriff, DutyRig.Crown));
+
+        _duty.RoundOn(27f + _duty.Rules.BarredForNeglectDays);
+
+        Assert.Null(_duty.Rig.PetitionBars.BarredUntil(DutyRig.Player, DutyRig.Sheriff, DutyRig.Crown));
+    }
+
+    [Fact]
     public void Execute_DoesNotBlameThePatron_ForTurningOutANeglectfulOfficer()
     {
         _duty.MakeSheriff(day: 0f);

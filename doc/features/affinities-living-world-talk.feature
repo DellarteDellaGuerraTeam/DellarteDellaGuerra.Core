@@ -161,6 +161,41 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
 
   Rule: Any lord can be asked whose livery he wears and what he holds
 
+    # test: HouseWordsTests.Answer_NeverNamesThePlayersHouseToHisFace_AmongTheHousesOfHisBadge
+    Scenario: The player's house is spoken of beside the others of the badge
+      Given Fitzhugh, the player's house and Sutton wear Warwick's livery
+      Then Warwick says "2 houses wear my badge beside your own: Fitzhugh and Sutton."
+
+    # test: HouseWordsTests.Answer_SpeaksOfThePlayerAsHisLord_AndOfAnOfficeOfThePlayersGift_ToHisFace
+    Scenario: The player's man speaks of him to his face
+      Given Beaumont wears the player's livery and is Bailiff of Kenilworth by the player's gift
+      Then he says "I wear your livery. My house is Bailiff of Kenilworth, of your gift."
+
+    # test: ShireWordsTests.Answer_SpeaksOfThePlayersOwnHouse_ToHisFace
+    Scenario: The shire's sheriff is the player
+      Then the answer says "You are its sheriff, and its justice's place stands empty." and never names his house
+
+    # test: ShireWordsTests.Answer_SpeaksOfThePlayersHouseAmongThePowers_AsYourHouse
+    Scenario: The player's house among the powers of the shire
+      Then "Your house is the greatest power there; next comes Neville." or "next come your house and Neville"
+
+    # test: ShireWordsTests.Answer_SaysNextComes_WhenOneHouseFollowsTheGreatest
+    Scenario: One house follows the greatest
+      Then "Percy is the greatest power there; next comes Neville."
+
+    # test: ShireWordsTests.Answer_SpeaksOfTheDominantHouse_WithoutHeOrShe
+    Scenario: Both of the shire's places stand empty
+      Then "Its sheriff's and its justice's places stand empty."
+
+    # test: LandWordsTests.Answer_NeverNamesThePlayersHouseToHisFace
+    Scenario: A headman speaks of the player's own land to his face
+      Then "Kenilworth is your own land. Its other manors are held by Grey. You are the sheriff of Warwickshire."
+
+    # test: OpeningWordsTests.Answer_NeverSendsThePlayerToTheLordHimself_ForHisOwnManorOrOfficeOfHisGift
+    Scenario: A lord never sends the player to himself
+      Then "Hall manor at Kenilworth is to be had for 6000 denars; it is mine to sell, so speak to me of it."
+      And "The place of Sheriff of Warwickshire stands empty, and it is mine to give; speak to me of it."
+
     # test: HouseWordsTests.Answer_NamesHisLord_HisOfficesOfWhoseGift_AndTheHousesThatWearHisBadge
     Scenario: A lord names his lord, his offices and his men
       Given Beaumont wears Warwick's livery, is bailiff of Kenilworth by Clarence's gift and retains Grey

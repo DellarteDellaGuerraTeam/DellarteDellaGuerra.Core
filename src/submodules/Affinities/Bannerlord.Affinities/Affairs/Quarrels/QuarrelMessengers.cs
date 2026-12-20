@@ -150,7 +150,8 @@ public sealed class QuarrelMessengers : IMessengerMatter
     private List<MessengerChoice> ChoicesOf(Quarrel quarrel, IEnumerable<ChoiceStakes> stakes, string playerClanId) =>
         stakes.Select(each => new MessengerChoice(
                 each.Choice.ToString(), _quarrelWords.Choice(quarrel, each, playerClanId), each.IsOpen,
-                each.Refusal is { } refusal ? _quarrelWords.Refusal(quarrel, refusal, playerClanId) : ""))
+                each.Refusal is { } refusal ? _quarrelWords.Refusal(quarrel, refusal, playerClanId) : "",
+                each.Refusal is { } shortRefusal ? _quarrelWords.ShortRefusal(quarrel, shortRefusal) : ""))
             .ToList();
 
     // The weight the messenger speaks of is that of the player's best course: his own with his man, his lord's with him, the lords' at court.

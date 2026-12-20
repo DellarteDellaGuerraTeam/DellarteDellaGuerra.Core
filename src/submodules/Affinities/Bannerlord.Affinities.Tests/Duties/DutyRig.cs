@@ -43,12 +43,15 @@ public sealed class DutyRig
         Discharge = new DutyDischarge(Duties, Rig.OfficePatrons, Rig.RecordDeed, Rig.World, Rules);
         Cases = new CourtCases(Rig.Manors, Rig.Offices, Rig.World, Rig.ShireMap, Rig.Affinity, Draw, Discharge);
         Lay = new LayDutyUseCase(Duties, Plans, Places, Cases, Rules);
-        Round = new DutyRoundUseCase(Duties, Rig.Offices, Lay, Ground, Discharge, Rig.OfficeRegister, Rig.TalkOfTheShire, Rules);
+        Round = new DutyRoundUseCase(
+            Duties, Rig.Offices, Lay, Ground, Discharge, Rig.OfficeRegister, Rig.TalkOfTheShire, Rules, Rig.PetitionBars);
         Habit = new CorruptionHabit(Judgements, Rules);
         Judge = new JudgeCaseUseCase(Judgements, Rig.World, Rig.World, Regard, Rig.RecordDeed, Discharge, Rig.TalkOfTheShire, Rules, Rig.Affinity);
-        Options = new DutyOptions(Plans, Judge, Provisions, Rig.World, Rules, Habit, Discharge);
+        Folk = new DutyFolk(Notables, Rig.World);
+        Options = new DutyOptions(Plans, Judge, Provisions, Rig.World, Rules, Habit, Discharge, Folk);
         Do = new DoDutyUseCase(
-            Duties, Rig.Offices, Options, Judge, Discharge, Provisions, Rig.World, Rig.Favour, Plans, Habit, Works, Rules);
+            Duties, Rig.Offices, Options, Judge, Discharge, Provisions, Rig.World, Rig.Favour, Plans,
+            new DutyConsequences(Habit, Discharge, Regard), Works, Rules);
     }
 
     public Rig Rig { get; } = new();
@@ -61,6 +64,8 @@ public sealed class DutyRig
     public FakeRegard Regard { get; } = new();
     public FakeOutlaws Outlaws { get; } = new();
     public FakeWorks Works { get; } = new();
+    public FakePlaceNotables Notables { get; } = new();
+    public DutyFolk Folk { get; }
 
     public DutyPlans Plans { get; }
     public DutyPlaces Places { get; }

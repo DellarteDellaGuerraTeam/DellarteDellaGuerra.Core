@@ -15,10 +15,12 @@ namespace Bannerlord.Affinities.Cheats;
 public sealed class LedgerConsole
 {
     private readonly LedgerOpener _ledgerOpener;
+    private readonly Notifier _notifier;
 
-    public LedgerConsole(LedgerOpener ledgerOpener)
+    public LedgerConsole(LedgerOpener ledgerOpener, Notifier notifier)
     {
         _ledgerOpener = ledgerOpener;
+        _notifier = notifier;
     }
 
     public string Status()
@@ -72,6 +74,12 @@ public sealed class LedgerConsole
 
         Outcome outcome = rows[index].Action!();
         outcome.FollowOn();
+
+        // A place asked for or given from the ledger leaves an open list of places to petition for stale.
+        if (outcome.Succeeded)
+        {
+            _notifier.Settled(WindowMatters.Petition);
+        }
 
         return (outcome.Succeeded ? "OK: " : "REFUSED: ") + outcome.Message;
     }

@@ -28,6 +28,7 @@ public sealed class QuarrelRegistrations
         services.AddSingleton<MessengerCampaignBehavior>();
         services.AddSingleton<QuarrelConsole>();
         services.AddSingleton<MessengerConsole>();
+        services.AddSingleton<WindowConsole>();
     }
 
     private void AddRules(IServiceCollection services)

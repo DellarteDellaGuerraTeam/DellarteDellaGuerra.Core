@@ -9,8 +9,9 @@ namespace Bannerlord.Affinities.Registry;
 /// The open duties of the player's offices and how each office's duties run, as they are saved. A
 /// save made before there were duties loads with none, and the round begins them. A line of a kind
 /// this build does not know is left out.
-/// Duty line: D|OfficeId|Kind|LaidDay|DueDay|PlaceId|Amount|Warned|FirstHouseId|SecondHouseId|ThingId|CasePlaceId|RightWithFirst|LordsManId|LordId.
-/// Cycle line: C|OfficeId|HeldSinceDay|NextLayDay|Turn|NeglectedInARow.
+/// Duty line: D|OfficeId|Kind|LaidDay|DueDay|PlaceId|Amount|Warned|FirstHouseId|SecondHouseId|ThingId|CasePlaceId|RightWithFirst|LordsManId|LordId|BetweenTenants.
+/// Cycle line: C|OfficeId|HeldSinceDay|NextLayDay|Turn|NeglectedInARow|LastCaseThingId|LastCasePlaceId.
+/// An older line without the last fields reads as a case between houses and a cycle with no last case.
 /// </summary>
 public sealed class DutyRegistry : IDutyRepository, ISavedState
 {
@@ -61,7 +62,8 @@ public sealed class DutyRegistry : IDutyRepository, ISavedState
             {
                 _cycles[fields[1]] = new DutyCycle(
                     fields[1], _saveLine.Number(fields[2]), _saveLine.Number(fields[3]) ?? 0f,
-                    _saveLine.Whole(fields[4]), _saveLine.Whole(fields[5]));
+                    _saveLine.Whole(fields[4]), _saveLine.Whole(fields[5]),
+                    fields.Length >= 8 ? _saveLine.Text(fields[6]) : null, fields.Length >= 8 ? _saveLine.Text(fields[7]) : null);
             }
         }
     }
@@ -73,11 +75,13 @@ public sealed class DutyRegistry : IDutyRepository, ISavedState
         return _saveLine.Write(
             "D", duty.OfficeId, duty.Kind, duty.LaidDay, duty.DueDay, duty.PlaceId, duty.Amount, duty.Warned,
             courtCase?.FirstHouseId, courtCase?.SecondHouseId, courtCase?.ThingId, courtCase?.PlaceId,
-            courtCase?.RightWithFirst, courtCase?.LordsManId, courtCase?.LordId);
+            courtCase?.RightWithFirst, courtCase?.LordsManId, courtCase?.LordId, courtCase?.BetweenTenants);
     }
 
     private string WriteCycle(DutyCycle cycle) =>
-        _saveLine.Write("C", cycle.OfficeId, cycle.HeldSinceDay, cycle.NextLayDay, cycle.Turn, cycle.NeglectedInARow);
+        _saveLine.Write(
+            "C", cycle.OfficeId, cycle.HeldSinceDay, cycle.NextLayDay, cycle.Turn, cycle.NeglectedInARow,
+            cycle.LastCaseThingId, cycle.LastCasePlaceId);
 
     private void ReadDuty(string[] fields)
     {
@@ -92,7 +96,7 @@ public sealed class DutyRegistry : IDutyRepository, ISavedState
             ? null
             : new CourtCase(
                 fields[8], _saveLine.Text(fields[9]), fields[10], fields[11], _saveLine.Flag(fields[12]),
-                _saveLine.Text(fields[13]), _saveLine.Text(fields[14]));
+                _saveLine.Text(fields[13]), _saveLine.Text(fields[14]), fields.Length >= 16 && _saveLine.Flag(fields[15]));
 
         _duties[fields[1]] = new Duty(
             fields[1], kind.Value, _saveLine.Number(fields[3]) ?? 0f, _saveLine.Number(fields[4]) ?? 0f,

@@ -97,7 +97,7 @@ public sealed class QuarrelWords
                                       + "; your name for good lordship rises by " + _quarrelRules.MaintainedLordship + ", by "
                                       + (_quarrelRules.MaintainedLordship + _quarrelRules.MaintainedAndWonLordship) + " if " + first + " wins; "
                                       + otherLord + " thinks the less of you",
-            QuarrelChoice.LoveDay => "Send them to a love-day (" + stakes.Cost + " denars, half of what maintaining costs): they are made friends "
+            QuarrelChoice.LoveDay => "Send them to a love-day (" + stakes.Cost + " denars): half of what maintaining costs; they are made friends "
                                      + "and nobody loses, but " + first + " takes it as half a loaf, and your name for good lordship "
                                      + "neither rises nor falls",
             QuarrelChoice.LeaveToTheLaw => "Leave " + first + " to the law: " + first + " goes alone, " + Odds(stakes.Chance) + "; your name falls by "
@@ -124,6 +124,16 @@ public sealed class QuarrelWords
                                                     + " is below the " + _quarrelRules.MaintenanceFavour + " the maintenance spends." :
         refusal == QuarrelRefusal.NotYourCourt ? "You no longer hold the sheriff's or the justice's place there." :
         "That quarrel is not yours to answer.";
+
+    /// <summary>Why a choice is closed, in a few words for brackets after it: "not gold enough".</summary>
+    public string ShortRefusal(Quarrel quarrel, QuarrelRefusal refusal) =>
+        refusal == QuarrelRefusal.CannotPay ? "not gold enough" :
+        refusal == QuarrelRefusal.OtherLordDislikesYou ? _names.Patron(_affinity.LordOf(quarrel.SecondHouseId) ?? quarrel.SecondHouseId) + " will not come" :
+        refusal == QuarrelRefusal.NoLord ? "you wear no livery" :
+        refusal == QuarrelRefusal.LordCaptive ? "your lord is a prisoner" :
+        refusal == QuarrelRefusal.TooLittleFavour ? "too little favour" :
+        refusal == QuarrelRefusal.NotYourCourt ? "no longer your court" :
+        "not yours to answer";
 
     private string Judgement(Quarrel quarrel, ChoiceStakes stakes)
     {

@@ -26,6 +26,8 @@ public sealed class DutyRegistrations
         AddWords(services);
 
         services.AddSingleton<DutyRows>();
+        services.AddSingleton<DutyMenuPlaces>();
+        services.AddSingleton<SettlementMenuRefresh>();
         services.AddSingleton<DutyRoundCampaignBehavior>();
         services.AddSingleton<DutyMenuCampaignBehavior>();
         services.AddSingleton<DutyConsole>();
@@ -45,6 +47,8 @@ public sealed class DutyRegistrations
         services.AddSingleton<DutyRoundUseCase>();
         services.AddSingleton<JudgeCaseUseCase>();
         services.AddSingleton<DutyOptions>();
+        services.AddSingleton<DutyFolk>();
+        services.AddSingleton<DutyConsequences>();
         services.AddSingleton<DoDutyUseCase>();
         services.AddSingleton<NeglectedOffices>();
     }
@@ -58,18 +62,24 @@ public sealed class DutyRegistrations
         services.AddSingleton<IJudgementRoll>(provider => provider.GetRequiredService<JudgementRoll>());
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<JudgementRoll>());
 
+        services.AddSingleton<PetitionBarRegistry>();
+        services.AddSingleton<IPetitionBars>(provider => provider.GetRequiredService<PetitionBarRegistry>());
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<PetitionBarRegistry>());
+
         services.AddSingleton<IDutyDraw, RandomDutyDraw>();
         services.AddSingleton<ISieges, CampaignSieges>();
         services.AddSingleton<IProvisions, CampaignProvisions>();
         services.AddSingleton<IOutlawsAbroad, CampaignOutlaws>();
         services.AddSingleton<ISettlementWorks, CampaignWorks>();
         services.AddSingleton<IRegard, CampaignRegard>();
+        services.AddSingleton<IPlaceNotables, CampaignPlaceNotables>();
     }
 
     private void AddWords(IServiceCollection services)
     {
         services.AddSingleton<DutyWords>();
         services.AddSingleton<CaseWords>();
+        services.AddSingleton<DutyDoneWords>();
         services.AddSingleton<DutyChoiceWords>();
         services.AddSingleton<DutyTidingWords>();
         services.AddSingleton<DutyAffairs>();

@@ -58,6 +58,14 @@ public record Duty(
 /// <summary>
 /// How an office's duties run for its holder: when he took it (to tell an office got back from
 /// one held throughout), the day the next duty is laid, which kind is next in turn, and how many
-/// duties he has neglected in a row.
+/// duties he has neglected in a row. LastCaseThingId and LastCasePlaceId are the thing and the
+/// place of the office's last case at court, so the next is not the same again.
 /// </summary>
-public record DutyCycle(string OfficeId, float? HeldSinceDay, float NextLayDay, int Turn = 0, int NeglectedInARow = 0);
+public record DutyCycle(
+    string OfficeId,
+    float? HeldSinceDay,
+    float NextLayDay,
+    int Turn = 0,
+    int NeglectedInARow = 0,
+    string? LastCaseThingId = null,
+    string? LastCasePlaceId = null);

@@ -16,7 +16,7 @@ public sealed class DutyWordsParts
         Names = new Names(new CampaignLookup(), duty.Rig.ShireMap, new PlaceNames());
         DutyWords = new DutyWords(Names, new FakeCalendar(), duty.Rules);
         CaseWords = new CaseWords(Names);
-        DutyChoiceWords = new DutyChoiceWords(Names, CaseWords, DutyWords);
+        DutyChoiceWords = new DutyChoiceWords(Names, CaseWords, DutyWords, new DutyDoneWords(Names, CaseWords, duty.Rules));
         DutyTidingWords = new DutyTidingWords(Names, DutyWords, duty.Rules);
     }
 

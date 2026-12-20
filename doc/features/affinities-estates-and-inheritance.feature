@@ -877,6 +877,12 @@ Feature: Estates and inheritance
 
   Rule: Lords with spare gold buy manors, the dearest they can afford
 
+    # test: LordsBuyManorsUseCaseTests.Execute_BuysOnlyManorsInVillagesOfTheBuyersOwnRealm
+    Scenario: A lord buys only in villages of his own realm
+      Given "buyer" is of England, a dearer manor lies in a village of a Scottish lord and a cheaper one in an English village
+      When the lords buy manors
+      Then "buyer" holds the English manor and the Scottish one is left to its holder
+
     # test: LordsBuyManorsUseCaseTests.Execute_BuysTheManor_WhenTheLordHasGoldAboveTheReserve
     # test: LordsBuyManorsUseCaseTests.Execute_ReturnsTheManorAsBought_WhenAPurchaseIsMade
     Scenario: A lord with spare gold buys a manor

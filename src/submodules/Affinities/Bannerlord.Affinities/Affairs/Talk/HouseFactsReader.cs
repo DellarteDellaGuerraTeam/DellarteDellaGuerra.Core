@@ -32,9 +32,11 @@ public sealed class HouseFactsReader
         string? lordClanId = _affinity.LordOf(clanId);
         var offices = _officeRepository.HeldBy(clanId)
             .OrderBy(office => office.Id, System.StringComparer.Ordinal)
-            .Select(office => (_names.Office(office), _names.Patron(office.GrantedByPatronId)))
+            .Select(office => (_names.Office(office),
+                playerClanId is not null && office.GrantedByPatronId == playerClanId ? HouseWords.YourGift : _names.Patron(office.GrantedByPatronId)))
             .ToList();
         var retainers = _affinity.RetainersOf(clanId).OrderBy(id => id, System.StringComparer.Ordinal).ToList();
+        bool yourHouseWearsMyBadge = playerClanId is not null && retainers.Remove(playerClanId);
 
         var facts = new HouseFacts(
             lordClanId is null ? null : _names.Patron(lordClanId),
@@ -42,7 +44,9 @@ public sealed class HouseFactsReader
             offices,
             retainers.Count,
             _names.Patrons(retainers, MostNamed),
-            Bond.None);
+            Bond.None,
+            LordIsYou: playerClanId is not null && lordClanId == playerClanId,
+            YourHouseWearsMyBadge: yourHouseWearsMyBadge);
 
         return playerClanId is null ? facts : WithBond(facts, clanId, lordClanId, playerClanId);
     }

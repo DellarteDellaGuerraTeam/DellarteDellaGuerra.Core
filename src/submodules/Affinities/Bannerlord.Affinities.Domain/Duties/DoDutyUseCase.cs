@@ -59,7 +59,7 @@ public sealed class DoDutyUseCase
     private readonly DutyOptions _dutyOptions;
     private readonly JudgeCaseUseCase _judgeCaseUseCase;
     private readonly DutyDischarge _dutyDischarge;
-    private readonly CorruptionHabit _corruptionHabit;
+    private readonly DutyConsequences _dutyConsequences;
     private readonly IProvisions _provisions;
     private readonly ISettlementWorks _settlementWorks;
     private readonly IPurse _purse;
@@ -77,7 +77,7 @@ public sealed class DoDutyUseCase
         IPurse purse,
         IFavourLedger favourLedger,
         DutyPlans dutyPlans,
-        CorruptionHabit corruptionHabit,
+        DutyConsequences dutyConsequences,
         ISettlementWorks settlementWorks,
         DutyRules dutyRules)
     {
@@ -86,7 +86,7 @@ public sealed class DoDutyUseCase
         _dutyOptions = dutyOptions;
         _judgeCaseUseCase = judgeCaseUseCase;
         _dutyDischarge = dutyDischarge;
-        _corruptionHabit = corruptionHabit;
+        _dutyConsequences = dutyConsequences;
         _provisions = provisions;
         _settlementWorks = settlementWorks;
         _purse = purse;
@@ -190,21 +190,6 @@ public sealed class DoDutyUseCase
             _purse.Give(heroId, option.Gain);
         }
 
-        Judge(heroId, clanId, office, option, day);
-    }
-
-    private void Judge(string heroId, string clanId, Office office, DutyOption option, float day)
-    {
-        bool corrupt = option.Choice == DutyChoice.TakePickings;
-        _corruptionHabit.Record(office.Id, corrupt);
-
-        if (option.PatronFavour > 0)
-        {
-            _dutyDischarge.Deed(heroId, office, clanId, DeedKind.DutyDone, day);
-        }
-        else if (corrupt && option.PatronFavour < 0)
-        {
-            _dutyDischarge.Deed(heroId, office, clanId, DeedKind.JusticeSold, day);
-        }
+        _dutyConsequences.Follow(heroId, clanId, office, option, day);
     }
 }

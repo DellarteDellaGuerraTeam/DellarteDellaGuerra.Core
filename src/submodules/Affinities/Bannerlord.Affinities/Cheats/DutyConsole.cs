@@ -29,6 +29,8 @@ public sealed class DutyConsole
     private readonly DutyTidingWords _dutyTidingWords;
     private readonly ICalendar _calendar;
     private readonly Notifier _notifier;
+    private readonly DutyMenuPlaces _dutyMenuPlaces;
+    private readonly SettlementMenuRefresh _settlementMenuRefresh;
 
     public DutyConsole(
         CampaignLookup campaignLookup,
@@ -41,8 +43,12 @@ public sealed class DutyConsole
         DutyTidings dutyTidings,
         DutyTidingWords dutyTidingWords,
         ICalendar calendar,
-        Notifier notifier)
+        Notifier notifier,
+        DutyMenuPlaces dutyMenuPlaces,
+        SettlementMenuRefresh settlementMenuRefresh)
     {
+        _dutyMenuPlaces = dutyMenuPlaces;
+        _settlementMenuRefresh = settlementMenuRefresh;
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
         _dutyRepository = dutyRepository;
@@ -93,6 +99,7 @@ public sealed class DutyConsole
 
         var laid = new DutyEvent(DutyEventKind.Laid, office, duty, _dutyDischarge.PatronOf(office, clanId));
         _dutyTidings.Tell(new[] { laid });
+        _settlementMenuRefresh.IfAt(_dutyMenuPlaces.Touched(new[] { laid }));
 
         return _dutyTidingWords.Of(laid)
                + (duty.Case?.LordsManId is null ? "" : "\n" + _dutyAffairs.Turned(duty, _dutyTidingWords.LordLeans(duty)));
@@ -144,6 +151,13 @@ public sealed class DutyConsole
         }
 
         Outcome outcome = _dutyAffairs.Do(office.Id, choice);
+
+        if (outcome.Succeeded)
+        {
+            _notifier.Settled(WindowMatters.DutyOf + office.Id);
+            _settlementMenuRefresh.IfAt(_dutyMenuPlaces.Touched(new[] { new DutyEvent(DutyEventKind.Laid, office, duty) }));
+        }
+
         _notifier.Show(outcome);
 
         return (outcome.Succeeded ? "Done: " : "Refused: ") + outcome.Message;
@@ -165,6 +179,8 @@ public sealed class DutyConsole
         }
 
         _dutyTidings.Tell(new[] { lapsed });
+        _notifier.Settled(WindowMatters.DutyOf + lapsed.Office.Id);
+        _settlementMenuRefresh.IfAt(_dutyMenuPlaces.Touched(new[] { lapsed }));
 
         return lapsed.Kind + ": " + _dutyTidingWords.Of(lapsed);
     }

@@ -215,6 +215,30 @@ public class PetitionOfficeUseCaseTests
     }
 
     [Fact]
+    public void Execute_RefusesWithBarredForNeglect_WhileThePatronWillNotHearTheHouseForThatOffice()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        Vacant("other", OfficeKind.JusticeOfThePeace);
+        _rig.Favour.Set(HeroId, Crown, 100);
+        _rig.PetitionBars.Bar(ClanId, "o", Crown, 120f);
+
+        Assert.Equal(PetitionResult.BarredForNeglect, _rig.PetitionOffice.Execute(HeroId, ClanId, "o", 5f));
+        Assert.Equal(PetitionResult.Appointed, _rig.PetitionOffice.Execute(HeroId, ClanId, "other", 5f));
+    }
+
+    [Fact]
+    public void Execute_HearsTheHouseAgain_OnceTheBarIsLifted()
+    {
+        Vacant("o", OfficeKind.JusticeOfThePeace);
+        _rig.Favour.Set(HeroId, Crown, 100);
+        _rig.PetitionBars.Bar(ClanId, "o", Crown, 120f);
+
+        _rig.PetitionBars.LiftBy(120f);
+
+        Assert.Equal(PetitionResult.Appointed, _rig.PetitionOffice.Execute(HeroId, ClanId, "o", 121f));
+    }
+
+    [Fact]
     public void Execute_RefusesWithFavourTooLow_WhenAVacantOfficeIsOneFavourShort()
     {
         Vacant("o", OfficeKind.JusticeOfThePeace);

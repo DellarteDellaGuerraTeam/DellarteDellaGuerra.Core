@@ -24,7 +24,8 @@ public class OfficesInGiftSectionTests
         var names = new Names(campaignLookup, _rig.ShireMap, new PlaceNames());
         var officeAffairs = new OfficeAffairs(
             campaignLookup, _rig.Offices, _rig.OfficePatrons, _rig.OfficeRegister, _rig.OfficeCatalogue,
-            _rig.PetitionOffice, _rig.GrantOffice, _rig.TakeBackOffice, _rig.MakeOffering, _rig.GoodLordship, names, _rig.TalkOfTheShire);
+            _rig.PetitionOffice, _rig.GrantOffice, _rig.TakeBackOffice, _rig.MakeOffering, _rig.GoodLordship, names, _rig.TalkOfTheShire,
+            _rig.PetitionBars);
 
         ShireFixtures.Govern(_rig, ShireFixtures.Royal("Essex", Patron));
         _rig.Offices.Save(new Office("justice", OfficeKind.JusticeOfThePeace, "Essex", "Essex"));

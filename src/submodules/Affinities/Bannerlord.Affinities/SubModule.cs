@@ -44,6 +44,17 @@ public class SubModule : MBSubModuleBase
         _notifier.RaiseHeldWindows();
     }
 
+    /// <summary>
+    /// The campaign is over (back to the main menu, a load, a new game): a window of ours left open
+    /// would otherwise stay over the menu, or over the next campaign, and act on this one.
+    /// </summary>
+    public override void OnGameEnd(Game game)
+    {
+        base.OnGameEnd(game);
+
+        _notifier.ForgetWindows();
+    }
+
     protected override void InitializeGameStarter(Game game, IGameStarter starterObject)
     {
         base.InitializeGameStarter(game, starterObject);

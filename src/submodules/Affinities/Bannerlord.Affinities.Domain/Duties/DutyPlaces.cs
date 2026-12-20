@@ -31,8 +31,11 @@ public sealed class DutyPlaces
     public bool HasPlaceFor(Office office, DutyKind kind, string clanId) =>
         _dutyPlans.IsInTheField(kind) || Candidates(office, kind, clanId).Count > 0;
 
-    /// <summary>The place drawn for the duty, or null for a duty in the field or one with nowhere to be done.</summary>
-    public string? Draw(Office office, DutyKind kind, string clanId)
+    /// <summary>
+    /// The place drawn for the duty, or null for a duty in the field or one with nowhere to be done.
+    /// The place to pass over (the last court's) is drawn only when there is no other.
+    /// </summary>
+    public string? Draw(Office office, DutyKind kind, string clanId, string? passOver = null)
     {
         if (_dutyPlans.IsInTheField(kind))
         {
@@ -40,8 +43,10 @@ public sealed class DutyPlaces
         }
 
         IReadOnlyList<string> candidates = Candidates(office, kind, clanId);
+        List<string> others = candidates.Where(placeId => placeId != passOver).ToList();
+        IReadOnlyList<string> drawn = others.Count > 0 ? others : candidates;
 
-        return candidates.Count == 0 ? null : candidates[_dutyDraw.Below(candidates.Count)];
+        return drawn.Count == 0 ? null : drawn[_dutyDraw.Below(drawn.Count)];
     }
 
     private IReadOnlyList<string> Candidates(Office office, DutyKind kind, string clanId)

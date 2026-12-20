@@ -75,7 +75,7 @@ public sealed class JudgeCaseUseCase
     {
         string? winnerId = courtCase.Party(forFirst);
         bool isJust = forFirst == courtCase.RightWithFirst;
-        bool isSold = !isJust && winnerId is not null;
+        bool isSold = !isJust && (winnerId is not null || courtCase.BetweenTenants);
         bool makesAHabit = isSold && _corruptionHabit.WouldMakeAHabit(officeId);
         int patronFavour = isJust ? (asDuty ? _dutyRules.FavourForDutyDone : 0) : makesAHabit ? _dutyRules.FavourForSoldJustice : 0;
         bool leans = playerClanId is null ? courtCase.LordsManId is not null : Leans(courtCase, playerClanId);
@@ -85,7 +85,8 @@ public sealed class JudgeCaseUseCase
             _dutyRules.FavourForFailingLordsMan;
 
         return new CaseStakes(
-            forFirst, winnerId, courtCase.Party(!forFirst), isJust, isSold, isSold ? DouceurFrom(winnerId!) : 0,
+            forFirst, winnerId, courtCase.Party(!forFirst), isJust, isSold,
+            !isSold ? 0 : courtCase.BetweenTenants ? _dutyRules.TenantsGift : DouceurFrom(winnerId!),
             makesAHabit, patronFavour, lordFavour);
     }
 
@@ -106,8 +107,7 @@ public sealed class JudgeCaseUseCase
 
         if (courtCase.LordId is not null && stakes.LordFavour != 0)
         {
-            _recordDeedUseCase.Execute(
-                heroId, courtCase.LordId, stakes.LordFavour > 0 ? DeedKind.LordsManMaintained : DeedKind.LordsManFailed, day);
+            _recordDeedUseCase.Execute(heroId, courtCase.LordId, LordsDeed(courtCase, stakes.LordFavour > 0), day);
         }
 
         if (stakes.LoserId is not null)
@@ -125,7 +125,14 @@ public sealed class JudgeCaseUseCase
 
     private void Sell(string heroId, string clanId, Office office, CourtCase courtCase, CaseStakes stakes, float day)
     {
-        _regard.Change(heroId, stakes.WinnerId!, _dutyRules.RegardWon);
+        // Tenants give their gift in kind among themselves: no house pays, nobody is beholden, and no house's name is talked of.
+        if (stakes.WinnerId is null)
+        {
+            _purse.Give(heroId, stakes.Douceur);
+            return;
+        }
+
+        _regard.Change(heroId, stakes.WinnerId, _dutyRules.RegardWon);
         string? payerId = _households.HeadOf(stakes.WinnerId!);
 
         if (payerId is not null && stakes.Douceur > 0)
@@ -136,6 +143,11 @@ public sealed class JudgeCaseUseCase
 
         _rumourMill.Spread(RumourKind.JudgementSold, day, clanId, stakes.WinnerId, courtCase.PlaceId, office.Id);
     }
+
+    private static DeedKind LordsDeed(CourtCase courtCase, bool upheld) =>
+        courtCase.LordsManId == courtCase.LordId
+            ? upheld ? DeedKind.LordsOwnCauseUpheld : DeedKind.LordsOwnCauseFailed
+            : upheld ? DeedKind.LordsManMaintained : DeedKind.LordsManFailed;
 
     private int DouceurFrom(string houseId)
     {

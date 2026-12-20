@@ -19,9 +19,20 @@ public sealed class CaseWords
     public string Party(CourtCase courtCase, string? houseId) =>
         houseId is null ? "the commons of " + _names.Settlement(courtCase.PlaceId) : _names.Patron(houseId);
 
+    /// <summary>The first or the second party by name: a house, the commons of the place, or the tenants of a place.</summary>
+    public string Side(CourtCase courtCase, bool first) =>
+        courtCase.TenantsOf(first) is { } placeId ? "the tenants of " + _names.Settlement(placeId) : Party(courtCase, courtCase.Party(first));
+
     public string Thing(CourtCase courtCase)
     {
         string place = _names.Settlement(courtCase.PlaceId);
+
+        if (courtCase.BetweenTenants)
+        {
+            return courtCase.ThingId == "common" ? "the common they share" :
+                courtCase.ThingId == "wood" ? "the wood between them" :
+                "the bounds between their lands";
+        }
 
         return courtCase.ThingId switch
         {
@@ -39,9 +50,9 @@ public sealed class CaseWords
     /// <summary>The case; the lord's wish is said only while he still leans in it.</summary>
     public string Describe(CourtCase courtCase, bool lordLeans = true)
     {
-        string first = Party(courtCase, courtCase.FirstHouseId);
-        string second = Party(courtCase, courtCase.SecondHouseId);
-        string right = Party(courtCase, courtCase.Party(courtCase.RightWithFirst));
+        string first = Side(courtCase, true);
+        string second = Side(courtCase, false);
+        string right = Side(courtCase, courtCase.RightWithFirst);
         string text = Capitalised(first) + " and " + second + " are at law over " + Thing(courtCase)
                       + ". The right seems to lie with " + right + ".";
 
@@ -58,19 +69,21 @@ public sealed class CaseWords
 
     public string Judgement(CourtCase courtCase, CaseStakes stakes, string? patronId, int perquisites)
     {
-        string winner = Party(courtCase, stakes.WinnerId);
-        string loser = Party(courtCase, stakes.LoserId);
+        string winner = Side(courtCase, stakes.ForFirst);
+        string loser = Side(courtCase, !stakes.ForFirst);
         string opening = "Find for " + winner + (stakes.IsJust ? ", with whom the right lies" : ", against the right") + ": ";
         string patron = _names.Patron(patronId);
         string earns =
             stakes.IsJust ? (patronId is null ? "" : "+" + stakes.PatronFavour + " favour with " + patron + ", ") :
+            stakes.IsSold && courtCase.BetweenTenants ? Capitalised(winner) + " give you " + stakes.Douceur + " denars in kind, " :
             stakes.IsSold && stakes.Douceur == 0 ? winner + " offers you nothing for it, but thinks the better of you, " :
             stakes.IsSold ? winner + " pays you " + stakes.Douceur + " denars and thinks the better of you, " :
             patronId is null ? "" : "no favour with " + patron + ", ";
+        string talk = courtCase.BetweenTenants ? "; it is a corrupt act" : "; the shire will talk of it";
         string sold = !stakes.IsSold ? "" :
             stakes.MakesAHabit && patronId is not null
-                ? "; the shire will talk of it, and you are known to be corrupt in this office: " + stakes.PatronFavour + " favour with " + patron
-                : "; the shire will talk of it";
+                ? talk + ", and you are known to be corrupt in this office: " + stakes.PatronFavour + " favour with " + patron
+                : talk;
         string lost = stakes.LoserId is null ? "" : "; " + loser + " thinks the less of you";
 
         return opening + earns + perquisites + " denars from the office" + lost + sold + Lord(courtCase, stakes) + ".";

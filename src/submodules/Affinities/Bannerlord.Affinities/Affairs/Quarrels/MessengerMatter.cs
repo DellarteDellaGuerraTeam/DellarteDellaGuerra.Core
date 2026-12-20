@@ -3,21 +3,28 @@ using Bannerlord.Affinities.Domain.Quarrels;
 
 namespace Bannerlord.Affinities.Affairs;
 
-/// <summary>One answer a messenger offers: its id, its words, whether it can be given and why not.</summary>
+/// <summary>
+/// One answer a messenger offers: its id, its words (the act, then what it costs and earns), whether
+/// it can be given, why not, and why not in a few words.
+/// </summary>
 public readonly struct MessengerChoice
 {
-    public MessengerChoice(string id, string label, bool isOpen, string hint)
+    public MessengerChoice(string id, string label, bool isOpen, string hint, string shortReason = "")
     {
         Id = id;
         Label = label;
         IsOpen = isOpen;
         Hint = hint;
+        ShortReason = shortReason;
     }
 
     public string Id { get; }
     public string Label { get; }
     public bool IsOpen { get; }
     public string Hint { get; }
+    public string ShortReason { get; }
+
+    public WindowChoice InWindow => new(Id, Label, IsOpen, Hint, ShortReason);
 }
 
 /// <summary>

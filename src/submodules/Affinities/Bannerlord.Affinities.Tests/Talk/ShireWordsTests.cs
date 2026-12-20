@@ -40,12 +40,43 @@ public class ShireWordsTests
     }
 
     [Fact]
+    public void Answer_SpeaksOfThePlayersOwnHouse_ToHisFace()
+    {
+        _rig.World.LordBySettlement["warwick_town"] = "warwick";
+        _rig.Offices.Save(new Office("Warwickshire:Sheriff", OfficeKind.Sheriff, "Warwickshire", "Warwickshire", "player", "lancaster"));
+        _rig.Manors.Save(new Manor("hall", "Hall", "kenilworth", "player", 1200, false));
+
+        string said = _shireWords.Answer(_parts.ShireFactsReader.Read("Warwickshire", "player"));
+
+        Assert.Contains("You are its sheriff, and its justice's place stands empty.", said);
+        Assert.DoesNotContain("player", said);
+    }
+
+    [Fact]
+    public void Answer_SpeaksOfThePlayersHouseAmongThePowers_AsYourHouse()
+    {
+        var greatest = new ShireFacts("Kent", "a royal shire", "lancaster", null, null, ShireWords.YourHouse, new[] { "neville" });
+        var next = new ShireFacts("Kent", "a royal shire", "lancaster", null, null, "percy", new[] { ShireWords.YourHouse, "neville" });
+
+        Assert.EndsWith("Your house is the greatest power there; next comes neville.", _shireWords.Answer(greatest));
+        Assert.EndsWith("percy is the greatest power there; next come your house and neville.", _shireWords.Answer(next));
+    }
+
+    [Fact]
+    public void Answer_SaysNextComes_WhenOneHouseFollowsTheGreatest()
+    {
+        var facts = new ShireFacts("Kent", "a royal shire", "lancaster", "neville", "grey", "percy", new[] { "neville" });
+
+        Assert.EndsWith("percy is the greatest power there; next comes neville.", _shireWords.Answer(facts));
+    }
+
+    [Fact]
     public void Answer_SpeaksOfTheDominantHouse_WithoutHeOrShe()
     {
         var facts = new ShireFacts("Kent", "a royal shire", "lancaster", null, null, "percy", Array.Empty<string>());
 
         Assert.Equal(
-            "Kent is a royal shire, governed by lancaster. Its sheriff's place stands empty, and its justice's place stands empty. "
+            "Kent is a royal shire, governed by lancaster. Its sheriff's and its justice's places stand empty. "
             + "percy is the greatest power there, and none can stand against that house.",
             _shireWords.Answer(facts));
     }

@@ -17,11 +17,14 @@ public sealed class CampaignRegard : IRegard
         _campaignLookup = campaignLookup;
     }
 
-    public void Change(string heroId, string clanId, int points)
-    {
-        Hero? hero = _campaignLookup.Hero(heroId);
-        Hero? head = _campaignLookup.Clan(clanId)?.Leader;
+    public void Change(string heroId, string clanId, int points) =>
+        Change(_campaignLookup.Hero(heroId), _campaignLookup.Clan(clanId)?.Leader, points);
 
+    public void ChangeWithHero(string heroId, string otherHeroId, int points) =>
+        Change(_campaignLookup.Hero(heroId), _campaignLookup.Hero(otherHeroId), points);
+
+    private static void Change(Hero? hero, Hero? head, int points)
+    {
         if (hero is null || head is null || hero == head || points == 0)
         {
             return;

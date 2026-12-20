@@ -34,6 +34,24 @@ public sealed class LordsBuyManorsUseCaseTests
     }
 
     [Fact]
+    public void Execute_BuysOnlyManorsInVillagesOfTheBuyersOwnRealm()
+    {
+        var rig = SceneWithBuyer(Reserve + 20000);
+        rig.World.AddHouse("foreign_lord", "foreignH");
+        rig.World.LordBySettlement["v2"] = "foreign_lord";
+        rig.World.RealmByClan[Buyer] = "england";
+        rig.World.RealmByClan[ManorScene.Lord] = "england";
+        rig.World.RealmByClan["foreign_lord"] = "scotland";
+        rig.Manors.Save(ManorScene.Lesser("abroad", ManorScene.Holder, 6000, village: "v2"));
+        rig.Manors.Save(ManorScene.Lesser("at_home", ManorScene.Holder, 3600));
+
+        IReadOnlyList<Manor> bought = rig.LordsBuyManors.Execute(Buyers(Buyer), null);
+
+        Assert.Equal("at_home", Assert.Single(bought).Id);
+        Assert.Equal(ManorScene.Holder, rig.Manors.Find("abroad")!.HolderClanId);
+    }
+
+    [Fact]
     public void Execute_ReturnsTheManorAsBought_WhenAPurchaseIsMade()
     {
         var rig = SceneWithBuyer(Reserve + 10800);

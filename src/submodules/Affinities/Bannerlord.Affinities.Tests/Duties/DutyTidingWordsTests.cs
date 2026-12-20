@@ -29,9 +29,36 @@ public class DutyTidingWordsTests
     public void Of_ADutyLaid_SaysWhatItAsks_ByWhen_AndWhatItEarnsAndCosts()
     {
         Assert.Equal(
-            "Your duty as Sheriff of warwickshire: hold the county court at warwick, before day 13. Done, it earns 4 favour "
-            + "with york and 600 denars; left undone, it costs 6 favour.",
+            "Your duty as Sheriff of warwickshire: hold the county court at warwick, before day 13. Ride there and take it up "
+            + "from the town's menu. Done, it earns 4 favour with york and 600 denars; left undone, it costs 6 favour.",
             Told(DutyEventKind.Laid));
+    }
+
+    [Theory]
+    [InlineData("kenilworth", "castle")]
+    [InlineData("stoneleigh", "village")]
+    public void Of_ADutyLaid_SaysWhoseMenuItIsTakenUpFrom(string placeId, string kindOfPlace)
+    {
+        var laid = new DutyEvent(DutyEventKind.Laid, _sheriff, _court with { PlaceId = placeId }, DutyRig.Crown);
+
+        Assert.Contains("Ride there and take it up from the " + kindOfPlace + "'s menu.", _parts.DutyTidingWords.Of(laid));
+    }
+
+    [Fact]
+    public void Of_ADutyOfTheFieldLaid_SaysToFindABandAndBeatIt()
+    {
+        var laid = new DutyEvent(DutyEventKind.Laid, _sheriff, _court with { Kind = DutyKind.TakeOutlaw, PlaceId = null }, DutyRig.Crown);
+
+        Assert.Contains(", before day 13. Find a band in the shire and beat it. Done,", _parts.DutyTidingWords.Of(laid));
+    }
+
+    [Fact]
+    public void Of_TheWallsDutyLaid_SaysWhatPayingForTheRepairCosts()
+    {
+        var laid = new DutyEvent(
+            DutyEventKind.Laid, _sheriff, _court with { Kind = DutyKind.SeeToWalls, PlaceId = "kenilworth", Amount = 1000 }, DutyRig.Crown);
+
+        Assert.EndsWith("Paying for the repair yourself costs 1,000 denars.", _parts.DutyTidingWords.Of(laid));
     }
 
     [Fact]
@@ -126,7 +153,11 @@ public class DutyTidingWordsTests
     [InlineData(DeedKind.DutyNeglected, "A duty of office neglected")]
     [InlineData(DeedKind.LordsManMaintained, "Your lord's man upheld at law")]
     [InlineData(DeedKind.LordsManFailed, "Your lord's man found against at law")]
-    [InlineData(DeedKind.JusticeSold, "Known to sell judgements")]
+    [InlineData(DeedKind.JusticeSold, "Known to be corrupt in office")]
+    [InlineData(DeedKind.LordsOwnCauseUpheld, "Your lord's own cause upheld at law")]
+    [InlineData(DeedKind.LordsOwnCauseFailed, "Your lord's own cause found against at law")]
+    [InlineData(DeedKind.ClerkNamed, "A shortfall laid on the clerk who took it")]
+    [InlineData(DeedKind.RentsRemitted, "The rents of the poor remitted")]
     public void DeedWords_NameTheDeedsOfDuty(DeedKind kind, string expected)
     {
         Assert.Equal(expected, new DeedWords().Describe(kind));

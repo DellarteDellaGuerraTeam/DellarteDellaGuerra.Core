@@ -64,6 +64,21 @@ public class LandWordsTests
     }
 
     [Fact]
+    public void Answer_NeverNamesThePlayersHouseToHisFace()
+    {
+        _rig.World.LordBySettlement["kenilworth"] = Player;
+        _rig.Manors.Save(new Manor("hall", "Hall manor", "kenilworth", Player, 600, false));
+        _rig.Manors.Save(new Manor("mill", "Mill manor", "kenilworth", "grey", 600, false));
+        _rig.Offices.Save(new Office("kenilworth:Bailiff", OfficeKind.Bailiff, "kenilworth", "Warwickshire", Player, "clarence"));
+        _rig.Offices.Save(new Office("Warwickshire:Sheriff", OfficeKind.Sheriff, "Warwickshire", "Warwickshire", Player, "lancaster"));
+
+        Assert.Equal(
+            "You hold Hall manor here yourself. You hold the office of Bailiff of kenilworth here yourself. kenilworth is your own land. "
+            + "Its other manors are held by grey. You are the sheriff of Warwickshire.",
+            Answer("kenilworth"));
+    }
+
+    [Fact]
     public void Answer_SaysTheLandIsTheChurchs_OnChurchLand()
     {
         ShireFixtures.Govern(

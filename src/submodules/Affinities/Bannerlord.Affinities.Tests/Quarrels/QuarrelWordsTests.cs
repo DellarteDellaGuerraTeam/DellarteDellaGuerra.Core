@@ -53,7 +53,7 @@ public class QuarrelWordsTests
             "Maintain beaumont (500 denars): your weight goes with beaumont's, about 5 in 10 to win; your name for good lordship rises by 1, "
             + "by 3 if beaumont wins; willoughby thinks the less of you",
             _words.Choice(quarrel, stakes[0], QuarrelParts.Player));
-        Assert.Equal("Send them to a love-day (250 denars, half of what maintaining costs): they are made friends and nobody loses, "
+        Assert.Equal("Send them to a love-day (250 denars): half of what maintaining costs; they are made friends and nobody loses, "
                      + "but beaumont takes it as half a loaf, and your name for good lordship neither rises nor falls",
             _words.Choice(quarrel, stakes[1], QuarrelParts.Player));
         Assert.Equal(

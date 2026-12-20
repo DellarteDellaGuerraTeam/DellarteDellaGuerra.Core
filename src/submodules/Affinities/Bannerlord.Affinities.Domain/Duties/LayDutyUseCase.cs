@@ -46,7 +46,7 @@ public sealed class LayDutyUseCase
 
         foreach (int turn in turns)
         {
-            Duty? duty = Laid(office, kinds[turn], playerClanId, day);
+            Duty? duty = Laid(office, cycle, kinds[turn], playerClanId, day);
 
             if (duty is null)
             {
@@ -54,7 +54,13 @@ public sealed class LayDutyUseCase
             }
 
             _dutyRepository.Save(duty);
-            _dutyRepository.SaveCycle(cycle with { NextLayDay = day + _dutyRules.DutyEveryDays, Turn = turn + 1 });
+            _dutyRepository.SaveCycle(cycle with
+            {
+                NextLayDay = day + _dutyRules.DutyEveryDays,
+                Turn = turn + 1,
+                LastCaseThingId = duty.Case?.ThingId ?? cycle.LastCaseThingId,
+                LastCasePlaceId = duty.Case?.PlaceId ?? cycle.LastCasePlaceId
+            });
 
             return duty;
         }
@@ -62,17 +68,18 @@ public sealed class LayDutyUseCase
         return null;
     }
 
-    private Duty? Laid(Office office, DutyKind kind, string playerClanId, float day)
+    private Duty? Laid(Office office, DutyCycle cycle, DutyKind kind, string playerClanId, float day)
     {
         if (!_dutyPlaces.HasPlaceFor(office, kind, playerClanId))
         {
             return null;
         }
 
-        string? placeId = _dutyPlaces.Draw(office, kind, playerClanId);
-        CourtCase? courtCase = _dutyPlans.IsCourt(kind) ? _courtCases.Draw(office, kind, placeId!, playerClanId) : null;
+        bool isCourt = _dutyPlans.IsCourt(kind);
+        string? placeId = _dutyPlaces.Draw(office, kind, playerClanId, isCourt ? cycle.LastCasePlaceId : null);
+        CourtCase? courtCase = isCourt ? _courtCases.Draw(office, kind, placeId!, playerClanId, cycle.LastCaseThingId) : null;
 
-        if (_dutyPlans.IsCourt(kind) && courtCase is null)
+        if (isCourt && courtCase is null)
         {
             return null;
         }

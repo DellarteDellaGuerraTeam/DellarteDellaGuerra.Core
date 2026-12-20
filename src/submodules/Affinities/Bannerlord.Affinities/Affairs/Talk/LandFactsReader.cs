@@ -53,22 +53,29 @@ public sealed class LandFactsReader
         string? lordClanId = _seats.LordClanOf(settlementId);
         bool isChurchLand = shire?.SeeId is not null && _churchLands.IsChurchLand(settlementId);
 
+        bool IsYou(string? clanId) => playerClanId is not null && clanId == playerClanId;
+
         return new LandFacts(
             _names.Settlement(settlementId),
             lordClanId is null ? null : _names.Patron(lordClanId),
             isChurchLand ? _shireMap.SeeNameOf(shire!.SeeId!) : null,
-            manors.Count == 0 ? null : Holders(manors),
+            manors.Count == 0 ? null : Holders(manors, playerClanId),
             office is null ? null : _names.Office(office),
             office?.HolderClanId is null ? null : _names.Patron(office.HolderClanId),
             office is null ? null : _names.Patron(_officePatrons.PatronOf(office)),
             shire?.Name,
             sheriff?.HolderClanId is null ? null : _names.Patron(sheriff.HolderClanId),
-            Yours(manors, office, playerClanId));
+            Yours(manors, office, playerClanId),
+            LordIsYou: !isChurchLand && IsYou(lordClanId),
+            OfficerIsYou: IsYou(office?.HolderClanId),
+            SheriffIsYou: IsYou(sheriff?.HolderClanId),
+            YouHoldAManor: manors.Any(manor => IsYou(manor.HolderClanId)));
     }
 
-    private string Holders(IReadOnlyList<Manor> manors) =>
+    /// <summary>The houses holding the village's manors, the player's own left out: he is told of his first.</summary>
+    private string Holders(IReadOnlyList<Manor> manors, string? playerClanId) =>
         _names.Patrons(
-            manors.Where(manor => manor.HolderClanId is not null).Select(manor => manor.HolderClanId!).Distinct()
+            manors.Where(manor => manor.HolderClanId is not null && manor.HolderClanId != playerClanId).Select(manor => manor.HolderClanId!).Distinct()
                 .OrderBy(id => id, System.StringComparer.Ordinal).ToList(),
             MostNamed);
 

@@ -21,6 +21,7 @@ public sealed class MessengerConsole
     private readonly SuitorMessengerUseCase _suitorMessengerUseCase;
     private readonly Affinity _affinity;
     private readonly KnownIds _knownIds;
+    private readonly Notifier _notifier;
 
     public MessengerConsole(
         CampaignLookup campaignLookup,
@@ -28,8 +29,10 @@ public sealed class MessengerConsole
         PatronOffers patronOffers,
         SuitorMessengerUseCase suitorMessengerUseCase,
         Affinity affinity,
-        KnownIds knownIds)
+        KnownIds knownIds,
+        Notifier notifier)
     {
+        _notifier = notifier;
         _campaignLookup = campaignLookup;
         _messengerDesk = messengerDesk;
         _patronOffers = patronOffers;
@@ -64,6 +67,9 @@ public sealed class MessengerConsole
         }
 
         float today = _campaignLookup.Today;
+
+        // Whatever the console does with him, a window of his still open on the screen would be stale.
+        _notifier.Settled(WindowMatters.MessengerNumbered + messengerId);
 
         if (args[1] == "later")
         {

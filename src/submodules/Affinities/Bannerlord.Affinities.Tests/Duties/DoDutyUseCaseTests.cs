@@ -22,13 +22,13 @@ public class DoDutyUseCaseTests
     [Fact]
     public void Execute_KeepingTheRollsTrue_PaysThePerquisites_AndEarnsFavourWithThePatron()
     {
-        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
-        LayOn(office, DutyKind.AuditAccounts);
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+        LayOn(office, DutyKind.GatherRents);
 
         DutyResult result = Do(office.Id, DutyChoice.Faithfully);
 
         Assert.Equal(DutyResultKind.Done, result.Kind);
-        Assert.Equal(5400, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Equal(5150, _duty.Rig.World.GoldOf(DutyRig.Hero));
         Assert.Equal(4, result.FavourAfter);
         Assert.Equal(DeedKind.DutyDone, _duty.Rig.DeedLog.DeedsOf(DutyRig.Hero).Single().Kind);
         Assert.Null(_duty.Duties.Find(office.Id));
@@ -239,8 +239,89 @@ public class DoDutyUseCaseTests
         Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
         LayOn(office, DutyKind.AuditAccounts);
 
-        Do(office.Id, DutyChoice.Faithfully);
+        Do(office.Id, DutyChoice.MakeGood);
 
         Assert.False(_duty.Judgements.Of(office.Id).Single());
+    }
+
+    [Fact]
+    public void Execute_TheAuditsShortfall_MadeGoodFromThePurse_IsADutyDone()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        LayOn(office, DutyKind.AuditAccounts);
+
+        DutyResult result = Do(office.Id, DutyChoice.MakeGood);
+
+        Assert.Equal(DutyResultKind.Done, result.Kind);
+        Assert.Equal(5000 - 300 + 400, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Equal(4, result.FavourAfter);
+        Assert.Equal(DeedKind.DutyDone, _duty.Rig.DeedLog.DeedsOf(DutyRig.Hero).Single().Kind);
+    }
+
+    [Fact]
+    public void Execute_TheAuditsShortfall_CannotBeMadeGood_FromAPurseTooLight()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        LayOn(office, DutyKind.AuditAccounts);
+        _duty.Rig.World.Gold[DutyRig.Hero] = 299;
+
+        Assert.Equal(DutyResultKind.TooLittle, Do(office.Id, DutyChoice.MakeGood).Kind);
+    }
+
+    [Fact]
+    public void Execute_TheAuditsShortfall_LaidOnTheClerk_EarnsHalfTheFavour_AndTheNotableThinksTheLess()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        LayOn(office, DutyKind.AuditAccounts);
+        _duty.Notables.NotableByPlace["warwick"] = "giles";
+
+        DutyResult result = Do(office.Id, DutyChoice.NameTheClerk);
+
+        Assert.Equal(DutyResultKind.Done, result.Kind);
+        Assert.Equal(5400, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Equal(2, result.FavourAfter);
+        Assert.Equal(DeedKind.ClerkNamed, _duty.Rig.DeedLog.DeedsOf(DutyRig.Hero).Single().Kind);
+        Assert.Equal((DutyRig.Hero, "giles", -5), _duty.Regard.HeroChanges.Single());
+    }
+
+    [Fact]
+    public void Execute_TheClerkNamed_WithNoNotableThere_TheHouseHoldingThePlaceThinksTheLess()
+    {
+        _duty.Rig.World.LordBySettlement["warwick"] = "beaumont";
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        LayOn(office, DutyKind.AuditAccounts);
+
+        Do(office.Id, DutyChoice.NameTheClerk);
+
+        Assert.Equal(-5, _duty.Regard.Of("beaumont"));
+    }
+
+    [Fact]
+    public void Execute_TheRentsOfThePoorRemitted_CostThePatronsFavour_AndTheVillageThinksTheBetter()
+    {
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+        LayOn(office, DutyKind.GatherRents);
+        _duty.Notables.NotableByPlace["stoneleigh"] = "headman";
+        _duty.Rig.Favour.Set(DutyRig.Hero, DutyRig.Crown, 10);
+
+        DutyResult result = Do(office.Id, DutyChoice.RemitRents);
+
+        Assert.Equal(DutyResultKind.Done, result.Kind);
+        Assert.Equal(5150, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Equal(8, result.FavourAfter);
+        Assert.Equal(DeedKind.RentsRemitted, _duty.Rig.DeedLog.DeedsOf(DutyRig.Hero).Single().Kind);
+        Assert.Equal((DutyRig.Hero, "headman", 5), _duty.Regard.HeroChanges.Single());
+    }
+
+    [Fact]
+    public void Execute_TheAudit_IsNoLongerFreeMoney_ItsWaysAreTheShortfallsThree()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        Duty duty = LayOn(office, DutyKind.AuditAccounts);
+
+        Assert.Equal(
+            new[] { DutyChoice.MakeGood, DutyChoice.NameTheClerk, DutyChoice.TakePickings },
+            _duty.Options.Of(duty, office, DutyRig.Hero).Select(option => option.Choice));
+        Assert.Equal(DutyResultKind.NoSuchChoice, Do(office.Id, DutyChoice.Faithfully).Kind);
     }
 }

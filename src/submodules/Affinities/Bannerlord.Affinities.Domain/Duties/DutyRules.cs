@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Offices;
 
 namespace Bannerlord.Affinities.Domain.Duties;
@@ -17,6 +18,12 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// patron hears of it and FavourForSoldJustice is taken; pickings taken from the rolls count as
 /// a sale, and the last duties of the one office are counted. A duty of the field needs a beaten
 /// band of OutlawBandAtLeast men, and lapses without blame when no such band is abroad.
+/// An audit finds a shortfall: made good from the officer's purse (ShortfallToMakeGood) it is a
+/// duty done; laid on the clerk who took it, it earns FavourForClerkNamed and the place's notable
+/// (else its lord) thinks RegardLost worse of him. Remitting the rents of the poor costs
+/// FavourForRentsRemitted with the patron and wins RegardWon with the village's notable. A man
+/// turned out for neglect is not heard by that patron for that office for BarredForNeglectDays.
+/// A case between the tenants of two places is sold for a TenantsGift.
 /// </summary>
 public record DutyRules(
     float FirstDutyAfterDays = 3f,
@@ -37,7 +44,12 @@ public record DutyRules(
     int FoodToVictual = 20,
     int MenForGarrison = 10,
     int WallsRepairCost = 1000,
-    int OutlawBandAtLeast = 10)
+    int OutlawBandAtLeast = 10,
+    int ShortfallToMakeGood = 300,
+    int FavourForClerkNamed = 2,
+    int FavourForRentsRemitted = -2,
+    float BarredForNeglectDays = FeudalYear.Days,
+    int TenantsGift = 100)
 {
     /// <summary>What the office yields its holder each time a duty of it is done.</summary>
     public int PerquisitesOf(OfficeKind kind) =>

@@ -32,6 +32,7 @@ public sealed class Rig
     public FakePromiseRepository Promises { get; } = new();
     public FakeVictoryRoll VictoryRoll { get; } = new();
     public FakeLesserGentry LesserGentry { get; } = new();
+    public FakePetitionBars PetitionBars { get; } = new();
 
     public StandingRules StandingRules { get; } = new();
     public ServiceRules ServiceRules { get; } = new();
@@ -179,7 +180,7 @@ public sealed class Rig
         SellManor = new SellManorUseCase(Manors, World, World, World, World, EstateRules);
         ReviewManors = new ReviewManorsUseCase(Manors, World, EstateIncome, EstateRules, World);
         TenantLevy = new TenantLevyUseCase(Manors, EstateIncome, EstateRules);
-        LordsBuyManors = new LordsBuyManorsUseCase(Manors, World, World, PurchaseManor, EstateRules);
+        LordsBuyManors = new LordsBuyManorsUseCase(Manors, World, World, PurchaseManor, EstateRules, World, World);
         EstateAccounts = new EstateAccounts(Manors, World, EstateIncome, DailyRate);
 
         ShireMap = new ShireMap(World);
@@ -192,7 +193,8 @@ public sealed class Rig
 
         OfficePatrons = new OfficePatrons(World, ShireMap, World);
         OfficeSurvey = new OfficeSurvey(Offices, World);
-        PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, FavourBook, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap);
+        PetitionOffice = new PetitionOfficeUseCase(
+            Offices, Favour, FavourBook, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap, PetitionBars);
         ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister, World, World);
         OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World, World);
         FillVacancies = new FillVacanciesUseCase(

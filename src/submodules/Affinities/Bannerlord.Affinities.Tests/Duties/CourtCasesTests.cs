@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Duties;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Tests.JurisdictionTests;
 using Xunit;
 
 namespace Bannerlord.Affinities.Tests.DutiesTests;
@@ -84,6 +85,67 @@ public class CourtCasesTests
         _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("grange")! with { HolderClanId = DutyRig.Player });
 
         Assert.Null(_duty.Cases.Draw(office, DutyKind.HoldCountyCourt, "warwick", DutyRig.Player));
+    }
+
+    private void GiveTheShireASecondVillage() =>
+        ShireFixtures.Govern(_duty.Rig, ShireFixtures.Royal(
+            DutyRig.Shire, DutyRig.Crown, ShireFixtures.Town("warwick"), ShireFixtures.Castle("kenilworth"),
+            ShireFixtures.Village("stoneleigh"), ShireFixtures.Village("ashow")));
+
+    private void LeaveNoHouseButThePlayers()
+    {
+        _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("hall")! with { HolderClanId = DutyRig.Player });
+        _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("grange")! with { HolderClanId = DutyRig.Player });
+    }
+
+    [Fact]
+    public void Draw_SetsTheTenantsOfTwoVillagesAtLaw_WhenNoHouseCouldBe()
+    {
+        Office office = _duty.MakeSheriff();
+        GiveTheShireASecondVillage();
+        LeaveNoHouseButThePlayers();
+
+        CourtCase courtCase = _duty.Cases.Draw(office, DutyKind.HoldCountyCourt, "warwick", DutyRig.Player)!;
+
+        Assert.True(courtCase.BetweenTenants);
+        Assert.Equal("ashow", courtCase.FirstHouseId);
+        Assert.Equal("stoneleigh", courtCase.SecondHouseId);
+        Assert.Null(courtCase.LordsManId);
+        Assert.Null(courtCase.Party(true));
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void Draw_SetsTheTenantsAtLaw_ByADraw_WhenOneHouseAloneCouldBe(int tenantsDraw, bool betweenTenants)
+    {
+        Office office = _duty.MakeSheriff();
+        GiveTheShireASecondVillage();
+        _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("hall")! with { HolderClanId = DutyRig.Player });
+        foreach (int draw in new[] { 0, 0, 0, tenantsDraw })
+        {
+            _duty.Draw.Next.Enqueue(draw);
+        }
+
+        CourtCase courtCase = _duty.Cases.Draw(office, DutyKind.HoldCountyCourt, "warwick", DutyRig.Player)!;
+
+        Assert.Equal(betweenTenants, courtCase.BetweenTenants);
+    }
+
+    [Fact]
+    public void Draw_NeverRepeatsTheThingOfTheLastCase()
+    {
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+
+        for (int draw = 0; draw < 5; draw++)
+        {
+            _duty.Draw.Next.Enqueue(0);
+            _duty.Draw.Next.Enqueue(0);
+            _duty.Draw.Next.Enqueue(draw);
+            CourtCase courtCase = _duty.Cases.Draw(office, DutyKind.HoldManorCourt, "stoneleigh", DutyRig.Player, lastThingId: "mill")!;
+
+            Assert.NotEqual("mill", courtCase.ThingId);
+        }
     }
 
     [Fact]

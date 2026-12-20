@@ -24,6 +24,7 @@ public sealed class DutyOptions
     private readonly IProvisions _provisions;
     private readonly IPurse _purse;
     private readonly DutyRules _dutyRules;
+    private readonly DutyFolk _dutyFolk;
 
     public DutyOptions(
         DutyPlans dutyPlans,
@@ -32,8 +33,10 @@ public sealed class DutyOptions
         IPurse purse,
         DutyRules dutyRules,
         CorruptionHabit corruptionHabit,
-        DutyDischarge dutyDischarge)
+        DutyDischarge dutyDischarge,
+        DutyFolk dutyFolk)
     {
+        _dutyFolk = dutyFolk;
         _dutyPlans = dutyPlans;
         _judgeCaseUseCase = judgeCaseUseCase;
         _corruptionHabit = corruptionHabit;
@@ -55,13 +58,7 @@ public sealed class DutyOptions
 
         if (_dutyPlans.IsOfTheRolls(duty.Kind))
         {
-            int habit = _corruptionHabit.WouldMakeAHabit(office.Id) ? _dutyRules.FavourForSoldJustice : 0;
-
-            return new[]
-            {
-                new DutyOption(DutyChoice.Faithfully, perquisites, 0, 0, favour, 0, 0),
-                new DutyOption(DutyChoice.TakePickings, perquisites, _dutyRules.PickingsOf(office.Kind), 0, habit, 0, 0)
-            };
+            return Rolls(duty, office, heroId, perquisites);
         }
 
         if (_dutyPlans.WantsFood(duty.Kind))
@@ -83,6 +80,45 @@ public sealed class DutyOptions
         }
 
         return new[] { new DutyOption(DutyChoice.Fight, perquisites, 0, 0, favour, 0, 0) };
+    }
+
+    /// <summary>
+    /// The audit finds a shortfall: made good from his purse (the duty done), laid on the clerk who
+    /// took it (half the favour; the place thinks the less of him), or his own pickings taken. The
+    /// rents: the poor's remitted (the patron is the poorer, the village thinks the better of him),
+    /// all gathered, or his pickings taken.
+    /// </summary>
+    private IReadOnlyList<DutyOption> Rolls(Duty duty, Office office, string heroId, int perquisites)
+    {
+        int favour = _dutyRules.FavourForDutyDone;
+        int habit = _corruptionHabit.WouldMakeAHabit(office.Id) ? _dutyRules.FavourForSoldJustice : 0;
+        var pickings = new DutyOption(DutyChoice.TakePickings, perquisites, _dutyRules.PickingsOf(office.Kind), 0, habit, 0, 0);
+        (string? folkHeroId, string? folkClanId) = office.HolderClanId is null
+            ? (null, null)
+            : _dutyFolk.At(duty.PlaceId, office.HolderClanId, _dutyDischarge.PatronOf(office, office.HolderClanId));
+
+        if (duty.Kind == DutyKind.AuditAccounts)
+        {
+            int shortfall = _dutyRules.ShortfallToMakeGood;
+
+            return new[]
+            {
+                new DutyOption(DutyChoice.MakeGood, perquisites, 0, shortfall, favour, shortfall, _purse.GoldOf(heroId)),
+                new DutyOption(
+                    DutyChoice.NameTheClerk, perquisites, 0, 0, _dutyRules.FavourForClerkNamed, 0, 0, null,
+                    folkHeroId, folkClanId, _dutyRules.RegardLost),
+                pickings
+            };
+        }
+
+        return new[]
+        {
+            new DutyOption(
+                DutyChoice.RemitRents, perquisites, 0, 0, _dutyRules.FavourForRentsRemitted, 0, 0, null,
+                folkHeroId, folkClanId, _dutyRules.RegardWon),
+            new DutyOption(DutyChoice.Faithfully, perquisites, 0, 0, favour, 0, 0),
+            pickings
+        };
     }
 
     private bool HasPatron(Office office) =>

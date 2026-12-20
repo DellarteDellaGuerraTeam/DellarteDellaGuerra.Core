@@ -73,7 +73,8 @@ Esc with it, so neither way out costs gold); its text says the fine is paid from
 - **Your lord's row** on the Service page says what his favour opens for you next, by your
   degree: an esquire hears of knighthood; a knight hears of the promise of a barony and of a
   manor, both at once when both are open ("Would hear a petition for a manor, or promise you a
-  barony in his feud."); a gentleman, and a baron or greater who is past the promise, hears of a
+  barony in his feud."; "in a feud, should one come" while the lord is at no private war, as the
+  promise is made only in one); a gentleman, and a baron or greater who is past the promise, hears of a
   manor and that "Favour also opens the offices in his gift."
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
@@ -230,7 +231,8 @@ shows, by asking people face to face.
     are held a good lord to your men. Your livery has room for another house.").
   - "Who rules this shire?": for the shire the player stands in, its government and governor,
     its sheriff and its justice of the peace (or that the place stands empty), and the dominant
-    house with the next two by power, or the greatest three when no house rules.
+    house with the next two by power ("next comes" when only one follows), or the greatest three
+    when no house rules; "Its sheriff's and its justice's places stand empty." when both do.
   - "Is there a place going for one like me?": at most three openings, one of each kind, the
     best kind first: a vacant office in the lord's own gift the player could ask for (the
     favour it wants, or that he has enough); the lord's livery, when he could retain the player;
@@ -240,8 +242,15 @@ shows, by asking people face to face.
     in it", told only to an esquire or a knight, as the way to a barony rather than a promise to
     the player; a vacant office of the shire
     in another's gift ("see Lancaster, whose gift it is"); and the cheapest manor of the shire the
-    player could buy today, with its price and its holder. An office counts when a petition
-    would be granted or refused only for want of favour. With nothing going: "None that I know."
+    player could buy today, with its price and its holder. When the man to see is the lord
+    himself he says so ("it is mine to sell, so speak to me of it"; "it is mine to give; speak to
+    me of it"). An office counts when a petition would be granted or refused only for want of
+    favour, so an office the player was turned out of for neglect is not told while its bar
+    lasts. With nothing going: "None that I know."
+  - **The player's own house** is never named to his face in any answer: "You are its sheriff.",
+    "I wear your livery.", "of your gift", "2 houses wear my badge beside your own: Fitzhugh and
+    Sutton.", "Your house is the greatest power there", "Warwick is your own land.", "Its other
+    manors are held by Grey."
   - "What news of the affinities?": the newest rumour of the lord's realm, one of the shire they
     stand in first, that the player has not heard from anyone yet; the next on asking again; "I
     have heard nothing new." when there is none. Nobody tells the player of his own house's
@@ -284,6 +293,8 @@ shows, by asking people face to face.
   would give the player now, one block per question; its news
   is looked at, not heard. Every line said in talk is also written to the mod's log as
   `Affinities talk: <speaker>: <words>`.
+
+Left out: the lord whose livery the player wears still gives the game's own first-meeting lines.
 
 ## Power without ruling towns
 
@@ -414,11 +425,14 @@ holders are taken to do their duty: no duties are raised for them.
 - **The cadence.** The first duty of an office is laid 3 days after it is taken, the next 14 days
   after the last was laid, and each must be done within 10 days. The player is told on the map
   when a duty is laid ("Your duty as Sheriff of Warwickshire: hold the county court at Warwick,
-  before 12 March. Done, it earns 4 favour with York and 600 denars; left undone, it costs 6
-  favour.") and once more 2 days before it lapses ("2 days remain to hold the county court at
-  Warwick, your duty as Sheriff of Warwickshire."). The Offices page lists each open duty under
-  the offices held: "Duty: hold the county court at Warwick", with its day, what it earns and
-  what leaving it costs.
+  before 12 March. Ride there and take it up from the town's menu. Done, it earns 4 favour with
+  York and 600 denars; left undone, it costs 6 favour.") and once more 2 days before it lapses
+  ("2 days remain to hold the county court at Warwick, your duty as Sheriff of Warwickshire.").
+  The message says how the duty is taken up: from the town's, castle's or village's menu, or, for
+  a duty of the field, "Find a band in the shire and beat it."; the walls' message adds "Paying
+  for the repair yourself costs 1,000 denars." The Offices page lists each open duty directly
+  under the office it belongs to: "Duty: hold the county court at Warwick", with its day, what it
+  earns and what leaving it costs.
 - **What the duties are.** Two per office, laid in turn:
 
   | Office | First | Second |
@@ -438,14 +452,27 @@ holders are taken to do their duty: no duties are raised for them.
   be at law there, a march with no castle, or a duty whose every place is hindered gives way to
   the office's other duty.
 - **Doing it.** While a duty is open its town, castle or village has a menu option, "Hold the
-  county court (your duty as Sheriff of Warwickshire)". It opens a window that sets out the duty
-  and its case, with each way of doing it and what that way costs and earns, before the player
-  picks; "Not now" leaves it open. Every way pays the office's perquisites: 150 denars for a
-  bailiff, 400 for a steward or a constable, 300 for a justice, 600 for a sheriff or a warden.
-  - The rolls (rents, accounts): "Keep the rolls true" earns 4 favour with the office's patron;
-    "Take your pickings from the rolls" pays the perquisites twice over and earns no favour. Pickings
-    are a corrupt act and count toward the same habit as a sold judgement (below); the option warns
-    of it, and names the -8 when this time would make the habit.
+  county court (your duty as Sheriff of Warwickshire)": one option for each open duty there, two
+  at most (a house holds two offices at most), the soonest due first. A duty laid, done or lapsed
+  while the player stands in that settlement's menu adds or takes away its option at once
+  (`GameMenuManager.RefreshMenuOptions`). The option opens a window that sets out the duty and
+  its case; each way of doing it is labelled by its act alone ("Hand over 20 measures of food"),
+  a closed one greyed with a short reason in brackets ("(you carry 7)"), and what each way costs
+  and earns is set out in the window's text, one line per way, and in the way's hint, with the
+  full reason when it is closed. "Not now" leaves it open. Every way pays the office's
+  perquisites: 150 denars for a bailiff, 400 for a steward or a constable, 300 for a justice,
+  600 for a sheriff or a warden.
+  - The audit: "The accounts are short." "Make good the shortfall yourself" costs 300 denars
+    from the purse (greyed when it is lighter) and earns 4 favour with the office's patron; "Name
+    the clerk who took it" costs nothing and earns half the favour (2), and the place's notable,
+    or else the house holding the place (never the player's own or the patron's), thinks the
+    less of the player (relation -5, "A shortfall laid on the clerk who took it"); "Take your
+    pickings from the rolls" pays the perquisites twice over and earns no favour.
+  - The rents: "Remit the rents of the poor" costs 2 favour with the patron ("The rents of the
+    poor remitted") and the village's notable thinks the better of the player (+5); "Gather all
+    the rents due" earns 4 favour; or take the pickings, as at the audit. Pickings are a corrupt
+    act and count toward the same habit as a sold judgement (below); the option warns of it, and
+    names the -8 when this time would make the habit.
   - Food and men: as many as asked, from the party's baggage (food items, not livestock) or its
     healthy common soldiers, the least seasoned (lowest tier) first, never a companion or any
     other hero, a wounded man or a prisoner ("Leave your 10 least seasoned men"). The option says
@@ -470,8 +497,14 @@ holders are taken to do their duty: no duties are raised for them.
   with whom the right seems to lie. At a manor court the houses are those holding manors at the
   village and its lord; at the sessions and the county court those holding manors or offices in
   the shire. The player's own house is never a party, nor is the office's patron: he is not
-  judged by his own officer. When that leaves nobody, the court gives way to the office's other
-  duty.
+  judged by his own officer. A case is never over the same thing as the office's last case, nor,
+  where the shire has another town, at the same place (the cycle keeps both). When nobody is left
+  to be at law, the tenants of two villages of the shire are at law over the common they share,
+  the wood between them or the bounds between their lands; when one house alone is left, a draw
+  decides between it and the tenants. With no house and fewer than two villages the court gives
+  way to the office's other duty. Tenants have no lord to lean and no house to move: finding as
+  the right lies is a duty done (+4); finding against it, for a gift of 100 denars in kind, is a
+  corrupt act like any sold judgement, but moves no house's regard and sets no tongue wagging.
   - Find as the right lies: the duty is done in the patron's sight (+4 favour), and the loser
     thinks the less of the player (relation -5 with the head of his house).
   - Find for a house against the right: the judgement is sold. That house pays a douceur of up
@@ -480,15 +513,17 @@ holders are taken to do their duty: no duties are raised for them.
     player (+5), the loser the less (-5), no favour is earned, and the talk of the shire hears of
     it ("They say the Sheriff of Warwickshire packed the jury for Beaumont."). When 2 of the last 4
     duties of that office were done corruptly (a judgement sold or pickings taken), this one
-    counted, the patron hears of it too: -8 favour ("Known to sell judgements").
+    counted, the patron hears of it too: -8 favour ("Known to be corrupt in office").
   - Find for the commons against the right: mercy. Nobody pays, no favour, no talk; the house
     thinks the less of the player.
   - When one party is on the side of the player's own lord (his own house, or a house of his
     livery) and the other is not, the lord leans: a second map message when the duty is laid
     ("Beauchamp lets you know that Beaumont, who wears the same badge as you, should win at the
     county court.", or "his own house is at law" when it is his), and the case says so. Finding
-    for that side earns the lord's favour (+5, "Your lord's man upheld at law"), whatever the
-    right; finding against it costs it (-5). The Crown's justice or one's lord. The lean is
+    for that side earns the lord's favour (+5, "Your lord's man upheld at law", or "Your lord's
+    own cause upheld at law" when the party is his own house), whatever the right; finding against
+    it costs it (-5, "Your lord's own cause found against at law" for his own house). The Crown's
+    justice or one's lord. The lean is
     weighed again when judgement is given: if the player no longer wears that lord's livery, or
     the party is no longer his man, it is an ordinary case and the window says nothing of him.
   A case is made from two house ids (or one and the commons), a thing and a place
@@ -498,7 +533,11 @@ holders are taken to do their duty: no duties are raised for them.
   neglected"). A second neglect in a row turns the player out of the office for neglect: it falls
   vacant as a patron's take-back empties it, but the patron's name for good lordship is not
   blamed for turning out a neglectful man, and the talk of the shire says so ("They say York has
-  turned Beaumont out of the place of Sheriff of Warwickshire for neglect."). Until the next duty
+  turned Beaumont out of the place of Sheriff of Warwickshire for neglect."). For a year
+  (`DutyRules.BarredForNeglectDays`, 84 days) that patron will not hear the house for that office:
+  a petition is refused ("York turned you out of it for neglect, and will not hear you for it
+  until <date>."), and no lord tells of it as a place going. Another office, or the same office
+  in another patron's gift, may be asked for at once. Until the next duty
   of the office is done the patron says so to the player's face, in one sentence at the end of
   an answer he gives anyway ("You let your duty as Sheriff of Warwickshire lapse, and I have not
   forgotten it."): the player's own lord in "What would you have of me", any other lord in his
@@ -525,12 +564,20 @@ holders are taken to do their duty: no duties are raised for them.
 - **Saved.** The open duties (their place and case included), each office's cycle (next duty,
   which kind is next, neglects in a row) and the last 20 duties of each office, corrupt or not,
   are saved with the campaign (`AffinitiesDuties`, `AffinitiesJudgements`; a save with the older
-  roll of judgements loads with none).
+  roll of judgements loads with none). The cycle keeps the thing and the place of the last case,
+  and a case says whether it is between tenants; an older save loads without them. The bars of
+  neglect are saved as `AffinitiesPetitionBars`; an older save loads with none.
+- **Told when done.** The map message names every change the duty made: what the player gave,
+  what he received and from whom ("You receive 1100 denars: 600 from the office and 500 from
+  Clinton."), the patron's favour ("rises by 4, to 34", "falls by 2", "does not move; it stands
+  at 30"), the lord's favour when he leaned, and each house or notable that thinks the better or
+  the less of him ("Clinton thinks the better of you (+5).").
 - **The numbers** are in `DutyRules`: the cadence (3, 14, 10, warned 2 days before), favour
   (+4 done, -6 neglected, 2 neglects lose the office, +5 and -5 over the lord's man, -8 for the
   habit), the habit (2 corrupt of the last 4 of the office), the douceur (500), relations (+5,
-  -5), the food (20), the men (10), the repair (1000), the band (10), and the perquisites by
-  office. The deed tariff reads its duty
+  -5), the food (20), the men (10), the repair (1000), the band (10), the shortfall (300), the
+  clerk named (+2), the rents remitted (-2), the tenants' gift (100), the bar of neglect (a
+  year), and the perquisites by office. The deed tariff reads its duty
   deeds from the same rules.
 - **Console.** `affinities.duty_lay <officeId> [kind]` lays a duty of an office the player holds
   now, the next in turn or the kind named (HoldManorCourt, GatherRents, AuditAccounts,
@@ -541,9 +588,12 @@ holders are taken to do their duty: no duties are raised for them.
   the window it would open, one "Choice <id> | <words> | open" or "closed: <reason>" line per
   way. `affinities.duty_do <officeId>` prints that window; `affinities.duty_do <officeId>
   <choice>` does the duty that way (Faithfully, TakePickings, HandOver, Pay, Report, ForFirst,
-  ForSecond, or Fight for a duty of the field) and prints what the map says.
+  ForSecond, MakeGood, NameTheClerk, RemitRents, or Fight for a duty of the field) and prints
+  what the map says.
   `affinities.duty_lapse <officeId>` lets the open duty lapse now, as the round does on its day,
-  and prints Neglected, TurnedOut, Hindered or SetAside with the message. Every message also goes to the
+  and prints Neglected, TurnedOut, Hindered or SetAside with the message. A duty laid, done or
+  lapsed from the console closes that duty's window if it is open, and refreshes the settlement
+  menu the player stands in. Every message also goes to the
   log as `Affinities tiding: ...`, the window as `Affinities tiding: <title>: <text> <choices>`.
 - **Where the code is.** Rules in `Bannerlord.Affinities.Domain/Duties`; the saved state in
   `Registry/DutyRegistry.cs` and `Registry/JudgementRoll.cs`; the words in `Affairs/Duties`; the
@@ -586,7 +636,8 @@ willing lesser houses (a house that leaves its lord, for whatever reason, gives 
 keeps what it holds of others; a man who walks away of his own will also loses the favour he had with that lord, so he
 cannot ask for the same office back the next day), fill vacant offices with their own men (a lord with no man of his own turns to the gentry of the
 shire, the houses that lord over its seats, and among those to a house that wears nobody's livery
-before another lord's man), and buy manors. A patron never gives an office to a
+before another lord's man), and buy manors, only in villages of their own realm (the realm of
+the village's lord; a house of no realm buys only where the lord is of none). A patron never gives an office to a
 house of greater degree than himself, so a king is not made a baron's constable; a house of equal
 or lesser degree can be. The house that rules a realm counts as a king's whatever titles it holds,
 so no ruler is taken into a subject's livery or office. A house that serves nobody takes the fee of the lord of its realm with the
@@ -917,8 +968,25 @@ in `QuarrelRules`.
   at once. The hour only marks that one may be heard: the window is raised at the next frame of
   the game, outside the campaign tick, and only if the moment still serves then, so it never opens
   in the tick an encounter begins. The window pauses the campaign, sets out the matter and offers
-  each answer with what it costs and what decides it, a closed one greyed with its reason. "Not
-  yet" sends him away until the next day, as does an answer that cannot be given (too little gold).
+  each answer by its act alone ("Take Beauchamp into your livery: for 900 denars a year" is
+  labelled "Take Beauchamp into your livery"), a closed one greyed with a short reason in
+  brackets ("(not gold enough)"); what each answer costs and what decides it is set out in the
+  window's text, one line per answer, and in its hint, with the full reason when it is closed.
+  Every window of choices in the module is laid out so (the duties, the messengers, "Ask who
+  holds office here"). "Not yet" sends him away until the next day, as does an answer that
+  cannot be given (too little gold).
+- **Windows that outlive nothing.** When the campaign ends (back to the main menu, a load, a new
+  game: `MBSubModuleBase.OnGameEnd`), every window of the module still open is closed
+  (`InformationManager.HideInquiry`) and forgotten, with the windows and tidings waiting to be
+  raised, so none acts on a campaign that is gone; a window forgotten does nothing if its button
+  is pressed after. A matter settled from the console (a messenger answered, a duty done, laid or
+  lapsed, an office petitioned) closes its own window without acting on it.
+  `affinities.window` prints the module's window on the screen: its title, its text and one
+  numbered line per choice ("2. Leave beaumont to the law | Beaumont goes alone.", a closed one
+  marked "[closed]"), or "No window is open."; `affinities.window_answer <number|cancel>` takes
+  that choice as a click on it and its button would ("You choose: Leave beaumont to the law."),
+  refuses a closed one or one not there in a sentence, and with `cancel` leaves the window as Esc
+  would.
   `affinities.messenger_recall <id>` calls a messenger back at once, as one waiting on the
   player's lord.
 - **Saved.** The quarrels, the day the player was last drawn into one, the seasons other houses keep
@@ -1111,8 +1179,11 @@ count them) and the player's own, never for bandits.
   gift.") and, when it is another's to give, either "You may petition for it (15 favour spent)." or
   the Offices page's own refusal ("It asks favour of 30.", "Your house stands above its patron's.").
   The last line counts the vacant places open to the player's petition. When one is open the window has
-  "Petition for a place", which lists every vacant place in another's gift: an open one as "Steward
-  of Dover (-15 favour)", a closed one greyed out with its refusal shown when pointed at. Choosing
+  "Petition for a place", which lists every vacant place in another's gift by its name, "Steward of
+  Dover", with whose gift it is and the favour spent on the asking in the window's text and the
+  hint ("Steward of Dover: in the gift of Cobham; 15 of your favour is spent on the asking."); a
+  closed one is greyed out with a short reason in brackets ("Steward of Dover (it asks favour of
+  30)") and its whole refusal shown when pointed at. Choosing
   one runs the same petition as the Offices page, which weighs the player afresh, and its answer is told on
   the map. The window and the list are written to the log as `Affinities tiding:` lines.
 - **How it is hooked** (only a live game shows it): the hovers re-register the game's own tooltip
@@ -1140,6 +1211,7 @@ The encyclopedia lines are DADG's (they live in its glue, which ships UIExtender
 on its own shows the hovers and the menu but not them. There is no mark on the map nameplates of
 the player's circle. The menu offers vacant places only: a sitting officer can still be supplanted
 from the Offices page, as before. AI houses are shown as they stand; nothing here moves them.
+Hover lines and encyclopedia lines could not be read in the playtest (they need the mouse).
 
 ## Console commands (testing)
 
@@ -1178,6 +1250,9 @@ that party stands, so a test can join a real battle; `affinities.bring <partyId>
 where yours stands; `affinities.to_main_menu` leaves the
 campaign for the main menu without a key press, so a save can be loaded in the same game.
 `affinities.shires`, `manors`, `offices`, `affinities`, `accounts` list the world.
+`affinities.window` prints the module's window on the screen (title, text, numbered choices) and
+`affinities.window_answer <number|cancel>` answers it as the mouse would, so a playtest gets
+through any of them without the mouse (see "Things come to you").
 Whatever the module tells the player, as a banner, a line in the game's log or a question, is
 also written to the mod's log at Information level as `Affinities tiding: <text>`, one line
 each, so a test can read what he was told.

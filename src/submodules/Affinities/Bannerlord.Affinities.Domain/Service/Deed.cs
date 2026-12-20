@@ -38,7 +38,19 @@ public enum DeedKind
     MusterAnswered,
 
     /// <summary>The player was summoned to that lord's muster and did not come.</summary>
-    MusterShirked
+    MusterShirked,
+
+    /// <summary>A judgement given for the player's own lord's house, when it was itself at law.</summary>
+    LordsOwnCauseUpheld,
+
+    /// <summary>A judgement given against the player's own lord's house, when it was itself at law.</summary>
+    LordsOwnCauseFailed,
+
+    /// <summary>An audit's shortfall laid on the clerk who took it: the duty done, but in part only.</summary>
+    ClerkNamed,
+
+    /// <summary>The rents of the poor remitted at the gathering: the patron is the poorer for it.</summary>
+    RentsRemitted
 }
 
 /// <summary>

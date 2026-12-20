@@ -70,6 +70,17 @@ public sealed class Names : ICalendar
 
     public string Shire(string shireId) => _shireMap.Find(shireId)?.Name ?? shireId;
 
+    /// <summary>What manner of place a settlement is, as its menu is called: "town", "castle" or "village".</summary>
+    public string KindOfPlace(string settlementId)
+    {
+        SeatKind? kind = _shireMap.ShireOf(settlementId)?.Seats
+            .Where(seat => seat.SettlementId == settlementId)
+            .Select(seat => (SeatKind?)seat.Kind)
+            .FirstOrDefault();
+
+        return kind == SeatKind.Castle ? "castle" : kind == SeatKind.Village ? "village" : "town";
+    }
+
     public string Hero(string heroId) => _campaignLookup.Hero(heroId)?.Name.ToString() ?? heroId;
 
     public string Degree(Dignity dignity) => dignity.ToString();

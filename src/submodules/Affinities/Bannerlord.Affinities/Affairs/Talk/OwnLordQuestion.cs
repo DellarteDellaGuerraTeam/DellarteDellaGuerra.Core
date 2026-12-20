@@ -1,5 +1,7 @@
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Duties;
+using Bannerlord.Affinities.Domain.Patronage.Port;
+using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Ledger;
@@ -25,6 +27,7 @@ public sealed class OwnLordQuestion
     private readonly ServiceWords _serviceWords;
     private readonly NeglectedOffices _neglectedOffices;
     private readonly DutyWords _dutyWords;
+    private readonly IFeuds _feuds;
 
     public OwnLordQuestion(
         CampaignLookup campaignLookup,
@@ -38,8 +41,10 @@ public sealed class OwnLordQuestion
         FeesDue feesDue,
         ServiceWords serviceWords,
         NeglectedOffices neglectedOffices,
-        DutyWords dutyWords)
+        DutyWords dutyWords,
+        IFeuds feuds)
     {
+        _feuds = feuds;
         _campaignLookup = campaignLookup;
         _talkAddress = talkAddress;
         _addressWords = addressWords;
@@ -77,7 +82,7 @@ public sealed class OwnLordQuestion
         int favour = _serviceAffairs.FavourWith(clanId);
         var facts = new OwnLordFacts(
             favour,
-            _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(clanId)),
+            _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(clanId), _feuds.FeudsOf(clanId).Count > 0),
             indenture.AnnualFee,
             !_feesDue.CanShow(clanId, _feesDue.ForAWeek(clanId)));
         string answer = _serviceWords.FromYourLord(facts);

@@ -22,7 +22,11 @@ public sealed class DeedWords
         kind == DeedKind.DutyNeglected ? "A duty of office neglected" :
         kind == DeedKind.LordsManMaintained ? "Your lord's man upheld at law" :
         kind == DeedKind.LordsManFailed ? "Your lord's man found against at law" :
-        kind == DeedKind.JusticeSold ? "Known to sell judgements" :
+        kind == DeedKind.LordsOwnCauseUpheld ? "Your lord's own cause upheld at law" :
+        kind == DeedKind.LordsOwnCauseFailed ? "Your lord's own cause found against at law" :
+        kind == DeedKind.JusticeSold ? "Known to be corrupt in office" :
+        kind == DeedKind.ClerkNamed ? "A shortfall laid on the clerk who took it" :
+        kind == DeedKind.RentsRemitted ? "The rents of the poor remitted" :
         kind == DeedKind.MusterAnswered ? "A call to arms answered" :
         kind == DeedKind.MusterShirked ? "A call to arms not answered" :
         "An offering";

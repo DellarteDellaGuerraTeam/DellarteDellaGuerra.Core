@@ -125,7 +125,47 @@ public class JudgeCaseUseCaseTests
 
         Assert.Equal(5, stakes.LordFavour);
         Assert.Equal(5, _duty.Rig.Favour.FavourWith(DutyRig.Hero, "clinton"));
-        Assert.Contains(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero), deed => deed.Kind == DeedKind.LordsManMaintained);
+        Assert.Contains(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero), deed => deed.Kind == DeedKind.LordsOwnCauseUpheld);
+    }
+
+    [Fact]
+    public void Execute_WhenTheLordsOwnHouseIsFoundAgainst_TheCauseSaysHisOwnCause()
+    {
+        _duty.Retain(DutyRig.Player, "clinton");
+        _duty.Rig.Favour.Set(DutyRig.Hero, "clinton", 20);
+
+        Judge(Case(rightWithFirst: true), forFirst: true);
+
+        Assert.Equal(15, _duty.Rig.Favour.FavourWith(DutyRig.Hero, "clinton"));
+        Assert.Contains(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero), deed => deed.Kind == DeedKind.LordsOwnCauseFailed);
+    }
+
+    [Fact]
+    public void Execute_ACaseBetweenTenants_SoldForAGift_IsCorrupt_ButMovesNoHouse()
+    {
+        var courtCase = new CourtCase("stoneleigh", "kenilworth", "common", "warwick", true, BetweenTenants: true);
+
+        CaseStakes stakes = Judge(courtCase, forFirst: false);
+
+        Assert.True(stakes.IsSold);
+        Assert.Equal(100, stakes.Douceur);
+        Assert.Null(stakes.WinnerId);
+        Assert.Null(stakes.LoserId);
+        Assert.Equal(5100, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Empty(_duty.Regard.Changes);
+        Assert.Equal(new[] { true }, _duty.Judgements.Of(DutyRig.Sheriff));
+    }
+
+    [Fact]
+    public void Execute_ACaseBetweenTenants_JudgedAsTheRightLies_IsADutyDone()
+    {
+        var courtCase = new CourtCase("stoneleigh", "kenilworth", "common", "warwick", true, BetweenTenants: true);
+
+        CaseStakes stakes = Judge(courtCase, forFirst: true);
+
+        Assert.True(stakes.IsJust);
+        Assert.Equal(4, stakes.PatronFavour);
+        Assert.Equal(0, stakes.LordFavour);
     }
 
     [Fact]

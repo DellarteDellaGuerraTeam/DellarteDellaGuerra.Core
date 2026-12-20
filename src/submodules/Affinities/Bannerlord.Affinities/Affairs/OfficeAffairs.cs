@@ -26,6 +26,7 @@ public sealed class OfficeAffairs
     private readonly GoodLordship _goodLordship;
     private readonly Names _names;
     private readonly IRumourMill _rumourMill;
+    private readonly IPetitionBars _petitionBars;
 
     public OfficeAffairs(
         CampaignLookup campaignLookup,
@@ -39,8 +40,10 @@ public sealed class OfficeAffairs
         MakeOfferingUseCase makeOfferingUseCase,
         GoodLordship goodLordship,
         Names names,
-        IRumourMill rumourMill)
+        IRumourMill rumourMill,
+        IPetitionBars petitionBars)
     {
+        _petitionBars = petitionBars;
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
         _officePatrons = officePatrons;
@@ -182,5 +185,16 @@ public sealed class OfficeAffairs
         result == PetitionResult.TooManyOffices ? "You hold as many offices as one man may." :
         result == PetitionResult.PatronHostile ? "You are at war with its patron." :
         result == PetitionResult.FavourTooLow ? "It asks favour of " + FavourNeededFor(office) + "." :
+        result == PetitionResult.BarredForNeglect ? Barred(office) :
         "There is no such office.";
+
+    /// <summary>"York turned you out of it for neglect, and will not hear you for it until Spring 3, 1472."</summary>
+    private string Barred(Office office)
+    {
+        string? patronId = PatronOf(office);
+        float? until = patronId is null ? null : _petitionBars.BarredUntil(_campaignLookup.PlayerClanId!, office.Id, patronId);
+
+        return _names.Patron(patronId) + " turned you out of it for neglect, and will not hear you for it"
+               + (until is null ? " again yet." : " until " + _names.Date(until.Value) + ".");
+    }
 }

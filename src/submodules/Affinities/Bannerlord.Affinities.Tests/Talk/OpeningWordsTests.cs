@@ -62,6 +62,15 @@ public class OpeningWordsTests
     }
 
     [Fact]
+    public void Answer_NeverSendsThePlayerToTheLordHimself_ForHisOwnManorOrOfficeOfHisGift()
+    {
+        Assert.Equal("Hall manor at kenilworth is to be had for 6000 denars; it is mine to sell, so speak to me of it.",
+            Said(new Opening(OpeningKind.ManorForSale, Lord, "hall", 6000)));
+        Assert.Equal("The place of Sheriff of Warwickshire stands empty, and it is mine to give; speak to me of it.",
+            Said(new Opening(OpeningKind.OfficeOfTheShire, Lord, "Warwickshire:Sheriff", 50)));
+    }
+
+    [Fact]
     public void Answer_IsNoneThatIKnow_WhenNothingIsGoing()
     {
         Assert.Equal("None that I know.", _parts.OpeningWords.Answer(Array.Empty<Opening>(), Lord, 0));

@@ -24,18 +24,29 @@ public enum DutyChoice
     ForSecond,
 
     /// <summary>A fight won in the shire, which does a duty of the field.</summary>
-    Fight
+    Fight,
+
+    /// <summary>Make good the shortfall the audit found, out of one's own purse.</summary>
+    MakeGood,
+
+    /// <summary>Name the clerk or reeve who took the shortfall the audit found.</summary>
+    NameTheClerk,
+
+    /// <summary>Remit the rents of the poor at the gathering.</summary>
+    RemitRents
 }
 
 /// <summary>
 /// One way of doing a duty, with what it costs and what it earns, worked out before the player
 /// picks it. Needs and Has are the food, men or gold it asks for and what he has; a way he cannot
-/// afford is not open. Stakes are given for a judgement.
+/// afford is not open. Stakes are given for a judgement. FolkHeroId (a notable) or FolkClanId (the
+/// head of a house) is the one of the place whose regard the way moves, by FolkRegard.
 /// </summary>
 public readonly struct DutyOption
 {
     public DutyOption(
-        DutyChoice choice, int perquisites, int gain, int cost, int patronFavour, int needs, int has, CaseStakes? stakes = null)
+        DutyChoice choice, int perquisites, int gain, int cost, int patronFavour, int needs, int has, CaseStakes? stakes = null,
+        string? folkHeroId = null, string? folkClanId = null, int folkRegard = 0)
     {
         Choice = choice;
         Perquisites = perquisites;
@@ -45,7 +56,14 @@ public readonly struct DutyOption
         Needs = needs;
         Has = has;
         Stakes = stakes;
+        FolkHeroId = folkHeroId;
+        FolkClanId = folkClanId;
+        FolkRegard = folkRegard;
     }
+
+    public string? FolkHeroId { get; }
+    public string? FolkClanId { get; }
+    public int FolkRegard { get; }
 
     public DutyChoice Choice { get; }
 

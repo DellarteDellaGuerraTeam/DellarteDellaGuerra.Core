@@ -135,11 +135,22 @@ public sealed class FakeProvisions : IProvisions
     }
 }
 
+public sealed class FakePlaceNotables : IPlaceNotables
+{
+    public Dictionary<string, string> NotableByPlace { get; } = new();
+
+    public string? NotableOf(string settlementId) => NotableByPlace.TryGetValue(settlementId, out string? heroId) ? heroId : null;
+}
+
 public sealed class FakeRegard : IRegard
 {
     public List<(string HeroId, string ClanId, int Points)> Changes { get; } = new();
 
     public void Change(string heroId, string clanId, int points) => Changes.Add((heroId, clanId, points));
+
+    public List<(string HeroId, string OtherHeroId, int Points)> HeroChanges { get; } = new();
+
+    public void ChangeWithHero(string heroId, string otherHeroId, int points) => HeroChanges.Add((heroId, otherHeroId, points));
 
     public int Of(string clanId) => Changes.Where(change => change.ClanId == clanId).Sum(change => change.Points);
 }

@@ -16,13 +16,17 @@ public enum PetitionResult
     AbovePatron,
     TooManyOffices,
     PatronHostile,
-    FavourTooLow
+    FavourTooLow,
+
+    /// <summary>The patron turned the petitioner out of this office for neglect, and will not hear him for it yet.</summary>
+    BarredForNeglect
 }
 
 /// <summary>
 /// A hero asks a patron for an office. The patron wants the right degree and enough favour, and
 /// more favour still before he turns a sitting officer out. Part of the favour is spent. No house
 /// asks an office of a lesser one; a see has no degree, so the greatest may hold a see's office.
+/// A patron does not hear a man for an office he turned him out of for neglect, until the bar is lifted.
 /// </summary>
 public sealed class PetitionOfficeUseCase
 {
@@ -33,6 +37,7 @@ public sealed class PetitionOfficeUseCase
     private readonly OfficeRegister _officeRegister;
     private readonly OfficeCatalogue _officeCatalogue;
     private readonly ShireMap _shireMap;
+    private readonly IPetitionBars _petitionBars;
 
     public PetitionOfficeUseCase(
         IOfficeRepository officeRepository,
@@ -41,8 +46,10 @@ public sealed class PetitionOfficeUseCase
         OfficePatrons officePatrons,
         OfficeRegister officeRegister,
         OfficeCatalogue officeCatalogue,
-        ShireMap shireMap)
+        ShireMap shireMap,
+        IPetitionBars petitionBars)
     {
+        _petitionBars = petitionBars;
         _officeRepository = officeRepository;
         _favourLedger = favourLedger;
         _favourBook = favourBook;
@@ -121,6 +128,11 @@ public sealed class PetitionOfficeUseCase
         if (_officeRegister.IsAtWarWith(clanId, patronId))
         {
             return PetitionResult.PatronHostile;
+        }
+
+        if (_petitionBars.BarredUntil(clanId, office.Id, patronId) is not null)
+        {
+            return PetitionResult.BarredForNeglect;
         }
 
         if (_favourLedger.FavourWith(heroId, patronId) < FavourNeededFor(office))

@@ -84,15 +84,16 @@ public sealed class WhoHoldsOfficeCampaignBehavior : CampaignBehaviorBase
 
     private void OfferPetitions(WhoHoldsFacts facts)
     {
-        List<(string Id, string Label, bool IsOpen, string Hint)> choices = _whoHoldsWords.Choices(facts)
-            .Select(office => (office.OfficeId, _whoHoldsWords.ChoiceLabel(office), _whoHoldsWords.MayPetition(office),
-                _whoHoldsWords.ChoiceHint(office)))
+        List<WindowChoice> choices = _whoHoldsWords.Choices(facts)
+            .Select(office => new WindowChoice(
+                office.OfficeId, _whoHoldsWords.ChoiceLine(office), _whoHoldsWords.MayPetition(office),
+                office.Refusal ?? "", _whoHoldsWords.ChoiceShortReason(office)))
             .ToList();
 
         // The petition itself weighs the player afresh, so a place closed since he asked is refused as on the Offices page.
         _notifier.Choose(
             _whoHoldsWords.ChoiceTitle, _whoHoldsWords.ChoiceText, choices,
             _whoHoldsWords.PetitionButton, _whoHoldsWords.LeaveButton,
-            officeId => _notifier.Show(_officeAffairs.Petition(officeId)));
+            officeId => _notifier.Show(_officeAffairs.Petition(officeId)), matter: WindowMatters.Petition);
     }
 }

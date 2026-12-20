@@ -9,21 +9,28 @@ using Bannerlord.Affinities.Domain.Offices.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
-/// <summary>One way of doing a duty as a window lists it: its id, its words, whether it is open and why not.</summary>
+/// <summary>
+/// One way of doing a duty as a window lists it: its id, its words (the act, then what it costs and
+/// earns), whether it is open, why not, and why not in a few words.
+/// </summary>
 public readonly struct DutyChoiceShown
 {
-    public DutyChoiceShown(string id, string label, bool isOpen, string hint)
+    public DutyChoiceShown(string id, string label, bool isOpen, string hint, string shortReason = "")
     {
         Id = id;
         Label = label;
         IsOpen = isOpen;
         Hint = hint;
+        ShortReason = shortReason;
     }
 
     public string Id { get; }
     public string Label { get; }
     public bool IsOpen { get; }
     public string Hint { get; }
+    public string ShortReason { get; }
+
+    public WindowChoice InWindow => new(Id, Label, IsOpen, Hint, ShortReason);
 }
 
 /// <summary>
@@ -69,31 +76,32 @@ public sealed class DutyAffairs
     }
 
     /// <summary>The open duties of the offices the player still holds, with their offices.</summary>
-    public IReadOnlyList<(Duty Duty, Office Office)> Open()
-    {
-        string? clanId = _campaignLookup.PlayerClanId;
+    public IReadOnlyList<(Duty Duty, Office Office)> Open() => OpenOf(_campaignLookup.PlayerClanId);
 
-        return _dutyRepository.All()
+    /// <summary>The open duties of the offices the house holds, with their offices, the soonest due first.</summary>
+    public IReadOnlyList<(Duty Duty, Office Office)> OpenOf(string? clanId) =>
+        _dutyRepository.All()
             .Select(duty => (Duty: duty, Office: _officeRepository.Find(duty.OfficeId)))
             .Where(pair => pair.Office is not null && pair.Office.HolderClanId == clanId)
             .Select(pair => (pair.Duty, pair.Office!))
             .OrderBy(pair => pair.Duty.DueDay)
             .ToList();
-    }
 
-    /// <summary>The duty to be done at the settlement, the soonest due first, or null.</summary>
-    public (Duty Duty, Office Office)? DueAt(string settlementId)
+    /// <summary>
+    /// The duty to be done at the settlement in the given place of those due there (0 for the
+    /// soonest due, 1 for the next: one office lays one duty, and a house holds two offices at
+    /// most), or null when there is none in that place.
+    /// </summary>
+    public (Duty Duty, Office Office)? DueAt(string settlementId, int place = 0)
     {
-        foreach ((Duty duty, Office office) in Open())
-        {
-            if (duty.PlaceId == settlementId)
-            {
-                return (duty, office);
-            }
-        }
+        IReadOnlyList<(Duty Duty, Office Office)> due = DueAtFor(_campaignLookup.PlayerClanId, settlementId);
 
-        return null;
+        return place >= 0 && place < due.Count ? due[place] : null;
     }
+
+    /// <summary>Every open duty of the house's offices to be done at the settlement, the soonest due first.</summary>
+    public IReadOnlyList<(Duty Duty, Office Office)> DueAtFor(string? clanId, string settlementId) =>
+        OpenOf(clanId).Where(pair => pair.Duty.PlaceId == settlementId).ToList();
 
     public string MenuOption(Duty duty, Office office) => _dutyWords.MenuOption(duty, office);
 
@@ -110,7 +118,7 @@ public sealed class DutyAffairs
             .Where(option => option.Choice != DutyChoice.Fight)
             .Select(option => new DutyChoiceShown(
                 option.Choice.ToString(), Turned(duty, _dutyChoiceWords.Label(option, duty, patronId)), option.IsOpen,
-                _dutyChoiceWords.Hint(option, duty)))
+                _dutyChoiceWords.Hint(option, duty), _dutyChoiceWords.ShortReason(option, duty)))
             .ToList();
     }
 
