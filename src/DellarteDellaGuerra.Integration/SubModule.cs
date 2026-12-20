@@ -2,6 +2,8 @@ using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 using System;
 using System.Linq;
 using Bannerlord.ExpandedTemplate.API;
+using Bannerlord.ExpandedTemplate.Domain.EquipmentPool.Model;
+using Bannerlord.ExpandedTemplate.Domain.HeroEquipment.Model;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
 using DellarteDellaGuerra.Dialogue.Api.Campaign;
@@ -86,8 +88,11 @@ namespace DellarteDellaGuerra.Integration
             var loggerFactory = new LoggingContainer().Build().GetRequiredService<ILoggerFactory>();
             _logger = loggerFactory.CreateLogger<SubModule>();
 
+            // The inventory's stealth outfit is DADG's siege outfit. Stealth missions use the civilian outfit.
             new BannerlordExpandedTemplateApi()
                 .UseLoggerFactory(new ExpandedTemplateLoggerFactory(loggerFactory))
+                .RouteHeroEquipment(EncounterType.Siege, HeroEquipmentSlot.Stealth, HeroEquipmentSlot.Battle)
+                .RouteHeroEquipment(EncounterType.Stealth, HeroEquipmentSlot.Civilian, HeroEquipmentSlot.Battle)
                 .Bind();
         }
 
