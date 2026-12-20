@@ -579,7 +579,7 @@ party or a settlement on the campaign map, on the encyclopedia's pages, and in a
 Nothing shows before the shires are mustered, and only for houses of a realm (as the weekly rounds
 count them) and the player's own, never for bandits.
 
-- **A lord's party** (hover over it on the map): under the game's owner lines, a block headed
+- **A lord's party** (hover over it on the map, or over the army he leads or rides in, which shows its leader's house): under the game's owner lines, a block headed
   "Affinity" with up to three lines. "Livery: wears the badge of Warwick" for a house of another's
   livery, or "Livery: retains 3 houses" for a lord of no livery who retains some; "Office: Sheriff
   of Warwickshire" for the greatest office the house holds, greatest by its fee, with "+1 more"
@@ -594,12 +594,13 @@ count them) and the player's own, never for bandits.
   manors no other house holds reads "all in the lord's hand", one on church land "church land". A
   hideout, or a place the host drew into no shire, shows nothing.
 - **The encyclopedia**: a house's page gets five lines under the game's tier, strength and wealth:
-  "Degree:", "Lord:" ("wears the badge of Warwick", "rules the realm, no man's man" for a ruling
-  house, else "no man's man"), "Retains:" (three houses named, the rest counted, or "no house"),
+  "Degree:", "Lord:" ("wears the badge of Warwick", "rules the realm, wears no lord's livery" for a ruling
+  house, else "wears no lord's livery"), "Retains:" (three houses named, the rest counted, or "no house"),
   "Offices:" (two named, the rest counted, or "none") and "Good lordship:" in words, never as a
   number. A hero's page gets the same under the game's culture, age and occupation lines; the head
   of the house reads "Degree: Knight", anyone else of it "House: Beaumont, a knight's house".
-- **Good lordship in words**, in five bands kept in `ReputeBands`: below 25, where retainers leave
+- A hero's page that the game hides (a hero the player has not met) gets no lines. Offices are told of the shire or of the place by their kind (sheriff, justice and warden of the shire; bailiff, steward and constable of the place), never by comparing ids. A besieging party's hover is the game's own, without the lines.
+- **Good lordship in words**, in five bands kept in one table, `ReputeBands` (the lord's talk and the map and encyclopedia both read it, each with its own words; the talk's "manner of lord" answer is a sentence per band): below 25, where retainers leave
   their lord, "thought a bad lord; men leave such a lord"; 25 to 39 "little trusted"; 40 to 59
   "neither praised nor blamed"; 60 to 79 "well thought of"; 80 and over "famed as a good lord".
 - **Ask who holds office here** (town, castle and village menus): a window titled "Who holds office
@@ -615,8 +616,8 @@ count them) and the player's own, never for bandits.
   one runs the same petition as the Offices page, which weighs the player afresh, and its answer is told on
   the map. The window and the list are written to the log as `Affinities tiding:` lines.
 - **How it is hooked** (only a live game shows it): the hovers re-register the game's own tooltip
-  builders for parties and settlements (`TooltipRefresherCollection.RefreshMobilePartyTooltip` and
-  `RefreshSettlementTooltip`, registered by SandBox.View when it loads) with builders that run the
+  builders for parties, armies and settlements (`TooltipRefresherCollection.RefreshMobilePartyTooltip`,
+  `RefreshArmyTooltip` and `RefreshSettlementTooltip`, registered by SandBox.View when it loads) with builders that run the
   game's first, untouched, then insert the block just under the owner block, or at the end when
   there is none. That uses the game's own `InformationManager.RegisterTooltip`, not Harmony. The
   encyclopedia lines are UIExtenderEx mixins in DADG's glue (`EncyclopediaClanPageVM.Refresh`,

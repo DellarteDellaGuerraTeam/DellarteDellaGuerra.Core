@@ -187,7 +187,7 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
     # test: LordshipWordsTests.Answer_SpeaksOfHisLordsNameInWords_NeverTheNumber
     # test: LordshipWordsTests.Answer_SpeaksOfHimselfInTheFirstPerson_WhenHeHasNoLord
     # test: LordshipWordsTests.Answer_SaysHeRetainsNoManOfTheDegree_WhenThePlayerIsBelowAGentleman
-    # test: NameBandsTests.Of_SortsANameIntoFiveBands_TheLowestBelowTheLeavingMark
+    # test: ReputeBandsTests.Of_SortsANameIntoItsBand_TheLowestStartingWhereRetainersLeave
     Scenario: What manner of lord is his lord
       When the player asks what manner of lord the speaker's lord is, or the speaker when he has none
       Then the lord's name for good lordship is told in one of five bands, never as a number

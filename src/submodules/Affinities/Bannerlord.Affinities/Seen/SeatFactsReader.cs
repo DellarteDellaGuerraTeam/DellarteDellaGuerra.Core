@@ -47,8 +47,8 @@ public sealed class SeatFactsReader
         }
 
         IReadOnlyList<Office> offices = _officeRepository.InShire(shire.Id);
-        Office? sheriff = offices.FirstOrDefault(office => office.Kind == OfficeKind.Sheriff && office.SeatId == shire.Id);
-        Office? placeOfficer = _officeHeldReader.GreatestFirst(offices.Where(office => office.SeatId == settlementId)).FirstOrDefault();
+        Office? sheriff = offices.FirstOrDefault(office => office.Kind == OfficeKind.Sheriff);
+        Office? placeOfficer = _officeHeldReader.GreatestFirst(offices.Where(office => _officeHeldReader.IsOfThePlace(office, settlementId))).FirstOrDefault();
         bool isVillage = shire.Seats.Any(seat => seat.SettlementId == settlementId && seat.Kind == SeatKind.Village);
         string? governorId = _shireMap.GovernorOf(shire);
 

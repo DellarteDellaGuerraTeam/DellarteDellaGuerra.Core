@@ -1,3 +1,4 @@
+using System.Linq;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Seen;
 using Bannerlord.Affinities.Tests.Fakes;
@@ -91,5 +92,20 @@ public class WhoHoldsFactsReaderTests
         Assert.Null(facts.ShireName);
         Assert.Empty(facts.ShireOffices);
         Assert.Empty(facts.PlaceOffices);
+    }
+
+    [Fact]
+    public void Read_SortsOfficesByKind_WhenTheShireShareItsSeatsId()
+    {
+        var rig = new Rig();
+        var parts = new SeenParts(rig);
+        ShireFixtures.Govern(rig, ShireFixtures.Royal("dover", "york", ShireFixtures.Town("dover")));
+        rig.Offices.Save(new Office("dover:Sheriff", OfficeKind.Sheriff, "dover", "dover", "beaumont", "york"));
+        rig.Offices.Save(new Office("dover:Steward", OfficeKind.Steward, "dover", "dover"));
+
+        WhoHoldsFacts facts = parts.WhoHoldsFactsReader.Read("dover", Player);
+
+        Assert.Equal(OfficeKind.Sheriff, facts.ShireOffices.Single().Kind);
+        Assert.Equal(OfficeKind.Steward, facts.PlaceOffices.Single().Kind);
     }
 }

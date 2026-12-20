@@ -9,7 +9,7 @@ public class PartyLinesWordsTests
 {
     private readonly PartyLinesWords _partyLinesWords = new();
 
-    private static HouseFacts House(
+    private static HouseSeen House(
         string? lordName = null, string[]? retainers = null, string[]? offices = null, Circle circle = Circle.None) =>
         new("Beaumont", Dignity.Knight, false, lordName, retainers ?? new string[0], offices ?? new string[0],
             Repute.Middling, circle);

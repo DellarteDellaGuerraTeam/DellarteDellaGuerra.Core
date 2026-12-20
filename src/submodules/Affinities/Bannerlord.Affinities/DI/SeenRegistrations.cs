@@ -15,9 +15,8 @@ public sealed class SeenRegistrations
 {
     public void AddTo(IServiceCollection services)
     {
-        services.AddSingleton<ReputeBands>();
         services.AddSingleton<QuietFault>();
-        services.AddSingleton<HouseFactsReader>();
+        services.AddSingleton<HouseSeenReader>();
         services.AddSingleton<OfficeHeldReader>();
         services.AddSingleton<SeatFactsReader>();
         services.AddSingleton<IPetitionCheck, PlayerPetitions>();

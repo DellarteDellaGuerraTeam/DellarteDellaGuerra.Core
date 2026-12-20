@@ -8,7 +8,7 @@ namespace Bannerlord.Affinities.Seen;
 /// </summary>
 public sealed class PartyLinesWords
 {
-    public IReadOnlyList<MapLine> Lines(HouseFacts house)
+    public IReadOnlyList<MapLine> Lines(HouseSeen house)
     {
         var lines = new List<MapLine>();
 

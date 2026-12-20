@@ -98,4 +98,18 @@ public class SeatFactsReaderTests
     {
         Assert.Null(_seatFactsReader.Read("hideout_1", Player));
     }
+
+    [Fact]
+    public void Read_NeverTakesTheSheriffForTheOfficerOfThePlace_WhenTheShireShareItsSeatsId()
+    {
+        var rig = new Rig();
+        ShireFixtures.Govern(rig, ShireFixtures.Royal("dover", "york", ShireFixtures.Town("dover")));
+        rig.Offices.Save(new Office("dover:Sheriff", OfficeKind.Sheriff, "dover", "dover", "beaumont", "york"));
+        rig.Offices.Save(new Office("dover:JusticeOfThePeace", OfficeKind.JusticeOfThePeace, "dover", "dover"));
+
+        SeatFacts seat = new SeenParts(rig).SeatFactsReader.Read("dover", Player)!;
+
+        Assert.Equal(OfficeKind.Sheriff, seat.Sheriff!.Kind);
+        Assert.Null(seat.PlaceOfficer);
+    }
 }

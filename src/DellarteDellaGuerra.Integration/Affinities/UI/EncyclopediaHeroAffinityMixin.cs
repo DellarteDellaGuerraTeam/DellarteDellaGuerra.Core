@@ -29,7 +29,7 @@ public sealed class EncyclopediaHeroAffinityMixin : BaseViewModelMixin<Encyclope
 
     private void AddLines()
     {
-        if (ViewModel?.Obj is not Hero hero)
+        if (ViewModel is null || ViewModel.IsInformationHidden || ViewModel.Obj is not Hero hero)
         {
             return;
         }

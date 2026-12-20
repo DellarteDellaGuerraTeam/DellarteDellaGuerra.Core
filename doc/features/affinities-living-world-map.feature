@@ -16,32 +16,32 @@ Feature: Seen on the map
 
   Rule: A lord's party shows whose badge he wears, his greatest office and how he stands to the player
 
-    # test: HouseFactsReaderTests.Read_NamesTheLordWhoseLiveryTheHouseWears
+    # test: HouseSeenReaderTests.Read_NamesTheLordWhoseLiveryTheHouseWears
     # test: PartyLinesWordsTests.Lines_TellWhoseBadgeTheLordWears
     Scenario: A lord of another's livery shows whose badge he wears
       Given Beaumont wears the livery of Warwick
       When I hover over Beaumont's party on the map
       Then under the game's own lines it reads "Livery: wears the badge of Warwick"
 
-    # test: HouseFactsReaderTests.Read_NamesEveryHouseTheLordRetains
+    # test: HouseSeenReaderTests.Read_NamesEveryHouseTheLordRetains
     # test: PartyLinesWordsTests.Lines_CountTheHousesALordOfNoLiveryRetains
     Scenario: A lord of no livery shows how many houses he retains
       Given Warwick wears nobody's livery and retains three houses
       When I hover over Warwick's party
       Then it reads "Livery: retains 3 houses"
 
-    # test: HouseFactsReaderTests.Read_ListsTheOfficesGreatestFirst_ByTheirFee
+    # test: HouseSeenReaderTests.Read_ListsTheOfficesGreatestFirst_ByTheirFee
     # test: PartyLinesWordsTests.Lines_NameTheGreatestOffice_AndCountTheRest
     Scenario: The greatest office is named and the others counted
       Given Beaumont is Sheriff of Warwickshire and Constable of Kenilworth
       When I hover over Beaumont's party
       Then it reads "Office: Sheriff of Warwickshire +1 more"
 
-    # test: HouseFactsReaderTests.Read_CallsThePlayersLordYourLord
-    # test: HouseFactsReaderTests.Read_CallsAHouseThePlayerRetainsYourRetainer
-    # test: HouseFactsReaderTests.Read_CallsAHouseOfTheSameLordOfYourAffinity
-    # test: HouseFactsReaderTests.Read_FindsNoBond_WhenNeitherHouseWearsALivery
-    # test: HouseFactsReaderTests.Read_KnowsThePlayersOwnHouse
+    # test: HouseSeenReaderTests.Read_CallsThePlayersLordYourLord
+    # test: HouseSeenReaderTests.Read_CallsAHouseThePlayerRetainsYourRetainer
+    # test: HouseSeenReaderTests.Read_CallsAHouseOfTheSameLordOfYourAffinity
+    # test: HouseSeenReaderTests.Read_FindsNoBond_WhenNeitherHouseWearsALivery
+    # test: HouseSeenReaderTests.Read_KnowsThePlayersOwnHouse
     # test: PartyLinesWordsTests.Lines_EndWithHowTheLordStandsToThePlayer
     Scenario Outline: A lord of the player's circle is marked as such
       Given the lord's house is <bond>
@@ -112,18 +112,18 @@ Feature: Seen on the map
   Rule: A house's page and a hero's page carry the house's affinity
 
     # test: HouseRecordWordsTests.ForHouse_GivesDegreeLordRetainersOfficesAndGoodLordship_InThatOrder
-    # test: HouseFactsReaderTests.Read_GivesTheDegreeAndTheNameForGoodLordshipInItsBand
+    # test: HouseSeenReaderTests.Read_GivesTheDegreeAndTheNameForGoodLordshipInItsBand
     Scenario: A house's page gives its degree, lord, retainers, offices and name for good lordship
       When I open the encyclopedia page of a house
       Then under the game's clan lines it reads "Degree:", "Lord:", "Retains:", "Offices:" and "Good lordship:"
 
     # test: HouseRecordWordsTests.ForHouse_SaysWhoseBadgeTheHouseWears
-    # test: HouseRecordWordsTests.ForHouse_SaysARulerIsNoMansMan
-    # test: HouseFactsReaderTests.Read_KnowsTheHouseThatRulesARealm
-    Scenario: The lord line says whose badge the house wears, or that it is no man's man
+    # test: HouseRecordWordsTests.ForHouse_SaysARulerWearsNoLordsLivery
+    # test: HouseSeenReaderTests.Read_KnowsTheHouseThatRulesARealm
+    Scenario: The lord line says whose badge the house wears, or that it wears no lord's livery
       Given Beaumont wears Warwick's livery and York rules the realm
       Then Beaumont's page reads "Lord: wears the badge of Warwick"
-      And York's page reads "Lord: rules the realm, no man's man"
+      And York's page reads "Lord: rules the realm, wears no lord's livery"
 
     # test: HouseRecordWordsTests.ForHouse_NamesThreeRetainersAndCountsTheRest
     # test: HouseRecordWordsTests.ForHouse_NamesTwoOfficesAndCountsTheRest

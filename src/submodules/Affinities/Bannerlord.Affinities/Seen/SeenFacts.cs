@@ -23,7 +23,7 @@ public enum Circle
 /// whose livery it wears, the houses it retains, the offices it holds (greatest first), how its
 /// name for good lordship is spoken of, and how it stands to the player.
 /// </summary>
-public sealed record HouseFacts(
+public sealed record HouseSeen(
     string HouseName,
     Dignity Degree,
     bool RulesARealm,

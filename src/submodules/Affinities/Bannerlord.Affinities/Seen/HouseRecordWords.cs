@@ -15,7 +15,7 @@ public sealed class HouseRecordWords
     private const int HousesNamed = 3;
     private const int OfficesNamed = 2;
 
-    public IReadOnlyList<MapLine> ForHouse(HouseFacts house)
+    public IReadOnlyList<MapLine> ForHouse(HouseSeen house)
     {
         var lines = new List<MapLine> { new("Degree:", house.Degree.ToString()) };
         lines.AddRange(AffinityLines(house));
@@ -24,7 +24,7 @@ public sealed class HouseRecordWords
     }
 
     /// <summary>The head of the house carries its degree; anyone else of it is "of a knight's house".</summary>
-    public IReadOnlyList<MapLine> ForPerson(HouseFacts house, bool isHead)
+    public IReadOnlyList<MapLine> ForPerson(HouseSeen house, bool isHead)
     {
         var lines = new List<MapLine>
         {
@@ -37,7 +37,7 @@ public sealed class HouseRecordWords
         return lines;
     }
 
-    private IEnumerable<MapLine> AffinityLines(HouseFacts house)
+    private IEnumerable<MapLine> AffinityLines(HouseSeen house)
     {
         yield return new MapLine("Lord:", Lord(house));
         yield return new MapLine("Retains:", house.RetainerNames.Count == 0 ? "no house" : Listed(house.RetainerNames, HousesNamed));
@@ -45,10 +45,10 @@ public sealed class HouseRecordWords
         yield return new MapLine("Good lordship:", ReputeWords(house.Repute));
     }
 
-    private static string Lord(HouseFacts house) =>
+    private static string Lord(HouseSeen house) =>
         house.LordName is not null ? "wears the badge of " + house.LordName :
-        house.RulesARealm ? "rules the realm, no man's man" :
-        "no man's man";
+        house.RulesARealm ? "rules the realm, wears no lord's livery" :
+        "wears no lord's livery";
 
     /// <summary>Names as a sentence does, past the most named counted: "Percy, Neville, Grey and 2 more".</summary>
     private static string Listed(IReadOnlyList<string> names, int mostNamed)

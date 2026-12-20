@@ -10,7 +10,7 @@ using Bannerlord.Affinities.Domain.Standing;
 namespace Bannerlord.Affinities.Seen;
 
 /// <summary>Reads what the world can see of a house out of the registries, ids turned into names.</summary>
-public sealed class HouseFactsReader
+public sealed class HouseSeenReader
 {
     private readonly Affinity _affinity;
     private readonly DignityRoll _dignityRoll;
@@ -21,7 +21,7 @@ public sealed class HouseFactsReader
     private readonly ISovereigns _sovereigns;
     private readonly Names _names;
 
-    public HouseFactsReader(
+    public HouseSeenReader(
         Affinity affinity,
         DignityRoll dignityRoll,
         GoodLordship goodLordship,
@@ -41,7 +41,7 @@ public sealed class HouseFactsReader
         _names = names;
     }
 
-    public HouseFacts Read(string clanId, string? playerClanId)
+    public HouseSeen Read(string clanId, string? playerClanId)
     {
         string? lordClanId = _affinity.LordOf(clanId);
 
@@ -53,7 +53,7 @@ public sealed class HouseFactsReader
             .Select(office => office.Name)
             .ToList();
 
-        return new HouseFacts(
+        return new HouseSeen(
             _names.Patron(clanId),
             _dignityRoll.Of(clanId),
             _sovereigns.RulesARealm(clanId),

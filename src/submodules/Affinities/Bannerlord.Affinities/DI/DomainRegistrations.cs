@@ -153,7 +153,7 @@ public sealed class DomainRegistrations
         services.AddSingleton<IRumourMill>(provider => provider.GetRequiredService<TalkOfTheShire>());
         services.AddSingleton<NewsOfTheRealm>();
         services.AddSingleton<RoundGossip>();
-        services.AddSingleton<NameBands>();
+        services.AddSingleton<ReputeBands>();
         services.AddSingleton<OfficeOpenings>();
         services.AddSingleton<PlacesGoing>();
     }

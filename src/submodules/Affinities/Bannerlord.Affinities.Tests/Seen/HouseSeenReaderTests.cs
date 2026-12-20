@@ -8,16 +8,16 @@ using Xunit;
 
 namespace Bannerlord.Affinities.Tests.SeenTests;
 
-public class HouseFactsReaderTests
+public class HouseSeenReaderTests
 {
     private const string Player = "player_faction";
 
     private readonly Rig _rig = new();
-    private readonly HouseFactsReader _houseFactsReader;
+    private readonly HouseSeenReader _houseSeenReader;
 
-    public HouseFactsReaderTests()
+    public HouseSeenReaderTests()
     {
-        _houseFactsReader = new SeenParts(_rig).HouseFactsReader;
+        _houseSeenReader = new SeenParts(_rig).HouseSeenReader;
         ShireFixtures.Govern(_rig, ShireFixtures.Royal("kent", "york"));
     }
 
@@ -29,7 +29,7 @@ public class HouseFactsReaderTests
     {
         Retain("beaumont", "warwick");
 
-        HouseFacts house = _houseFactsReader.Read("beaumont", Player);
+        HouseSeen house = _houseSeenReader.Read("beaumont", Player);
 
         Assert.Equal("warwick", house.LordName);
         Assert.Empty(house.RetainerNames);
@@ -41,7 +41,7 @@ public class HouseFactsReaderTests
         Retain("beaumont", "warwick");
         Retain("clinton", "warwick");
 
-        HouseFacts house = _houseFactsReader.Read("warwick", Player);
+        HouseSeen house = _houseSeenReader.Read("warwick", Player);
 
         Assert.Null(house.LordName);
         Assert.Equal(new[] { "beaumont", "clinton" }, house.RetainerNames);
@@ -53,7 +53,7 @@ public class HouseFactsReaderTests
         _rig.Offices.Save(new Office("kent:JusticeOfThePeace", OfficeKind.JusticeOfThePeace, "kent", "kent", "beaumont"));
         _rig.Offices.Save(new Office("kent:Sheriff", OfficeKind.Sheriff, "kent", "kent", "beaumont"));
 
-        HouseFacts house = _houseFactsReader.Read("beaumont", Player);
+        HouseSeen house = _houseSeenReader.Read("beaumont", Player);
 
         Assert.Equal(new[] { "Sheriff of kent", "Justice of the Peace of kent" }, house.OfficeNames);
     }
@@ -64,7 +64,7 @@ public class HouseFactsReaderTests
         ShireFixtures.AddHouseOfRank(_rig, "beaumont", Dignity.Esquire);
         _rig.GoodLordship.Shift("beaumont", 40);
 
-        HouseFacts house = _houseFactsReader.Read("beaumont", Player);
+        HouseSeen house = _houseSeenReader.Read("beaumont", Player);
 
         Assert.Equal(Dignity.Esquire, house.Degree);
         Assert.Equal(Repute.Great, house.Repute);
@@ -75,7 +75,7 @@ public class HouseFactsReaderTests
     {
         _rig.World.Sovereigns.Add("york");
 
-        Assert.True(_houseFactsReader.Read("york", Player).RulesARealm);
+        Assert.True(_houseSeenReader.Read("york", Player).RulesARealm);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class HouseFactsReaderTests
     {
         Retain(Player, "warwick");
 
-        Assert.Equal(Circle.YourLord, _houseFactsReader.Read("warwick", Player).Circle);
+        Assert.Equal(Circle.YourLord, _houseSeenReader.Read("warwick", Player).Circle);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class HouseFactsReaderTests
     {
         Retain("beaumont", Player);
 
-        Assert.Equal(Circle.YourRetainer, _houseFactsReader.Read("beaumont", Player).Circle);
+        Assert.Equal(Circle.YourRetainer, _houseSeenReader.Read("beaumont", Player).Circle);
     }
 
     [Fact]
@@ -100,18 +100,18 @@ public class HouseFactsReaderTests
         Retain(Player, "warwick");
         Retain("beaumont", "warwick");
 
-        Assert.Equal(Circle.OfYourAffinity, _houseFactsReader.Read("beaumont", Player).Circle);
+        Assert.Equal(Circle.OfYourAffinity, _houseSeenReader.Read("beaumont", Player).Circle);
     }
 
     [Fact]
     public void Read_FindsNoBond_WhenNeitherHouseWearsALivery()
     {
-        Assert.Equal(Circle.None, _houseFactsReader.Read("beaumont", Player).Circle);
+        Assert.Equal(Circle.None, _houseSeenReader.Read("beaumont", Player).Circle);
     }
 
     [Fact]
     public void Read_KnowsThePlayersOwnHouse()
     {
-        Assert.Equal(Circle.Yourself, _houseFactsReader.Read(Player, Player).Circle);
+        Assert.Equal(Circle.Yourself, _houseSeenReader.Read(Player, Player).Circle);
     }
 }

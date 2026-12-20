@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Bannerlord.Affinities.Seen;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.CampaignSystem.ViewModelCollection;
@@ -10,7 +11,7 @@ using TaleWorlds.Library;
 namespace Bannerlord.Affinities.UI;
 
 /// <summary>
-/// Puts the affinity lines into the game's own hover over a party and a settlement on the map.
+/// Puts the affinity lines into the game's own hover over a party, an army and a settlement on the map.
 /// The game looks a tooltip's builder up by the type hovered, and a module may register its own
 /// builder for a type (SandBox.View registers the game's when it loads). So this registers a
 /// builder that runs the game's own first, untouched, and then slips the affinity lines in
@@ -34,6 +35,7 @@ public sealed class MapTooltipLines
     public void Register()
     {
         InformationManager.RegisterTooltip<MobileParty, PropertyBasedTooltipVM>(RefreshParty, MovieName);
+        InformationManager.RegisterTooltip<Army, PropertyBasedTooltipVM>(RefreshArmy, MovieName);
         InformationManager.RegisterTooltip<Settlement, PropertyBasedTooltipVM>(RefreshSettlement, MovieName);
     }
 
@@ -44,6 +46,17 @@ public sealed class MapTooltipLines
         if (args.Length > 0 && args[0] is MobileParty { IsLordParty: true } party)
         {
             Insert(tooltip, "the party hover", () => _seenLines.OfParty(party.LeaderHero?.Clan?.StringId));
+        }
+    }
+
+    // A lord riding in an army is hovered as the army, not as his own party, so the army's leader speaks for it.
+    private void RefreshArmy(PropertyBasedTooltipVM tooltip, object[] args)
+    {
+        TooltipRefresherCollection.RefreshArmyTooltip(tooltip, args);
+
+        if (args.Length > 0 && args[0] is Army { LeaderParty: { } leaderParty })
+        {
+            Insert(tooltip, "the army hover", () => _seenLines.OfParty(leaderParty.LeaderHero?.Clan?.StringId));
         }
     }
 

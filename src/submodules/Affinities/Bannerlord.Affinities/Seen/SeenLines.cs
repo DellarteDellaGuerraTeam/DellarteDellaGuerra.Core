@@ -21,7 +21,7 @@ public sealed class SeenLines
     private readonly CampaignLookup _campaignLookup;
     private readonly IHouseholds _households;
     private readonly IOverlords _overlords;
-    private readonly HouseFactsReader _houseFactsReader;
+    private readonly HouseSeenReader _houseSeenReader;
     private readonly PartyLinesWords _partyLinesWords;
     private readonly HouseRecordWords _houseRecordWords;
     private readonly SeatFactsReader _seatFactsReader;
@@ -33,7 +33,7 @@ public sealed class SeenLines
         CampaignLookup campaignLookup,
         IHouseholds households,
         IOverlords overlords,
-        HouseFactsReader houseFactsReader,
+        HouseSeenReader houseSeenReader,
         PartyLinesWords partyLinesWords,
         HouseRecordWords houseRecordWords,
         SeatFactsReader seatFactsReader,
@@ -44,7 +44,7 @@ public sealed class SeenLines
         _campaignLookup = campaignLookup;
         _households = households;
         _overlords = overlords;
-        _houseFactsReader = houseFactsReader;
+        _houseSeenReader = houseSeenReader;
         _partyLinesWords = partyLinesWords;
         _houseRecordWords = houseRecordWords;
         _seatFactsReader = seatFactsReader;
@@ -55,7 +55,7 @@ public sealed class SeenLines
     /// <summary>The lines under a lord's party, by the house its leader belongs to.</summary>
     public IReadOnlyList<MapLine> OfParty(string? clanId) =>
         _quietFault.Run("the party hover", () => IsHouse(clanId)
-            ? _partyLinesWords.Lines(_houseFactsReader.Read(clanId!, _campaignLookup.PlayerClanId))
+            ? _partyLinesWords.Lines(_houseSeenReader.Read(clanId!, _campaignLookup.PlayerClanId))
             : Nothing, Nothing);
 
     public IReadOnlyList<MapLine> OfSeat(string settlementId) =>
@@ -68,7 +68,7 @@ public sealed class SeenLines
 
     public IReadOnlyList<MapLine> OfHouse(string clanId) =>
         _quietFault.Run("the house's encyclopedia page", () => IsHouse(clanId)
-            ? _houseRecordWords.ForHouse(_houseFactsReader.Read(clanId, _campaignLookup.PlayerClanId))
+            ? _houseRecordWords.ForHouse(_houseSeenReader.Read(clanId, _campaignLookup.PlayerClanId))
             : Nothing, Nothing);
 
     public IReadOnlyList<MapLine> OfPerson(string heroId) =>
@@ -78,7 +78,7 @@ public sealed class SeenLines
 
             return IsHouse(clanId)
                 ? _houseRecordWords.ForPerson(
-                    _houseFactsReader.Read(clanId!, _campaignLookup.PlayerClanId), _households.HeadOf(clanId!) == heroId)
+                    _houseSeenReader.Read(clanId!, _campaignLookup.PlayerClanId), _households.HeadOf(clanId!) == heroId)
                 : Nothing;
         }, Nothing);
 

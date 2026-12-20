@@ -46,6 +46,19 @@ public sealed class OfficeHeldReader
             : held;
     }
 
+    /// <summary>
+    /// Whether the office belongs to the shire (a sheriff, a justice, a warden) rather than to one place.
+    /// Told by kind, since a shire seated at a town shares that town's id.
+    /// </summary>
+    public bool IsOfTheShire(Office office) =>
+        office.Kind == OfficeKind.Sheriff
+        || office.Kind == OfficeKind.JusticeOfThePeace
+        || office.Kind == OfficeKind.WardenOfTheMarches;
+
+    /// <summary>Whether the office is a bailiff's, steward's or constable's of this very place.</summary>
+    public bool IsOfThePlace(Office office, string settlementId) =>
+        !IsOfTheShire(office) && office.SeatId == settlementId;
+
     /// <summary>Offices greatest first, as the fee measures them, then by name.</summary>
     public IEnumerable<Office> GreatestFirst(IEnumerable<Office> offices) =>
         offices

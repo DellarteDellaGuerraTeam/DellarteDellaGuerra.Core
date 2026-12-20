@@ -9,7 +9,7 @@ public class HouseRecordWordsTests
 {
     private readonly HouseRecordWords _houseRecordWords = new();
 
-    private static HouseFacts House(
+    private static HouseSeen House(
         Dignity degree = Dignity.Knight, bool rules = false, string? lordName = null, string[]? retainers = null,
         string[]? offices = null, Repute repute = Repute.Middling) =>
         new("Beaumont", degree, rules, lordName, retainers ?? new string[0], offices ?? new string[0], repute, Circle.None);
@@ -32,9 +32,9 @@ public class HouseRecordWordsTests
     }
 
     [Fact]
-    public void ForHouse_SaysARulerIsNoMansMan()
+    public void ForHouse_SaysARulerWearsNoLordsLivery()
     {
-        Assert.Equal("rules the realm, no man's man", TextOf(_houseRecordWords.ForHouse(House(Dignity.King, rules: true)), "Lord:"));
+        Assert.Equal("rules the realm, wears no lord's livery", TextOf(_houseRecordWords.ForHouse(House(Dignity.King, rules: true)), "Lord:"));
     }
 
     [Fact]

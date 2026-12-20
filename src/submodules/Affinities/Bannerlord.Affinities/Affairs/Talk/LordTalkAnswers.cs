@@ -21,7 +21,7 @@ public sealed class LordTalkAnswers
     private readonly HouseWords _houseWords;
     private readonly Affinity _affinity;
     private readonly GoodLordship _goodLordship;
-    private readonly NameBands _nameBands;
+    private readonly ReputeBands _reputeBands;
     private readonly Suitors _suitors;
     private readonly DignityRoll _dignityRoll;
     private readonly RetainingRules _retainingRules;
@@ -44,7 +44,7 @@ public sealed class LordTalkAnswers
         HouseWords houseWords,
         Affinity affinity,
         GoodLordship goodLordship,
-        NameBands nameBands,
+        ReputeBands reputeBands,
         Suitors suitors,
         DignityRoll dignityRoll,
         RetainingRules retainingRules,
@@ -66,7 +66,7 @@ public sealed class LordTalkAnswers
         _houseWords = houseWords;
         _affinity = affinity;
         _goodLordship = goodLordship;
-        _nameBands = nameBands;
+        _reputeBands = reputeBands;
         _suitors = suitors;
         _dignityRoll = dignityRoll;
         _retainingRules = retainingRules;
@@ -100,7 +100,7 @@ public sealed class LordTalkAnswers
         Dignity playerRank = _campaignLookup.PlayerClanId is { } playerClanId ? _dignityRoll.Of(playerClanId) : Dignity.Commoner;
         var facts = new LordshipFacts(
             lordClanId == clanId ? null : _names.Patron(lordClanId),
-            _nameBands.Of(_goodLordship.ScoreOf(lordClanId)),
+            _reputeBands.Of(_goodLordship.ScoreOf(lordClanId)),
             _suitors.HasRoom(lordClanId),
             playerRank >= Dignity.Gentleman ? _retainingRules.AnnualFeeFor(playerRank) : null);
         bool lordIsFemale = lordClanId != clanId && _campaignLookup.Clan(lordClanId)?.Leader?.IsFemale == true;

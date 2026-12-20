@@ -51,8 +51,8 @@ public sealed class WhoHoldsFactsReader
             shire.Name,
             _names.Government(shire),
             governorId is null ? null : _names.Patron(governorId),
-            Weighed(offices.Where(office => office.SeatId == shire.Id), playerClanId),
-            Weighed(offices.Where(office => office.SeatId == settlementId), playerClanId));
+            Weighed(offices.Where(_officeHeldReader.IsOfTheShire), playerClanId),
+            Weighed(offices.Where(office => _officeHeldReader.IsOfThePlace(office, settlementId)), playerClanId));
     }
 
     private List<OfficeHeld> Weighed(IEnumerable<Office> offices, string? playerClanId) =>

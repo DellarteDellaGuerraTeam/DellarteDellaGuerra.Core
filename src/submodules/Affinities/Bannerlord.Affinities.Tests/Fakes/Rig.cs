@@ -127,7 +127,7 @@ public sealed class Rig
     public TalkOfTheShire TalkOfTheShire { get; }
     public NewsOfTheRealm NewsOfTheRealm { get; }
     public RoundGossip RoundGossip { get; }
-    public NameBands NameBands { get; }
+    public ReputeBands ReputeBands { get; }
     public OfficeOpenings OfficeOpenings { get; }
     public PlacesGoing PlacesGoing { get; }
 
@@ -225,7 +225,7 @@ public sealed class Rig
         TalkOfTheShire = new TalkOfTheShire(Rumours, ShireMap, World, RumourRules);
         NewsOfTheRealm = new NewsOfTheRealm(Rumours, HeardRumours);
         RoundGossip = new RoundGossip(TalkOfTheShire, OfficePatrons);
-        NameBands = new NameBands(RetainingRules);
+        ReputeBands = new ReputeBands(RetainingRules);
         OfficeOpenings = new OfficeOpenings(Offices, OfficePatrons, OfficeCatalogue, PetitionOffice);
         PlacesGoing = new PlacesGoing(
             OfficeOpenings, SeekIndenture, Affinity, FeudBaronies, ShireMap, Manors, PurchaseManor, StandingLadder, PatronageRules);

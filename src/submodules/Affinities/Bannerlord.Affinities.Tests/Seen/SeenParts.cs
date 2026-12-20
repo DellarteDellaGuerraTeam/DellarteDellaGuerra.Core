@@ -18,7 +18,7 @@ public sealed class SeenParts
     {
         Names = new Names(new CampaignLookup(), rig.ShireMap, new PlaceNames());
         ReputeBands = new ReputeBands(rig.RetainingRules);
-        HouseFactsReader = new HouseFactsReader(
+        HouseSeenReader = new HouseSeenReader(
             rig.Affinity, rig.DignityRoll, rig.GoodLordship, ReputeBands, rig.Offices, rig.OfficeCatalogue, rig.World, Names);
         OfficeHeldReader = new OfficeHeldReader(rig.OfficePatrons, rig.OfficeCatalogue, Names);
         SeatFactsReader = new SeatFactsReader(rig.ShireMap, rig.Offices, rig.Manors, rig.World, OfficeHeldReader, Names);
@@ -27,7 +27,7 @@ public sealed class SeenParts
 
     public Names Names { get; }
     public ReputeBands ReputeBands { get; }
-    public HouseFactsReader HouseFactsReader { get; }
+    public HouseSeenReader HouseSeenReader { get; }
     public OfficeHeldReader OfficeHeldReader { get; }
     public SeatFactsReader SeatFactsReader { get; }
     public FakePetitionCheck PetitionCheck { get; } = new();
