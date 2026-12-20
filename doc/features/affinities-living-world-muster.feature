@@ -117,7 +117,7 @@ Feature: The muster
       Given Beaumont is called and his party is free
       When the hour passes
       Then his party is ordered to escort Warwick and held to it
-      And the log reads "Affinities muster: <party> of beaumont sets out to ride with warwick (40 map units by road)"
+      And the log reads "Affinities muster: <party> of beaumont sets out to ride with warwick (40 map units of travel)"
 
     # test: MusterEscortsTests.Decide_KeepsAPartyThatRidesWithItsLord_OnEveryHourAfter
     Scenario: A riding party is kept with its lord

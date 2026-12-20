@@ -9,10 +9,11 @@ namespace Bannerlord.Affinities.Adapters;
 
 /// <summary>
 /// Gathers, for a party of a called house, the plain facts that decide whether it rides to its
-/// lord, and the way the game would take there. The way is asked
-/// of the game's own path helper only when the lord is no farther than the reach in a straight
-/// line: a road is never shorter than the straight line, so a lord beyond it is too far by either
-/// measure and the straight line is given instead.
+/// lord, and the way the game would take there. The way is the game's own reckoning of the
+/// journey, not a length: it counts a passage by ship short, so a party with ships can be told
+/// nearer than the straight line (seen in the Isles: 33 apart, 12 of travel). It is asked of the
+/// game's path helper only when the lord is no farther than the reach in a straight line; beyond
+/// that he is held too far and the straight line is given instead.
 /// </summary>
 public sealed class RideFactsReader
 {

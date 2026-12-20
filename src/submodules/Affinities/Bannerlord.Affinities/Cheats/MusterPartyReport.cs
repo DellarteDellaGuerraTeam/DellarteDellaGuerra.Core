@@ -65,6 +65,6 @@ public sealed class MusterPartyReport
 
     private static string Away(RideFacts facts) =>
         facts.RouteDistance is { } distance
-            ? distance.ToString("0", CultureInfo.InvariantCulture) + " map units away " + (facts.ByRoad ? "by road" : "in a straight line")
+            ? distance.ToString("0", CultureInfo.InvariantCulture) + " map units " + (facts.ByRoad ? "of travel away" : "away in a straight line")
             : "no way to their lord";
 }

@@ -1091,7 +1091,7 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   at once. Which parties are held is kept for the session only: after a load every free called
   party sets out again. Each setting out, breaking off (with its reason), coming back and letting
   go is logged at information level ("Affinities muster: lord_3_1 of beaumont sets out to ride with
-  warwick (40 map units by road)", "... breaks off from warwick: short of food"). A lord at
+  warwick (40 map units of travel)", "... breaks off from warwick: short of food"). A lord at
   private war thus rides with his men around him.
 - **The player as a lord calls out his men.** In a town, castle or village, "Send riders to call
   out your affinity" (shown when he retains any house) calls every house he retains for 14 days and
@@ -1155,7 +1155,7 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   lord", or why not: "too far from their lord", "no way to their lord", "at war with their lord",
   "in an army", "besieging", "defending a besieged seat", "a prisoner", "their lord is not in the
   field", "their lord is shut in a besieged place", "short of food", "short of men", "in a
-  battle"); how far, with its measure ("40 map units away by road", or "in a straight line" for a
+  battle"); how far, with its measure ("40 map units of travel away", the game's own reckoning of the journey, which counts a passage by ship short; or "away in a straight line" for a
   lord beyond the reach, whom no road is asked for); and what the game has it doing, its short-term
   aim too ("EscortParty Warwick's party, for now EngageParty Willoughby's party"); last, the
   muster the player shirked.

@@ -101,7 +101,7 @@ public sealed class MusterEscortRound
     private void Log(EscortOrder order, MobileParty party, string clanId, string lordClanId, RideFacts facts)
     {
         string away = facts.RouteDistance is { } distance
-            ? distance.ToString("0", CultureInfo.InvariantCulture) + " map units " + (facts.ByRoad ? "by road" : "in a straight line")
+            ? distance.ToString("0", CultureInfo.InvariantCulture) + " map units " + (facts.ByRoad ? "of travel" : "in a straight line")
             : "no way known";
 
         if (order.Move == EscortMove.SetOut)

@@ -1658,3 +1658,17 @@ Feature: Rising from nobody to baron in a live DADG campaign
       Given a knight with two retained houses in the Isles, then a baron with two in Warwick and Leicester
       When he calls out his affinity, is called out by his own lord, and answers the messengers that come of his men's quarrels and of his own disputed manors
       Then the calls, the summons, the quarrels and their endings are told as their words say, but his men's parties do not ride with him while their realm is at war
+
+  Rule: Fifty-eighth run (2026-12-20) - called-out men ride with their lord
+
+    Scenario: a knight's two retained houses set out at his call, follow him across the Highlands and go home when he ends the muster
+      # result (run 58): PASS on setting out, following, the release and the muster taken up again after a load; not reached: a fight beside the called-out men, a party short of food, an AI lord's muster, the summons shirked, the choice windows' new layout, the audit's and the rents' choices, offers and suitors
+      # evidence (run 58) setup: b8f5f447, DLL Bannerlord.Affinities 21:01; slot 2; pid 36324 (21:01 - 21:09) closed by the memory guard at 1.6 GB free commit beside another session's game, pid 32200 (21:17 - 21:36) closed when the user's own game started; the save aff_run57_muster loaded twice; 0 E/F lines in dadg.log
+      # evidence (run 58) setting out: within the hour of the call "Affinities muster: dadg_sco_lord_clan_keppoch_party_1 of clan_keppoch sets out to ride with player_faction (6 map units by road)"; MacDonald of Keppoch closed from 33.2 to 0.1 in about 13 hours and read "with their lord"; MacKinnon from 36.0 to 11.3, "riding to their lord | muster: held to their lord"
+      # evidence (run 58) following: both followed the player 75 map units south-east to Stirling, on course at every reading; at 3.56 and 3.9 against his 4.8 they fell 30 and 48 behind on a 21-hour ride and came up 9 and 12 hours after he stopped; MacKinnon twice turned aside for deserters, up to 16 away, and came back
+      # evidence (run 58) the release: "Affinities muster: party dadg_sco_lord_clan_mackinnon_party_1 is let go, its house no longer called out"; within the hour one party made for Castle Stalker and the other defended a settlement; "Your muster is over. MacDonald of Keppoch and MacKinnon saw no fighting at your side and think the less of you for it. Your name for good lordship is now 56."
+      # evidence (run 58) after a load: "muster: not ordered" at once, and one game hour later both logged "sets out" and read "held to their lord"
+      # noted (run 58): the distance told is the game's reckoning of the journey, which counts a passage by ship short (33.2 apart told as 12), so it is now told as "of travel", not "by road"; the save had the player at sea and for a day he did not move for any order, with or without a muster; "think the less of you" for two houses is right, the one-house slip was fixed in b8f5f447
+      Given the save of run 57 with a knight of the Isles, two retained houses and a private war
+      When he calls out his affinity, rides to Stirling and ends the muster
+      Then both houses' parties set out within the hour, follow him, and take up other business when let go
