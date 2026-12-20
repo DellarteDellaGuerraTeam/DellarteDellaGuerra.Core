@@ -9,7 +9,8 @@ namespace Bannerlord.Affinities.Domain.Estates;
 /// The rents that change hands. A manor held by anyone other than the lord of its village takes
 /// its rent out of that lord's income, so manors move wealth around without creating any. A manor
 /// the lord holds himself, church land, and a manor in livery or wardship move nothing. Neither
-/// does a manor in a village with no lord: there is nobody to pay its rent.
+/// does a manor in a village with no lord: there is nobody to pay its rent. The rent goes to
+/// whoever draws it today, which is the holder unless another house keeps it for a season.
 /// </summary>
 public sealed class EstateAccounts : IAccountSource
 {
@@ -48,13 +49,15 @@ public sealed class EstateAccounts : IAccountSource
                 continue;
             }
 
-            if (_estateIncome.CollectorOf(manor) != manor.HolderClanId)
+            string? collectorId = _estateIncome.CollectorOf(manor);
+
+            if (collectorId is null)
             {
                 continue;
             }
 
             int rent = _dailyRate.Of(manor.AnnualRent);
-            lines.Add(new AccountLine(manor.HolderClanId, AccountKind.ManorRents, rent));
+            lines.Add(new AccountLine(collectorId, AccountKind.ManorRents, rent));
             lines.Add(new AccountLine(lordClanId, AccountKind.ManorRentsPaid, -rent));
         }
 

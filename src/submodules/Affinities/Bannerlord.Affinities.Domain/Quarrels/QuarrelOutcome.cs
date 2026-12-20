@@ -39,6 +39,7 @@ public enum QuarrelRefusal
     CannotPay,
     OtherLordDislikesYou,
     NoLord,
+    LordCaptive,
     TooLittleFavour,
     NotYourCourt,
     NotYourQuarrel
@@ -74,8 +75,8 @@ public readonly struct ChoiceStakes
 
 /// <summary>
 /// What came of a quarrel's end, as far as the player is told: how it ended, his side's chance,
-/// the gold he spent, his name for good lordship or his favour after it, and the renown he lost.
-/// A refusal means nothing happened.
+/// the gold he spent, his name for good lordship or his favour after it, the renown he lost, and
+/// the court a judgement served as. A refusal means nothing happened.
 /// </summary>
 public sealed record QuarrelOutcome(
     QuarrelEnd? End,
@@ -85,4 +86,5 @@ public sealed record QuarrelOutcome(
     int? FavourAfter = null,
     float RenownLost = 0f,
     CaseStakes? CaseStakes = null,
-    QuarrelRefusal? Refusal = null);
+    QuarrelRefusal? Refusal = null,
+    DutyKind? ServedAs = null);

@@ -53,14 +53,16 @@ public class QuarrelWordsTests
             "Maintain beaumont (500 denars): your weight goes with beaumont's, about 5 in 10 to win; your name for good lordship rises by 1, "
             + "by 3 if beaumont wins; willoughby thinks the less of you",
             _words.Choice(quarrel, stakes[0], QuarrelParts.Player));
-        Assert.Equal("Send them to a love-day (100 denars): they are made friends, and nobody loses", _words.Choice(quarrel, stakes[1], QuarrelParts.Player));
+        Assert.Equal("Send them to a love-day (250 denars, half of what maintaining costs): they are made friends and nobody loses, "
+                     + "but beaumont takes it as half a loaf, and your name for good lordship neither rises nor falls",
+            _words.Choice(quarrel, stakes[1], QuarrelParts.Player));
         Assert.Equal(
-            "Leave beaumont to the law: beaumont goes alone, about 4 in 10 to win; your name falls by 2, and beaumont will not forget it",
+            "Leave beaumont to the law: beaumont goes alone, about 7 in 10 to win; your name falls by 2, and beaumont will not forget it",
             _words.Choice(quarrel, stakes[2], QuarrelParts.Player));
     }
 
     [Fact]
-    public void Choice_ToSue_SaysTheSuitIsLost_WhenTheOtherSideHoldsTheLawOfTheShire()
+    public void Choice_ToSue_ShowsTheChanceOfTheOneWeightRule_EvenWhenTheOtherSideHoldsTheLawOfTheShire()
     {
         _parts.Rig.Indentures.Remove("beaumont");
         _parts.Retain(QuarrelParts.Player, "warwick");
@@ -68,8 +70,9 @@ public class QuarrelWordsTests
         Quarrel quarrel = _parts.BeaumontAndClinton(holdingId: _parts.PlayersManor().Id, first: QuarrelParts.Player);
         ChoiceStakes sue = _parts.HisHolding.Stakes(quarrel, QuarrelParts.Player)[1];
 
-        Assert.Equal("Sue at the sessions yourself (300 denars): the law of the shire is in willoughby's hands, and you will lose",
-            _words.Choice(quarrel, sue, QuarrelParts.Player));
+        Assert.Equal("Sue at the sessions yourself (300 denars): the weight of your own house and offices against willoughby's, "
+                     + _words.Odds(sue.Chance), _words.Choice(quarrel, sue, QuarrelParts.Player));
+        Assert.StartsWith("willoughby holds the sheriff's place", _words.Law(quarrel, _parts.HisHolding.Alone(quarrel)));
         Assert.StartsWith("Clinton, who wears willoughby's badge, disputes your right to Croft manor at stoneleigh.",
             _words.Text(quarrel, _parts.Settle.Scales(quarrel), null));
     }
@@ -83,6 +86,46 @@ public class QuarrelWordsTests
 
         Assert.Equal("You maintain beaumont at law, and clinton gives way over the mill at stoneleigh. Your name for good lordship is now 53.",
             _tidingWords.Of(outcome, QuarrelParts.Player));
+    }
+
+    [Fact]
+    public void Words_NameTheLord_AndNeverCallHimHeOrHim_SoTheyFitALady()
+    {
+        _parts.Rig.Indentures.Remove("beaumont");
+        _parts.Retain(QuarrelParts.Player, "warwick");
+        Quarrel quarrel = _parts.BeaumontAndClinton(holdingId: _parts.PlayersManor().Id, first: QuarrelParts.Player);
+        ChoiceStakes ask = _parts.HisHolding.Stakes(quarrel, QuarrelParts.Player)[0];
+
+        string said = _words.Choice(quarrel, ask, QuarrelParts.Player);
+
+        Assert.EndsWith("Ride to warwick and ask in person", said);
+        Assert.DoesNotContain(" him", said);
+        Assert.DoesNotContain(" his ", said);
+    }
+
+    [Fact]
+    public void Tiding_OfAHoldingLetLie_SaysWhatWasForfeit_AndUntilWhenTheOtherHouseKeepsIt()
+    {
+        _parts.Rig.Indentures.Remove("beaumont");
+        Quarrel quarrel = _parts.BeaumontAndClinton(day: 10f, holdingId: _parts.PlayersManor().Id, first: QuarrelParts.Player);
+
+        string? told = _tidingWords.Of(_parts.HisHolding.LetItLie(quarrel, QuarrelParts.Player, 12f), QuarrelParts.Player);
+
+        Assert.StartsWith("You let clinton have the better of you over Croft manor at stoneleigh. The 20 denars withheld are forfeit, "
+                          + "and clinton keeps the rents until ", told);
+        Assert.EndsWith(" You lose 5 renown.", told);
+    }
+
+    [Fact]
+    public void Tiding_OfAHoldingWon_SaysWhatWasPaidBack()
+    {
+        _parts.Rig.Indentures.Remove("beaumont");
+        Quarrel quarrel = _parts.BeaumontAndClinton(day: 10f, holdingId: _parts.PlayersManor().Id, first: QuarrelParts.Player);
+
+        string? told = _tidingWords.Of(_parts.HisHolding.Sue(quarrel, QuarrelParts.Player, 13f), QuarrelParts.Player);
+
+        Assert.Equal("You sue clinton at the sessions over Croft manor at stoneleigh, and win. The 30 denars withheld are paid to you, "
+                     + "and the rents come to you again.", told);
     }
 
     [Fact]

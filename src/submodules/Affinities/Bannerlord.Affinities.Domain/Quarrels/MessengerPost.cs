@@ -43,15 +43,33 @@ public sealed class MessengerPost
             .ThenBy(messenger => messenger.Id)
             .FirstOrDefault();
 
-    /// <summary>Sends the messenger away for now; he comes back after a day, unless his matter lapses first.</summary>
-    public void Hold(int messengerId, float day)
+    /// <summary>
+    /// Sends the messenger away for now; he comes back after a day, or after the days given, unless
+    /// his matter lapses first.
+    /// </summary>
+    public void Hold(int messengerId, float day, float? days = null)
     {
         Messenger? messenger = _messengerQueue.Find(messengerId);
 
         if (messenger is not null)
         {
-            _messengerQueue.Save(messenger with { ShowAfterDay = day + _quarrelRules.MessengerHeldDays });
+            _messengerQueue.Save(messenger with { ShowAfterDay = day + (days ?? _quarrelRules.MessengerHeldDays) });
         }
+    }
+
+    /// <summary>Calls back a messenger sent away for now, to be heard at once; false when no such messenger waits.</summary>
+    public bool Recall(int messengerId, float day)
+    {
+        Messenger? messenger = _messengerQueue.Find(messengerId);
+
+        if (messenger is null)
+        {
+            return false;
+        }
+
+        _messengerQueue.Save(messenger with { ShowAfterDay = System.Math.Min(messenger.ShowAfterDay, day) });
+
+        return true;
     }
 
     /// <summary>The messenger has his answer, or his matter is gone: he goes.</summary>

@@ -13,14 +13,18 @@ public enum RentBar
     AtWarWithLord,
     NoLord,
 
-    /// <summary>A neighbour disputes the manor at law, and its rents stop while the quarrel lasts.</summary>
-    InQuarrel
+    /// <summary>A neighbour disputes the manor at law, and its rents are withheld while the quarrel lasts.</summary>
+    InQuarrel,
+
+    /// <summary>The holder lost the manor's quarrel, or let it lie, and the other house keeps its rents for a season.</summary>
+    KeptByNeighbour
 }
 
 /// <summary>
 /// Who draws a manor's rents, and whether they come in at all. A manor in livery or wardship pays
 /// its guardian; a ravaged village pays nobody, and neither does a manor whose holder is at war
-/// with the lord of the village. Nor does a manor a neighbour disputes at law, while the quarrel lasts.
+/// with the lord of the village. Nor does a manor a neighbour disputes at law, while the quarrel
+/// lasts; and when the holder lost that quarrel, the other house draws the rents for a season.
 /// </summary>
 public sealed class EstateIncome : IEstateIncome
 {
@@ -63,7 +67,12 @@ public sealed class EstateIncome : IEstateIncome
             return manor.GuardianClanId;
         }
 
-        return IsAtOddsWithLord(manor) || IsContested(manor) ? null : manor.HolderClanId;
+        if (IsAtOddsWithLord(manor) || IsContested(manor))
+        {
+            return null;
+        }
+
+        return SeasonOf(manor)?.KeeperId ?? manor.HolderClanId;
     }
 
     /// <summary>
@@ -87,8 +96,13 @@ public sealed class EstateIncome : IEstateIncome
             return RentBar.NoLord;
         }
 
-        return IsContested(manor) ? RentBar.InQuarrel : null;
+        return IsContested(manor) ? RentBar.InQuarrel :
+            SeasonOf(manor) is not null ? RentBar.KeptByNeighbour :
+            null;
     }
+
+    /// <summary>The season another house keeps the manor's rents, or null when none runs.</summary>
+    public ForfeitSeason? SeasonOf(Manor manor) => _contestedHoldings?.SeasonOf(manor.Id);
 
     private bool IsContested(Manor manor) => _contestedHoldings?.IsContested(manor.Id) == true;
 

@@ -804,9 +804,10 @@ in `QuarrelRules`.
   while it has fewer than 3 open and the shire has none open (one at a time in a shire). Every
   quarrel is talked of at once ("They say Beaumont and Clinton are at law over the mill at
   Stoneleigh.").
-- **How the law decides: one rule for everyone.** A side weighs what its house counts for in the
-  shire (the power of "Power without ruling towns"), and, when a lord takes its part, what that
-  lord counts for there too. A side weighs 10 more when its house or that lord holds the sheriff's
+- **How the law decides: one rule for everyone.** A side weighs what its lord counts for in the
+  shire (the power of "Power without ruling towns") when the lord takes its part; that power
+  already holds a share of his man's, so the house is not counted twice. A side whose lord does
+  not take its part weighs what its own house counts for. A side weighs 10 more when its house or that lord holds the sheriff's
   place of the shire, and 6 more for the justice's. The first side's chance is its part of the two
   weights, never below 10 in 100 nor above 90: the law is never quite certain. With no weight on
   either side it is even. The player's own offices and manors count for his side like anyone's.
@@ -814,18 +815,29 @@ in `QuarrelRules`.
   the sheriff's place in Warwickshire; the weight is against you."), and each choice gives his
   chance in words ("about 7 in 10 to win").
 - **Between other houses.** A quarrel is settled by that rule 7 to 14 days after it began, each
-  house going to law with its own lord. The winner's lord is thought a better lord for it (+1 good
-  lordship), the loser's a worse one (-1); a house of no livery has no lord to judge. The talk of
-  the shire hears who won ("They say Clinton has had the better of Beaumont over the mill at
-  Stoneleigh."). A quarrel whose houses go to war, leave the realm or are gone is dropped with
-  nobody the winner, and is not talked of. Every quarrel is over 21 days after it began.
+  house going to law with its own lord: between other houses the lords always take their men's
+  part. Good lordship moves only for a lord who took a side's part: the winner's is thought a
+  better lord for it (+1 good lordship), the loser's a worse one (-1); a side that went to law
+  alone has no lord to judge. The player's own lord moves only when the player asked him and he
+  agreed, the player as a lord only when he maintained his man. The talk of the shire hears who
+  won ("They say Clinton has had the better of Beaumont over the mill at Stoneleigh."). A quarrel
+  whose two houses could no longer begin one (they go to war, leave the realm or are gone, or come
+  to wear one lord's livery, or one becomes the other's lord, as when the player retains the house
+  that disputes his manor) is dropped at the next daily round with nobody the loser, anything
+  withheld from the player's holding paid back, and is not talked of. Every quarrel is over 21 days after it began.
 - **Before the player's court.** When the player holds the sheriff's or a justice's place of the
   shire, a quarrel between two other houses there is brought before him by messenger. It is a case
   at his court like any other ("Offices are jobs"): made by the court's own case maker from the
   two houses, the thing and the place, and judged by the court's own judgement, which earns and
   costs what any judgement does (as the right lies, +4 favour with his patron and the loser thinks
-  the less of him; against the right, a douceur and talk, the habit counted; the man of his own
-  lord counted). The winner of the judgement wins the quarrel, and the lords' names move as above.
+  the less of him; against the right, a douceur and talk, counted toward that office's habit like
+  any sold judgement; the man of his own lord counted). When a court of that office is due (the
+  county court, the sessions), the quarrel is the case it hears: judging it does that duty as
+  doing it at its seat would, through the duties' own code (the perquisites, +4 favour for a just
+  judgement), and the case drawn for that court is dropped; the messenger says "This will serve as
+  your county court." When no court is due, judging it earns no duty done, no perquisites and no
+  favour for it ("It earns you nothing but their regard."), though the judgement's own
+  consequences stand. The winner of the judgement wins the quarrel, and the lords' names move as above.
   He may instead give no judgement, and the lords' weight decides it. Unjudged, it waits until its
   21 days are out, then the weight decides; if he leaves the bench first it goes back to the
   lords' weight on its day.
@@ -840,25 +852,41 @@ in `QuarrelRules`.
     less, 500 a knight's, 800 a baron's, 1200 greater), his own weight goes with his man's, his
     name for good lordship rises by 1 for trying and by 3 if his man wins, and the other side's
     lord (else the other house) thinks the less of him (relation -5);
-  - send them to a love-day: 100 denars, only while the other side's lord (else the other house)
-    does not dislike him (relation 0 or better); they are made friends, nobody loses, and the
-    talk of the shire hears of the love-day;
+  - send them to a love-day: half of what maintaining would cost, only while the other side's
+    lord (else the other house) does not dislike him (relation 0 or better); they are made
+    friends, nobody loses, his name for good lordship neither rises nor falls, for his man takes
+    it as half a loaf (the choice says so), and the talk of the shire hears of the love-day;
   - leave him to the law: his name falls by 2, his man thinks the less of him (relation -5), and
     his man goes to law with his own weight alone.
   Left unanswered until its 21 days are out, it ends as if he had left his man to the law.
 - **His own holding contested.** "Clinton, who wears Willoughby's badge, disputes your right to
-  Croft manor at Stoneleigh. Its rents stop coming to you while the quarrel lasts." Rents of a
-  manor in quarrel stop (the Estates page says "Yours, but a neighbour disputes it at law, and
-  its rents stop while the quarrel lasts."), and an office in quarrel pays no fee. He may
+  Croft manor at Stoneleigh. Its rents are withheld while the quarrel lasts: 50 denars so far.
+  Win, and what was withheld is paid to you; lose, let it lie or leave it unanswered, and it is
+  forfeit, and Clinton keeps the rents a further 28 days." The rents of a manor (or the fee of an
+  office) in quarrel are withheld, counted at what the accounts would pay him each whole day of the
+  quarrel. Won (by suit or by his lord's maintenance), the withheld sum is paid to him and the
+  income runs again. Lost, let lie, or unanswered at day 21, the sum is forfeit and the other house
+  draws the income for a further season of 28 days, then it comes back to him. The Estates page
+  says "Yours, but a neighbour disputes it at law, and its rents are withheld while the quarrel
+  lasts." and then "Yours, but you lost it at law, and its rents are withheld until <date>: Clinton
+  keeps them till then."; the Offices page says the same of an office, its fee shown "withheld" or
+  "withheld until <date>". The map message at the end says what he got back or lost. He may
   - ask his lord's maintenance: the messenger's choice sends him to his lord, and the new line in
     talk to the lord whose livery he wears, "I ask your maintenance, my lord, against Clinton over
     Croft manor at Stoneleigh.", asks it. It spends 10 favour with the lord ("His maintenance
     asked in a quarrel at law" among the favour changes) and needs that much; the lord's weight
-    goes with his. The lord answers in talk and the end is told;
-  - sue at the sessions himself: 300 denars and only his own weight, and he loses for certain when
-    the other side's house or lord holds the sheriff's or the justice's place there;
-  - let it lie: the other side has the better of it, and he loses the rents of those days and 5
-    renown.
+    goes with his. The lord answers in talk and the end is told. Having said he will ask, he may
+    change his mind until he has asked: the messenger waits and comes again every 3 days ("do you
+    still wait on the maintenance of Warwick, or will you sue or let it lie?") offering to sue or
+    let it lie, or "I still wait on Warwick"; he comes back at once, the asking given up, when the
+    lord can no longer help (dead, a prisoner, the player released, favour below 10), with every
+    choice and the asking greyed with its reason;
+  - sue at the sessions himself: 300 denars, decided by the one weight rule with his own house's
+    weight and offices and no lord's part on his side, against the other side with its lord; the
+    choice shows the chance, and the law line names whoever actually holds the sheriff's and the
+    justice's places;
+  - let it lie: the other side has the better of it, what was withheld is forfeit, the other house
+    keeps the income a further season, and he loses 5 renown.
   Left unanswered (or asked of his lord but not spoken to) until its 21 days are out, it is let
   lie. A quarrel over a manor or office he no longer holds is dropped.
 - **What it moves.** Gold comes out of the head of his house's purse; good lordship through the
@@ -870,24 +898,33 @@ in `QuarrelRules`.
 - **Offers come in person.** A lord who would dub the player after a battle won at his side, or
   retain a gentleman who fought well (the offers of "How to play it"), sends a messenger instead of
   asking at once: "Accept" runs the very request of his talk and the ledger, "Decline" lets it go,
-  and "I will think on it" leaves it to be asked in person. The messenger waits 7 days, and an
-  offer the lord would no longer make when he is heard goes unheard.
+  and "I will think on it" leaves it to be asked in person. The messenger waits 7 days, an offer
+  the lord would no longer make when he is heard goes unheard, and an acceptance the request
+  refuses all the same leaves the messenger waiting.
 - **Suitors come in person.** Each week the greatest house that would take the player's fee (as
   the Affinity page lists them) sends to say so, at most one a week, passing over a house he
-  refused in the last 28 days: "Take Beauchamp into your livery" retains it as the page's button
-  does, with its refusals; "Refuse Beauchamp" keeps it away for 28 days; "Let Beauchamp wait"
-  leaves it on the page. The count of suitors told each week goes on as before.
+  refused or told to wait in the last 28 days: "Take Beauchamp into your livery" retains it as the
+  page's button does, greyed with the reason when the player cannot (a season's fee he cannot show,
+  a full livery), and a retaining refused leaves the messenger waiting; "Refuse Beauchamp" keeps
+  it away for 28 days; "Let Beauchamp wait" leaves it on the page, and it does not send again for
+  28 days. The count of suitors told each week goes on as before.
 - **The messengers.** A messenger is kept, and saved with the campaign, until he is answered or his
   matter lapses (a quarrel's 21 days, an offer's 7, a suitor's week, or sooner when the matter is
   gone, as when a quarrel is settled). He is shown at the hour when the player can hear him: on the
   campaign map, on the open map or in the menu of a settlement he is in, never in a battle, a
-  siege, a conversation, an encounter's menu, while a prisoner, or while another question is on
-  the screen; and never two at once. The window pauses the campaign, sets out the matter and offers
+  siege, a conversation, an encounter (the game's player encounter, unless it is his own stay in a
+  settlement's menu), while a prisoner, or while another question is on the screen; and never two
+  at once. The hour only marks that one may be heard: the window is raised at the next frame of
+  the game, outside the campaign tick, and only if the moment still serves then, so it never opens
+  in the tick an encounter begins. The window pauses the campaign, sets out the matter and offers
   each answer with what it costs and what decides it, a closed one greyed with its reason. "Not
   yet" sends him away until the next day, as does an answer that cannot be given (too little gold).
-- **Saved.** The quarrels, the day the player was last drawn into one, the messengers waiting, the
-  last suitor's day and the houses refused are saved with the campaign (`AffinitiesQuarrels`,
-  `AffinitiesMessengers`); a save made before them loads with no quarrel and no messenger.
+  `affinities.messenger_recall <id>` calls a messenger back at once, as one waiting on the
+  player's lord.
+- **Saved.** The quarrels, the day the player was last drawn into one, the seasons other houses keep
+  his lost holdings, the messengers waiting, the last suitor's day and the houses refused or told
+  to wait are saved with the campaign (`AffinitiesQuarrels`, `AffinitiesMessengers`); a save made
+  before them loads with no quarrel, season or messenger.
 - **Console.** `affinities.quarrel_start <clanA> <clanB> [settlementId]` begins a quarrel between
   two houses as the round would, at the place given or one where both hold something; with the
   player's own house it is over his manor or office there ("Your house holds no manor or office
@@ -915,10 +952,9 @@ in `QuarrelRules`.
   consoles in `Cheats/QuarrelConsole.cs` and `Cheats/MessengerConsole.cs`, the wiring in
   `DI/QuarrelRegistrations.cs`.
 
-Left out: a quarrel brought before the player's court comes by messenger, not as the case of his
-open court duty, so judging it does not do that duty (the duty's own case stands); it does earn the
-patron's favour a just judgement earns. A quarrel's loser loses nothing but the name of his lord and
-the player's own rents and renown: no manor or office changes hands. AI lords never maintain their
+Left out: a quarrel's loser loses nothing but the name of his lord and, for the player, the income
+withheld and a season of it, and renown: no manor or office changes hands. The withheld sum paid to
+the player when he wins is not taken back from the lord or patron who kept it meanwhile. AI lords never maintain their
 men, send them to love-days or leave them to the law; their quarrels are only weighed. A house
 quarrels only in a shire where it holds a manor or office, so a lord whose only stake is a seat he
 lords over is weighed but never a party. The player as a lord is not asked about a quarrel between

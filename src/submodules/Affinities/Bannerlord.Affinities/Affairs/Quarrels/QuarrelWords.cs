@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bannerlord.Affinities.Domain.Duties;
 using Bannerlord.Affinities.Domain.Quarrels;
 using Bannerlord.Affinities.Domain.Retaining;
 
@@ -7,9 +8,9 @@ namespace Bannerlord.Affinities.Affairs;
 /// <summary>
 /// What a messenger says of a quarrel, and each choice with what it costs and what decides it,
 /// before the player picks: "Your man Beaumont is at law with Clinton, who wears Willoughby's
-/// badge, over the mill at Stoneleigh. He asks your maintenance." and "Willoughby holds the
-/// sheriff's place in Warwickshire; the weight is against you." A lord spoken of is "he";
-/// whoever shows the words turns it for a lady.
+/// badge, over the mill at Stoneleigh. Beaumont asks your maintenance." and "Willoughby holds the
+/// sheriff's place in Warwickshire; the weight is against you." Lords and houses are named, never
+/// "he" or "she", so the words fit a lady as well as a lord.
 /// </summary>
 public sealed class QuarrelWords
 {
@@ -35,8 +36,12 @@ public sealed class QuarrelWords
         quarrel.Part == QuarrelPart.HisHolding ? "A neighbour at law with you" :
         "A quarrel brought before you";
 
-    /// <summary>The quarrel as the messenger tells it, with the weight of the law in the shire.</summary>
-    public string Text(Quarrel quarrel, QuarrelScales scales, string? benchName)
+    /// <summary>
+    /// The quarrel as the messenger tells it, with the weight of the law in the shire: over the
+    /// player's holding, what is withheld so far and what becomes of it; before his bench, whether
+    /// judging it serves as the court of his office that is due.
+    /// </summary>
+    public string Text(Quarrel quarrel, QuarrelScales scales, string? benchName, int withheld = 0, DutyKind? servesAs = null)
     {
         string other = _names.Patron(quarrel.SecondHouseId) + Badge(quarrel.SecondHouseId);
         string first = _names.Patron(quarrel.FirstHouseId);
@@ -45,11 +50,10 @@ public sealed class QuarrelWords
         string told = quarrel.Part switch
         {
             QuarrelPart.HisMan => "Your man " + first + " is at law with " + other + ", over " + Thing(quarrel) + ". " + first + " asks your maintenance.",
-            QuarrelPart.HisHolding => Capitalised(other) + ", disputes your right to " + Thing(quarrel)
-                                      + ". Its rents stop coming to you while the quarrel lasts.",
+            QuarrelPart.HisHolding => Capitalised(other) + ", disputes your right to " + Thing(quarrel) + ". " + Withheld(quarrel, withheld),
             _ => first + Badge(quarrel.FirstHouseId) + ", and " + other + ", bring their quarrel over " + Thing(quarrel)
                  + " before you, as " + (benchName ?? "a judge of the shire") + ". The right seems to lie with "
-                 + _names.Patron(quarrel.RightWithFirst ? quarrel.FirstHouseId : quarrel.SecondHouseId) + "."
+                 + _names.Patron(quarrel.RightWithFirst ? quarrel.FirstHouseId : quarrel.SecondHouseId) + ". " + Serves(servesAs)
         };
 
         return told + until + " " + Law(quarrel, scales);
@@ -93,14 +97,17 @@ public sealed class QuarrelWords
                                       + "; your name for good lordship rises by " + _quarrelRules.MaintainedLordship + ", by "
                                       + (_quarrelRules.MaintainedLordship + _quarrelRules.MaintainedAndWonLordship) + " if " + first + " wins; "
                                       + otherLord + " thinks the less of you",
-            QuarrelChoice.LoveDay => "Send them to a love-day (" + stakes.Cost + " denars): they are made friends, and nobody loses",
+            QuarrelChoice.LoveDay => "Send them to a love-day (" + stakes.Cost + " denars, half of what maintaining costs): they are made friends "
+                                     + "and nobody loses, but " + first + " takes it as half a loaf, and your name for good lordship "
+                                     + "neither rises nor falls",
             QuarrelChoice.LeaveToTheLaw => "Leave " + first + " to the law: " + first + " goes alone, " + Odds(stakes.Chance) + "; your name falls by "
                                            + -_quarrelRules.LeftToTheLawLordship + ", and " + first + " will not forget it",
             QuarrelChoice.AskLord => "Ask " + lord + "'s maintenance (" + stakes.Favour + " favour with " + lord + "): " + lord + "'s weight goes with yours, "
-                                     + Odds(stakes.Chance) + ". Speak to him",
-            QuarrelChoice.Sue => "Sue at the sessions yourself (" + stakes.Cost + " denars): "
-                                 + (stakes.Chance == 0 ? "the law of the shire is in " + otherLord + "'s hands, and you will lose" : "your own weight, " + Odds(stakes.Chance)),
-            QuarrelChoice.LetItLie => "Let it lie: " + other + " has the better of it, and you lose the rents of these days and "
+                                     + Odds(stakes.Chance) + ". Ride to " + lord + " and ask in person",
+            QuarrelChoice.Sue => "Sue at the sessions yourself (" + stakes.Cost + " denars): the weight of your own house and offices "
+                                 + "against " + otherLord + "'s, " + Odds(stakes.Chance),
+            QuarrelChoice.LetItLie => "Let it lie: " + other + " has the better of it, what was withheld is forfeit, " + other
+                                      + " keeps the " + _quarrelThingWords.IncomeOf(quarrel.HoldingId) + " a further season, and you lose "
                                       + _quarrelRules.LetItLieRenown.ToString("0") + " renown",
             QuarrelChoice.ForFirst or QuarrelChoice.ForSecond => Judgement(quarrel, stakes),
             _ => "Give no judgement: the weight of their lords decides it, " + Odds(stakes.Chance) + " for " + first
@@ -112,6 +119,7 @@ public sealed class QuarrelWords
         refusal == QuarrelRefusal.OtherLordDislikesYou ? _names.Patron(_affinity.LordOf(quarrel.SecondHouseId) ?? quarrel.SecondHouseId)
                                                          + " thinks too ill of you to sit at a love-day of your making." :
         refusal == QuarrelRefusal.NoLord ? "You wear no lord's livery." :
+        refusal == QuarrelRefusal.LordCaptive ? _names.Patron(_affinity.LordOf(playerClanId)) + " is held a prisoner, and can maintain nobody." :
         refusal == QuarrelRefusal.TooLittleFavour ? "Your favour with " + _names.Patron(_affinity.LordOf(playerClanId))
                                                     + " is below the " + _quarrelRules.MaintenanceFavour + " the maintenance spends." :
         refusal == QuarrelRefusal.NotYourCourt ? "You no longer hold the sheriff's or the justice's place there." :
@@ -130,8 +138,49 @@ public sealed class QuarrelWords
             ", against the right: " + winner + " pays you " + caseStakes.Douceur + " denars, and the shire will talk of it";
 
         return "Find for " + winner + earns + "; " + loser + " thinks the less of you"
-               + (caseStakes.LordFavour > 0 ? "; your lord sees his man win" : caseStakes.LordFavour < 0 ? "; your lord sees his man lose" : "");
+               + (caseStakes.LordFavour > 0 ? "; your lord sees a man of the livery win" :
+                   caseStakes.LordFavour < 0 ? "; your lord sees a man of the livery lose" : "");
     }
+
+    /// <summary>
+    /// What became of the income withheld from the player's holding, as the end of the quarrel tells
+    /// it; empty when the quarrel was not over his holding.
+    /// </summary>
+    public string IncomeTold(QuarrelEnd end)
+    {
+        if (end.Income is not { } income)
+        {
+            return "";
+        }
+
+        string what = _quarrelThingWords.IncomeOf(end.Quarrel.HoldingId);
+
+        if (income.Forfeit)
+        {
+            return " The " + income.Withheld + " denars withheld are forfeit, and " + _names.Patron(end.Quarrel.SecondHouseId)
+                   + " keeps the " + what + " until " + _calendar.Date(income.KeptUntil ?? 0f) + ".";
+        }
+
+        string again = what + (what == "fee" ? " comes" : " come") + " to you again.";
+
+        return income.Withheld > 0 ? " The " + income.Withheld + " denars withheld are paid to you, and the " + again : " The " + again;
+    }
+
+    private string Withheld(Quarrel quarrel, int withheld)
+    {
+        string what = _quarrelThingWords.IncomeOf(quarrel.HoldingId);
+        string other = _names.Patron(quarrel.SecondHouseId);
+
+        return "Its " + what + " " + (what == "fee" ? "is" : "are") + " withheld while the quarrel lasts: " + withheld
+               + " denars so far. Win, and what was withheld is paid to you; lose, let it lie or leave it unanswered, and it is "
+               + "forfeit, and " + other + " keeps the " + what + " a further " + _quarrelRules.ForfeitSeasonDays.ToString("0") + " days.";
+    }
+
+    private static string Serves(DutyKind? servesAs) =>
+        servesAs == DutyKind.HoldCountyCourt ? "This will serve as your county court." :
+        servesAs == DutyKind.HoldSessions ? "This will serve as your sessions." :
+        servesAs == DutyKind.HoldManorCourt ? "This will serve as your manor court." :
+        "It earns you nothing but their regard.";
 
     /// <summary>"about 7 in 10 to win", "no hope of winning".</summary>
     public string Odds(int? chance) =>

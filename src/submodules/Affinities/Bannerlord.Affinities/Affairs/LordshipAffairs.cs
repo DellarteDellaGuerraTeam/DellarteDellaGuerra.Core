@@ -72,15 +72,9 @@ public sealed class LordshipAffairs
         RetainSuitorResult result = _retainSuitorUseCase.Execute(
             clanId, _campaignLookup.PlayerClanId!, _campaignLookup.Today);
 
-        if (result == RetainSuitorResult.CannotPay)
-        {
-            return new Outcome(false, "You cannot show them a season's fee: "
-                                      + _retainSuitorUseCase.SeasonFeeOf(clanId) + " denars.");
-        }
-
         if (result != RetainSuitorResult.Retained)
         {
-            return new Outcome(false, Refusal(result));
+            return new Outcome(false, Refusal(result, clanId));
         }
 
         if (oldLordClanId is null)
@@ -95,6 +89,10 @@ public sealed class LordshipAffairs
         return new Outcome(true, _names.Patron(clanId) + " takes your fee of " + FeeOf(clanId)
                                  + " a year and wears your livery." + GivenBack(oldLordClanId, officesOfOldLord));
     }
+
+    /// <summary>Why the lord could not retain the house now, in the words the retain reply would use, or null when he could.</summary>
+    public string? WhyNotRetain(string clanId, string lordClanId) =>
+        _retainSuitorUseCase.Refusal(clanId, lordClanId) is { } refusal ? Refusal(refusal, clanId) : null;
 
     /// <summary>
     /// What the retain reply adds about a house that comes over from another lord: his livery and
@@ -143,7 +141,8 @@ public sealed class LordshipAffairs
                                  + _goodLordship.ScoreOf(playerClanId) + ".");
     }
 
-    private static string Refusal(RetainSuitorResult result) =>
+    private string Refusal(RetainSuitorResult result, string clanId) =>
+        result == RetainSuitorResult.CannotPay ? "You cannot show them a season's fee: " + _retainSuitorUseCase.SeasonFeeOf(clanId) + " denars." :
         result == RetainSuitorResult.AlreadyYours ? "They wear your livery already." :
         result == RetainSuitorResult.OtherRealm ? "They are not of your realm." :
         result == RetainSuitorResult.Unfit ? "You cannot retain them: a lord retains gentle houses of lesser degree than his own, and neither an enemy nor a lord he follows." :

@@ -29,7 +29,7 @@ public sealed class SettleByWeightUseCase
         bool firstWins = _quarrelWeight.FirstWins(scales);
 
         return new QuarrelOutcome(
-            _quarrelEnding.Won(quarrel, QuarrelEndKind.ByWeight, firstWins, playerClanId, day), scales.FirstChance);
+            _quarrelEnding.Won(quarrel, QuarrelEndKind.ByWeight, firstWins, scales, playerClanId, day), scales.FirstChance);
     }
 
     public QuarrelSide SideOf(string houseId) => new(houseId, _affinity.LordOf(houseId));

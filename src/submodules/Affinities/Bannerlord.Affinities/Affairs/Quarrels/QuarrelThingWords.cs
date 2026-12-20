@@ -26,6 +26,10 @@ public sealed class QuarrelThingWords
         _officeRepository = officeRepository;
     }
 
+    /// <summary>What the holding yields its holder: an office's "fee", else a manor's "rents".</summary>
+    public string IncomeOf(string? thingId) =>
+        thingId is not null && _manorRepository.Find(thingId) is null && _officeRepository.Find(thingId) is not null ? "fee" : "rents";
+
     public string Of(string? thingId, string? placeId)
     {
         string place = placeId is null ? "" : " at " + _names.Settlement(placeId);

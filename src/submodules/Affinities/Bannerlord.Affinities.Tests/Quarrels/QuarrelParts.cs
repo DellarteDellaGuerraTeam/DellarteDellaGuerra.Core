@@ -47,7 +47,8 @@ public sealed class QuarrelParts
         Neighbours = new QuarrelNeighbours(Rig.Manors, Rig.Offices, Bar);
         Weight = new QuarrelWeight(Rig.RegionalPower, Rig.ShireMap, Rig.Offices, Draw, Rules);
         Post = new MessengerPost(Queue, Rules);
-        Ending = new QuarrelEnding(Roll, Post, Rig.Affinity, Rig.GoodLordship, Rig.TalkOfTheShire, Rules);
+        Withheld = new WithheldIncome(Rig.Manors, Rig.Offices, Rig.World, Rig.OfficeCatalogue, Rig.DailyRate, Rig.World, Rig.World, Roll, Rules);
+        Ending = new QuarrelEnding(Roll, Post, Rig.GoodLordship, Rig.TalkOfTheShire, Withheld, Rules);
         Begin = new BeginQuarrelUseCase(Roll, Draw, Rig.Offices, Rig.Affinity, Post, Rig.TalkOfTheShire, Rules);
         DrawQuarrels = new DrawQuarrelsUseCase(Roll, Draw, Rig.ShireMap, Rig.World, Rig.Affinity, Neighbours, Begin, Rules);
         Stage = new StageQuarrelUseCase(Roll, Rig.ShireMap, Rig.Affinity, Bar, Neighbours, Begin);
@@ -55,10 +56,10 @@ public sealed class QuarrelParts
         HisMans = new HisMansQuarrelUseCase(
             Rig.World, Rig.World, Rig.World, Duty.Regard, Rig.DignityRoll, Rig.Affinity, Rig.GoodLordship, Weight, Ending, Rules);
         HisHolding = new HisHoldingQuarrelUseCase(
-            Rig.World, Rig.World, Rig.Favour, Rig.FavourBook, Renown, Rig.Manors, Rig.Offices, Roll, Rig.Affinity, Weight, Ending, Rules);
-        Court = new CourtQuarrelUseCase(Rig.Offices, Rig.World, Duty.Cases, Duty.Judge, Settle, Ending);
+            Rig.World, Rig.World, Rig.Favour, Rig.World, Rig.FavourBook, Renown, Rig.Manors, Rig.Offices, Roll, Rig.Affinity, Weight, Ending, Rules);
+        Court = new CourtQuarrelUseCase(Rig.Offices, Rig.World, Duty.Duties, Duty.Plans, Duty.Cases, Duty.Judge, Duty.Do, Settle, Ending);
         Answer = new AnswerQuarrelUseCase(Roll, HisMans, HisHolding, Court, Settle);
-        Round = new QuarrelRoundUseCase(Roll, Bar, Rig.Affinity, Begin, Settle, HisMans, HisHolding, Ending, Post);
+        Round = new QuarrelRoundUseCase(Roll, Bar, Rig.Affinity, Begin, Settle, HisMans, HisHolding, Ending, Post, Withheld);
         SuitorMessenger = new SuitorMessengerUseCase(Queue, Post, Rig.Suitors, Rules);
         EstateIncome = new EstateIncome(Rig.Manors, Rig.World, Rig.World, Rig.World, Roll);
     }
@@ -75,6 +76,7 @@ public sealed class QuarrelParts
     public QuarrelNeighbours Neighbours { get; }
     public QuarrelWeight Weight { get; }
     public MessengerPost Post { get; }
+    public WithheldIncome Withheld { get; }
     public QuarrelEnding Ending { get; }
     public BeginQuarrelUseCase Begin { get; }
     public DrawQuarrelsUseCase DrawQuarrels { get; }

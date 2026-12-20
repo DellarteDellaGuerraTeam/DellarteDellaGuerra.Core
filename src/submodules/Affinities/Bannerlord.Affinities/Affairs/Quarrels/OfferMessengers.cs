@@ -8,7 +8,8 @@ namespace Bannerlord.Affinities.Affairs;
 /// A lord's offer brought by his messenger: knighthood after a battle won at his side, or his
 /// livery to a gentleman who fought well. "Accept" runs the very request the lord's talk and the
 /// ledger run, "Decline" lets it go, and "I will think on it" leaves it to be asked in person. An
-/// offer the lord would no longer make when the messenger is heard goes unheard.
+/// offer the lord would no longer make when the messenger is heard goes unheard; an acceptance the
+/// request refuses all the same leaves the messenger waiting.
 /// </summary>
 public sealed class OfferMessengers : IMessengerMatter
 {
@@ -78,7 +79,7 @@ public sealed class OfferMessengers : IMessengerMatter
             ? _patronageAffairs.AnswerFieldDubbing(lordClanId)
             : _patronageAffairs.SeekIndenture(lordClanId);
 
-        return new MessengerAnswer(outcome, true);
+        return new MessengerAnswer(outcome, outcome.Succeeded);
     }
 
     private bool IsLady(string clanId) => _campaignLookup.Clan(clanId)?.Leader?.IsFemale == true;

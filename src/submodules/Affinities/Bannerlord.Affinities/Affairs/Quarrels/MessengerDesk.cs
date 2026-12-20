@@ -65,14 +65,17 @@ public sealed class MessengerDesk
         }
         else
         {
-            _messengerPost.Hold(messengerId, day);
+            _messengerPost.Hold(messengerId, day, answer.HoldDays);
         }
 
         return answer;
     }
 
-    /// <summary>The player sends the messenger away for now; he comes back after a day.</summary>
-    public void Hold(int messengerId, float day) => _messengerPost.Hold(messengerId, day);
+    /// <summary>The player sends the messenger away for now; he comes back after a day, or after the days given.</summary>
+    public void Hold(int messengerId, float day, float? days = null) => _messengerPost.Hold(messengerId, day, days);
+
+    /// <summary>Calls the messenger back now, though he was sent away for longer; false when no such messenger waits.</summary>
+    public bool Recall(int messengerId, float day) => _messengerPost.Recall(messengerId, day);
 
     public IReadOnlyList<Messenger> Waiting() => _messengerQueue.All();
 

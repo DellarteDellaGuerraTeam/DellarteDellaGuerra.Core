@@ -71,5 +71,8 @@ public enum QuarrelEndKind
     Dropped
 }
 
-/// <summary>A quarrel that ended, with the winner and loser (both null when nobody won).</summary>
-public sealed record QuarrelEnd(Quarrel Quarrel, QuarrelEndKind Kind, string? WinnerId, string? LoserId);
+/// <summary>
+/// A quarrel that ended, with the winner and loser (both null when nobody won), and what became of
+/// the income withheld from the player's holding when it was over his holding.
+/// </summary>
+public sealed record QuarrelEnd(Quarrel Quarrel, QuarrelEndKind Kind, string? WinnerId, string? LoserId, HoldingIncome? Income = null);

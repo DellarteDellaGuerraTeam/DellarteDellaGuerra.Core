@@ -44,9 +44,30 @@ public sealed class RetainSuitorUseCase
 
     public RetainSuitorResult Execute(string retainerClanId, string lordClanId, float day)
     {
+        RetainSuitorResult? refusal = Refusal(retainerClanId, lordClanId);
+
+        if (refusal is not null)
+        {
+            return refusal.Value;
+        }
+
         Indenture? current = _indentureRepository.FindByRetainer(retainerClanId);
 
-        if (current?.LordClanId == lordClanId)
+        if (current is not null)
+        {
+            _indentureRepository.Remove(retainerClanId);
+            _officeRegister.VacateGiftsOf(retainerClanId, current.LordClanId);
+        }
+
+        _sealIndentureUseCase.Execute(retainerClanId, lordClanId, day);
+
+        return RetainSuitorResult.Retained;
+    }
+
+    /// <summary>Why the lord could not retain the house now, or null when he could: the very checks of <see cref="Execute"/>.</summary>
+    public RetainSuitorResult? Refusal(string retainerClanId, string lordClanId)
+    {
+        if (_indentureRepository.FindByRetainer(retainerClanId)?.LordClanId == lordClanId)
         {
             return RetainSuitorResult.AlreadyYours;
         }
@@ -58,20 +79,7 @@ public sealed class RetainSuitorUseCase
             return refusal.Value;
         }
 
-        if (!_feesDue.CanShow(lordClanId, SeasonFeeOf(retainerClanId)))
-        {
-            return RetainSuitorResult.CannotPay;
-        }
-
-        if (current is not null)
-        {
-            _indentureRepository.Remove(retainerClanId);
-            _officeRegister.VacateGiftsOf(retainerClanId, current.LordClanId);
-        }
-
-        _sealIndentureUseCase.Execute(retainerClanId, lordClanId, day);
-
-        return RetainSuitorResult.Retained;
+        return _feesDue.CanShow(lordClanId, SeasonFeeOf(retainerClanId)) ? null : RetainSuitorResult.CannotPay;
     }
 
     /// <summary>The gold a lord must show before the house takes his fee: one season of it.</summary>

@@ -6,13 +6,16 @@ using Bannerlord.Affinities.Domain.Retaining;
 namespace Bannerlord.Affinities.Domain.Quarrels;
 
 /// <summary>
-/// The daily round of quarrels. A quarrel whose houses can no longer be at law (one is gone, they
-/// are at war, or no longer of one realm) is dropped with nobody the winner. A quarrel between
+/// The daily round of quarrels. A quarrel whose houses could no longer begin one (one is gone,
+/// they are at war, no longer of one realm, or now wear one lord's livery or one is the other's
+/// lord) is dropped with nobody the winner, and what was withheld from the player's holding is paid
+/// back. A quarrel between
 /// other houses is settled by the weight of their lords on its day. One before the player's court
 /// waits for his judgement, and goes back to the lords' weight when he no longer holds the place.
 /// One that touches the player and is still unanswered when its days are out is ended as if he had
-/// left it alone: his man goes to law without him, or he lets the matter lie. Last, the messengers
-/// whose matter has lapsed go.
+/// left it alone: his man goes to law without him, or he lets the matter lie. Last, the seasons
+/// another house kept the player's lost holdings for come to an end, and the messengers whose
+/// matter has lapsed go.
 /// </summary>
 public sealed class QuarrelRoundUseCase
 {
@@ -25,6 +28,7 @@ public sealed class QuarrelRoundUseCase
     private readonly HisHoldingQuarrelUseCase _hisHoldingQuarrelUseCase;
     private readonly QuarrelEnding _quarrelEnding;
     private readonly MessengerPost _messengerPost;
+    private readonly WithheldIncome _withheldIncome;
 
     public QuarrelRoundUseCase(
         IQuarrelRoll quarrelRoll,
@@ -35,7 +39,8 @@ public sealed class QuarrelRoundUseCase
         HisMansQuarrelUseCase hisMansQuarrelUseCase,
         HisHoldingQuarrelUseCase hisHoldingQuarrelUseCase,
         QuarrelEnding quarrelEnding,
-        MessengerPost messengerPost)
+        MessengerPost messengerPost,
+        WithheldIncome withheldIncome)
     {
         _quarrelRoll = quarrelRoll;
         _quarrelBar = quarrelBar;
@@ -46,6 +51,7 @@ public sealed class QuarrelRoundUseCase
         _hisHoldingQuarrelUseCase = hisHoldingQuarrelUseCase;
         _quarrelEnding = quarrelEnding;
         _messengerPost = messengerPost;
+        _withheldIncome = withheldIncome;
     }
 
     public IReadOnlyList<QuarrelOutcome> Execute(string? playerClanId, float day)
@@ -63,6 +69,7 @@ public sealed class QuarrelRoundUseCase
             }
         }
 
+        _withheldIncome.EndSeasons(day);
         _messengerPost.LetLapse(day);
 
         return outcomes;
@@ -70,9 +77,9 @@ public sealed class QuarrelRoundUseCase
 
     private QuarrelOutcome? Settled(Quarrel quarrel, string? playerClanId, float day)
     {
-        if (!_quarrelBar.StillAtLaw(quarrel.FirstHouseId, quarrel.SecondHouseId) || HolderLost(quarrel, playerClanId))
+        if (!_quarrelBar.MayQuarrel(quarrel.FirstHouseId, quarrel.SecondHouseId) || HolderLost(quarrel, playerClanId))
         {
-            return new QuarrelOutcome(_quarrelEnding.Dropped(quarrel));
+            return new QuarrelOutcome(_quarrelEnding.Dropped(quarrel, day));
         }
 
         if (day >= quarrel.LapseDay && quarrel.Part == QuarrelPart.HisMan)

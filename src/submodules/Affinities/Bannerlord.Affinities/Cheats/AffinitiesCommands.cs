@@ -156,6 +156,9 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("messenger_answer", "affinities")]
     public static string MessengerAnswer(List<string> args) => With<MessengerConsole>(console => console.Answer(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("messenger_recall", "affinities")]
+    public static string MessengerRecall(List<string> args) => With<MessengerConsole>(console => console.Recall(args));
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

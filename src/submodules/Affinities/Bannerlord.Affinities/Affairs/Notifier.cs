@@ -19,6 +19,7 @@ public sealed class Notifier
 
     private readonly ILogger<Notifier> _logger;
     private readonly List<string> _consequences = new();
+    private readonly List<Action> _windowsHeld = new();
 
     public Notifier(ILogger<Notifier> logger)
     {
@@ -39,6 +40,32 @@ public sealed class Notifier
     public void AnnounceConsequence(string message)
     {
         _consequences.Add(message);
+    }
+
+    /// <summary>
+    /// Holds a window to be raised at the next application frame rather than now: raised from the
+    /// campaign tick, it could open in the very tick an encounter or a battle begins.
+    /// </summary>
+    public void AtNextFrame(Action raise)
+    {
+        _windowsHeld.Add(raise);
+    }
+
+    /// <summary>Raises the windows held for this frame, in the order they came. Called from the application tick only.</summary>
+    public void RaiseHeldWindows()
+    {
+        if (_windowsHeld.Count == 0)
+        {
+            return;
+        }
+
+        List<Action> waiting = _windowsHeld.ToList();
+        _windowsHeld.Clear();
+
+        foreach (Action raise in waiting)
+        {
+            raise();
+        }
     }
 
     /// <summary>Tells the consequences still waiting for their cause, in the order they came.</summary>

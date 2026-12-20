@@ -37,6 +37,8 @@ public sealed class QuarrelRegistrations
         services.AddSingleton<QuarrelNeighbours>();
         services.AddSingleton<QuarrelWeight>();
         services.AddSingleton<MessengerPost>();
+        services.AddSingleton<WithheldIncome>();
+        services.AddSingleton<HoldingAtLawWords>();
         services.AddSingleton<QuarrelEnding>();
         services.AddSingleton<BeginQuarrelUseCase>();
         services.AddSingleton<DrawQuarrelsUseCase>();

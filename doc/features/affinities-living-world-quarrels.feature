@@ -115,7 +115,7 @@ Feature: Things come to you
       Then a messenger brings their quarrel before his court
 
     # test: BeginQuarrelUseCaseTests.Begin_OverThePlayersManor_StopsItsRents_WhileTheQuarrelLasts
-    Scenario: A neighbour disputes the player's manor and its rents stop
+    Scenario: A neighbour disputes the player's manor and its rents are withheld
       Given the player wears Warwick's livery and holds Croft manor at Stoneleigh
       When Clinton disputes it
       Then a messenger tells him, and Croft manor pays him no rent until the quarrel ends
@@ -224,7 +224,7 @@ Feature: Things come to you
 
     # test: HisMansQuarrelUseCaseTests.Stakes_StatesWhatEachWayCosts_AndTheChanceOfEach
     Scenario: The three ways with their costs and chances
-      Then maintaining costs 500 at 50 in 100, a love-day 100, and the law alone 40 in 100
+      Then maintaining costs 500 at 50 in 100, a love-day 250, and the law alone 67 in 100
 
     # test: HisMansQuarrelUseCaseTests.Maintain_CostsGoldByTheDegreeOfTheHouses_AndRaisesHisNameMore_WhenHisManWins
     Scenario: He maintains his man, who wins
@@ -238,9 +238,9 @@ Feature: Things come to you
     Scenario: He cannot pay
       Then maintenance is refused and the quarrel stays open
 
-    # test: HisMansQuarrelUseCaseTests.LoveDay_MakesThemFriends_WithNobodyTheLoser
+    # test: HisMansQuarrelUseCaseTests.LoveDay_CostsHalfOfMaintaining_MakesThemFriends_WithNobodyTheLoser_AndLeavesHisNameAsItWas
     Scenario: A love-day
-      Then he pays 100, nobody loses, and the shire hears of the love-day
+      Then he pays 250, half of maintaining, nobody loses, his name stays at 50, and the shire hears of the love-day
 
     # test: HisMansQuarrelUseCaseTests.LoveDay_IsRefused_WhenTheOtherSidesLordDislikesThePlayer
     Scenario: Willoughby dislikes him
@@ -253,7 +253,7 @@ Feature: Things come to you
     # test: HisMansQuarrelUseCaseTests.Maintain_ThePlayersOwnOffices_CountForHisSide
     Scenario: The player's own office counts for his side
       Given the player is sheriff of Warwickshire
-      Then maintaining his man stands at 90 in 100, and the man alone at 40
+      Then maintaining his man stands at 90 in 100, and the man alone at 67
 
   # ---------------------------------------------------------------------------------------------
   # The player's own holding
@@ -264,24 +264,28 @@ Feature: Things come to you
     # test: HisHoldingQuarrelUseCaseTests.AskLord_SpendsFavourWithHim_AndHisWeightGoesWithThePlayers
     Scenario: Warwick maintains him
       Given his favour with Warwick is 30
-      Then Warwick's weight gives him 63 in 100, his favour falls to 20 for "maintenance", he wins and his rents come again
+      Then Warwick's weight gives him 71 in 100, his favour falls to 20 for "maintenance", he wins, Warwick's name rises and Willoughby's falls, and his rents come again
+
+    # test: HisHoldingQuarrelUseCaseTests.AskLord_IsRefused_WhileTheLordIsHeldAPrisoner
+    Scenario: His lord is a prisoner
+      Then maintenance is refused because Warwick is held a prisoner
 
     # test: HisHoldingQuarrelUseCaseTests.AskLord_IsRefused_WithTooLittleFavour_OrWithNoLord
     Scenario: Too little favour, or no lord
       Then maintenance is refused, and the quarrel stays open
 
-    # test: HisHoldingQuarrelUseCaseTests.Sue_CostsGold_AndThePlayersOwnWeightDecides
+    # test: HisHoldingQuarrelUseCaseTests.Sue_CostsGold_AndTheOneWeightRuleDecides_WithNoLordOnThePlayersSide
     Scenario: He sues at the sessions
-      Then he pays 300 and his own weight gives him 48 in 100
+      Then he pays 300, the choice shows the chance of his own house's weight against Willoughby's, he wins, gets the withheld rents, and only Willoughby's name moves
 
-    # test: HisHoldingQuarrelUseCaseTests.Sue_IsLostForCertain_WhenTheOtherSidesLordHoldsTheSheriffsPlace
+    # test: HisHoldingQuarrelUseCaseTests.Sue_WhenTheOtherSidesLordHoldsTheSheriffsPlace_IsWeighed_NotLostForCertain
     Scenario: The other side's lord is sheriff
       Given Willoughby is sheriff of Warwickshire
-      Then the suit is lost for certain
+      Then the suit is weighed by the one rule, between 10 and 49 in 100, and may still be won
 
-    # test: HisHoldingQuarrelUseCaseTests.LetItLie_TheOtherSideHasItsWay_HeLosesALittleRenown_AndTheRentsComeAgain
+    # test: HisHoldingQuarrelUseCaseTests.LetItLie_TheOtherSideHasItsWay_HeLosesALittleRenown_AndTheOtherHouseKeepsTheRentsASeason
     Scenario: He lets it lie
-      Then Clinton has the better of it, he loses 5 renown, and his rents come again
+      Then Clinton has the better of it, he loses 5 renown, the 20 withheld are forfeit, and Clinton draws the rents until day 40
 
     # test: HisHoldingQuarrelUseCaseTests.WillAskLord_LeavesTheQuarrelOpen_UntilHeSpeaksToHisLord
     Scenario: He means to ask his lord
@@ -301,9 +305,23 @@ Feature: Things come to you
 
   Rule: A quarrel before the player's court is a case judged as any other
 
-    # test: CourtQuarrelUseCaseTests.Judge_AsTheRightLies_IsACaseAtHisCourt_AndItsWinnerWinsTheQuarrel
-    Scenario: He finds as the right lies
-      Then Beaumont wins, York's favour rises by 4, Clinton thinks the less of him, and the judgement is remembered
+    # test: CourtQuarrelUseCaseTests.Judge_AsTheRightLies_WithNoCourtDue_IsJudgedAtHisBench_ButEarnsNoDutyDone
+    Scenario: He finds as the right lies, with no court due
+      Then Beaumont wins, Clinton thinks the less of him, the judgement is written on the sheriff's roll, and York's favour and his purse are unmoved
+
+    # test: CourtQuarrelUseCaseTests.Judge_WhenTheCountyCourtIsDue_ServesAsIt_PayingItsPerquisitesAndFavour_AndDroppingItsDrawnCase
+    Scenario: The county court is due
+      Given the county court is due with a case drawn between Beauchamp and the commons
+      Then judging the quarrel does the court: 600 perquisites, York's favour rises by 4, the duty is closed and its drawn case dropped
+
+    # test: CourtQuarrelUseCaseTests.Stakes_WithNoCourtDue_PromiseNoFavourForAJustJudgement
+    Scenario: No court due, no favour promised
+      Then the window promises no patron's favour for a just judgement
+
+    # test: CourtQuarrelUseCaseTests.Judge_AgainstTheRight_CountsTowardTheOfficesHabit_LikeAnySoldJudgement
+    Scenario: A sold judgement of a quarrel makes a habit
+      Given one corrupt duty of the sheriff's office before
+      Then the quarrel sold against the right makes the habit, and York's favour falls by 8
 
     # test: CourtQuarrelUseCaseTests.Judge_AgainstTheRight_IsASoldJudgement_WithItsDouceur
     Scenario: He sells the judgement
@@ -340,9 +358,33 @@ Feature: Things come to you
     Scenario: The choices of a lord
       Then each choice gives its gold, its odds, and what it does to his name
 
-    # test: QuarrelWordsTests.Choice_ToSue_SaysTheSuitIsLost_WhenTheOtherSideHoldsTheLawOfTheShire
-    Scenario: The suit that cannot be won
-      Then he reads that the law of the shire is in Willoughby's hands and he will lose
+    # test: QuarrelWordsTests.Choice_ToSue_ShowsTheChanceOfTheOneWeightRule_EvenWhenTheOtherSideHoldsTheLawOfTheShire
+    Scenario: The suit against the sheriff's side
+      Then the choice gives his own house's weight against Willoughby's with its odds, and the law line names Willoughby as sheriff
+
+    # test: QuarrelWordsTests.Words_NameTheLord_AndNeverCallHimHeOrHim_SoTheyFitALady
+    Scenario: The words fit a lady
+      Then asking the lord's maintenance reads "Ride to Warwick and ask in person", with no "him" or "his"
+
+    # test: QuarrelWordsTests.Tiding_OfAHoldingLetLie_SaysWhatWasForfeit_AndUntilWhenTheOtherHouseKeepsIt
+    Scenario: The end of a holding let lie
+      Then he reads that the 20 denars withheld are forfeit and Clinton keeps the rents until a date, and that he loses 5 renown
+
+    # test: QuarrelWordsTests.Tiding_OfAHoldingWon_SaysWhatWasPaidBack
+    Scenario: The end of a holding won
+      Then he reads "The 30 denars withheld are paid to you, and the rents come to you again."
+
+    # test: HoldingAtLawWordsTests.AnOfficeDisputed_SaysItsFeeIsWithheld_WhileTheQuarrelLasts
+    Scenario: The Offices page shows a disputed office
+      Then the office says its fee is withheld while the quarrel lasts, and the fee shows "withheld"
+
+    # test: HoldingAtLawWordsTests.AHoldingLost_SaysWhoKeepsItsIncome_AndUntilWhen
+    Scenario: The pages show a holding lost at law
+      Then it reads "withheld until <date>" and who keeps the income till then
+
+    # test: HoldingAtLawWordsTests.AHoldingNotAtLaw_SaysNothing
+    Scenario: A holding at peace
+      Then the pages say nothing of the law
 
     # test: QuarrelWordsTests.Tiding_TellsHowAMaintainedQuarrelEnded_WithHisNameAfter
     Scenario: The end is told on the map
@@ -394,9 +436,29 @@ Feature: Things come to you
     Scenario: An answer he cannot give
       Then he reads "You have not the gold." and the messenger comes again the next day
 
-    # test: QuarrelMessengersTests.Answer_AskingHisLordsMaintenance_LeavesTheQuarrelOpenForTheTalk
+    # test: QuarrelMessengersTests.Answer_AskingHisLordsMaintenance_LeavesTheQuarrelOpenForTheTalk_AndTheMessengerWaits
     Scenario: He answers that he will ask his lord
-      Then the quarrel waits for the talk, where Warwick's maintenance costs him 10 favour
+      Then the quarrel waits for the talk, where Warwick's maintenance costs him 10 favour, and the messenger waits 3 days
+
+    # test: QuarrelMessengersTests.Next_TheMessengerComesAgain_WhileHeWaitsOnHisLord_OfferingToSueOrLetItLie
+    Scenario: The messenger comes again while he waits on his lord
+      Then on day 14 he offers Sue and LetItLie, or "I still wait on Warwick" for 3 more days
+
+    # test: QuarrelMessengersTests.Recall_CallsTheMessengerBackAtOnce_AndSuingThenClearsTheAsking
+    Scenario: He calls the messenger back
+      Then the messenger is heard at once, and suing ends the quarrel
+
+    # test: QuarrelMessengersTests.Next_TheMessengerComesBackByHimself_WhenHisLordCanNoLongerHelp_AndTheAskingIsGivenUp
+    Scenario: His lord is taken prisoner while he waits
+      Then the messenger comes back, says Warwick is held a prisoner, the asking is given up and greyed, and suing is open
+
+    # test: QuarrelMessengersTests.Show_HisHoldingDisputed_SaysWhatIsWithheld_AndWhatBecomesOfIt
+    Scenario: The messenger of his holding states the stakes
+      Then he reads that 50 denars are withheld so far, paid to him if he wins, forfeit with 28 more days to Clinton if not
+
+    # test: QuarrelMessengersTests.Show_AQuarrelBeforeHisCourt_SaysWhetherItServesAsTheCourtDue
+    Scenario: The messenger of his court says whether it serves as the court
+      Then with no court due he reads "It earns you nothing but their regard.", and with the county court due "This will serve as your county court."
 
     # test: QuarrelMessengersTests.Next_SendsAwayUnheard_AMessengerWhoseQuarrelIsOver
     Scenario: A messenger whose quarrel is over
@@ -466,3 +528,67 @@ Feature: Things come to you
     # test: QuarrelRegistrationsTests.Console_GivesItsUsage_WithoutHouses
     Scenario: The console gives its usage
       Then quarrel_start and quarrel_settle answer with their usage when given nothing
+
+  Rule: What is withheld from the player's holding is paid back, or forfeit with a season
+
+    # test: WithheldIncomeTests.SoFar_CountsTheRentsOfEachWholeDayOfTheQuarrel
+    Scenario: The withheld rents are counted
+      Then on day 15.5 of a quarrel begun on day 10, 50 denars are withheld and nobody draws the rents
+
+    # test: WithheldIncomeTests.Won_PaysTheWithheldSumToThePlayer_AndTheRentsRunAgain
+    Scenario: He wins
+      Then the 70 withheld are paid to him and the rents run again
+
+    # test: WithheldIncomeTests.Lost_ForfeitsTheWithheldSum_AndTheOtherHouseDrawsTheRentsForASeason
+    Scenario: He loses his suit
+      Then the 70 withheld are forfeit and Clinton keeps the rents until day 45
+
+    # test: WithheldIncomeTests.Accounts_PayTheRentsToTheHouseThatKeepsThem_DuringTheSeason
+    Scenario: The accounts pay the keeper
+      Then the manor's daily rent goes to Clinton
+
+    # test: WithheldIncomeTests.Round_EndsTheSeasonOnItsDay_AndTheRentsComeBackToThePlayer
+    Scenario: The season ends
+      Then on day 40 the rents come back to the player
+
+    # test: WithheldIncomeTests.Unanswered_AtItsLastDay_IsLetLie_AndTheSumIsForfeit
+    Scenario: Unanswered at day 21
+      Then the 210 withheld are forfeit, Clinton keeps the rents until day 59, and he loses 5 renown
+
+    # test: WithheldIncomeTests.Dropped_PaysTheWithheldSumBack
+    Scenario: He retains the house that disputes his manor
+      Then the quarrel is dropped, as the two could no longer begin one, and the 40 withheld are paid back
+
+    # test: WithheldIncomeTests.AnOfficesFee_GoesToTheHouseThatKeepsIt_DuringTheSeason
+    Scenario: An office lost at law
+      Then its fee goes to Clinton for the season
+
+    # test: QuarrelRegistryTests.WriteThenRead_KeepsTheSeasonsOtherHousesKeepThePlayersHoldings
+    Scenario: The seasons survive a save
+      Then Clinton still keeps Croft until day 40.5
+
+    # test: QuarrelRegistryTests.Read_HoldsNoSeason_ForASaveMadeBeforeSeasons
+    Scenario: A save from before the seasons
+      Then it loads with no season
+
+    # test: QuarrelWeightTests.Weigh_ASideWithItsLord_WeighsTheLordsPowerInTheShire_WhichCountsHisManOnce
+    Scenario: A side with its lord weighs the lord's power alone
+      Then Beaumont's side weighs exactly Warwick's power in the shire
+
+  Rule: Messengers of suitors and offers wait when their answer cannot be given
+
+    # test: SuitorMessengersTests.Show_GreysTake_WithTheReason_WhenThePlayerCannotShowASeasonsFee
+    Scenario: He cannot show a season's fee
+      Then "Take" is greyed with "You cannot show them a season's fee"
+
+    # test: RetainSuitorUseCaseTests.Refusal_TellsBeforehand_WhatExecuteWouldRefuse
+    Scenario: The refusal is known before he answers
+      Then the retaining's refusal is told without retaining anyone
+
+    # test: SuitorMessengersTests.Answer_Wait_KeepsTheHouseFromSendingAgainForFourWeeks
+    Scenario: A suitor told to wait
+      Then the house does not send again until day 35
+
+    # test: QuarrelRegistryTests.WriteThenRead_KeepsTheMessengersWaiting_AndTheSuitorsRefused
+    Scenario: The houses told to wait survive a save
+      Then Talbot is remembered as told to wait on day 9

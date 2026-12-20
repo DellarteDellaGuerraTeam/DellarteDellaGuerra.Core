@@ -11,7 +11,8 @@ namespace Bannerlord.Affinities.Ledger;
 /// <summary>
 /// The offices the player holds and their open duties, those in his own gift, and those of one
 /// shire that he might petition for: the shire he is in, or another shire of his realm that he
-/// picked to look at.
+/// picked to look at. An office of his a neighbour disputes at law, or that he lost at law, says
+/// so, and its fee shows as withheld.
 /// </summary>
 public sealed class OfficesPage : ILedgerPage
 {
@@ -25,6 +26,7 @@ public sealed class OfficesPage : ILedgerPage
     private readonly SeeFeeRelief _seeFeeRelief;
     private readonly Names _names;
     private readonly DutyRows _dutyRows;
+    private readonly HoldingAtLawWords _holdingAtLawWords;
 
     public OfficesPage(
         CampaignLookup campaignLookup,
@@ -36,7 +38,8 @@ public sealed class OfficesPage : ILedgerPage
         RealmShiresSection realmShiresSection,
         SeeFeeRelief seeFeeRelief,
         Names names,
-        DutyRows dutyRows)
+        DutyRows dutyRows,
+        HoldingAtLawWords holdingAtLawWords)
     {
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
@@ -48,6 +51,7 @@ public sealed class OfficesPage : ILedgerPage
         _seeFeeRelief = seeFeeRelief;
         _names = names;
         _dutyRows = dutyRows;
+        _holdingAtLawWords = holdingAtLawWords;
     }
 
     public string Name => "Offices";
@@ -91,11 +95,14 @@ public sealed class OfficesPage : ILedgerPage
         string term = office.TermEndsDay is null
             ? "Held at your patron's pleasure."
             : "Your term ends in " + (int)(office.TermEndsDay.Value - _campaignLookup.Today) + " days.";
+        string? atLaw = _holdingAtLawWords.StandingOf(office.Id);
+        string? withheld = _holdingAtLawWords.Withheld(office.Id);
 
         return new LedgerRow(
             _names.Office(office),
-            "By grant of " + _names.Patron(office.GrantedByPatronId) + ". " + term,
-            Fee(office),
+            "By grant of " + _names.Patron(office.GrantedByPatronId) + ". " + term
+            + (atLaw is null ? "" : " " + char.ToUpperInvariant(atLaw[0]) + atLaw.Substring(1) + "."),
+            withheld is null ? Fee(office) : Fee(office) + ", " + withheld,
             "Resign",
             () => _officeAffairs.Resign(office.Id));
     }

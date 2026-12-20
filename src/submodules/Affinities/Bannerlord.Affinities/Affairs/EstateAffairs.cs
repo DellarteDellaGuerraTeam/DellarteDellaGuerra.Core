@@ -24,6 +24,7 @@ public sealed class EstateAffairs
     private readonly DistraintOfficers _distraintOfficers;
     private readonly Names _names;
     private readonly IRumourMill _rumourMill;
+    private readonly HoldingAtLawWords _holdingAtLawWords;
 
     public EstateAffairs(
         CampaignLookup campaignLookup,
@@ -36,7 +37,8 @@ public sealed class EstateAffairs
         EstateRules estateRules,
         DistraintOfficers distraintOfficers,
         Names names,
-        IRumourMill rumourMill)
+        IRumourMill rumourMill,
+        HoldingAtLawWords holdingAtLawWords)
     {
         _campaignLookup = campaignLookup;
         _manorRepository = manorRepository;
@@ -49,6 +51,7 @@ public sealed class EstateAffairs
         _distraintOfficers = distraintOfficers;
         _names = names;
         _rumourMill = rumourMill;
+        _holdingAtLawWords = holdingAtLawWords;
     }
 
     /// <summary>How land is come by, told to a player who holds none, whatever his degree.</summary>
@@ -100,7 +103,7 @@ public sealed class EstateAffairs
         return bar == RentBar.Ravaged ? "Yours, but the village is ravaged and pays no rent." :
             bar == RentBar.AtWarWithLord ? "Yours, but you are at war with its lord and it pays no rent." :
             bar == RentBar.NoLord ? "Yours, but the village has no lord to pay its rent." :
-            bar == RentBar.InQuarrel ? "Yours, but a neighbour disputes it at law, and its rents stop while the quarrel lasts." :
+            bar is RentBar.InQuarrel or RentBar.KeptByNeighbour ? "Yours, but " + _holdingAtLawWords.StandingOf(manor.Id) + "." :
             "Yours, and paying rent.";
     }
 

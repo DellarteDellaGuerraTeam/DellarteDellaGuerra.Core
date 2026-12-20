@@ -76,7 +76,7 @@ public class DrawQuarrelsUseCaseTests
 
         Assert.False(_parts.DrawQuarrels.MayDrawInThePlayer(30f));
 
-        _parts.Ending.Dropped(quarrel);
+        _parts.Ending.Dropped(quarrel, 12f);
 
         Assert.False(_parts.DrawQuarrels.MayDrawInThePlayer(23.9f));
         Assert.True(_parts.DrawQuarrels.MayDrawInThePlayer(24f));

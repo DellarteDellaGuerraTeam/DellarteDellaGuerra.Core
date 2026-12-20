@@ -23,9 +23,9 @@ public class HisMansQuarrelUseCaseTests
         Assert.Equal(new[] { QuarrelChoice.Maintain, QuarrelChoice.LoveDay, QuarrelChoice.LeaveToTheLaw }, stakes.Select(each => each.Choice));
         Assert.Equal(500, stakes[0].Cost);
         Assert.Equal(50, stakes[0].Chance);
-        Assert.Equal(100, stakes[1].Cost);
+        Assert.Equal(250, stakes[1].Cost);
         Assert.Null(stakes[1].Chance);
-        Assert.Equal(40, stakes[2].Chance);
+        Assert.Equal(67, stakes[2].Chance);
         Assert.All(stakes, each => Assert.True(each.IsOpen));
     }
 
@@ -70,13 +70,15 @@ public class HisMansQuarrelUseCaseTests
     }
 
     [Fact]
-    public void LoveDay_MakesThemFriends_WithNobodyTheLoser()
+    public void LoveDay_CostsHalfOfMaintaining_MakesThemFriends_WithNobodyTheLoser_AndLeavesHisNameAsItWas()
     {
         QuarrelOutcome outcome = _parts.HisMans.LoveDay(_quarrel, QuarrelParts.Player, 12f);
 
         Assert.Equal(QuarrelEndKind.LoveDay, outcome.End!.Kind);
         Assert.Null(outcome.End.WinnerId);
-        Assert.Equal(4900, _parts.Rig.World.GoldOf(QuarrelParts.Hero));
+        Assert.Equal(250, outcome.GoldSpent);
+        Assert.Equal(4750, _parts.Rig.World.GoldOf(QuarrelParts.Hero));
+        Assert.Equal(50, _parts.Rig.GoodLordship.ScoreOf(QuarrelParts.Player));
         Assert.Equal(50, _parts.Rig.GoodLordship.ScoreOf("willoughby"));
         Assert.Equal(RumourKind.QuarrelLoveDay, _parts.Rig.Rumours.Rumours.Last().Kind);
     }
@@ -109,6 +111,6 @@ public class HisMansQuarrelUseCaseTests
         _parts.Duty.MakeSheriff();
 
         Assert.Equal(90, _parts.HisMans.Maintained(_quarrel, QuarrelParts.Player).FirstChance);
-        Assert.Equal(40, _parts.HisMans.Alone(_quarrel).FirstChance);
+        Assert.Equal(67, _parts.HisMans.Alone(_quarrel).FirstChance);
     }
 }

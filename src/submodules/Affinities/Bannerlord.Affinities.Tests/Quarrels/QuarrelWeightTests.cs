@@ -62,6 +62,20 @@ public class QuarrelWeightTests
     }
 
     [Fact]
+    public void Weigh_ASideWithItsLord_WeighsTheLordsPowerInTheShire_WhichCountsHisManOnce()
+    {
+        float warwick = _parts.Rig.RegionalPower.Assess(_parts.Shire).Houses
+            .Where(house => house.ClanId == "warwick").Sum(house => house.Points);
+
+        QuarrelScales scales = Weigh();
+
+        Assert.True(warwick > 0f);
+        Assert.Equal(warwick, scales.FirstWeight);
+        Assert.Equal("warwick", scales.FirstLordId);
+        Assert.Equal("willoughby", scales.SecondLordId);
+    }
+
+    [Fact]
     public void FirstWins_ByTheFirstSidesChance()
     {
         var scales = new QuarrelScales(1f, 1f, 30, null, null);

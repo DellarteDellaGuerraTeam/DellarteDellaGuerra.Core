@@ -27,11 +27,12 @@ public class HisHoldingQuarrelUseCaseTests
 
         Assert.Equal(QuarrelEndKind.Maintained, outcome.End!.Kind);
         Assert.Equal(QuarrelParts.Player, outcome.End.WinnerId);
-        Assert.Equal(63, outcome.Chance);
+        Assert.Equal(71, outcome.Chance);
         Assert.Equal(20, outcome.FavourAfter);
         Assert.Equal(20, _parts.Rig.Favour.FavourWith(QuarrelParts.Hero, "warwick"));
         Assert.Equal(FavourCause.Maintenance, _parts.Rig.FavourHistory.Changes.Last().Cause);
         Assert.Equal(51, _parts.Rig.GoodLordship.ScoreOf("warwick"));
+        Assert.Equal(49, _parts.Rig.GoodLordship.ScoreOf("willoughby"));
         Assert.Equal(QuarrelParts.Player, _parts.EstateIncome.CollectorOf(_manor));
     }
 
@@ -47,37 +48,52 @@ public class HisHoldingQuarrelUseCaseTests
     }
 
     [Fact]
-    public void Sue_CostsGold_AndThePlayersOwnWeightDecides()
+    public void AskLord_IsRefused_WhileTheLordIsHeldAPrisoner()
     {
-        Assert.Equal(48, _parts.HisHolding.SuitChance(_quarrel));
+        _parts.Rig.World.HeldHeroes.Add("richard_neville");
+
+        Assert.Equal(QuarrelRefusal.LordCaptive, _parts.HisHolding.AskLordRefusal(QuarrelParts.Player));
+    }
+
+    [Fact]
+    public void Sue_CostsGold_AndTheOneWeightRuleDecides_WithNoLordOnThePlayersSide()
+    {
+        IReadOnlyList<ChoiceStakes> stakes = _parts.HisHolding.Stakes(_quarrel, QuarrelParts.Player);
+        Assert.Equal(_parts.HisHolding.Alone(_quarrel).FirstChance, stakes[1].Chance);
+        Assert.Null(_parts.HisHolding.Alone(_quarrel).FirstLordId);
 
         QuarrelOutcome outcome = _parts.HisHolding.Sue(_quarrel, QuarrelParts.Player, 12f);
 
         Assert.Equal(QuarrelEndKind.Sued, outcome.End!.Kind);
         Assert.Equal(QuarrelParts.Player, outcome.End.WinnerId);
-        Assert.Equal(4700, _parts.Rig.World.GoldOf(QuarrelParts.Hero));
+        Assert.Equal(4700 + 20, _parts.Rig.World.GoldOf(QuarrelParts.Hero));
+        Assert.Equal(50, _parts.Rig.GoodLordship.ScoreOf("warwick"));
+        Assert.Equal(49, _parts.Rig.GoodLordship.ScoreOf("willoughby"));
     }
 
     [Fact]
-    public void Sue_IsLostForCertain_WhenTheOtherSidesLordHoldsTheSheriffsPlace()
+    public void Sue_WhenTheOtherSidesLordHoldsTheSheriffsPlace_IsWeighed_NotLostForCertain()
     {
         _parts.Appoint(OfficeKind.Sheriff, "willoughby");
+        QuarrelScales scales = _parts.HisHolding.Alone(_quarrel);
 
         QuarrelOutcome outcome = _parts.HisHolding.Sue(_quarrel, QuarrelParts.Player, 12f);
 
-        Assert.Equal(0, outcome.Chance);
-        Assert.Equal("clinton", outcome.End!.WinnerId);
+        Assert.Equal(scales.FirstChance, outcome.Chance);
+        Assert.InRange(outcome.Chance!.Value, 10, 49);
+        Assert.Equal(QuarrelParts.Player, outcome.End!.WinnerId);
     }
 
     [Fact]
-    public void LetItLie_TheOtherSideHasItsWay_HeLosesALittleRenown_AndTheRentsComeAgain()
+    public void LetItLie_TheOtherSideHasItsWay_HeLosesALittleRenown_AndTheOtherHouseKeepsTheRentsASeason()
     {
         QuarrelOutcome outcome = _parts.HisHolding.LetItLie(_quarrel, QuarrelParts.Player, 12f);
 
         Assert.Equal(QuarrelEndKind.LeftAlone, outcome.End!.Kind);
         Assert.Equal("clinton", outcome.End.WinnerId);
         Assert.Equal(5f, _parts.Renown.Lost[QuarrelParts.Player]);
-        Assert.Equal(QuarrelParts.Player, _parts.EstateIncome.CollectorOf(_manor));
+        Assert.Equal("clinton", _parts.EstateIncome.CollectorOf(_manor));
+        Assert.Equal(new HoldingIncome(20, true, 40f), outcome.End.Income);
     }
 
     [Fact]

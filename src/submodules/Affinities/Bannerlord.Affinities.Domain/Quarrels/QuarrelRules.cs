@@ -15,7 +15,11 @@ namespace Bannerlord.Affinities.Domain.Quarrels;
 /// good lordship moves by <see cref="WinnerLordship"/>, the loser's by <see cref="LoserLordship"/>.
 /// The player is drawn in with the chance <see cref="ChanceForThePlayerAWeek"/>, into one quarrel
 /// at a time and a new one no sooner than <see cref="PlayerQuarrelEveryDays"/> after the last.
-/// What each of his choices costs and earns is here too.
+/// What each of his choices costs and earns is here too. A love-day costs half of what maintaining
+/// would. The rents or fee of a holding the player loses at law, or lets lie, are kept by the other
+/// house for <see cref="ForfeitSeasonDays"/> more. A messenger whose quarrel waits on the player's
+/// lord comes back every <see cref="AskedLordCheckDays"/> to ask whether he still waits; a house
+/// that seeks his fee and is told to wait sends again no sooner than <see cref="SuitorWaitDays"/>.
 /// </summary>
 public record QuarrelRules(
     int ChanceARealmAWeek = 40,
@@ -34,7 +38,6 @@ public record QuarrelRules(
     int MaintainedLordship = 1,
     int MaintainedAndWonLordship = 2,
     int OtherLordRegard = -5,
-    int LoveDayCost = 100,
     int LoveDayLeastRelation = 0,
     int LeftToTheLawLordship = -2,
     int LeftToTheLawRegard = -5,
@@ -44,7 +47,10 @@ public record QuarrelRules(
     float MessengerHeldDays = 1f,
     float OfferLapsesDays = 7f,
     float SuitorEveryDays = 7f,
-    float SuitorRefusedDays = 28f)
+    float SuitorRefusedDays = 28f,
+    float ForfeitSeasonDays = 28f,
+    float AskedLordCheckDays = 3f,
+    float SuitorWaitDays = 28f)
 {
     /// <summary>What maintaining a man at law costs, by the greater degree of the two houses at law.</summary>
     public int MaintenanceCostOf(Dignity degree) =>
@@ -52,4 +58,7 @@ public record QuarrelRules(
         degree == Dignity.Knight ? 500 :
         degree == Dignity.Baron ? 800 :
         1200;
+
+    /// <summary>What a love-day costs: half of what maintaining the man would.</summary>
+    public int LoveDayCostOf(int maintenanceCost) => maintenanceCost / 2;
 }

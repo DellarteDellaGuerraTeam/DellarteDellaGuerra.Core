@@ -74,7 +74,7 @@ public class BeginQuarrelUseCaseTests
         Assert.Null(_parts.EstateIncome.CollectorOf(manor));
         Assert.Equal(RentBar.InQuarrel, _parts.EstateIncome.WhyNoRent(manor));
 
-        _parts.Ending.Dropped(quarrel);
+        _parts.Ending.Dropped(quarrel, 12f);
 
         Assert.Equal(QuarrelParts.Player, _parts.EstateIncome.CollectorOf(manor));
     }

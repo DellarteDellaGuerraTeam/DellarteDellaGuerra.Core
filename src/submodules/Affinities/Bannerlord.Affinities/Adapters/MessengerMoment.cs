@@ -1,4 +1,5 @@
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameState;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
@@ -11,8 +12,10 @@ namespace Bannerlord.Affinities.Adapters;
 /// <summary>
 /// Whether a messenger may be shown to the player now: only on the campaign map, on the open map or
 /// in the menu of a settlement he is in, never in a battle, a siege, a conversation, an encounter's
-/// menu, while he is a prisoner, or while another question is on the screen. A messenger raised at
-/// another moment would be lost under a battle or stacked over a question already asked.
+/// menu, while he is a prisoner, or while another question is on the screen. An encounter that is
+/// not his own stay in a settlement's menu (one with a party, or one just begun at a gate) bars it
+/// too. A messenger raised at another moment would be lost under a battle or stacked over a
+/// question already asked.
 /// </summary>
 public sealed class MessengerMoment
 {
@@ -36,6 +39,11 @@ public sealed class MessengerMoment
         MobileParty? party = MobileParty.MainParty;
 
         if (party is null || party.MapEvent is not null || party.SiegeEvent is not null)
+        {
+            return false;
+        }
+
+        if (PlayerEncounter.Current is not null && !(mapState.AtMenu && PlayerEncounter.InsideSettlement))
         {
             return false;
         }

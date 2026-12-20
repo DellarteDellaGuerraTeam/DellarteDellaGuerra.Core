@@ -66,15 +66,18 @@ public sealed class JudgeCaseUseCase
 
     /// <summary>
     /// What the judgement would bring. Without the player's house the lord's lean is taken as the
-    /// case has it; without the office no habit is counted.
+    /// case has it; without the office no habit is counted. A judgement given outside the office's
+    /// duty (a quarrel brought to the player when no court of his is due) does not earn the patron's
+    /// favour for a duty done; everything else it brings, it brings as at a court.
     /// </summary>
-    public CaseStakes Stakes(CourtCase courtCase, bool forFirst, string? playerClanId = null, string? officeId = null)
+    public CaseStakes Stakes(
+        CourtCase courtCase, bool forFirst, string? playerClanId = null, string? officeId = null, bool asDuty = true)
     {
         string? winnerId = courtCase.Party(forFirst);
         bool isJust = forFirst == courtCase.RightWithFirst;
         bool isSold = !isJust && winnerId is not null;
         bool makesAHabit = isSold && _corruptionHabit.WouldMakeAHabit(officeId);
-        int patronFavour = isJust ? _dutyRules.FavourForDutyDone : makesAHabit ? _dutyRules.FavourForSoldJustice : 0;
+        int patronFavour = isJust ? (asDuty ? _dutyRules.FavourForDutyDone : 0) : makesAHabit ? _dutyRules.FavourForSoldJustice : 0;
         bool leans = playerClanId is null ? courtCase.LordsManId is not null : Leans(courtCase, playerClanId);
         int lordFavour =
             !leans ? 0 :
@@ -86,12 +89,13 @@ public sealed class JudgeCaseUseCase
             makesAHabit, patronFavour, lordFavour);
     }
 
-    public CaseStakes Execute(string heroId, string clanId, Office office, CourtCase courtCase, bool forFirst, float day)
+    public CaseStakes Execute(
+        string heroId, string clanId, Office office, CourtCase courtCase, bool forFirst, float day, bool asDuty = true)
     {
-        CaseStakes stakes = Stakes(courtCase, forFirst, clanId, office.Id);
+        CaseStakes stakes = Stakes(courtCase, forFirst, clanId, office.Id, asDuty);
         _corruptionHabit.Record(office.Id, stakes.IsSold);
 
-        if (stakes.IsJust)
+        if (stakes.IsJust && asDuty)
         {
             _dutyDischarge.Deed(heroId, office, clanId, DeedKind.DutyDone, day);
         }

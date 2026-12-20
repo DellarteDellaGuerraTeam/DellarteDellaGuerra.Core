@@ -1,4 +1,5 @@
 using Bannerlord.Affinities.Domain.Quarrels;
+using Bannerlord.Affinities.Domain.Quarrels.Port;
 using Bannerlord.Affinities.Registry;
 using Xunit;
 
@@ -29,6 +30,31 @@ public class QuarrelRegistryTests
     }
 
     [Fact]
+    public void WriteThenRead_KeepsTheSeasonsOtherHousesKeepThePlayersHoldings()
+    {
+        var registry = new QuarrelRegistry(new SaveLine());
+        registry.Forfeit(new ForfeitSeason("croft", "clinton", 40.5f));
+
+        var loaded = new QuarrelRegistry(new SaveLine());
+        loaded.Read(registry.Write());
+
+        Assert.Equal(new ForfeitSeason("croft", "clinton", 40.5f), loaded.SeasonOf("croft"));
+        Assert.False(loaded.IsContested("croft"));
+    }
+
+    [Fact]
+    public void Read_HoldsNoSeason_ForASaveMadeBeforeSeasons()
+    {
+        var registry = new QuarrelRegistry(new SaveLine());
+        registry.Forfeit(new ForfeitSeason("croft", "clinton", 40f));
+
+        registry.Read(new List<string> { "Q|1|beaumont|clinton|mill|stoneleigh|warwickshire|3|10|24|1|None||0", "N|2" });
+
+        Assert.Empty(registry.Seasons());
+        Assert.Single(registry.All());
+    }
+
+    [Fact]
     public void Read_HoldsNoQuarrel_ForASaveMadeBeforeQuarrels()
     {
         var registry = new QuarrelRegistry(new SaveLine());
@@ -50,6 +76,7 @@ public class QuarrelRegistryTests
         registry.Save(messenger);
         registry.NoteSuitor(7f);
         registry.NoteRefused("grey", 8f);
+        registry.NoteToldToWait("talbot", 9f);
 
         var loaded = new MessengerRegistry(new SaveLine());
         loaded.Read(registry.Write());
@@ -57,6 +84,7 @@ public class QuarrelRegistryTests
         Assert.Equal(messenger, Assert.Single(loaded.All()));
         Assert.Equal(7f, loaded.LastSuitor());
         Assert.Equal(8f, loaded.Refused("grey"));
+        Assert.Equal(9f, loaded.ToldToWait("talbot"));
         Assert.Equal(2, loaded.NextId());
     }
 

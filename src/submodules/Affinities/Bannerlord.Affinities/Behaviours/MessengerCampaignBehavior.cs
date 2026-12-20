@@ -11,9 +11,11 @@ namespace Bannerlord.Affinities.Behaviours;
 /// <summary>
 /// Brings the waiting messengers to the player, one at a time, at an hour when he can hear them:
 /// on the open map or in the menu of a settlement he is in, never in a battle, a conversation or
-/// over another question (see <see cref="MessengerMoment"/>). A messenger is kept, and saved, until
-/// he is answered or his matter lapses; sent away with "Not yet" he comes back after a day. Each
-/// week a house that would take the player's fee may send to say so.
+/// over another question (see <see cref="MessengerMoment"/>). The hour only marks that one may be
+/// heard; he is raised at the next application frame, outside the campaign tick, and only if the
+/// moment still serves then. A messenger is kept, and saved, until he is answered or his matter
+/// lapses; sent away with "Not yet" he comes back after a day, or after the days his matter says.
+/// Each week a house that would take the player's fee may send to say so.
 /// </summary>
 public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
 {
@@ -26,6 +28,7 @@ public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
 
     private int? _showingId;
     private bool _suitorDue;
+    private bool _raiseHeld;
 
     public MessengerCampaignBehavior(
         Muster muster,
@@ -75,6 +78,17 @@ public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
             _showingId = null;
         }
 
+        if (_showingId is null && !_raiseHeld)
+        {
+            _raiseHeld = true;
+            _notifier.AtNextFrame(() => RaiseIfNow(playerClanId));
+        }
+    }
+
+    private void RaiseIfNow(string playerClanId)
+    {
+        _raiseHeld = false;
+
         if (_showingId is null && _messengerMoment.IsNow())
         {
             ShowNext(playerClanId);
@@ -99,7 +113,7 @@ public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
         _notifier.Choose(
             shown.Title, shown.Text, choices, "So be it", shown.Leave,
             choiceId => Answer(messenger.Id, choiceId, playerClanId),
-            () => Hold(messenger.Id));
+            () => Hold(messenger.Id, shown.LeaveHoldDays));
     }
 
     private void Answer(int messengerId, string choiceId, string playerClanId)
@@ -113,10 +127,11 @@ public sealed class MessengerCampaignBehavior : CampaignBehaviorBase
         }
     }
 
-    private void Hold(int messengerId)
+    private void Hold(int messengerId, float? days)
     {
         _showingId = null;
-        _messengerDesk.Hold(messengerId, _campaignLookup.Today);
-        _notifier.Log("The messenger will wait on your answer, and come again tomorrow.");
+        _messengerDesk.Hold(messengerId, _campaignLookup.Today, days);
+        _notifier.Log(days is null ? "The messenger will wait on your answer, and come again tomorrow."
+            : "The messenger will wait on your answer, and come again in " + days.Value.ToString("0") + " days.");
     }
 }

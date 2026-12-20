@@ -56,7 +56,7 @@ public class MessengerPostTests
         Quarrel quarrel = _parts.BeaumontAndClinton();
         Assert.Single(_parts.Queue.All());
 
-        _parts.Ending.Dropped(quarrel);
+        _parts.Ending.Dropped(quarrel, 12f);
 
         Assert.Empty(_parts.Queue.All());
     }

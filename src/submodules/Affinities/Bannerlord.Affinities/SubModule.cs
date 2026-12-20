@@ -41,6 +41,7 @@ public class SubModule : MBSubModuleBase
 
         // Told here rather than on the campaign tick, which stops while the game is paused or in a menu.
         _notifier.TellConsequences();
+        _notifier.RaiseHeldWindows();
     }
 
     protected override void InitializeGameStarter(Game game, IGameStarter starterObject)

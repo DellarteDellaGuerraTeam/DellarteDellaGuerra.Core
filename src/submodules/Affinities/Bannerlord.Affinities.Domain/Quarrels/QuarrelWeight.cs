@@ -24,16 +24,23 @@ public readonly struct QuarrelSide
     public bool Includes(string? clanId) => clanId is not null && (clanId == HouseId || clanId == LordId);
 }
 
-/// <summary>Both sides weighed: their weights, the first side's chance in hundredths, and who holds the shire's law.</summary>
+/// <summary>
+/// Both sides weighed: their weights, the first side's chance in hundredths, who holds the shire's
+/// law, and the lord who took each side's part (null when it went alone).
+/// </summary>
 public readonly struct QuarrelScales
 {
-    public QuarrelScales(float firstWeight, float secondWeight, int firstChance, string? sheriffId, string? justiceId)
+    public QuarrelScales(
+        float firstWeight, float secondWeight, int firstChance, string? sheriffId, string? justiceId,
+        string? firstLordId = null, string? secondLordId = null)
     {
         FirstWeight = firstWeight;
         SecondWeight = secondWeight;
         FirstChance = firstChance;
         SheriffId = sheriffId;
         JusticeId = justiceId;
+        FirstLordId = firstLordId;
+        SecondLordId = secondLordId;
     }
 
     public float FirstWeight { get; }
@@ -44,13 +51,16 @@ public readonly struct QuarrelScales
 
     public string? SheriffId { get; }
     public string? JusticeId { get; }
+    public string? FirstLordId { get; }
+    public string? SecondLordId { get; }
 }
 
 /// <summary>
 /// The one rule that decides every quarrel at law, the player's as much as anyone's. A side weighs
-/// what its house counts for in the shire, and with it what its lord counts for there (the power of
-/// his house, his affinity's part in it included) when the lord takes its part, and weighs more
-/// when the sheriff's place or the justice's place there is held by the house or by that lord. The first side's
+/// what its lord counts for in the shire when the lord takes its part (the power of his house, his
+/// affinity's part in it included, so his man is counted there once), else what its own house
+/// counts for, and weighs more when the sheriff's place or the justice's place there is held by
+/// the house or by that lord. The first side's
 /// chance is its part of both weights, never less than the least chance nor more than its
 /// opposite; with no weight on either side it is even. The player's offices count for his side as
 /// anyone's do.
@@ -86,7 +96,8 @@ public sealed class QuarrelWeight
         float firstWeight = WeightOf(first, power, sheriffId, justiceId);
         float secondWeight = WeightOf(second, power, sheriffId, justiceId);
 
-        return new QuarrelScales(firstWeight, secondWeight, ChanceOf(firstWeight, secondWeight), sheriffId, justiceId);
+        return new QuarrelScales(
+            firstWeight, secondWeight, ChanceOf(firstWeight, secondWeight), sheriffId, justiceId, first.LordId, second.LordId);
     }
 
     /// <summary>Whether the first side wins, by its chance.</summary>
@@ -101,7 +112,7 @@ public sealed class QuarrelWeight
 
     private float WeightOf(QuarrelSide side, ShirePower? power, string? sheriffId, string? justiceId)
     {
-        float points = PointsOf(power, side.HouseId) + (side.LordId is null ? 0f : PointsOf(power, side.LordId));
+        float points = PointsOf(power, side.LordId ?? side.HouseId);
 
         return points
                + (side.Includes(sheriffId) ? _quarrelRules.SheriffWeight : 0f)

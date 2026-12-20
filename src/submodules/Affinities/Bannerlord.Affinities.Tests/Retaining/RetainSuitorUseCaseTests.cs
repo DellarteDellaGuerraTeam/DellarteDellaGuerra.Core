@@ -30,6 +30,17 @@ public class RetainSuitorUseCaseTests
     }
 
     [Fact]
+    public void Refusal_TellsBeforehand_WhatExecuteWouldRefuse()
+    {
+        Assert.Null(_rig.RetainSuitor.Refusal("knight", "lord"));
+
+        _rig.World.Gold["lord-head"] = 874;
+
+        Assert.Equal(RetainSuitorResult.CannotPay, _rig.RetainSuitor.Refusal("knight", "lord"));
+        Assert.Null(_rig.Affinity.LordOf("knight"));
+    }
+
+    [Fact]
     public void Execute_TakesNoGoldFromTheLord_WhenHeRetainsTheHouse()
     {
         RetainSuitorResult result = _rig.RetainSuitor.Execute("knight", "lord", 6f);

@@ -12,10 +12,11 @@ namespace Bannerlord.Affinities.Domain.Quarrels;
 /// The player as a lord, when a house of his livery is at law with a neighbour of another
 /// livery. He may maintain his man: it costs gold by the greater degree of the two houses, his
 /// weight in the shire goes with his man's, his name for good lordship rises for trying and more
-/// for winning, and the other side's lord thinks the less of him. He may send them to a love-day:
-/// a little gold, and only when the other side's lord does not dislike him; nobody loses. Or he
-/// may leave his man to the law: his name falls, his man thinks the less of him, and his man goes
-/// to law alone.
+/// for winning, and the other side's lord thinks the less of him. He may send them to a love-day,
+/// only when the other side's lord does not dislike him: it costs half of what maintaining would,
+/// nobody loses, and his name for good lordship neither rises nor falls, for his man gets half a
+/// loaf. Or he may leave his man to the law: his name falls, his man thinks the less of him, and
+/// his man goes to law alone.
 /// </summary>
 public sealed class HisMansQuarrelUseCase
 {
@@ -64,8 +65,8 @@ public sealed class HisMansQuarrelUseCase
         {
             new ChoiceStakes(QuarrelChoice.Maintain, maintenance, 0, Maintained(quarrel, playerClanId).FirstChance,
                 gold < maintenance ? QuarrelRefusal.CannotPay : null),
-            new ChoiceStakes(QuarrelChoice.LoveDay, _quarrelRules.LoveDayCost, 0, null,
-                disliked ? QuarrelRefusal.OtherLordDislikesYou : gold < _quarrelRules.LoveDayCost ? QuarrelRefusal.CannotPay : null),
+            new ChoiceStakes(QuarrelChoice.LoveDay, LoveDayCost(quarrel), 0, null,
+                disliked ? QuarrelRefusal.OtherLordDislikesYou : gold < LoveDayCost(quarrel) ? QuarrelRefusal.CannotPay : null),
             new ChoiceStakes(QuarrelChoice.LeaveToTheLaw, 0, 0, Alone(quarrel).FirstChance, null)
         };
     }
@@ -87,7 +88,7 @@ public sealed class HisMansQuarrelUseCase
             playerClanId, _quarrelRules.MaintainedLordship + (won ? _quarrelRules.MaintainedAndWonLordship : 0));
         _regard.Change(heroId, OtherLordOf(quarrel), _quarrelRules.OtherLordRegard);
 
-        QuarrelEnd end = _quarrelEnding.Won(quarrel, QuarrelEndKind.Maintained, won, playerClanId, day);
+        QuarrelEnd end = _quarrelEnding.Won(quarrel, QuarrelEndKind.Maintained, won, scales, playerClanId, day);
 
         return new QuarrelOutcome(end, scales.FirstChance, cost, lordship);
     }
@@ -101,14 +102,16 @@ public sealed class HisMansQuarrelUseCase
             return new QuarrelOutcome(null, Refusal: QuarrelRefusal.OtherLordDislikesYou);
         }
 
-        if (_purse.GoldOf(heroId) < _quarrelRules.LoveDayCost)
+        int cost = LoveDayCost(quarrel);
+
+        if (_purse.GoldOf(heroId) < cost)
         {
             return new QuarrelOutcome(null, Refusal: QuarrelRefusal.CannotPay);
         }
 
-        _purse.Take(heroId, _quarrelRules.LoveDayCost);
+        _purse.Take(heroId, cost);
 
-        return new QuarrelOutcome(_quarrelEnding.LoveDay(quarrel, day), GoldSpent: _quarrelRules.LoveDayCost);
+        return new QuarrelOutcome(_quarrelEnding.LoveDay(quarrel, day), GoldSpent: cost);
     }
 
     public QuarrelOutcome LeaveToTheLaw(Quarrel quarrel, string playerClanId, float day)
@@ -118,7 +121,8 @@ public sealed class HisMansQuarrelUseCase
         _regard.Change(heroId, quarrel.FirstHouseId, _quarrelRules.LeftToTheLawRegard);
 
         QuarrelScales scales = Alone(quarrel);
-        QuarrelEnd end = _quarrelEnding.Won(quarrel, QuarrelEndKind.LeftAlone, _quarrelWeight.FirstWins(scales), playerClanId, day);
+        QuarrelEnd end = _quarrelEnding.Won(
+            quarrel, QuarrelEndKind.LeftAlone, _quarrelWeight.FirstWins(scales), scales, playerClanId, day);
 
         return new QuarrelOutcome(end, scales.FirstChance, LordshipAfter: lordship);
     }
@@ -133,6 +137,8 @@ public sealed class HisMansQuarrelUseCase
 
         return _quarrelRules.MaintenanceCostOf(first > second ? first : second);
     }
+
+    public int LoveDayCost(Quarrel quarrel) => _quarrelRules.LoveDayCostOf(MaintenanceCost(quarrel));
 
     /// <summary>The scales when the player's weight goes with his man's.</summary>
     public QuarrelScales Maintained(Quarrel quarrel, string playerClanId) =>

@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Estates;
+using Bannerlord.Affinities.Registry;
 using Bannerlord.Affinities.Tests.Fakes;
 using Xunit;
 
@@ -15,7 +16,10 @@ public class EstateAffairsTests
         var parts = new AffairsParts(rig);
         _estateAffairs = new EstateAffairs(
             parts.CampaignLookup, rig.Manors, rig.PurchaseManor, rig.SellManor, rig.TenantLevy, rig.SueLivery,
-            rig.EstateIncome, rig.EstateRules, parts.DistraintOfficers, parts.Names, rig.TalkOfTheShire);
+            rig.EstateIncome, rig.EstateRules, parts.DistraintOfficers, parts.Names, rig.TalkOfTheShire,
+            new HoldingAtLawWords(
+                new QuarrelRegistry(new SaveLine()),
+                new QuarrelThingWords(parts.Names, new OfficePlaceWords(parts.Names), rig.Manors, rig.Offices), parts.Names, parts.Names));
     }
 
     [Fact]

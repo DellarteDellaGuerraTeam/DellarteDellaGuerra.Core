@@ -7,7 +7,8 @@ namespace Bannerlord.Affinities.Domain.Offices;
 
 /// <summary>
 /// The fees patrons pay the officers they appointed. An office a neighbour disputes at law pays no
-/// fee while the quarrel lasts.
+/// fee while the quarrel lasts; when its holder lost that quarrel, the other house draws the fee
+/// for a season.
 /// </summary>
 public sealed class OfficeAccounts : IAccountSource
 {
@@ -40,7 +41,8 @@ public sealed class OfficeAccounts : IAccountSource
             }
 
             int fee = _dailyRate.Of(_officeCatalogue.TermsOf(office.Kind).AnnualFee);
-            lines.Add(new AccountLine(office.HolderClanId, AccountKind.OfficeFees, fee));
+            string collectorId = _contestedHoldings?.SeasonOf(office.Id)?.KeeperId ?? office.HolderClanId;
+            lines.Add(new AccountLine(collectorId, AccountKind.OfficeFees, fee));
             lines.Add(new AccountLine(office.GrantedByPatronId, AccountKind.OfficeFeesPaid, -fee));
         }
 

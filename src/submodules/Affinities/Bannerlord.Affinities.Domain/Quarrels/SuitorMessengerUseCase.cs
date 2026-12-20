@@ -6,9 +6,9 @@ namespace Bannerlord.Affinities.Domain.Quarrels;
 
 /// <summary>
 /// A house that would take the player's fee sends to say so, at most one a week: the greatest of
-/// the houses the Affinity page lists, passing over one he refused in the last four weeks and one
-/// whose messenger still waits. The messenger waits a week; the house stays on the page whatever
-/// he answers, as before.
+/// the houses the Affinity page lists, passing over one he refused in the last four weeks, one he
+/// told to wait in the last four weeks, and one whose messenger still waits. The messenger waits a
+/// week; the house stays on the page whatever he answers, as before.
 /// </summary>
 public sealed class SuitorMessengerUseCase
 {
@@ -35,7 +35,8 @@ public sealed class SuitorMessengerUseCase
             return null;
         }
 
-        string? suitorId = _suitors.Of(lordClanId).FirstOrDefault(clanId => !WasRefused(clanId, day) && !IsWaiting(clanId));
+        string? suitorId = _suitors.Of(lordClanId)
+            .FirstOrDefault(clanId => !WasRefused(clanId, day) && !WasToldToWait(clanId, day) && !IsWaiting(clanId));
 
         if (suitorId is null)
         {
@@ -52,11 +53,21 @@ public sealed class SuitorMessengerUseCase
 
     public void Refuse(string suitorId, float day) => _messengerQueue.NoteRefused(suitorId, day);
 
+    /// <summary>The player lets the house wait: it stays on the page, and does not send again for a while.</summary>
+    public void LetWait(string suitorId, float day) => _messengerQueue.NoteToldToWait(suitorId, day);
+
     private bool WasRefused(string clanId, float day)
     {
         float? refused = _messengerQueue.Refused(clanId);
 
         return refused is not null && day - refused.Value < _quarrelRules.SuitorRefusedDays;
+    }
+
+    private bool WasToldToWait(string clanId, float day)
+    {
+        float? told = _messengerQueue.ToldToWait(clanId);
+
+        return told is not null && day - told.Value < _quarrelRules.SuitorWaitDays;
     }
 
     private bool IsWaiting(string clanId) =>

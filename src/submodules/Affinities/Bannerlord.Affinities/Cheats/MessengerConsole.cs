@@ -81,7 +81,20 @@ public sealed class MessengerConsole
 
         answer.Value.Outcome.FollowOn();
 
-        return (answer.Value.Answered ? "Answered: ": "Not answered, he comes again tomorrow: ") + answer.Value.Outcome.Message;
+        return (answer.Value.Answered ? "Answered: " : "Not answered, he comes again later: ") + answer.Value.Outcome.Message;
+    }
+
+    /// <summary>Calls back a messenger sent away for now, as one waiting on the player's lord, and shows what he says.</summary>
+    public string Recall(List<string> args)
+    {
+        if (args.Count < 1 || !int.TryParse(args[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int messengerId))
+        {
+            return "Usage: affinities.messenger_recall <messengerId>";
+        }
+
+        return _messengerDesk.Recall(messengerId, _campaignLookup.Today)
+            ? "You call the messenger back.\n" + Messengers()
+            : "No messenger numbered " + messengerId + " waits on you.";
     }
 
     public string OfferNow(List<string> args)

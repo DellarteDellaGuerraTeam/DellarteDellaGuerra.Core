@@ -57,6 +57,31 @@ public class SuitorMessengersTests
     }
 
     [Fact]
+    public void Show_GreysTake_WithTheReason_WhenThePlayerCannotShowASeasonsFee()
+    {
+        _parts.Rig.World.Gold[QuarrelParts.Hero] = 0;
+        _parts.SuitorMessenger.Send(QuarrelParts.Player, 7f);
+
+        MessengerChoice take = _desk.Next(QuarrelParts.Player, 7f)!.Value.Shown.Choices.First();
+
+        Assert.False(take.IsOpen);
+        Assert.StartsWith("You cannot show them a season's fee: ", take.Hint);
+    }
+
+    [Fact]
+    public void Answer_Wait_KeepsTheHouseFromSendingAgainForFourWeeks()
+    {
+        Messenger messenger = _parts.SuitorMessenger.Send(QuarrelParts.Player, 7f)!;
+
+        MessengerAnswer answer = _desk.Answer(messenger.Id, SuitorMessengers.Wait, QuarrelParts.Player, 7f)!.Value;
+
+        Assert.True(answer.Answered);
+        Assert.Equal(7f, _parts.Queue.ToldToWait("beauchamp"));
+        Assert.Null(_parts.SuitorMessenger.Send(QuarrelParts.Player, 34f, evenIfTooSoon: true));
+        Assert.NotNull(_parts.SuitorMessenger.Send(QuarrelParts.Player, 35f));
+    }
+
+    [Fact]
     public void Next_SendsAwayUnheard_AHouseThatNoLongerSeeksTheFee()
     {
         _parts.SuitorMessenger.Send(QuarrelParts.Player, 7f);
