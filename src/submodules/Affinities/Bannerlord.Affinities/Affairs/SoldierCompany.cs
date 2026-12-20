@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Bannerlord.Affinities.Registry;
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 
 namespace Bannerlord.Affinities.Affairs;
@@ -14,7 +13,15 @@ namespace Bannerlord.Affinities.Affairs;
 /// </summary>
 public sealed class SoldierCompany : ISavedState
 {
-    private bool _joinedRealmToServe;
+    private const string NoRealm = "0";
+
+    private readonly IPlayerRealm _playerRealm;
+    private string? _joinedRealmId;
+
+    public SoldierCompany(IPlayerRealm playerRealm)
+    {
+        _playerRealm = playerRealm;
+    }
 
     public string Key => "AffinitiesSoldierCompany";
 
@@ -23,14 +30,18 @@ public sealed class SoldierCompany : ISavedState
 
     public void Join(Hero lord)
     {
-        if (Clan.PlayerClan.Kingdom is null && lord.Clan?.Kingdom is not null)
-        {
-            // The lord pays the wage himself, so the realm's own mercenary award is nil.
-            ChangeKingdomAction.ApplyByJoinFactionAsMercenary(Clan.PlayerClan, lord.Clan.Kingdom, default, 0, false);
-            _joinedRealmToServe = true;
-        }
-
+        HireInto(lord.Clan?.Kingdom?.StringId);
         Follow(lord);
+    }
+
+    /// <summary>Hires a player with no realm into the lord's realm, and keeps which realm it was.</summary>
+    public void HireInto(string? lordRealmId)
+    {
+        if (_playerRealm.CurrentRealmId() is null && lordRealmId is not null)
+        {
+            _playerRealm.HireAsMercenaryOf(lordRealmId);
+            _joinedRealmId = lordRealmId;
+        }
     }
 
     public void Follow(Hero lord)
@@ -47,31 +58,49 @@ public sealed class SoldierCompany : ISavedState
     /// </summary>
     public void StayInRealm()
     {
-        Kingdom? realm = Clan.PlayerClan.Kingdom;
+        string? realmId = ServedRealmId();
 
-        if (_joinedRealmToServe && realm is not null && Clan.PlayerClan.IsUnderMercenaryService)
+        if (realmId is not null)
         {
-            // No scene notification: for a clan without a banner scene it is a blank screen the player must click away.
-            ChangeKingdomAction.ApplyByJoinToKingdom(Clan.PlayerClan, realm, showNotification: false);
+            _playerRealm.SwearTo(realmId);
         }
 
-        _joinedRealmToServe = false;
+        _joinedRealmId = null;
     }
 
     public void Leave()
     {
-        if (_joinedRealmToServe && Clan.PlayerClan.IsUnderMercenaryService)
+        if (ServedRealmId() is not null)
         {
-            ChangeKingdomAction.ApplyByLeaveKingdomAsMercenary(Clan.PlayerClan, false);
+            _playerRealm.LeaveHire();
         }
 
-        _joinedRealmToServe = false;
+        _joinedRealmId = null;
     }
 
-    public List<string> Write() => new() { _joinedRealmToServe ? "1" : "0" };
+    public List<string> Write() => new() { _joinedRealmId ?? NoRealm };
 
+    /// <summary>
+    /// Reads the realm joined to serve. A line from before realms were kept ("1") names none, so
+    /// it is not acted on, like "0".
+    /// </summary>
     public void Read(List<string> lines)
     {
-        _joinedRealmToServe = lines.Count > 0 && lines[0] == "1";
+        string? line = lines.Count > 0 ? lines[0] : null;
+
+        _joinedRealmId = string.IsNullOrEmpty(line) || line == NoRealm || line == "1" ? null : line;
+    }
+
+    /// <summary>
+    /// The realm the company hired him into, while he is still hired into that very one: if he has
+    /// since left it or signed with another, the hire is not the company's to end.
+    /// </summary>
+    private string? ServedRealmId()
+    {
+        bool stillHired = _joinedRealmId is not null
+            && _playerRealm.CurrentRealmId() == _joinedRealmId
+            && _playerRealm.ServesForWages();
+
+        return stillHired ? _joinedRealmId : null;
     }
 }

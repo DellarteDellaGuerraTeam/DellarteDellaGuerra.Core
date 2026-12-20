@@ -432,6 +432,53 @@ public class SettlePromisesUseCaseTests
         Assert.Null(rig.GoodLordshipLedger.Find("patron"));
     }
 
+    [Fact]
+    public void Execute_VoidsThePromiseAndJudgesNobody_WhenTheHouseIsSwornToAnotherRealm()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.RealmByClan["patron"] = "scotland";
+        rig.World.RealmByClan["clan"] = "england";
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, "patron");
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(Dignity.Knight, rig.StandingLadder.RankOf("hero"));
+        Assert.Null(rig.GoodLordshipLedger.Find("patron"));
+    }
+
+    [Fact]
+    public void Execute_KeepsThePromise_WhenTheHouseOnlyServesAnotherRealmForPay()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.RealmByClan["patron"] = "scotland";
+        rig.World.RealmByClan["clan"] = "england";
+        rig.World.Mercenaries.Add("clan");
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, "patron");
+
+        Assert.Equal(PromiseStatus.Kept, Assert.Single(settled).Status);
+        Assert.Equal(("barony-1", "hero", 30f), Assert.Single(rig.World.Grants));
+    }
+
+    [Fact]
+    public void Execute_VoidsThePromiseAndJudgesNobody_WhenTheHouseHasFallen()
+    {
+        var rig = new Rig();
+        ArrangePromise(rig);
+        rig.World.FallenHouses.Add("clan");
+
+        var settled = rig.SettlePromises.Execute("war-1", PatronWins, 30f, null);
+
+        Assert.Equal(PromiseStatus.Void, Assert.Single(settled).Status);
+        Assert.Empty(rig.World.Grants);
+        Assert.Empty(rig.World.PromiseClaims);
+        Assert.Equal(50, rig.GoodLordship.ScoreOf("patron"));
+    }
+
     private static void ArrangePromise(Rig rig)
     {
         rig.StandingLadder.Place("hero", Dignity.Knight, 0f);

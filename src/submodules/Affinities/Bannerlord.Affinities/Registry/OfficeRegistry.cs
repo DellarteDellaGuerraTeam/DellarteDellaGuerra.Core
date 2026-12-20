@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Offices;
@@ -7,7 +8,10 @@ namespace Bannerlord.Affinities.Registry;
 
 /// <summary>
 /// The offices of the realm, indexed by shire because power and the farm are worked out shire by
-/// shire. Line: Id|Kind|SeatId|ShireId|HolderClanId|GrantedByPatronId|HeldSinceDay|TermEndsDay.
+/// shire, and by holder because every candidate for an office is asked how many he holds. A
+/// holder's list is drawn up when it is first asked for and kept until one of his offices
+/// changes; reading draws lists up, so they are kept in a concurrent dictionary, as the
+/// indentures are. Line: Id|Kind|SeatId|ShireId|HolderClanId|GrantedByPatronId|HeldSinceDay|TermEndsDay.
 /// </summary>
 public sealed class OfficeRegistry : IOfficeRepository, ISavedState
 {
@@ -16,6 +20,7 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
     private readonly SaveLine _saveLine;
     private readonly Dictionary<string, Office> _offices = new();
     private readonly Dictionary<string, List<string>> _officeIdsByShireId = new();
+    private readonly ConcurrentDictionary<string, List<Office>> _officesByHolderClanId = new();
 
     public OfficeRegistry(SaveLine saveLine)
     {
@@ -33,12 +38,24 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
             ? officeIds.Select(officeId => _offices[officeId]).ToList()
             : NoOffices;
 
-    public IReadOnlyList<Office> HeldBy(string clanId) =>
-        _offices.Values.Where(office => office.HolderClanId == clanId).ToList();
+    public IReadOnlyList<Office> HeldBy(string clanId)
+    {
+        if (!_officesByHolderClanId.TryGetValue(clanId, out List<Office>? held))
+        {
+            // The list keeps the order of the offices themselves, as a full scan would.
+            held = _offices.Values.Where(office => office.HolderClanId == clanId).ToList();
+            _officesByHolderClanId[clanId] = held;
+        }
+
+        return held.ToList();
+    }
 
     public void Save(Office office)
     {
-        string? knownShireId = Find(office.Id)?.ShireId;
+        Office? known = Find(office.Id);
+        string? knownShireId = known?.ShireId;
+        ForgetHolder(known?.HolderClanId);
+        ForgetHolder(office.HolderClanId);
 
         if (knownShireId != office.ShireId)
         {
@@ -60,8 +77,18 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
             return;
         }
 
+        ForgetHolder(office.HolderClanId);
         _officeIdsByShireId[office.ShireId].Remove(officeId);
         _offices.Remove(officeId);
+    }
+
+    /// <summary>Drops the holder's list, so that it is drawn up afresh when next asked for.</summary>
+    private void ForgetHolder(string? clanId)
+    {
+        if (clanId is not null)
+        {
+            _officesByHolderClanId.TryRemove(clanId, out _);
+        }
     }
 
     private void ListUnderItsShire(Office office)
@@ -86,6 +113,7 @@ public sealed class OfficeRegistry : IOfficeRepository, ISavedState
     {
         _offices.Clear();
         _officeIdsByShireId.Clear();
+        _officesByHolderClanId.Clear();
 
         foreach (string line in lines)
         {

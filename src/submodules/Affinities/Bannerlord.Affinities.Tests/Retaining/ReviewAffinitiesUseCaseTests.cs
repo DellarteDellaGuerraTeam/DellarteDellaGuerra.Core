@@ -336,7 +336,7 @@ public class ReviewAffinitiesUseCaseTests
         ArrangeRetainerOfDegrees(rig, Dignity.Knight, Dignity.Knight);
         rig.World.Sovereigns.Add("retainer");
         var underTheRulersPeerage = new ReviewAffinitiesUseCase(
-            rig.Indentures, rig.World, rig.World,
+            rig.Indentures, rig.World, rig.World, rig.World,
             new DignityRoll(rig.Standings, rig.World, new SovereignPeerage(rig.World, rig.World)),
             rig.GoodLordship, rig.RetainingRules, rig.OfficeRegister, rig.PromiseBond);
 
@@ -420,6 +420,71 @@ public class ReviewAffinitiesUseCaseTests
 
         Assert.Single(review.HouseGone);
         Assert.Empty(review.RealmParted);
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndenture_WhenTheTwoHousesAreAtWar_ThoughTheRetainerHasNoRealm()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, null, "york");
+        rig.World.Wars.Add(("retainer", "lord"));
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Equal("retainer", Assert.Single(review.Hostile).RetainerClanId);
+        Assert.Null(rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_KeepsTheIndenture_WhenTheTwoHousesAreNotAtWar()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "york", "york");
+        rig.World.Wars.Add(("retainer", "somebody-else"));
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Empty(review.Hostile);
+        Assert.Equal("lord", rig.Affinity.LordOf("retainer"));
+    }
+
+    [Fact]
+    public void Execute_EndsTheIndentureOfTheHouseThatJudgesItsOwnLord_WhenTheyAreAtWar()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("player", "lord");
+        rig.World.Wars.Add(("lord", "player"));
+
+        AffinityReview review = rig.ReviewAffinities.Execute("player");
+
+        Assert.Equal("player", Assert.Single(review.Hostile).RetainerClanId);
+        Assert.Null(rig.Affinity.LordOf("player"));
+    }
+
+    [Fact]
+    public void Execute_CountsAnEnemyOnce_WhenHisLordIsAlsoOfAnotherRealm()
+    {
+        var rig = new Rig();
+        ArrangeRetainerOfRealms(rig, "york", "lancaster");
+        rig.World.Wars.Add(("retainer", "lord"));
+
+        AffinityReview review = rig.ReviewAffinities.Execute(null);
+
+        Assert.Single(review.Hostile);
+        Assert.Empty(review.RealmParted);
+    }
+
+    [Fact]
+    public void Execute_GivesBackTheOfficesOfTheLordsGift_WhenTheTwoHousesAreAtWar()
+    {
+        var rig = new Rig();
+        new HouseBuilder(rig).Retain("retainer", "lord");
+        rig.Offices.Save(new Office("o", OfficeKind.Bailiff, "v1", "essex", "retainer", "lord"));
+        rig.World.Wars.Add(("retainer", "lord"));
+
+        rig.ReviewAffinities.Execute(null);
+
+        Assert.Null(rig.Offices.Find("o")!.HolderClanId);
     }
 
     [Fact]

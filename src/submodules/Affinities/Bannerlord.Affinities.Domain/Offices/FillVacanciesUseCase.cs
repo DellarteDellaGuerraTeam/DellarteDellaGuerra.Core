@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Domain.Offices;
 
@@ -22,6 +23,7 @@ public sealed class FillVacanciesUseCase
     private readonly OfficeCandidates _officeCandidates;
     private readonly ShireMap _shireMap;
     private readonly OfficeRewards _officeRewards;
+    private readonly DignityRoll _dignityRoll;
 
     public FillVacanciesUseCase(
         IOfficeRepository officeRepository,
@@ -29,7 +31,8 @@ public sealed class FillVacanciesUseCase
         OfficeRegister officeRegister,
         OfficeCandidates officeCandidates,
         ShireMap shireMap,
-        OfficeRewards officeRewards)
+        OfficeRewards officeRewards,
+        DignityRoll dignityRoll)
     {
         _officeRepository = officeRepository;
         _officePatrons = officePatrons;
@@ -37,10 +40,20 @@ public sealed class FillVacanciesUseCase
         _officeCandidates = officeCandidates;
         _shireMap = shireMap;
         _officeRewards = officeRewards;
+        _dignityRoll = dignityRoll;
     }
 
     /// <summary>Returns the offices as filled.</summary>
     public IReadOnlyList<Office> Execute(float day, string? exemptClanId)
+    {
+        // Giving offices raises and lowers nobody, so each house's degree is read once for the round.
+        using (_dignityRoll.HoldStill())
+        {
+            return Fill(day, exemptClanId);
+        }
+    }
+
+    private IReadOnlyList<Office> Fill(float day, string? exemptClanId)
     {
         var filled = new List<Office>();
 

@@ -53,6 +53,6 @@ public sealed class DadgBaroniesTests
             _fakeClaimRepository,
             new SuzeraintyPolicy(_fakeTitleRepository, new FakeFeudalStructure(), new FakeGenealogy()));
 
-        return new DadgBaronies(promisableBaronies, _fakeTitleRepository, _fakeClaimRepository);
+        return new DadgBaronies(promisableBaronies, _fakeTitleRepository, _fakeClaimRepository, new BaronFealty());
     }
 }

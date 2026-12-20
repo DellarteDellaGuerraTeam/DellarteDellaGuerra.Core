@@ -9,21 +9,27 @@ namespace DellarteDellaGuerra.Integration.Affinities;
 
 /// <summary>
 /// Keeps or breaks a lord's promise of a barony in DADG's terms. A kept promise gives the hero the
-/// barony's seat, and the dignity follows the seat as it does for any gift; the hero's house
-/// becomes a vassal of the realm the barony lies in. A broken promise leaves the hero a claim.
+/// barony's seat, and the dignity follows the seat as it does for any gift; a landless house or a
+/// hired sword becomes a vassal of the realm the barony lies in, and a house sworn to another realm
+/// is never moved out of it, so it is not given the barony. A broken promise leaves the hero a claim.
 /// </summary>
 public sealed class DadgBaronies : IBaronies
 {
     private readonly PromisableBaronies _promisableBaronies;
     private readonly ITitleRepository _titleRepository;
     private readonly IClaimRepository _claimRepository;
+    private readonly BaronFealty _baronFealty;
 
     public DadgBaronies(
-        PromisableBaronies promisableBaronies, ITitleRepository titleRepository, IClaimRepository claimRepository)
+        PromisableBaronies promisableBaronies,
+        ITitleRepository titleRepository,
+        IClaimRepository claimRepository,
+        BaronFealty baronFealty)
     {
         _promisableBaronies = promisableBaronies;
         _titleRepository = titleRepository;
         _claimRepository = claimRepository;
+        _baronFealty = baronFealty;
     }
 
     public string? FindPromisable(string patronClanId, string enemyClanId) =>
@@ -52,9 +58,16 @@ public sealed class DadgBaronies : IBaronies
         }
 
         Kingdom? realm = seat.OwnerClan?.Kingdom;
+        FealtyStep step = _baronFealty.Before(
+            hero.Clan.Kingdom?.StringId, hero.Clan.IsUnderMercenaryService, realm?.StringId);
+
+        if (step == FealtyStep.Refuse)
+        {
+            return false;
+        }
 
         // A baron holds of the realm his barony lies in, so a landless man or a hired sword is sworn in first.
-        if (realm is not null && (hero.Clan.Kingdom != realm || hero.Clan.IsUnderMercenaryService))
+        if (step == FealtyStep.SwearIn && realm is not null)
         {
             // No scene notification: for a clan without a banner scene it is a blank screen the player must click away.
             ChangeKingdomAction.ApplyByJoinToKingdom(hero.Clan, realm, showNotification: false);

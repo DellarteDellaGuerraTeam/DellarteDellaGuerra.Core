@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Tests.Fakes;
@@ -15,7 +16,7 @@ public class ServiceAffairsTests
         var parts = new AffairsParts(rig);
         _serviceAffairs = new ServiceAffairs(
             parts.CampaignLookup, rig.Enlistments, rig.Favour, rig.World, rig.Enlist, rig.Discharge, rig.TickEnlistment,
-            rig.StandingLadder, new SoldierCompany(), rig.ServiceRules, parts.Names);
+            rig.StandingLadder, new SoldierCompany(new CampaignPlayerRealm()), rig.ServiceRules, parts.Names);
     }
 
     [Fact]

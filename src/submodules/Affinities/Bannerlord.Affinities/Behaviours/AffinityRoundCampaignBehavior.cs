@@ -121,9 +121,10 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
             unpaid.Count, dubbed.Count, reRated.Count);
         _logger.LogInformation(
             "Affinities week: {Ended} indentures ended for a poor name, {Parted} for a lord of another realm, "
-            + "{Outgrown} for a retainer above his lord and {Gone} for a house that is no more, {Sealed} sealed, "
+            + "{Outgrown} for a retainer above his lord, {Gone} for a house that is no more and {Hostile} for "
+            + "houses at war, {Sealed} sealed, "
             + "{Changed} of them by houses changing lords.",
-            review.NameSunk.Count, review.RealmParted.Count, review.Outgrown.Count, review.HouseGone.Count,
+            review.NameSunk.Count, review.RealmParted.Count, review.Outgrown.Count, review.HouseGone.Count, review.Hostile.Count,
             round.Sealed.Count, round.Left.Count);
 
         if (playerClanId is not null && unpaid.Contains(playerClanId))

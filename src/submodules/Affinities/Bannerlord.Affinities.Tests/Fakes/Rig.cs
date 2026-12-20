@@ -110,6 +110,7 @@ public sealed class Rig
     public SettlePromisesUseCase SettlePromises { get; }
     public PromiseBond PromiseBond { get; }
     public BaronyRealm BaronyRealm { get; }
+    public PromisedHouse PromisedHouse { get; }
     public FeudBaronies FeudBaronies { get; }
     public GiveWordUseCase GiveWord { get; }
     public BreakWordUseCase BreakWord { get; }
@@ -144,7 +145,7 @@ public sealed class Rig
         PromiseBond = new PromiseBond(Promises, World, Affinity);
         BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, FavourBook, PromiseBond);
         ReviewAffinities = new ReviewAffinitiesUseCase(
-            Indentures, World, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
+            Indentures, World, World, World, DignityRoll, GoodLordship, RetainingRules, OfficeRegister, PromiseBond);
         ReRateFees = new ReRateFeesUseCase(Indentures, SealIndenture);
         RecordSharedVictories = new RecordSharedVictoriesUseCase(Affinity, VictoryRoll);
         DubRetainer = new DubRetainerUseCase(
@@ -153,7 +154,8 @@ public sealed class Rig
         SeedAffinities = new SeedAffinitiesUseCase(World, SealIndenture);
         RetainerWillingness = new RetainerWillingness(Affinity, GoodLordship, RetainingRules, PromiseBond);
         Suitors = new Suitors(World, World, Indentures, SealIndenture, RetainerWillingness, RetainingRules, DignityRoll);
-        LordsRetain = new LordsRetainUseCase(Indentures, World, SealIndenture, Suitors, GoodLordship, RetainingRules, OfficeRegister);
+        LordsRetain = new LordsRetainUseCase(
+            Indentures, World, SealIndenture, Suitors, GoodLordship, RetainingRules, OfficeRegister, DignityRoll);
         FeesDue = new FeesDue(Indentures, World, World);
         RetainSuitor = new RetainSuitorUseCase(Indentures, Suitors, SealIndenture, OfficeRegister, FeesDue);
         JudgeUnpaidFees = new JudgeUnpaidFeesUseCase(Indentures, FeesDue, GoodLordship);
@@ -181,7 +183,9 @@ public sealed class Rig
         PetitionOffice = new PetitionOfficeUseCase(Offices, Favour, FavourBook, OfficePatrons, OfficeRegister, OfficeCatalogue, ShireMap);
         ReviewOffices = new ReviewOfficesUseCase(Offices, OfficePatrons, OfficeRegister, World, World);
         OfficeCandidates = new OfficeCandidates(Offices, OfficeRegister, Affinity, ShireMap, World, World);
-        FillVacancies = new FillVacanciesUseCase(Offices, OfficePatrons, OfficeRegister, OfficeCandidates, ShireMap, new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules));
+        FillVacancies = new FillVacanciesUseCase(
+            Offices, OfficePatrons, OfficeRegister, OfficeCandidates, ShireMap,
+            new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules), DignityRoll);
         GrantOffice = new GrantOfficeUseCase(Offices, OfficePatrons, OfficeCandidates, OfficeRegister, new OfficeRewards(Offices, Affinity, GoodLordship, RetainingRules));
         TakeBackOffice = new TakeBackOfficeUseCase(Offices, OfficeRegister, GoodLordship);
         OfficeAccounts = new OfficeAccounts(Offices, OfficeCatalogue, DailyRate);
@@ -194,7 +198,8 @@ public sealed class Rig
         PetitionManor = new PetitionManorUseCase(Manors, Favour, FavourBook, Affinity, GoodLordship, PatronageRules);
         BaronyRealm = new BaronyRealm(World, World);
         MakePromise = new MakePromiseUseCase(Promises, World, Favour, FavourBook, StandingLadder, Affinity, BaronyRealm, PatronageRules);
-        SettlePromises = new SettlePromisesUseCase(Promises, World, World, GoodLordship, StandingLadder, BaronyRealm, PatronageRules);
+        PromisedHouse = new PromisedHouse(World, World, World);
+        SettlePromises = new SettlePromisesUseCase(Promises, World, PromisedHouse, GoodLordship, StandingLadder, BaronyRealm, PatronageRules);
         FeudBaronies = new FeudBaronies(World, World, BaronyRealm);
         GiveWord = new GiveWordUseCase(Promises, FeudBaronies, World, Affinity, DignityRoll);
         BreakWord = new BreakWordUseCase(Promises, World, GoodLordship);

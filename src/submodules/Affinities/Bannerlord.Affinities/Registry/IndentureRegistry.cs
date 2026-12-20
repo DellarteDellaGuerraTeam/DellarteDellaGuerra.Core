@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Retaining;
@@ -7,7 +8,10 @@ namespace Bannerlord.Affinities.Registry;
 
 /// <summary>
 /// The indentures in force, indexed by lord because the party-size model asks for a lord's
-/// retainers on every calculation. Line: RetainerClanId|LordClanId|AnnualFee|SealedDay.
+/// retainers on every calculation. A lord's list is drawn up when it is first asked for and kept
+/// until one of his indentures changes, so a change costs only the lords it touches. Reading
+/// draws lists up, and the game may read from its parallel party ticks, so they are kept in a
+/// concurrent dictionary. Line: RetainerClanId|LordClanId|AnnualFee|SealedDay.
 /// </summary>
 public sealed class IndentureRegistry : IIndentureRepository, ISavedState
 {
@@ -15,7 +19,7 @@ public sealed class IndentureRegistry : IIndentureRepository, ISavedState
 
     private readonly SaveLine _saveLine;
     private readonly Dictionary<string, Indenture> _indentures = new();
-    private Dictionary<string, List<Indenture>>? _indenturesByLordClanId;
+    private readonly ConcurrentDictionary<string, List<Indenture>> _indenturesByLordClanId = new();
 
     public IndentureRegistry(SaveLine saveLine)
     {
@@ -29,13 +33,14 @@ public sealed class IndentureRegistry : IIndentureRepository, ISavedState
 
     public IReadOnlyList<Indenture> GetByLord(string lordClanId)
     {
-        _indenturesByLordClanId ??= _indentures.Values
-            .GroupBy(indenture => indenture.LordClanId)
-            .ToDictionary(lord => lord.Key, lord => lord.ToList());
+        if (!_indenturesByLordClanId.TryGetValue(lordClanId, out List<Indenture>? indentures))
+        {
+            // The list keeps the order of the indentures themselves, as a full grouping would.
+            indentures = _indentures.Values.Where(indenture => indenture.LordClanId == lordClanId).ToList();
+            _indenturesByLordClanId[lordClanId] = indentures;
+        }
 
-        return _indenturesByLordClanId.TryGetValue(lordClanId, out List<Indenture>? indentures)
-            ? indentures
-            : NoIndentures;
+        return indentures.Count == 0 ? NoIndentures : indentures;
     }
 
     public IReadOnlyList<Indenture> GetAll() => _indentures.Values.ToList();
@@ -45,20 +50,26 @@ public sealed class IndentureRegistry : IIndentureRepository, ISavedState
 
     public void Save(Indenture indenture)
     {
+        Forget(FindByRetainer(indenture.RetainerClanId)?.LordClanId);
+        Forget(indenture.LordClanId);
         _indentures[indenture.RetainerClanId] = indenture;
-        Changed();
+        Revision++;
     }
 
     public void Remove(string retainerClanId)
     {
+        Forget(FindByRetainer(retainerClanId)?.LordClanId);
         _indentures.Remove(retainerClanId);
-        Changed();
+        Revision++;
     }
 
-    private void Changed()
+    /// <summary>Drops the lord's list, so that it is drawn up afresh when next asked for.</summary>
+    private void Forget(string? lordClanId)
     {
-        _indenturesByLordClanId = null;
-        Revision++;
+        if (lordClanId is not null)
+        {
+            _indenturesByLordClanId.TryRemove(lordClanId, out _);
+        }
     }
 
     public List<string> Write() =>
@@ -70,7 +81,8 @@ public sealed class IndentureRegistry : IIndentureRepository, ISavedState
     public void Read(List<string> lines)
     {
         _indentures.Clear();
-        Changed();
+        _indenturesByLordClanId.Clear();
+        Revision++;
 
         foreach (string line in lines)
         {

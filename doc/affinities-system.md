@@ -30,6 +30,8 @@ need not wait for the officers to pay; one who cannot is answered as above. Once
 the row says until when it keeps them away ("Your fine keeps the king's officers away until
 <date>."). A manor bought or granted is told first, and the officers it brings speak after it. The
 day they came is saved with the campaign, so a load brings them back on the day they would have come.
+The officers' popup has two buttons, "Take knighthood" and a free "Not now" (the game also answers
+Esc with it, so neither way out costs gold); its text says the fine is paid from the Standing page.
 
 ## How to play it
 
@@ -318,7 +320,7 @@ A lord's good lordship rises with battles and wars won and promises kept, and fa
 and broken words; below 25 his retainers leave him. A retainer whose house is sworn to a realm also
 leaves a lord who is not of that realm, or of none; this costs nobody his name, the offices the
 lord gave come back, and a promise of a barony does not hold the house (the promise itself
-stands). A retainer of no realm is left alone, and so is one who only serves a realm for pay: a
+stands). An indenture also ends when the two houses are at war, be it a war of their realms or a private one, whether or not the retainer is sworn to a realm; the offices come back and nobody loses his name. A retainer of no realm is otherwise left alone, and so is one who only serves a realm for pay: a
 soldier taken into his lord's realm as a mercenary keeps the indenture he has with a lord of
 another realm. A retainer who has come to stand above his lord in degree leaves him on the same
 terms, promise or no promise; a retainer of his lord's own degree stays, for a man his lord

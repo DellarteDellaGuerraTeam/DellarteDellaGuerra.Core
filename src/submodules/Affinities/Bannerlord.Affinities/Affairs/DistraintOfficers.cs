@@ -13,17 +13,20 @@ public sealed class DistraintOfficers
     private readonly LadderAffairs _ladderAffairs;
     private readonly DistraintSummons _distraintSummons;
     private readonly Notifier _notifier;
+    private readonly DistraintPrompt _distraintPrompt;
 
     public DistraintOfficers(
         CampaignLookup campaignLookup,
         LadderAffairs ladderAffairs,
         DistraintSummons distraintSummons,
-        Notifier notifier)
+        Notifier notifier,
+        DistraintPrompt distraintPrompt)
     {
         _campaignLookup = campaignLookup;
         _ladderAffairs = ladderAffairs;
         _distraintSummons = distraintSummons;
         _notifier = notifier;
+        _distraintPrompt = distraintPrompt;
     }
 
     /// <summary>Summons the player when distraint is due and the officers may call today.</summary>
@@ -38,12 +41,11 @@ public sealed class DistraintOfficers
 
         _distraintSummons.Called(_campaignLookup.Today);
         _notifier.Ask(
-            "Distraint of knighthood",
-            "Your manors bring in enough that the king's officers require you to take up knighthood. "
-            + "The fees come to " + _ladderAffairs.KnightingFee + " denars. Or pay a fine of "
-            + _ladderAffairs.DistraintFine + " denars and be left in peace for a year.",
-            "Take knighthood", "Pay the fine",
+            _distraintPrompt.Title,
+            _distraintPrompt.Question(_ladderAffairs.KnightingFee, _ladderAffairs.DistraintFine),
+            _distraintPrompt.TakeKnighthoodLabel, _distraintPrompt.NotNowLabel,
             () => _notifier.Show(_ladderAffairs.TakeKnighthood()),
-            () => _notifier.Show(_ladderAffairs.PayDistraintFine()));
+            // The game runs this on Esc too, so it does nothing: the fine is paid on the Standing page.
+            () => { });
     }
 }

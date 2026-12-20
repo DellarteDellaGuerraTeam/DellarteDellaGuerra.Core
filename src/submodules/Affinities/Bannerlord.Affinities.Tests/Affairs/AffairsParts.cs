@@ -24,7 +24,7 @@ public sealed class AffairsParts
             CampaignLookup, rig.Standings, rig.StandingLadder, rig.GrantArms, new ArmsPrice(rig.ServiceRoll, rig.StandingRules),
             rig.Distraint, rig.Ennoble, new LapseBaronyUseCase(rig.Standings, rig.World, rig.World, rig.StandingLadder),
             rig.StandingRules, new PeerageHerald(rig.DignityRoll, Notifier), DistraintSummons);
-        DistraintOfficers = new DistraintOfficers(CampaignLookup, LadderAffairs, DistraintSummons, Notifier);
+        DistraintOfficers = new DistraintOfficers(CampaignLookup, LadderAffairs, DistraintSummons, Notifier, new DistraintPrompt());
     }
 
     public CampaignLookup CampaignLookup { get; }

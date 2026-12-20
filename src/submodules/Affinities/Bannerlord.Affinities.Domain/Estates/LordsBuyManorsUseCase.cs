@@ -35,7 +35,8 @@ public sealed class LordsBuyManorsUseCase
     /// <summary>
     /// Each buyer makes at most one purchase, never from the house left out, so that the player's
     /// manors are never bought from under him, and never of a manor that already changed hands
-    /// in this round. Returns the manors as bought.
+    /// in this round. The rich do not prey on each other: a manor held by another buyer of the round
+    /// is never bought, so land concentrates instead of swapping back and forth. Returns the manors as bought.
     /// </summary>
     public IReadOnlyList<Manor> Execute(IReadOnlyList<string> buyerClanIds, string? protectedSellerClanId)
     {
@@ -43,7 +44,7 @@ public sealed class LordsBuyManorsUseCase
 
         foreach (string buyerClanId in buyerClanIds)
         {
-            Manor? choice = Choose(buyerClanId, protectedSellerClanId, bought);
+            Manor? choice = Choose(buyerClanId, buyerClanIds, protectedSellerClanId, bought);
 
             if (choice is null)
             {
@@ -59,7 +60,10 @@ public sealed class LordsBuyManorsUseCase
         return bought;
     }
 
-    private Manor? Choose(string buyerClanId, string? protectedSellerClanId, List<Manor> alreadyBought)
+    private Manor? Choose(
+        string buyerClanId,
+        IReadOnlyList<string> buyerClanIds,
+        string? protectedSellerClanId, List<Manor> alreadyBought)
     {
         string? buyerHeroId = _households.HeadOf(buyerClanId);
 
@@ -73,11 +77,11 @@ public sealed class LordsBuyManorsUseCase
 
         return _manorRepository.GetAll()
             .Where(manor => manor.HolderClanId != protectedSellerClanId)
+            .Where(manor => manor.HolderClanId is null || !buyerClanIds.Contains(manor.HolderClanId))
             .Where(manor => alreadyBought.All(boughtManor => boughtManor.Id != manor.Id))
             .Where(manor => _purchaseManorUseCase.PriceOf(manor) <= spendable)
-            .Where(manor => _purchaseManorUseCase.Refusal(buyerClanId, manor) is null)
             .OrderByDescending(manor => manor.AnnualRent)
             .ThenBy(manor => manor.Id, StringComparer.Ordinal)
-            .FirstOrDefault();
+            .FirstOrDefault(manor => _purchaseManorUseCase.Refusal(buyerClanId, manor) is null);
     }
 }

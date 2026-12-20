@@ -10,7 +10,8 @@ namespace Bannerlord.Affinities.Affairs;
 /// Tells the player how the promises of a private war were settled: those he gave as a lord, and
 /// one a lord gave him. A void promise is worded by whether the lord won his war: a lord who won
 /// and has a void promise could not give the barony through no fault of his. A promise voided
-/// because its barony lies outside its lord's realm says so.
+/// because its barony lies outside its lord's realm says so. A promise voided because the house
+/// it was made to can no longer take the barony is told as no fault of the lord's.
 /// </summary>
 public sealed class PromiseTidings
 {
@@ -43,6 +44,15 @@ public sealed class PromiseTidings
                 _notifier.Announce(AsTheKnight(promise, won));
             }
         }
+    }
+
+    /// <summary>
+    /// Tells the player of the promises voided because the house they were made to can no longer
+    /// take the barony. No lord could keep such a word, so each is told as a void word of a lord who won.
+    /// </summary>
+    public void TellLapsed(IReadOnlyList<Promise> voided)
+    {
+        Tell(voided, voided.Select(promise => promise.PatronClanId).ToArray());
     }
 
     /// <summary>Tells the player of the promises voided because their barony lies outside their lord's realm.</summary>

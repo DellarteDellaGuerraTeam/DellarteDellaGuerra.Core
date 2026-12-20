@@ -53,7 +53,7 @@ public sealed class RetainersKeptWords
         _heldLastRound = held;
 
         bool changed = review.NameSunk.Concat(review.RealmParted).Concat(review.Outgrown).Concat(review.HouseGone)
-            .Concat(round.Left).Concat(round.Sealed).Concat(dubbed).Concat(reRated)
+            .Concat(review.Hostile).Concat(round.Left).Concat(round.Sealed).Concat(dubbed).Concat(reRated)
             .Any(indenture => indenture.LordClanId == lordClanId);
 
         if (changed || !SameAs(before, held) || kept.Any(each => today - each.SealedDay < FeudalYear.DaysInWeek))

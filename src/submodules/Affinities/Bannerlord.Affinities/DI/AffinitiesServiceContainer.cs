@@ -46,6 +46,7 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<PeerageHerald>());
         services.AddSingleton<DistraintSummons>();
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<DistraintSummons>());
+        services.AddSingleton<DistraintPrompt>();
         services.AddSingleton<DistraintOfficers>();
         services.AddSingleton<LadderAffairs>();
         services.AddSingleton<ServiceAffairs>();

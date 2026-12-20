@@ -9,19 +9,21 @@ namespace Bannerlord.Affinities.Domain.Retaining;
 
 /// <summary>
 /// The indentures a review ended: those of lords whose name sank too low, those of lords who are
-/// no longer of their retainer's realm, those of retainers who now stand above their lord, and
-/// those in which the lord's house or the retainer's is no more.
+/// no longer of their retainer's realm, those of retainers who now stand above their lord, those
+/// in which the lord's house or the retainer's is no more, and those of houses now at war.
 /// </summary>
 public record AffinityReview(
     IReadOnlyList<Indenture> NameSunk,
     IReadOnlyList<Indenture> RealmParted,
     IReadOnlyList<Indenture> Outgrown,
-    IReadOnlyList<Indenture> HouseGone);
+    IReadOnlyList<Indenture> HouseGone,
+    IReadOnlyList<Indenture> Hostile);
 
 /// <summary>
-/// Retainers judge their lords. An indenture ends when either house is no more. A house sworn
-/// to a realm leaves a lord who is not of that realm, and a house that has come to stand above
-/// its lord in degree leaves him, whatever his name and whatever he promised it; a house of no
+/// Retainers judge their lords. An indenture ends when either house is no more, or when the two
+/// houses are at war, be it a war of their realms or a private one, sworn to a realm or not. A
+/// house sworn to a realm leaves a lord who is not of that realm, and a house that has come to
+/// stand above its lord in degree leaves him, whatever his name and whatever he promised it; a house of no
 /// realm is not asked about the realm, nor is one that only serves a realm for pay, as a soldier
 /// in a lord's company does; and a house of its lord's own degree stays. A house whose lord
 /// has lost his name for good lordship leaves his service too, unless his word of a barony
@@ -34,6 +36,7 @@ public sealed class ReviewAffinitiesUseCase
 {
     private readonly IIndentureRepository _indentureRepository;
     private readonly IRealms _realms;
+    private readonly IHostilities _hostilities;
     private readonly IExtantHouses _extantHouses;
     private readonly DignityRoll _dignityRoll;
     private readonly GoodLordship _goodLordship;
@@ -44,6 +47,7 @@ public sealed class ReviewAffinitiesUseCase
     public ReviewAffinitiesUseCase(
         IIndentureRepository indentureRepository,
         IRealms realms,
+        IHostilities hostilities,
         IExtantHouses extantHouses,
         DignityRoll dignityRoll,
         GoodLordship goodLordship,
@@ -53,6 +57,7 @@ public sealed class ReviewAffinitiesUseCase
     {
         _indentureRepository = indentureRepository;
         _realms = realms;
+        _hostilities = hostilities;
         _extantHouses = extantHouses;
         _dignityRoll = dignityRoll;
         _goodLordship = goodLordship;
@@ -71,12 +76,17 @@ public sealed class ReviewAffinitiesUseCase
         var realmParted = new List<Indenture>();
         var outgrown = new List<Indenture>();
         var houseGone = new List<Indenture>();
+        var hostile = new List<Indenture>();
 
         foreach (Indenture indenture in _indentureRepository.GetAll())
         {
             if (IsWithAHouseThatIsGone(indenture))
             {
                 End(indenture, houseGone);
+            }
+            else if (_hostilities.AreHostile(indenture.RetainerClanId, indenture.LordClanId))
+            {
+                End(indenture, hostile);
             }
             else if (IsOfAnotherRealm(indenture))
             {
@@ -92,7 +102,7 @@ public sealed class ReviewAffinitiesUseCase
             }
         }
 
-        return new AffinityReview(nameSunk, realmParted, outgrown, houseGone);
+        return new AffinityReview(nameSunk, realmParted, outgrown, houseGone, hostile);
     }
 
     private bool IsWithAHouseThatIsGone(Indenture indenture) =>

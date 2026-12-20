@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Standing;
 
 namespace Bannerlord.Affinities.Domain.Retaining;
 
@@ -27,6 +28,7 @@ public sealed class LordsRetainUseCase
     private readonly GoodLordship _goodLordship;
     private readonly RetainingRules _retainingRules;
     private readonly OfficeRegister _officeRegister;
+    private readonly DignityRoll _dignityRoll;
 
     public LordsRetainUseCase(
         IIndentureRepository indentureRepository,
@@ -35,7 +37,8 @@ public sealed class LordsRetainUseCase
         Suitors suitors,
         GoodLordship goodLordship,
         RetainingRules retainingRules,
-        OfficeRegister officeRegister)
+        OfficeRegister officeRegister,
+        DignityRoll dignityRoll)
     {
         _indentureRepository = indentureRepository;
         _realms = realms;
@@ -44,9 +47,19 @@ public sealed class LordsRetainUseCase
         _goodLordship = goodLordship;
         _retainingRules = retainingRules;
         _officeRegister = officeRegister;
+        _dignityRoll = dignityRoll;
     }
 
     public RetainingRound Execute(IReadOnlyList<string> clanIds, string? exemptClanId, float day)
+    {
+        // Sealing and leaving raise and lower nobody, so each house's degree is read once for the round.
+        using (_dignityRoll.HoldStill())
+        {
+            return Retain(clanIds, exemptClanId, day);
+        }
+    }
+
+    private RetainingRound Retain(IReadOnlyList<string> clanIds, string? exemptClanId, float day)
     {
         var sealedIndentures = new List<Indenture>();
         var left = new List<Indenture>();

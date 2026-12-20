@@ -62,6 +62,7 @@ public sealed class PortRegistrations
     private void AddCampaignAdapters(IServiceCollection services)
     {
         services.AddSingleton<CampaignLookup>();
+        services.AddSingleton<IPlayerRealm, CampaignPlayerRealm>();
 
         services.AddSingleton<CampaignHouseholds>();
         services.AddSingleton<IHouseholds>(provider => provider.GetRequiredService<CampaignHouseholds>());

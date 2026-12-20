@@ -255,6 +255,47 @@ public sealed class LordsBuyManorsUseCaseTests
     }
 
     [Fact]
+    public void Execute_ConcentratesLandAndNeverSwapsBetweenBuyers_OverManyRounds()
+    {
+        var rig = SceneWithBuyer(10000000);
+        rig.World.AddHouse("buyer2", "buyer2H", 10000000);
+        rig.Manors.Save(ManorScene.Lesser("m1", ManorScene.Holder, 6000));
+        rig.Manors.Save(ManorScene.Lesser("m2", ManorScene.Holder, 4800));
+        rig.Manors.Save(ManorScene.Lesser("m3", ManorScene.Holder, 3600));
+        rig.Manors.Save(ManorScene.Lesser("m4", ManorScene.Holder, 2400));
+
+        rig.LordsBuyManors.Execute(Buyers(Buyer, "buyer2"), null);
+        Assert.Equal(Buyer, rig.Manors.Find("m1")!.HolderClanId);
+        Assert.Equal("buyer2", rig.Manors.Find("m2")!.HolderClanId);
+
+        rig.LordsBuyManors.Execute(Buyers(Buyer, "buyer2"), null);
+        Assert.Equal(Buyer, rig.Manors.Find("m1")!.HolderClanId);
+        Assert.Equal("buyer2", rig.Manors.Find("m2")!.HolderClanId);
+        Assert.Equal(Buyer, rig.Manors.Find("m3")!.HolderClanId);
+        Assert.Equal("buyer2", rig.Manors.Find("m4")!.HolderClanId);
+
+        IReadOnlyList<Manor> third = rig.LordsBuyManors.Execute(Buyers(Buyer, "buyer2"), null);
+
+        Assert.Empty(third);
+        Assert.Equal(Buyer, rig.Manors.Find("m1")!.HolderClanId);
+        Assert.Equal("buyer2", rig.Manors.Find("m2")!.HolderClanId);
+    }
+
+    [Fact]
+    public void Execute_NeverBuysFromAnotherBuyerOfTheRound_WhenItsManorIsTheDearest()
+    {
+        var rig = SceneWithBuyer(1000000);
+        rig.World.AddHouse("buyer2", "buyer2H", 1000000);
+        rig.Manors.Save(ManorScene.Lesser("m1", "buyer2", 7200));
+        rig.Manors.Save(ManorScene.Lesser("m2", ManorScene.Holder, 1200));
+
+        IReadOnlyList<Manor> bought = rig.LordsBuyManors.Execute(Buyers(Buyer, "buyer2"), null);
+
+        Assert.Equal("m2", Assert.Single(bought).Id);
+        Assert.Equal("buyer2", rig.Manors.Find("m1")!.HolderClanId);
+    }
+
+    [Fact]
     public void Execute_BuysNothing_ForABuyerWithoutAHead()
     {
         var rig = SceneWithBuyer(1000000);

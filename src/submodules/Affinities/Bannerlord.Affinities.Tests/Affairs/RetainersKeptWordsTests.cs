@@ -84,7 +84,7 @@ public class RetainersKeptWordsTests
     public void ForTheWeek_SaysNothing_WhenTheReviewEndedAnIndentureOfHis()
     {
         _indentures.Save(Basset);
-        AffinityReview review = new(new[] { Dynham }, new Indenture[0], new Indenture[0], new Indenture[0]);
+        AffinityReview review = new(new[] { Dynham }, new Indenture[0], new Indenture[0], new Indenture[0], new Indenture[0]);
         Week();
 
         Assert.Null(Week(review: review));
@@ -208,7 +208,7 @@ public class RetainersKeptWordsTests
             reRated ?? new Indenture[0], round ?? Round(), today);
 
     private static AffinityReview Review() =>
-        new(new Indenture[0], new Indenture[0], new Indenture[0], new Indenture[0]);
+        new(new Indenture[0], new Indenture[0], new Indenture[0], new Indenture[0], new Indenture[0]);
 
     private static RetainingRound Round(IReadOnlyList<Indenture>? sealedToday = null, IReadOnlyList<Indenture>? left = null) =>
         new(sealedToday ?? new Indenture[0], left ?? new Indenture[0]);

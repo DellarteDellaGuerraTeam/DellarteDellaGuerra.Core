@@ -555,6 +555,22 @@ Feature: Standing and service in the bastard feudalism ladder
       When the heralds ask on day 94 whether distraint is due
       Then it is due
 
+    # test: DistraintPromptTests.NotNowLabel_IsAFreeRefusal_NotThePayingOfTheFine
+    # test: DistraintPromptTests.Question_GivesTheFeesAndTheFine_AndSendsTheFineToTheStandingPage
+    Scenario: The distraint popup's second button is a free "Not now"
+      Given the king's officers have pressed knighthood on the hero
+      When he presses Esc or "Not now"
+      Then nothing is charged and the fine stays payable on the Standing page
+
+    # test: SoldierCompanyTests.Leave_LeavesAnotherRealmsContractAlone_WhenHeSignedWithAnotherSince
+    # test: SoldierCompanyTests.StayInRealm_DoesNotSwearHimToAnotherRealm_WhenHeSignedWithAnotherSince
+    # test: SoldierCompanyTests.Read_ActsOnNothing_WhenTheSaveIsFromBeforeRealmsWereKept
+    Scenario: The company ends only the hire it made
+      Given a soldier the company hired into realm A as a mercenary
+      And he has since signed as a mercenary of realm B
+      When the company lets him go
+      Then his contract with realm B stands
+
     # test: DistraintUseCaseTests.TakeKnighthood_ReturnsKnightedAndTakesTheFee_WhenGoldIsExactlyTheFee
     Scenario: Exactly 30000 gold pays for knighthood
       Given a rich esquire with 30000 gold

@@ -208,6 +208,7 @@ public class DadgServiceContainer
         services.AddSingleton<IHouseSeats, CampaignHouseSeats>();
         services.AddSingleton<DadgLesserGentry>();
         services.AddSingleton<PromisableBaronies>();
+        services.AddSingleton<BaronFealty>();
         services.AddSingleton<DadgBaronies>();
         services.AddSingleton<DadgFeuds>();
         services.AddSingleton<AffinitiesFeatureInstaller>();

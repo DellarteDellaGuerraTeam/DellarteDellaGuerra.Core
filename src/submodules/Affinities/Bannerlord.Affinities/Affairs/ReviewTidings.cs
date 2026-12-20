@@ -8,7 +8,7 @@ namespace Bannerlord.Affinities.Affairs;
 /// <summary>
 /// Tells the player what the weekly review of the affinities ended for him: the houses that left
 /// his service with the offices of his gift they give up, and his own indenture when his lord's
-/// realm, degree or house no longer allows it.
+/// realm, degree or house no longer allows it, or when the two houses go to war.
 /// </summary>
 public sealed class ReviewTidings
 {
@@ -35,6 +35,7 @@ public sealed class ReviewTidings
         Tell(review.Outgrown, ": they stand above you now.", ": you stand above your lord now.", giftsNoted);
         Tell(review.NameSunk, ": your name for good lordship has sunk too low.", ".", giftsNoted);
         Tell(review.HouseGone, ": their house is no more.", ": that house is no more.", giftsNoted);
+        Tell(review.Hostile, ": your houses are at war.", ": your houses are at war.", giftsNoted);
     }
 
     private void Tell(

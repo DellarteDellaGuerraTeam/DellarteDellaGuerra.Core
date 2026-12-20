@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Common;
-using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
@@ -10,9 +9,10 @@ namespace Bannerlord.Affinities.Domain.Patronage;
 
 /// <summary>
 /// A private war ended, so the promises made on it fall due. A patron who lost has nothing to
-/// give. Nor has a patron who won when the barony is not his to give: the promised man is dead,
-/// its seat lies outside the patron's realm, or its seat is neither the patron's own nor still
-/// held by a house he beat. Such a promise is
+/// give. Nor has a patron who won when the barony is not his to give: the promised house cannot
+/// take it (its man is dead, it has fallen, or it is sworn to another realm), its seat lies outside
+/// the patron's realm, or its seat is neither the patron's own nor still held by a house he beat.
+/// Such a promise is
 /// void, with nobody judged and no claim left, for the patron did nothing to fail it. A patron
 /// who won and can give the barony keeps his word if he is a good enough lord and the barony is
 /// granted; otherwise he breaks it, and the hero is left with a claim. One house can be left out
@@ -24,7 +24,7 @@ public sealed class SettlePromisesUseCase
 {
     private readonly IPromiseRepository _promiseRepository;
     private readonly IBaronies _baronies;
-    private readonly ILivingHeroes _livingHeroes;
+    private readonly PromisedHouse _promisedHouse;
     private readonly GoodLordship _goodLordship;
     private readonly StandingLadder _standingLadder;
     private readonly BaronyRealm _baronyRealm;
@@ -33,7 +33,7 @@ public sealed class SettlePromisesUseCase
     public SettlePromisesUseCase(
         IPromiseRepository promiseRepository,
         IBaronies baronies,
-        ILivingHeroes livingHeroes,
+        PromisedHouse promisedHouse,
         GoodLordship goodLordship,
         StandingLadder standingLadder,
         BaronyRealm baronyRealm,
@@ -41,7 +41,7 @@ public sealed class SettlePromisesUseCase
     {
         _promiseRepository = promiseRepository;
         _baronies = baronies;
-        _livingHeroes = livingHeroes;
+        _promisedHouse = promisedHouse;
         _goodLordship = goodLordship;
         _standingLadder = standingLadder;
         _baronyRealm = baronyRealm;
@@ -110,7 +110,7 @@ public sealed class SettlePromisesUseCase
 
     private bool IsHisToGive(Promise promise, IReadOnlyCollection<string>? loserClanIds)
     {
-        if (!_livingHeroes.IsAlive(promise.HeroId) || !_baronyRealm.LiesInRealmOf(promise.TitleId, promise.PatronClanId))
+        if (!_promisedHouse.CanTake(promise) || !_baronyRealm.LiesInRealmOf(promise.TitleId, promise.PatronClanId))
         {
             return false;
         }
