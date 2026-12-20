@@ -5,8 +5,9 @@ using TaleWorlds.CampaignSystem.Party;
 namespace Bannerlord.Affinities.Adapters;
 
 /// <summary>
-/// A summoned man can come to a lord who is alive and free and leads a party that is neither shut
-/// in a besieged town or castle nor at sea.
+/// A summoned man can come to a lord who is alive and free and leads a party that is not shut in a
+/// besieged town or castle. A lord at sea counts as one who can be joined: a lord of the isles
+/// holding on the water for days must not put the summons off for as long (live run 57).
 /// </summary>
 public sealed class CampaignSummonsReach : ISummonsReach
 {
@@ -27,7 +28,6 @@ public sealed class CampaignSummonsReach : ISummonsReach
                && !lord.IsPrisoner
                && party is not null
                && party.IsActive
-               && party.CurrentSettlement?.IsUnderSiege != true
-               && !party.IsCurrentlyAtSea;
+               && party.CurrentSettlement?.IsUnderSiege != true;
     }
 }

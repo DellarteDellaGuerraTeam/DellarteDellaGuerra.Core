@@ -9,7 +9,7 @@ namespace Bannerlord.Affinities.Affairs;
 /// What a messenger says of a quarrel, and each choice with what it costs and what decides it,
 /// before the player picks: "Your man Beaumont is at law with Clinton, who wears Willoughby's
 /// badge, over the mill at Stoneleigh. Beaumont asks your maintenance." and "Willoughby holds the
-/// sheriff's place in Warwickshire; the weight is against you." Lords and houses are named, never
+/// sheriff's place in Warwickshire; the weight is with Clinton." Lords and houses are named, never
 /// "he" or "she", so the words fit a lady as well as a lord.
 /// </summary>
 public sealed class QuarrelWords
@@ -41,7 +41,7 @@ public sealed class QuarrelWords
     /// player's holding, what is withheld so far and what becomes of it; before his bench, whether
     /// judging it serves as the court of his office that is due.
     /// </summary>
-    public string Text(Quarrel quarrel, QuarrelScales scales, string? benchName, int withheld = 0, DutyKind? servesAs = null)
+    public string Text(Quarrel quarrel, QuarrelScales scales, string? benchName, int withheld = 0, DutyKind? servesAs = null, string? playerClanId = null)
     {
         string other = _names.Patron(quarrel.SecondHouseId) + Badge(quarrel.SecondHouseId);
         string first = _names.Patron(quarrel.FirstHouseId);
@@ -56,32 +56,35 @@ public sealed class QuarrelWords
                  + _names.Patron(quarrel.RightWithFirst ? quarrel.FirstHouseId : quarrel.SecondHouseId) + ". " + Serves(servesAs)
         };
 
-        return told + until + " " + Law(quarrel, scales);
+        return told + until + " " + Law(quarrel, scales, playerClanId);
     }
 
     /// <summary>
-    /// Who holds the law of the shire, and which way the weight lies for the first side:
-    /// "Willoughby holds the sheriff's place in Warwickshire; the weight is against you."
+    /// Who holds the law of the shire, and to whose side the weight leans, by house:
+    /// "Willoughby holds the sheriff's place in Warwickshire; the weight is with Clinton." The
+    /// player is "you" only as the holder of a place, or when his own house or his man is the side
+    /// the weight leans to; a quarrel he is no party to never speaks of him.
     /// </summary>
-    public string Law(Quarrel quarrel, QuarrelScales scales)
+    public string Law(Quarrel quarrel, QuarrelScales scales, string? playerClanId = null)
     {
         string shire = _names.Shire(quarrel.ShireId);
         var holders = new List<string>();
 
         if (scales.SheriffId is not null)
         {
-            holders.Add(_names.Patron(scales.SheriffId) + " holds the sheriff's place in " + shire);
+            holders.Add(scales.SheriffId == playerClanId
+                ? "You hold the sheriff's place in " + shire
+                : _names.Patron(scales.SheriffId) + " holds the sheriff's place in " + shire);
         }
 
         if (scales.JusticeId is not null)
         {
-            holders.Add(_names.Patron(scales.JusticeId) + " the justice's");
+            holders.Add(scales.JusticeId == playerClanId ? "you the justice's" : _names.Patron(scales.JusticeId) + " the justice's");
         }
 
         string law = holders.Count == 0 ? "The sheriff's and the justice's places in " + shire + " stand empty" : string.Join(", and ", holders);
-        string side = quarrel.Part == QuarrelPart.HisCourt ? _names.Patron(quarrel.FirstHouseId) : "you";
 
-        return law + "; " + Leaning(scales.FirstChance, side) + ".";
+        return law + "; " + Leaning(quarrel, scales.FirstChance) + ".";
     }
 
     public string Choice(Quarrel quarrel, ChoiceStakes stakes, string playerClanId)
@@ -205,10 +208,19 @@ public sealed class QuarrelWords
         return lordId is null ? ", who wears no lord's badge" : ", who wears " + _names.Patron(lordId) + "'s badge";
     }
 
-    private static string Leaning(int chance, string side) =>
-        chance >= 60 ? (side == "you" ? "the weight is with you" : "the weight is with " + side) :
-        chance <= 40 ? (side == "you" ? "the weight is against you" : "the weight is against " + side) :
-        "the weight is even";
+    // The first side is the player's own only when it is his man or his holding at law.
+    private string Leaning(Quarrel quarrel, int chance)
+    {
+        if (chance > 40 && chance < 60)
+        {
+            return "the weight is even";
+        }
+
+        bool firstFavoured = chance >= 60;
+        bool playersSide = firstFavoured && (quarrel.Part is QuarrelPart.HisMan or QuarrelPart.HisHolding);
+
+        return playersSide ? "the weight is with you" : "the weight is with " + _names.Patron(firstFavoured ? quarrel.FirstHouseId : quarrel.SecondHouseId);
+    }
 
     private static string Capitalised(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 }

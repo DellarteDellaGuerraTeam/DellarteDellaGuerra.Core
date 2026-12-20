@@ -14,17 +14,26 @@ public class MusterWordsTests
     public void Summoned_TellsThePlayerToJoinHisLordWithinFiveDays()
     {
         Assert.Equal(
-            "warwick calls out their affinity. Join warwick's company within 5 days.",
+            "warwick calls out their affinity. Join the company of warwick within 5 days.",
             _musterWords.Summoned("warwick", new MusterRules()));
     }
 
     [Fact]
     public void AnsweredAndShirked_GiveTheFavourAfter()
     {
-        Assert.Equal("You answer warwick's call to arms. Your favour with them is now 36.", _musterWords.Answered("warwick", 36));
+        Assert.Equal("You answer the call to arms of warwick. Your favour with them is now 36.", _musterWords.Answered("warwick", 36));
         Assert.Equal(
-            "You did not answer warwick's call to arms in time. Your favour with them is now 22, and they will not forget it.",
+            "You did not answer the call to arms of warwick in time. Your favour with them is now 22, and they will not forget it.",
             _musterWords.Shirked("warwick", 22));
+        Assert.Equal("The muster of warwick is over before you came. Nothing is held against you.", _musterWords.Lapsed("warwick"));
+    }
+
+    [Fact]
+    public void MusterOver_GivesOneIdleHouseASingularVerb()
+    {
+        Assert.Equal(
+            "Your muster is over. beaumont saw no fighting at your side and thinks the less of you for it. Your name for good lordship is now 49.",
+            _musterWords.MusterOver(new[] { "beaumont" }, 49));
     }
 
     [Fact]
@@ -59,9 +68,21 @@ public class MusterWordsTests
     [InlineData(RideVerdict.LordShutIn, "their lord is shut in a besieged place")]
     [InlineData(RideVerdict.NoRoute, "no way to their lord")]
     [InlineData(RideVerdict.PlayersOwnParty, "of the player's own house: never ordered")]
+    [InlineData(RideVerdict.ShortOfFood, "short of food")]
+    [InlineData(RideVerdict.ShortOfMen, "short of men")]
+    [InlineData(RideVerdict.InBattle, "in a battle")]
     public void Verdict_SaysWhyAPartyRidesOrNot(RideVerdict verdict, string words)
     {
         Assert.Equal(words, _musterWords.Verdict(verdict));
+    }
+
+    [Theory]
+    [InlineData(EscortSight.WithLord, "with their lord")]
+    [InlineData(EscortSight.RidingToLord, "riding to their lord")]
+    [InlineData(EscortSight.Elsewhere, "kept away by other business")]
+    public void Sight_SaysWhatAPartyIsTrulyDoing(EscortSight sight, string words)
+    {
+        Assert.Equal(words, _musterWords.Sight(sight));
     }
 
     [Fact]

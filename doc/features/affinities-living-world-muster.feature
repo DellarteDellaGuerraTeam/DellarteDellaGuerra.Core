@@ -92,12 +92,80 @@ Feature: The muster
       Given Beaumont's realm went to war with Warwick's before the round ended the indenture
       Then Beaumont's party does not ride to Warwick
 
-    # test: MusterRideTests.Score_IsTheFullWeight_ForAPartyInGoodOrder
-    # test: MusterRideTests.Score_IsHalved_ForAPartyShortOfFoodOrOfMen
-    Scenario: A party short of food or men weighs the ride at half
+    # test: MusterRideTests.Judge_SendsAPartyShortOfFoodOrOfMen_ToSeeToItsNeedsFirst
+    Scenario: A party short of food or men sees to its needs first
       Given Beaumont is called
-      When his party has fewer days of food or fewer men than the game asks of a party called to an army
-      Then the ride is worth 2 to it instead of 4, so it may first see to its needs
+      When his party's food lasts fewer than 3 days, or it has fewer men than the game asks of a party called to an army
+      Then it is judged "short of food" or "short of men" and does not ride
+
+    # test: MusterRideTests.Judge_BringsAPartyThatBrokeOffForFoodBack_OnlyWithEightDaysOfFood
+    Scenario: A party that broke off for food comes back only well fed
+      Given Beaumont's party broke off from Warwick short of food
+      When its food lasts 5 days
+      Then it is still short of food
+      And with 8 days of food it rides again
+
+    # test: MusterRideTests.Judge_LeavesAPartyInABattleToFightIt
+    Scenario: A party in a battle is left to fight it
+      Given Beaumont's party is in a battle
+      Then the muster judges it "in a battle" and gives it no order
+
+  Rule: A called party is ordered to its lord and held to him, not merely tempted
+
+    # test: MusterEscortsTests.Decide_SetsAFreePartyOut_AndHoldsItToItsLord
+    Scenario: A free party sets out within the hour
+      Given Beaumont is called and his party is free
+      When the hour passes
+      Then his party is ordered to escort Warwick and held to it
+      And the log reads "Affinities muster: <party> of beaumont sets out to ride with warwick (40 map units by road)"
+
+    # test: MusterEscortsTests.Decide_KeepsAPartyThatRidesWithItsLord_OnEveryHourAfter
+    Scenario: A riding party is kept with its lord
+      Given Beaumont's party rides with Warwick
+      When the hours pass
+      Then its order is kept, and given again if the game moved it
+
+    # test: MusterEscortsTests.Decide_BreaksOff_WhenAReasonNowKeepsARidingPartyAway_AndSaysWhy
+    Scenario: A riding party breaks off for a reason the rules give
+      Given Beaumont's party rides with Warwick
+      When its food runs short
+      Then it is let go, and the log reads "... breaks off from warwick: short of food"
+
+    # test: MusterEscortsTests.Decide_BringsAPartyBack_WhenTheReasonItBrokeOffForIsGone
+    Scenario: A party that broke off comes back when the reason is gone
+      Given Beaumont's party broke off to join the realm's army
+      When the army releases it
+      Then it is ordered back to Warwick, and the log reads "... comes back to ride with warwick"
+
+    # test: MusterEscortsTests.Decide_LeavesAPartyNeverFreeToRide_ToTheGame
+    Scenario: A party never free to ride is left alone
+      Given Beaumont's party is too far from Warwick
+      Then it is given no order until it is free
+
+    # test: MusterEscortsTests.Decide_LeavesAPartyInABattleAsItIs_UntilTheBattleIsOver
+    Scenario: A held party fights its battle and rides on
+      Given Beaumont's party rides with Warwick and falls into a battle
+      Then it is held to Warwick still and keeps riding with him after
+
+    # test: MusterEscortsTests.Decide_LetsAPartyGo_WhenItsHouseIsNoLongerCalled
+    # test: MusterEscortsTests.ReleaseAllBut_LetsGoEveryHeldPartyNoLongerCalled_WhenTheMusterEnds
+    Scenario: The muster ends and the parties go about their business
+      Given Beaumont's and Clinton's parties ride with Warwick
+      When the muster ends, or Beaumont is sent home
+      Then each party no longer called is let go and thinks again at its next hour
+
+    # test: MusterEscortsTests.Forget_LetsGoOfEveryParty_ForAnotherCampaign
+    Scenario: Another campaign starts with nobody held
+      When another campaign is loaded
+      Then no party is held, and the free called parties set out again
+
+    # test: EscortSightingTests.Sight_SaysAPartyRidesWithItsLord_WhenItEscortsHimAtHisSideOrInHisTown
+    # test: EscortSightingTests.Sight_SaysAPartyRidesToItsLord_WhenItEscortsHimFromAfar
+    # test: EscortSightingTests.Sight_SaysAPartyIsElsewhere_WhenItsOwnOrdersAreAnythingButEscortingItsLord
+    # test: MusterWordsTests.Sight_SaysWhatAPartyIsTrulyDoing
+    Scenario: affinities.musters tells what each party truly does
+      When I type "affinities.musters"
+      Then each called party reads "with their lord", "riding to their lord" or "kept away by other business", by its own orders
 
     # test: NoteMusterRiderUseCaseTests.Execute_WritesDownACalledHouseSentToItsLord_Once
     # test: NoteMusterRiderUseCaseTests.Execute_WritesDownNothing_ForAHouseNotCalledOrALordWithNoMuster
@@ -176,6 +244,12 @@ Feature: The muster
       Then my name for good lordship falls by 2
       And I am told "Your muster is over. Beaumont and Grey saw no fighting at your side and think the less of you for it. Your name for good lordship is now 48."
 
+    # test: MusterWordsTests.MusterOver_GivesOneIdleHouseASingularVerb
+    Scenario: One idle house takes a singular verb
+      Given only Beaumont of my men saw no fighting at my side
+      When the muster ends
+      Then I am told "Your muster is over. Beaumont saw no fighting at your side and thinks the less of you for it. ..."
+
     # test: MusterAffairsTests.SendHome_SaysTheHouseThinksTheLessOfHim_WhenItSawNoBattle
     # test: EndMusterUseCaseTests.SendHome_JudgesThatHouseAlone_AndEndsTheMusterWithTheLast
     Scenario: A house sent home before it saw a battle is judged as it goes
@@ -234,14 +308,14 @@ Feature: The muster
     Scenario: The summons
       Given I wear Warwick's livery
       When Warwick calls out his affinity on day 10
-      Then I am told "Warwick calls out their affinity. Join Warwick's company within 5 days."
+      Then I am told "Warwick calls out their affinity. Join the company of Warwick within 5 days."
 
     # test: AnswerSummonsUseCaseTests.Execute_AnswersTheSummonsWithSixFavour_WhenThePlayerComesWithinReachInTime
     # test: MusterWordsTests.AnsweredAndShirked_GiveTheFavourAfter
     Scenario: Coming in time
       Given I have 30 favour with Warwick and he has summoned me
       When I come within reach of his party before day 15
-      Then I am told "You answer Warwick's call to arms. Your favour with them is now 36."
+      Then I am told "You answer the call to arms of Warwick. Your favour with them is now 36."
 
     # test: AnswerSummonsUseCaseTests.Execute_JudgesTheAnswerOnce
     Scenario: An answer is judged once
@@ -258,18 +332,24 @@ Feature: The muster
     Scenario: Not coming
       Given Warwick summoned me on day 10 and I stay away
       When day 15 comes
-      Then my favour with Warwick falls by 8 and I am told "You did not answer Warwick's call to arms in time."
+      Then my favour with Warwick falls by 8 and I am told "You did not answer the call to arms of Warwick in time."
 
     # test: AnswerSummonsUseCaseTests.Execute_GivesBackTheTime_WhileTheLordCannotBeJoined
     Scenario: Days in which the lord could not be reached do not count
       Given Warwick summoned me on day 10
-      And from day 11 to day 14 he was a prisoner, shut in a siege or at sea
+      And from day 11 to day 14 he was a prisoner, without a party or shut in a siege
       Then I have until day 18 to come
 
     # test: AnswerSummonsUseCaseTests.Execute_GivesBackTheTime_WhileThePlayerIsHeld
     Scenario: Days I am held prisoner do not count
-      Given Warwick summoned me on day 10 and I am held until day 16
-      Then nothing is held against me, and I have until day 21
+      Given Warwick summoned me on day 10 and I am held until day 13
+      Then nothing is held against me, and I have until day 18
+
+    # test: AnswerSummonsUseCaseTests.Execute_MovesTheDayBackByFiveDaysAtMost_SoASummonsCannotBePutOffForEver
+    Scenario: The day to answer moves back by five days at most
+      Given Warwick summoned me on day 10 and could not be joined until day 19.9
+      Then I have until day 20 and no later
+      And on day 20 I have shirked the summons
 
     # test: AnswerSummonsUseCaseTests.Execute_JudgesNothing_WhenTheMusterIsOverBeforeTheDailyRoundEndsIt
     Scenario: A muster over between two rounds judges nobody

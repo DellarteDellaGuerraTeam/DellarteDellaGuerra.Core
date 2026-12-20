@@ -12,7 +12,7 @@ namespace Bannerlord.Affinities.Domain.Quarrels;
 /// <summary>
 /// Two neighbours fall into a quarrel. The thing is the player's manor or office when the quarrel
 /// is over one, else a mill, a wood, the bounds of their lands, a wardship or a fishery at the
-/// place; with whom the right seems to lie, and the day the lords' weight settles it, are drawn
+/// place, drawn evenly but never the thing of the shire's last quarrel; with whom the right seems to lie, and the day the lords' weight settles it, are drawn
 /// now. The talk of the shire hears of it at once. When it touches the player a messenger rides
 /// to him: his man asks his maintenance, his holding is contested, or, when he is the sheriff or
 /// the justice of the shire, the houses bring it before his court.
@@ -51,7 +51,8 @@ public sealed class BeginQuarrelUseCase
     {
         NeighbourPair ordered = PlayersSideFirst(pair, playerClanId);
         QuarrelPart part = PartFor(ordered, playerClanId);
-        string thingId = ordered.HoldingId ?? Things[_quarrelDraw.Below(Things.Length)];
+        string thingId = ordered.HoldingId ?? DrawThing(ordered.ShireId);
+        _quarrelRoll.NoteThing(ordered.ShireId, thingId);
         bool rightWithFirst = _quarrelDraw.Below(2) == 0;
         float settleDay = day + _quarrelRules.SettleAfterDays + _quarrelDraw.Below(_quarrelRules.SettleSpreadDays);
 
@@ -99,6 +100,15 @@ public sealed class BeginQuarrelUseCase
         _officeRepository.InShire(shireId).Any(office =>
             office.HolderClanId == playerClanId && office.SeatId == shireId
             && (office.Kind == OfficeKind.Sheriff || office.Kind == OfficeKind.JusticeOfThePeace));
+
+    // Drawn evenly over every thing but the one the shire's last quarrel was over.
+    private string DrawThing(string shireId)
+    {
+        string? last = _quarrelRoll.LastThingIn(shireId);
+        string[] fresh = Things.Where(thing => thing != last).ToArray();
+
+        return fresh[_quarrelDraw.Below(fresh.Length)];
+    }
 
     // The player's house, or his man, is always the first party, so the words can say "your man" of the first.
     private NeighbourPair PlayersSideFirst(NeighbourPair pair, string? playerClanId)

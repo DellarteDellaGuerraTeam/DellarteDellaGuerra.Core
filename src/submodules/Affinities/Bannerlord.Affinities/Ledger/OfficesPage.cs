@@ -119,9 +119,17 @@ public sealed class OfficesPage : ILedgerPage
             office.HolderClanId is not null ? "Held by " + _names.Patron(office.HolderClanId) :
             patronId is null ? "Vacant" :
             "Kept in its patron's own hand";
-        string gift = patronId is null
-            ? "Nobody has it in his gift."
-            : "In the gift of " + _names.Patron(patronId) + ". Your favour: " + _serviceAffairs.FavourWith(patronId) + ".";
+        bool ownGift = patronId is not null && patronId == _campaignLookup.PlayerClanId;
+        string gift = patronId is null ? "Nobody has it in his gift." :
+            ownGift ? "In your own gift." :
+            "In the gift of " + _names.Patron(patronId) + ". Your favour: " + _serviceAffairs.FavourWith(patronId) + ".";
+
+        // An office in the player's own gift is his to give, not to petition for.
+        if (ownGift)
+        {
+            return new LedgerRow(_names.Office(office), holder + ". " + gift, Fee(office));
+        }
+
         string? refusal = _officeAffairs.WhyNotPetition(office);
 
         return refusal is null

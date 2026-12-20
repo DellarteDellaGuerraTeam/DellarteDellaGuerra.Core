@@ -24,12 +24,10 @@ public sealed class MusterConsole
     private readonly IFeuds _feuds;
     private readonly CallMusterUseCase _callMusterUseCase;
     private readonly EndMusterUseCase _endMusterUseCase;
-    private readonly MusterRide _musterRide;
     private readonly MusterField _musterField;
-    private readonly RideFactsReader _rideFactsReader;
+    private readonly MusterPartyReport _musterPartyReport;
     private readonly MusterAffairs _musterAffairs;
     private readonly MusterTidings _musterTidings;
-    private readonly MusterWords _musterWords;
     private readonly KnownIds _knownIds;
 
     public MusterConsole(
@@ -39,12 +37,10 @@ public sealed class MusterConsole
         IFeuds feuds,
         CallMusterUseCase callMusterUseCase,
         EndMusterUseCase endMusterUseCase,
-        MusterRide musterRide,
         MusterField musterField,
-        RideFactsReader rideFactsReader,
+        MusterPartyReport musterPartyReport,
         MusterAffairs musterAffairs,
         MusterTidings musterTidings,
-        MusterWords musterWords,
         KnownIds knownIds)
     {
         _campaignLookup = campaignLookup;
@@ -53,12 +49,10 @@ public sealed class MusterConsole
         _feuds = feuds;
         _callMusterUseCase = callMusterUseCase;
         _endMusterUseCase = endMusterUseCase;
-        _musterRide = musterRide;
         _musterField = musterField;
-        _rideFactsReader = rideFactsReader;
+        _musterPartyReport = musterPartyReport;
         _musterAffairs = musterAffairs;
         _musterTidings = musterTidings;
-        _musterWords = musterWords;
         _knownIds = knownIds;
     }
 
@@ -180,12 +174,7 @@ public sealed class MusterConsole
 
         foreach (MobileParty party in parties)
         {
-            RideFacts facts = _rideFactsReader.Read(party, musterCall);
-            RideVerdict verdict = _musterRide.Judge(facts);
-            text.Append("    ").Append(party.StringId).Append(": ").Append(_musterWords.Verdict(verdict))
-                .Append(facts.RouteDistance is { } distance ? " (" + distance.ToString("0", CultureInfo.InvariantCulture) + " away)" : "")
-                .Append(verdict == RideVerdict.Rides ? " | weight " + _musterRide.Score(facts).ToString("0.0", CultureInfo.InvariantCulture) : "")
-                .Append(" | now ").Append(_musterField.PresentTarget(party)).Append('\n');
+            text.Append(_musterPartyReport.Line(party, musterCall));
         }
 
         return text.ToString();

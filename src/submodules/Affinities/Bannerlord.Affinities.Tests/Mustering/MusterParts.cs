@@ -21,7 +21,7 @@ public sealed class MusterParts
         CallFeudMusters = new CallFeudMustersUseCase(rig.Indentures, CallMuster, Roll, Rules);
         Over = new MusterOver(rig.World, rig.World);
         EndMuster = new EndMusterUseCase(Roll, Roll, Over, rig.Affinity, rig.GoodLordship, Rules);
-        AnswerSummons = new AnswerSummonsUseCase(Roll, Roll, Over, rig.World, Reach, rig.World, rig.Affinity, rig.RecordDeed);
+        AnswerSummons = new AnswerSummonsUseCase(Roll, Roll, Over, rig.World, Reach, rig.World, rig.Affinity, rig.RecordDeed, Rules);
         NoteBattle = new NoteMusterBattleUseCase(Roll);
         NoteRider = new NoteMusterRiderUseCase(Roll);
         Ride = new MusterRide(Rules);

@@ -32,6 +32,19 @@ public class BeginQuarrelUseCaseTests
     }
 
     [Fact]
+    public void Begin_DrawsEveryThingOfTheList_ButNeverTheThingOfTheShiresLastQuarrel()
+    {
+        _parts.Draw.Then(4, 0, 0, 4, 0, 0);
+
+        Quarrel first = _parts.BeaumontAndClinton(day: 10f);
+        Quarrel second = _parts.BeaumontAndClinton(day: 40f);
+
+        Assert.Equal("fishery", first.ThingId);
+        Assert.Equal("wardship", second.ThingId);
+        Assert.Equal("wardship", _parts.Roll.LastThingIn(first.ShireId));
+    }
+
+    [Fact]
     public void Begin_AQuarrelOfThePlayersMan_PutsHisManFirst_AndSendsHimAMessenger()
     {
         _parts.Retain("clinton", QuarrelParts.Player);

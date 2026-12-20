@@ -16,8 +16,8 @@ public sealed record SummonsOutcome(MusterCall Call, SummonsState State, int Fav
 /// The player summoned by his lord answers by coming within reach of the lord's party in time,
 /// as a soldier attends his lord, and earns favour for it. When the time runs out first, he loses
 /// favour and the lord remembers it. Time in which nobody could have answered (the lord a
-/// prisoner, without a party, shut in a besieged place or at sea, or the player held) does not
-/// count: the day to answer by moves back by as much. A summons whose muster is over is never
+/// prisoner, without a party or shut in a besieged place, or the player held) does not count: the
+/// day to answer by moves back by as much, but by 5 days at most in all. A summons whose muster is over is never
 /// judged; the round lapses it. A man who has left the lord's livery since owes nothing. He is
 /// never made to follow; each answer is judged once.
 /// </summary>
@@ -31,6 +31,7 @@ public sealed class AnswerSummonsUseCase
     private readonly IHouseholds _households;
     private readonly Affinity _affinity;
     private readonly RecordDeedUseCase _recordDeedUseCase;
+    private readonly MusterRules _musterRules;
 
     public AnswerSummonsUseCase(
         IMusterRoll musterRoll,
@@ -40,8 +41,10 @@ public sealed class AnswerSummonsUseCase
         ISummonsReach summonsReach,
         IHouseholds households,
         Affinity affinity,
-        RecordDeedUseCase recordDeedUseCase)
+        RecordDeedUseCase recordDeedUseCase,
+        MusterRules musterRules)
     {
+        _musterRules = musterRules;
         _musterRoll = musterRoll;
         _musterMemory = musterMemory;
         _musterOver = musterOver;
@@ -106,14 +109,19 @@ public sealed class AnswerSummonsUseCase
         return Judge(weighed, SummonsState.Shirked, DeedKind.MusterShirked, playerHeroId, day);
     }
 
-    /// <summary>Moves the day to answer by back by the time since the last weighing when nobody could have come.</summary>
+    /// <summary>
+    /// Moves the day to answer by back by the time since the last weighing when nobody could have
+    /// come, but never more than <see cref="MusterRules.MaxSummonsDelayDays"/> past the first day
+    /// set, so a summons cannot be put off for ever.
+    /// </summary>
     private MusterCall GiveBackLostTime(MusterCall musterCall, string? lordHeroId, string playerHeroId, float day)
     {
         float since = Math.Max(musterCall.SummonsWeighedDay, musterCall.StartDay);
         bool couldCome = lordHeroId is not null && _summonsReach.CanBeJoined(lordHeroId) && !_attendance.IsHeld(playerHeroId);
         float lost = couldCome ? 0f : Math.Max(0f, day - since);
+        float latest = musterCall.StartDay + _musterRules.AnswerDays + _musterRules.MaxSummonsDelayDays;
 
-        return musterCall with { AnswerByDay = musterCall.AnswerByDay + lost, SummonsWeighedDay = day };
+        return musterCall with { AnswerByDay = Math.Min(latest, musterCall.AnswerByDay + lost), SummonsWeighedDay = day };
     }
 
     private SummonsOutcome Judge(MusterCall musterCall, SummonsState state, DeedKind kind, string playerHeroId, float day)

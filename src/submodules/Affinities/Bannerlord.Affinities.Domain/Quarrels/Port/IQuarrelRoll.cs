@@ -26,6 +26,11 @@ public interface IQuarrelRoll
     IReadOnlyList<ForfeitSeason> Seasons();
 
     void EndSeason(string holdingId);
+
+    /// <summary>The thing the last quarrel begun in the shire was over, or null when none was.</summary>
+    string? LastThingIn(string shireId);
+
+    void NoteThing(string shireId, string thingId);
 }
 
 /// <summary>Chance, for the quarrels: a whole number from 0 to below the count, so a test can say which.</summary>

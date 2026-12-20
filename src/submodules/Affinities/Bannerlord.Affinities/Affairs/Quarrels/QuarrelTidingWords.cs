@@ -16,12 +16,14 @@ public sealed class QuarrelTidingWords
     private readonly Names _names;
     private readonly QuarrelWords _quarrelWords;
     private readonly Affinity _affinity;
+    private readonly QuarrelRules _quarrelRules;
 
-    public QuarrelTidingWords(Names names, QuarrelWords quarrelWords, Affinity affinity)
+    public QuarrelTidingWords(Names names, QuarrelWords quarrelWords, Affinity affinity, QuarrelRules quarrelRules)
     {
         _names = names;
         _quarrelWords = quarrelWords;
         _affinity = affinity;
+        _quarrelRules = quarrelRules;
     }
 
     /// <summary>The tiding of an outcome, or null when it is nothing the player need be told.</summary>
@@ -42,18 +44,20 @@ public sealed class QuarrelTidingWords
         return end.Kind switch
         {
             QuarrelEndKind.Dropped when quarrel.TouchesThePlayer => "The quarrel between " + first + " and " + second + " over " + thing + " is dropped." + income,
-            QuarrelEndKind.LoveDay => "At a love-day " + first + " and " + second + " are made friends over " + thing + ". Nobody loses.",
+            QuarrelEndKind.LoveDay => "At a love-day " + first + " and " + second + " are made friends over " + thing + ". Nobody loses." + Cost(outcome),
             QuarrelEndKind.Maintained when quarrel.Part == QuarrelPart.HisMan =>
                 "You maintain " + first + " at law, and " + (firstWon ? second + " gives way over " : second + " has the better of it over ")
-                + thing + "." + Lordship(outcome),
+                + thing + "." + Cost(outcome) + Regard(_affinity.LordOf(quarrel.SecondHouseId) ?? quarrel.SecondHouseId, _quarrelRules.OtherLordRegard)
+                + Lordship(outcome),
             QuarrelEndKind.Maintained => _names.Patron(_affinity.LordOf(playerClanId)) + " maintains you against " + second + " over " + thing
                                          + (firstWon ? ", and you have your right." : ", but " + second + " has the better of it.")
                                          + income + Favour(outcome, playerClanId),
             QuarrelEndKind.LeftAlone when quarrel.Part == QuarrelPart.HisMan =>
-                first + " goes to law without you over " + thing + (firstWon ? ", and wins." : ", and loses.") + Lordship(outcome),
+                first + " goes to law without you over " + thing + (firstWon ? ", and wins." : ", and loses.")
+                + Regard(quarrel.FirstHouseId, _quarrelRules.LeftToTheLawRegard) + Lordship(outcome),
             QuarrelEndKind.LeftAlone => "You let " + second + " have the better of you over " + thing + "." + income + " You lose "
                                         + outcome.RenownLost.ToString("0") + " renown.",
-            QuarrelEndKind.Sued => "You sue " + second + " at the sessions over " + thing + (firstWon ? ", and win." : ", and lose.") + income,
+            QuarrelEndKind.Sued => "You sue " + second + " at the sessions over " + thing + (firstWon ? ", and win." : ", and lose.") + Cost(outcome) + income,
             QuarrelEndKind.Judged => "You find for " + _names.Patron(end.WinnerId) + " in the quarrel over " + thing + "." + Douceur(outcome)
                                      + Served(outcome),
             QuarrelEndKind.ByWeight when quarrel.Part == QuarrelPart.HisCourt =>
@@ -61,6 +65,12 @@ public sealed class QuarrelTidingWords
             _ => null
         };
     }
+
+    private static string Cost(QuarrelOutcome outcome) =>
+        outcome.GoldSpent > 0 ? " It cost you " + outcome.GoldSpent + " denars." : "";
+
+    private string Regard(string houseId, int change) =>
+        change == 0 ? "" : " " + _names.Patron(houseId) + (change < 0 ? " thinks the less of you (" : " thinks the better of you (+") + change + ").";
 
     private static string Lordship(QuarrelOutcome outcome) =>
         outcome.LordshipAfter is null ? "" : " Your name for good lordship is now " + outcome.LordshipAfter + ".";

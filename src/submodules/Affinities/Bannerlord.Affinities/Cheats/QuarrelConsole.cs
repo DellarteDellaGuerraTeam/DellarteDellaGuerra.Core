@@ -144,7 +144,7 @@ public sealed class QuarrelConsole
             + " | day " + Day(quarrel.StartDay) + ", settles " + Day(quarrel.SettleDay) + ", over " + Day(quarrel.LapseDay)
             + " | right with " + (quarrel.RightWithFirst ? quarrel.FirstHouseId : quarrel.SecondHouseId)
             + " | by the lords' weight " + scales.FirstChance + " in 100 for " + quarrel.FirstHouseId
-            + "\n  " + _quarrelWords.Thing(quarrel) + ". " + _quarrelWords.Law(quarrel, scales));
+            + "\n  " + _quarrelWords.Thing(quarrel) + ". " + _quarrelWords.Law(quarrel, scales, playerClanId));
 
         foreach (ChoiceStakes stakes in _answerQuarrelUseCase.Stakes(quarrel, playerClanId))
         {

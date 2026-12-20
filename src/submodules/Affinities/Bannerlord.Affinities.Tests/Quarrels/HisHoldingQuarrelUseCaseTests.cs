@@ -48,6 +48,16 @@ public class HisHoldingQuarrelUseCaseTests
     }
 
     [Fact]
+    public void Stakes_OfferNoLordsMaintenance_ToAManWhoWearsNoLivery()
+    {
+        _parts.Rig.Indentures.Remove(QuarrelParts.Player);
+
+        IReadOnlyList<ChoiceStakes> stakes = _parts.HisHolding.Stakes(_quarrel, QuarrelParts.Player);
+
+        Assert.Equal(new[] { QuarrelChoice.Sue, QuarrelChoice.LetItLie }, stakes.Select(each => each.Choice));
+    }
+
+    [Fact]
     public void AskLord_IsRefused_WhileTheLordIsHeldAPrisoner()
     {
         _parts.Rig.World.HeldHeroes.Add("richard_neville");

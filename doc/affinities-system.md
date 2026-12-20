@@ -744,7 +744,8 @@ his gift vacant. He does both himself, from the ledger.
   retainer row says why: "no battle won at your side in the last 30 days, so no knighting yet",
   or "only a knight can make a knight". The weekly round never dubs for him.
 - **Offices in his gift** (Offices page): the offices of the seats he lords over, and of a shire
-  he governs. The bailiffs of villages on church land are not among them: they are the see's. A
+  he governs. Where the page lists such an office among the shire's, it reads "In your own gift."
+  with no favour figure and no petition. The bailiffs of villages on church land are not among them: they are the see's. A
   vacant one shows up to three houses he could give it to, his retainers first, then
   the gentry of the shire who wear nobody's livery, then the gentry in another lord's livery (the
   row names that lord), under the same bars the lords apply. The office is named once, with its
@@ -850,8 +851,9 @@ in `QuarrelRules`.
   Houses of one lord settle in his hall, houses at war settle in the field. The quarrel is over a
   named thing at a real place of the shire: the mill, the wood, the bounds of their lands, a
   wardship or the fishery at the village where both hold manors, else at a place where the first
-  holds something (a shire office counts as held at the shire's town). With whom the right seems
-  to lie is drawn when it begins.
+  holds something (a shire office counts as held at the shire's town). The thing is drawn evenly
+  from the five, never the thing the shire's last quarrel was over (that thing is saved with the
+  campaign). With whom the right seems to lie is drawn when it begins.
 - **How often.** Each week, each realm falls into one new quarrel with a chance of 40 in 100,
   while it has fewer than 3 open and the shire has none open (one at a time in a shire). Every
   quarrel is talked of at once ("They say Beaumont and Clinton are at law over the mill at
@@ -863,8 +865,10 @@ in `QuarrelRules`.
   place of the shire, and 6 more for the justice's. The first side's chance is its part of the two
   weights, never below 10 in 100 nor above 90: the law is never quite certain. With no weight on
   either side it is even. The player's own offices and manors count for his side like anyone's.
-  Before he chooses he is told who holds the law and which way the weight lies ("Willoughby holds
-  the sheriff's place in Warwickshire; the weight is against you."), and each choice gives his
+  Before he chooses he is told who holds the law and to which house the weight leans ("Willoughby
+  holds the sheriff's place in Warwickshire; the weight is with Clinton."; "the weight is even"):
+  "you" only when the favoured side is his own house or his man, and "You hold the sheriff's place"
+  when he holds it, so a quarrel he is no party to never speaks of him. Each choice gives his
   chance in words ("about 7 in 10 to win").
 - **Between other houses.** A quarrel is settled by that rule 7 to 14 days after it began, each
   house going to law with its own lord: between other houses the lords always take their men's
@@ -923,7 +927,7 @@ in `QuarrelRules`.
   lasts." and then "Yours, but you lost it at law, and its rents are withheld until <date>: Clinton
   keeps them till then."; the Offices page says the same of an office, its fee shown "withheld" or
   "withheld until <date>". The map message at the end says what he got back or lost. He may
-  - ask his lord's maintenance: the messenger's choice sends him to his lord, and the new line in
+  - ask his lord's maintenance (offered only when he wears a lord's livery): the messenger's choice sends him to his lord, and the new line in
     talk to the lord whose livery he wears, "I ask your maintenance, my lord, against Clinton over
     Croft manor at Stoneleigh.", asks it. It spends 10 favour with the lord ("His maintenance
     asked in a quarrel at law" among the favour changes) and needs that much; the lord's weight
@@ -944,8 +948,10 @@ in `QuarrelRules`.
 - **What it moves.** Gold comes out of the head of his house's purse; good lordship through the
   module's good lordship; favour through the favour book, with its cause; relations through the
   game's own relation change, with its notice; renown off his house's renown. Every end he had a
-  part in is told on the map ("You maintain Beaumont at law, and Clinton gives way over the mill at
-  Stoneleigh. Your name for good lordship is now 53."), one that ran out unanswered prefixed "The
+  part in is told on the map with what it cost and earned ("You maintain Beaumont at law, and
+  Clinton gives way over the mill at Stoneleigh. It cost you 500 denars. Willoughby thinks the less
+  of you (-5). Your name for good lordship is now 53."; a love-day and a suit say their cost, a man
+  left to the law that he thinks the less of him), one that ran out unanswered prefixed "The
   quarrel's days ran out unanswered." The talk of the shire hears of every beginning and ending.
 - **Offers come in person.** A lord who would dub the player after a battle won at his side, or
   retain a gentleman who fought well (the offers of "How to play it"), sends a messenger instead of
@@ -1049,19 +1055,28 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   house home. The musters, the day each lord last called all his men and last saw them go home, and
   the muster the player last shirked are saved with the campaign; a save from before musters loads
   with nobody's men out.
-- **How they ride.** While a muster runs, every lord party of a called house rides to its lord's
-  party and escorts it; when the lord is in a town, castle or village they ride into it after him,
-  as the game's own escorts do. Nothing is ordered: the game's party AI asks every few hours what a
-  party might do and what each is worth (`CampaignEvents.AiHourlyTickEvent` with its
-  `PartyThinkParams`), and the muster offers "escort your lord" (`AiBehavior.EscortParty`) at a
-  weight of 4. That beats patrolling and an ordinary visit to a town (1.25 to about 3 in the game),
-  and loses to following the realm's army (10 to 20) and a hungry or broken party's visit to a town
-  (up to 8 and more). A party short of food or of men weighs it at 2, by the measures the game's
-  army model uses when it calls a party to an army (fewer days of food than
-  `MinimumNeededFoodInDaysToCallToArmy`, or fewer men against its limit than
-  `AIMobilePartySizeRatioToCallToArmy`, or `PlayerMobilePartySizeRatioToCallToArmy` when the lord
-  is the player), so it still sees to its needs. The game still makes a party flee a stronger enemy
-  and join a battle as it would. A party does not ride when its realm is at war with its lord's
+- **How they ride.** While a muster runs, every lord party of a called house is ordered to escort
+  its lord's party, as the game orders the parties it commands (`SetPartyAiAction.GetActionForEscortingParty`);
+  when the lord is in a town, castle or village they ride into it after him, as the game's own
+  escorts do. Each hour the muster judges every called party and sets it out, keeps it, lets it
+  break off or calls it back (`MusterEscorts`). While it holds a party, the party's think (every
+  six hours, `AiPartyThinkBehavior`) is told to change nothing (`PartyThinkParams.DoNotChangeBehavior`),
+  and the escort is weighed at 1000 there, so the think raises no realm's army from it either. New
+  decisions are not held (`SetDoNotMakeNewDecisions` would also stop the party fleeing or falling
+  on an enemy): the game still makes it run from a stronger enemy and fall on one near its lord, so
+  when its lord fights a battle within a short ride against the party's own enemies, the party
+  joins on his side as any party near a battle does. A muster's enemy in a private war that the
+  game does not count as an enemy (one realm, no war) is not fallen on of the party's own accord.
+  An offered score alone, as at first, never won: the think takes the single highest score of all
+  behaviours, and the realm's war (`AiMilitaryBehavior`, through
+  `DefaultTargetScoreCalculatingModel.GetTargetScoreForFaction`, whose nearness factor alone runs
+  from 0.9 to 10) and a lord's visits to towns (`AiVisitSettlementBehavior`, its own seat and a
+  garrison to fill multiply it many times over) are routinely weighed far above 4, and the game's
+  army food measure (15 days) halved it for most parties. A party breaks off when its food lasts
+  fewer than 3 days and comes back once it lasts 8, or when it has fewer men against its limit than
+  the game's army model asks of a party it calls to an army (`AIMobilePartySizeRatioToCallToArmy`,
+  or `PlayerMobilePartySizeRatioToCallToArmy` when the lord is the player). A party in a battle is
+  left to fight it. A party does not ride when its realm is at war with its lord's
   (the round has not yet ended the indenture), when it is in an army, besieging, shut in a besieged
   place or its house's seat is besieged, when its leader is a prisoner, when its lord leads no party
   or is a prisoner ("their lord is not in the field"), when he is shut in a besieged place, or when
@@ -1070,10 +1085,14 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   estuary is not sent round it. The player's own party and the other parties of his house are never
   sent anywhere. When a lord's party is the player's, his called houses ride to the player's party,
   as the game's own escorts of the player do; the game then counts a party escorting the player's
-  as under his command (`DefaultEncounterModel.IsPartyUnderPlayerCommand`), so in battle he commands his called-out retainers' troops too. When a house
-  is called or goes home its parties think again at their next hour, so they turn to their lord, or
-  away, at once; at the end of a muster they go about their business. A lord at private war thus
-  rides with his men around him.
+  as under his command (`DefaultEncounterModel.IsPartyUnderPlayerCommand`), so in battle he commands his called-out retainers' troops too. A party
+  sets out within the hour of the call; one let go (it broke off, its house was sent home, the
+  muster ended) is stopped and thinks again at its next hour, so the game finds it new business
+  at once. Which parties are held is kept for the session only: after a load every free called
+  party sets out again. Each setting out, breaking off (with its reason), coming back and letting
+  go is logged at information level ("Affinities muster: lord_3_1 of beaumont sets out to ride with
+  warwick (40 map units by road)", "... breaks off from warwick: short of food"). A lord at
+  private war thus rides with his men around him.
 - **The player as a lord calls out his men.** In a town, castle or village, "Send riders to call
   out your affinity" (shown when he retains any house) calls every house he retains for 14 days and
   says so: "Riders go out to your 2 retainers, Beaumont and Clinton. They will ride with you until
@@ -1093,19 +1112,23 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   and saw no battle thinks the less of him; a house that was never free to come is not held against
   him: his good lordship falls by 1 for
   each, told once ("Your muster is over. Beaumont and Grey saw no fighting at your side and think
-  the less of you for it. Your name for good lordship is now 48."; "Your muster is over, and your
-  men go home." when every one fought). A house he sends home is judged as it goes. A battle won
+  the less of you for it. Your name for good lordship is now 48."; one house "thinks"; "Your
+  muster is over, and your men go home." when every one fought). A house he sends home is judged as it goes. A battle won
   beside them still counts as it does today. A lord at private war is not judged so.
 - **The player as a retainer is summoned.** When the lord whose livery he wears calls out his
-  affinity he is told "Warwick calls out their affinity. Join Warwick's company within 5 days." He
-  answers by coming within reach of the lord, by the same test as a soldier's attendance (the same
-  settlement, army or battle, or within a short ride): favour +6, told once ("You answer Warwick's
-  call to arms. Your favour with them is now 36."), a deed "A call to arms answered". When the 5
-  days pass first, favour -8, told once ("You did not answer Warwick's call to arms in time. ..."),
-  a deed "A call to arms not answered" (both figures in `MusterRules`, which the deed tariff
+  affinity he is told "Warwick calls out their affinity. Join the company of Warwick within 5
+  days." (a house's name always takes "of" in the muster's words, never "MacDonald of the Isles's").
+  He answers by coming within reach of the lord, by the same test as a soldier's attendance (the same
+  settlement, army or battle, or within a short ride): favour +6, told once ("You answer the call
+  to arms of Warwick. Your favour with them is now 36."), a deed "A call to arms answered". When
+  the 5 days pass first, favour -8, told once ("You did not answer the call to arms of Warwick in
+  time. ..."), a deed "A call to arms not answered" (both figures in `MusterRules`, which the deed tariff
   reads as it reads the duty figures from `DutyRules`). Time in which nobody could have answered does not count:
-  while the lord is a prisoner, leads no party, is shut in a besieged place or is at sea, or while
-  the player is held, the day to answer by moves back by as much. He is never made to follow. A
+  while the lord is a prisoner, leads no party or is shut in a besieged place, or while the player
+  is held, the day to answer by moves back by as much, but by 5 days at most in all
+  (`MaxSummonsDelayDays`), so a summons cannot be put off for ever. A lord at sea can be joined:
+  in live run 57 a lord of the isles holding still for six days moved the day from 123583.2 to
+  123589.2, and being at sea was the one reason a free lord with a party could not be joined. He is never made to follow. A
   summons lapses, with nothing held against him, when the muster is over first (its war ended, its
   days out, its lord's house gone, even between two daily rounds) or he leaves the lord's livery.
   To his lord he may say "You sent for me, my lord." ("my lady" to a lady, by the shared address
@@ -1124,19 +1147,29 @@ The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in
   `affinities.muster_call warwick 3`. `affinities.muster_end <lordClanId>` ends it now as its
   fortnight would, with its judgement. `affinities.musters` lists every muster: the lord, cause,
   enemy, days, called houses and the player's summons; the lord's party and what it is doing; and
-  for each called house whether it rode and saw battle and, for each of its lord parties, whether
-  it rides ("rides to their lord" with its weight, 4.0 or 2.0, or why not: "too far from their
-  lord", "no way to their lord", "at war with their lord", "in an army", "besieging", "defending a
-  besieged seat", "a prisoner", "their lord is not in the field", "their lord is shut in a besieged
-  place") with the distance and what the party is doing now ("EscortParty Warwick's party"); last, the muster the player shirked.
+  for each called house whether it rode and saw battle and, for each of its lord parties, one line
+  read from the party's own orders: what it truly does ("with their lord" when it escorts him
+  within 3 map units or in his settlement, "riding to their lord" when it escorts him from
+  farther, "kept away by other business" otherwise); what the muster holds it to ("held to their
+  lord", "broke off, short of food", "not ordered"); how it is judged this hour ("rides to their
+  lord", or why not: "too far from their lord", "no way to their lord", "at war with their lord",
+  "in an army", "besieging", "defending a besieged seat", "a prisoner", "their lord is not in the
+  field", "their lord is shut in a besieged place", "short of food", "short of men", "in a
+  battle"); how far, with its measure ("40 map units away by road", or "in a straight line" for a
+  lord beyond the reach, whom no road is asked for); and what the game has it doing, its short-term
+  aim too ("EscortParty Warwick's party, for now EngageParty Willoughby's party"); last, the
+  muster the player shirked.
   An id that names no house is refused as elsewhere.
 
 Left out: a lord calls a muster only for a private war, not when one of his seats is besieged or
 for a realm's war, and the player's house is never called out for his own private war unless he
 calls it. AI lords are not judged for men called out for nothing. Only the parties of houses the
-lord retains directly ride; their own retainers ride to them, not to him. A party short of food or
-men weighs the ride at half the whole time, without the game's army rule that raises a nearby
-party's weight back up. A battle is seen only when the lord and the house were
+lord retains directly ride; their own retainers ride to them, not to him. A called party is
+ordered, not persuaded: while held it does nothing of the realm's business, defends no town and
+joins no army of its own accord (an army that summons it still takes it, and it then breaks off).
+After a defeat the muster orders it back to its lord within the hour, even if the game had it
+fleeing. Whether it truly joins its lord's battles rests on the game's own initiative near a battle
+and could not be seen without a live game. A battle is seen only when the lord and the house were
 both on the field on one side when one of them joined it, so a house that came after its lord's
 party was beaten and gone is not counted. A muster is talked of in the lord's realm but not in a
 shire, so a headman, who tells only the news of his own shire, never tells it; nor is the end of a

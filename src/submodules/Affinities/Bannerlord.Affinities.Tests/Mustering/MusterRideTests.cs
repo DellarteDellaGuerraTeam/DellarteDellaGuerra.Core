@@ -8,7 +8,7 @@ public class MusterRideTests
     private static readonly RideFacts Free = new(
         HasMuster: true, IsPlayersParty: false, IsCalled: true, AtWarWithLord: false, InArmy: false, Besieging: false,
         DefendingSeat: false, Held: false, LordHasParty: true, LordShutIn: false, RouteDistance: 40f,
-        DaysOfFood: 10f, MinimumFoodDays: 5f, SizeRatio: 0.8f, MinimumSizeRatio: 0.5f);
+        DaysOfFood: 10f, SizeRatio: 0.8f, MinimumSizeRatio: 0.5f);
 
     private readonly MusterRide _musterRide = new(new MusterRules());
 
@@ -57,15 +57,24 @@ public class MusterRideTests
     }
 
     [Fact]
-    public void Score_IsTheFullWeight_ForAPartyInGoodOrder()
+    public void Judge_SendsAPartyShortOfFoodOrOfMen_ToSeeToItsNeedsFirst()
     {
-        Assert.Equal(4f, _musterRide.Score(Free));
+        Assert.Equal(RideVerdict.ShortOfFood, _musterRide.Judge(Free with { DaysOfFood = 2f }));
+        Assert.Equal(RideVerdict.ShortOfMen, _musterRide.Judge(Free with { SizeRatio = 0.4f }));
+        Assert.Equal(RideVerdict.Rides, _musterRide.Judge(Free with { DaysOfFood = 3f }));
     }
 
     [Fact]
-    public void Score_IsHalved_ForAPartyShortOfFoodOrOfMen()
+    public void Judge_BringsAPartyThatBrokeOffForFoodBack_OnlyWithEightDaysOfFood()
     {
-        Assert.Equal(2f, _musterRide.Score(Free with { DaysOfFood = 4f }));
-        Assert.Equal(2f, _musterRide.Score(Free with { SizeRatio = 0.4f }));
+        Assert.Equal(RideVerdict.ShortOfFood, _musterRide.Judge(Free with { DaysOfFood = 5f }, RideVerdict.ShortOfFood));
+        Assert.Equal(RideVerdict.Rides, _musterRide.Judge(Free with { DaysOfFood = 8f }, RideVerdict.ShortOfFood));
+        Assert.Equal(RideVerdict.Rides, _musterRide.Judge(Free with { DaysOfFood = 5f }, RideVerdict.InArmy));
+    }
+
+    [Fact]
+    public void Judge_LeavesAPartyInABattleToFightIt()
+    {
+        Assert.Equal(RideVerdict.InBattle, _musterRide.Judge(Free with { InBattle = true, InArmy = true }));
     }
 }

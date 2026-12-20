@@ -29,19 +29,20 @@ public sealed class MusterWords
     /// <summary>The player's line to the player's own lord, with a variable for "my lord" or "my lady".</summary>
     public string AskLordLine => "You sent for me, " + _addressWords.LordlyInLine + ".";
 
+    // A house's name takes "of" rather than "'s": "the company of MacDonald of the Isles", never "Isles's".
     public string Summoned(string lordClanId, MusterRules musterRules) =>
-        _names.Patron(lordClanId) + " calls out their affinity. Join " + _names.Patron(lordClanId)
-        + "'s company within " + (int)musterRules.AnswerDays + " days.";
+        _names.Patron(lordClanId) + " calls out their affinity. Join the company of " + _names.Patron(lordClanId)
+        + " within " + (int)musterRules.AnswerDays + " days.";
 
     public string Answered(string lordClanId, int favour) =>
-        "You answer " + _names.Patron(lordClanId) + "'s call to arms. Your favour with them is now " + favour + ".";
+        "You answer the call to arms of " + _names.Patron(lordClanId) + ". Your favour with them is now " + favour + ".";
 
     public string Shirked(string lordClanId, int favour) =>
-        "You did not answer " + _names.Patron(lordClanId) + "'s call to arms in time. Your favour with them is now "
+        "You did not answer the call to arms of " + _names.Patron(lordClanId) + " in time. Your favour with them is now "
         + favour + ", and they will not forget it.";
 
     public string Lapsed(string lordClanId) =>
-        _names.Patron(lordClanId) + "'s muster is over before you came. Nothing is held against you.";
+        "The muster of " + _names.Patron(lordClanId) + " is over before you came. Nothing is held against you.";
 
     public string Called(IReadOnlyList<string> calledClanIds, float endDay) =>
         "Riders go out to " + (calledClanIds.Count == 1 ? "your retainer " : "your " + calledClanIds.Count + " retainers, ")
@@ -65,7 +66,8 @@ public sealed class MusterWords
     public string MusterOver(IReadOnlyList<string> idleClanIds, int goodLordship) =>
         idleClanIds.Count == 0
             ? "Your muster is over, and your men go home."
-            : "Your muster is over. " + _names.Patrons(idleClanIds, 3) + " saw no fighting at your side and think the less of you for it. "
+            : "Your muster is over. " + _names.Patrons(idleClanIds, 3) + " saw no fighting at your side and "
+              + (idleClanIds.Count == 1 ? "thinks" : "think") + " the less of you for it. "
               + "Your name for good lordship is now " + goodLordship + ".";
 
     public string SentHome(string retainerClanId, bool idle, int goodLordship) =>
@@ -94,5 +96,14 @@ public sealed class MusterWords
         verdict == RideVerdict.LordNotInField ? "their lord is not in the field" :
         verdict == RideVerdict.LordShutIn ? "their lord is shut in a besieged place" :
         verdict == RideVerdict.NoRoute ? "no way to their lord" :
+        verdict == RideVerdict.InBattle ? "in a battle" :
+        verdict == RideVerdict.ShortOfFood ? "short of food" :
+        verdict == RideVerdict.ShortOfMen ? "short of men" :
         "too far from their lord";
+
+    /// <summary>What a called party is truly seen doing, by its own orders.</summary>
+    public string Sight(EscortSight sight) =>
+        sight == EscortSight.WithLord ? "with their lord" :
+        sight == EscortSight.RidingToLord ? "riding to their lord" :
+        "kept away by other business";
 }

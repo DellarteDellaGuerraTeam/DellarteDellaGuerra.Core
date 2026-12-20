@@ -85,7 +85,7 @@ public sealed class QuarrelMessengers : IMessengerMatter
         Office? bench = _courtQuarrelUseCase.BenchOf(quarrel, playerClanId);
         string text = _quarrelWords.Text(
             quarrel, ScalesShown(quarrel, playerClanId), bench is null ? null : _names.Office(bench),
-            _withheldIncome.SoFar(quarrel, day), _courtQuarrelUseCase.CourtDueOf(quarrel, playerClanId)?.Kind);
+            _withheldIncome.SoFar(quarrel, day), _courtQuarrelUseCase.CourtDueOf(quarrel, playerClanId)?.Kind, playerClanId);
         IEnumerable<ChoiceStakes> stakes = _answerQuarrelUseCase.Stakes(quarrel, playerClanId)
             .Where(each => !quarrel.AskedLord || each.Choice != QuarrelChoice.AskLord);
 

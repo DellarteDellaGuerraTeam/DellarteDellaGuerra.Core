@@ -36,17 +36,22 @@ public sealed class MusterRegistrations
         services.AddSingleton<NoteMusterBattleUseCase>();
         services.AddSingleton<NoteMusterRiderUseCase>();
         services.AddSingleton<MusterRide>();
+        services.AddSingleton<MusterEscorts>();
+        services.AddSingleton<EscortSighting>();
 
         services.AddSingleton<MusterWords>();
         services.AddSingleton<MusterAffairs>();
         services.AddSingleton<MusterTidings>();
         services.AddSingleton<MusterField>();
         services.AddSingleton<RideFactsReader>();
+        services.AddSingleton<MusterEscortOrders>();
+        services.AddSingleton<MusterEscortRound>();
 
         services.AddSingleton<MusterRoundCampaignBehavior>();
         services.AddSingleton<MusterRideCampaignBehavior>();
         services.AddSingleton<MusterTalkCampaignBehavior>();
         services.AddSingleton<MusterMenuCampaignBehavior>();
+        services.AddSingleton<MusterPartyReport>();
         services.AddSingleton<MusterConsole>();
     }
 }

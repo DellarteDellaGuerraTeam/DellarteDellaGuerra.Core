@@ -18,7 +18,7 @@ public class QuarrelWordsTests
     public QuarrelWordsTests()
     {
         _words = _parts.Words();
-        _tidingWords = new QuarrelTidingWords(new Names(new CampaignLookup(), _parts.Rig.ShireMap, new PlaceNames()), _words, _parts.Rig.Affinity);
+        _tidingWords = new QuarrelTidingWords(new Names(new CampaignLookup(), _parts.Rig.ShireMap, new PlaceNames()), _words, _parts.Rig.Affinity, new QuarrelRules());
         _parts.Retain("beaumont", QuarrelParts.Player);
     }
 
@@ -34,13 +34,34 @@ public class QuarrelWordsTests
     }
 
     [Fact]
-    public void Law_NamesWhoHoldsTheSheriffsPlace_AndThatTheWeightIsAgainstThePlayer()
+    public void Law_NamesWhoHoldsTheSheriffsPlace_AndTheHouseTheWeightIsWith()
     {
         _parts.Appoint(OfficeKind.Sheriff, "willoughby");
         Quarrel quarrel = _parts.BeaumontAndClinton();
 
-        Assert.Equal("willoughby holds the sheriff's place in warwickshire; the weight is against you.",
+        Assert.Equal("willoughby holds the sheriff's place in warwickshire; the weight is with clinton.",
             _words.Law(quarrel, _parts.HisMans.Maintained(quarrel, QuarrelParts.Player)));
+    }
+
+    [Fact]
+    public void Law_NeverSpeaksOfThePlayer_InAQuarrelHeIsNoPartyTo_ButAsTheHolderOfThePlace()
+    {
+        _parts.Rig.Indentures.Remove("beaumont");
+        _parts.Retain("beaumont", "warwick");
+        Quarrel quarrel = _parts.BeaumontAndClinton() with { Part = QuarrelPart.None };
+        var scales = new QuarrelScales(0f, 0f, 30, QuarrelParts.Player, null);
+
+        Assert.Equal("You hold the sheriff's place in warwickshire; the weight is with clinton.", _words.Law(quarrel, scales, QuarrelParts.Player));
+        Assert.EndsWith("the weight is with beaumont.", _words.Law(quarrel, new QuarrelScales(0f, 0f, 70, null, null), QuarrelParts.Player));
+    }
+
+    [Fact]
+    public void Law_SaysTheWeightIsWithThePlayer_WhenHisManIsTheFavouredSide()
+    {
+        Quarrel quarrel = _parts.BeaumontAndClinton();
+        var scales = new QuarrelScales(0f, 0f, 70, null, null);
+
+        Assert.EndsWith("the weight is with you.", _words.Law(quarrel, scales));
     }
 
     [Fact]
@@ -84,8 +105,19 @@ public class QuarrelWordsTests
 
         QuarrelOutcome outcome = _parts.HisMans.Maintain(quarrel, QuarrelParts.Player, 12f);
 
-        Assert.Equal("You maintain beaumont at law, and clinton gives way over the mill at stoneleigh. Your name for good lordship is now 53.",
+        Assert.Equal("You maintain beaumont at law, and clinton gives way over the mill at stoneleigh. It cost you 500 denars. "
+                     + "willoughby thinks the less of you (-5). Your name for good lordship is now 53.",
             _tidingWords.Of(outcome, QuarrelParts.Player));
+    }
+
+    [Fact]
+    public void Tiding_OfAManLeftToTheLaw_SaysHeThinksTheLessOfThePlayer()
+    {
+        Quarrel quarrel = _parts.BeaumontAndClinton();
+
+        string? told = _tidingWords.Of(_parts.HisMans.LeaveToTheLaw(quarrel, QuarrelParts.Player, 12f), QuarrelParts.Player);
+
+        Assert.Contains("beaumont thinks the less of you (-5).", told);
     }
 
     [Fact]
@@ -124,7 +156,7 @@ public class QuarrelWordsTests
 
         string? told = _tidingWords.Of(_parts.HisHolding.Sue(quarrel, QuarrelParts.Player, 13f), QuarrelParts.Player);
 
-        Assert.Equal("You sue clinton at the sessions over Croft manor at stoneleigh, and win. The 30 denars withheld are paid to you, "
+        Assert.Equal("You sue clinton at the sessions over Croft manor at stoneleigh, and win. It cost you 300 denars. The 30 denars withheld are paid to you, "
                      + "and the rents come to you again.", told);
     }
 

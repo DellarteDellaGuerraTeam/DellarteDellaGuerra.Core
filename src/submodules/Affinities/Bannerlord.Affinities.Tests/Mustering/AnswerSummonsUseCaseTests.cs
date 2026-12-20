@@ -84,9 +84,21 @@ public class AnswerSummonsUseCaseTests
     {
         _parts.Rig.World.HeldHeroes.Add("player-head");
 
-        Assert.Empty(_parts.AnswerSummons.Execute("player-head", "player", 16f));
-        Assert.Equal(21f, _parts.Roll.Find("warwick")!.AnswerByDay);
+        Assert.Empty(_parts.AnswerSummons.Execute("player-head", "player", 13f));
+        Assert.Equal(18f, _parts.Roll.Find("warwick")!.AnswerByDay);
         Assert.Empty(_parts.Rig.DeedLog.Deeds);
+    }
+
+    [Fact]
+    public void Execute_MovesTheDayBackByFiveDaysAtMost_SoASummonsCannotBePutOffForEver()
+    {
+        _parts.Reach.Unreachable.Add("warwick-head");
+
+        Assert.Empty(_parts.AnswerSummons.Execute("player-head", "player", 16f));
+        Assert.Equal(20f, _parts.Roll.Find("warwick")!.AnswerByDay);
+        Assert.Empty(_parts.AnswerSummons.Execute("player-head", "player", 19.9f));
+        Assert.Equal(20f, _parts.Roll.Find("warwick")!.AnswerByDay);
+        Assert.Equal(SummonsState.Shirked, Assert.Single(_parts.AnswerSummons.Execute("player-head", "player", 20f)).State);
     }
 
     [Fact]

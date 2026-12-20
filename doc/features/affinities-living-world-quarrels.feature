@@ -431,10 +431,40 @@ Feature: Things come to you
     Scenario: The messenger of his man's quarrel
       Then he reads "Your man Beaumont is at law with Clinton, who wears Willoughby's badge, over the mill at Stoneleigh."
 
-    # test: QuarrelWordsTests.Law_NamesWhoHoldsTheSheriffsPlace_AndThatTheWeightIsAgainstThePlayer
+    # test: QuarrelWordsTests.Law_NamesWhoHoldsTheSheriffsPlace_AndTheHouseTheWeightIsWith
     Scenario: Who holds the law
       Given Willoughby is sheriff
-      Then he reads "Willoughby holds the sheriff's place in Warwickshire; the weight is against you."
+      Then he reads "Willoughby holds the sheriff's place in Warwickshire; the weight is with Clinton."
+
+    # test: QuarrelWordsTests.Law_NeverSpeaksOfThePlayer_InAQuarrelHeIsNoPartyTo_ButAsTheHolderOfThePlace
+    Scenario: A quarrel the player is no party to never speaks of him
+      Given I hold the sheriff's place and Beaumont, Warwick's man, is at law with Clinton
+      Then the law line reads "You hold the sheriff's place in Warwickshire; the weight is with Clinton."
+      And never "the weight is against you"
+
+    # test: QuarrelWordsTests.Law_SaysTheWeightIsWithThePlayer_WhenHisManIsTheFavouredSide
+    Scenario: The weight with the player's own side
+      Given my man Beaumont is at law and the weight leans to him
+      Then the law line ends "the weight is with you."
+
+    # test: HisHoldingQuarrelUseCaseTests.Stakes_OfferNoLordsMaintenance_ToAManWhoWearsNoLivery
+    Scenario: A man with no lord is not offered a lord's maintenance
+      Given my manor is disputed and I wear nobody's livery
+      Then I am offered to sue or to let it lie, and nothing about asking a lord
+
+    # test: QuarrelWordsTests.Tiding_TellsHowAMaintainedQuarrelEnded_WithHisNameAfter
+    # test: QuarrelWordsTests.Tiding_OfAManLeftToTheLaw_SaysHeThinksTheLessOfThePlayer
+    # test: QuarrelWordsTests.Tiding_OfAHoldingWon_SaysWhatWasPaidBack
+    Scenario: The end of a quarrel says what it cost and earned
+      When a quarrel I answered ends
+      Then the map says what it cost ("It cost you 500 denars."), whose regard changed ("Willoughby thinks the less of you (-5).") and my name for good lordship after
+
+    # test: BeginQuarrelUseCaseTests.Begin_DrawsEveryThingOfTheList_ButNeverTheThingOfTheShiresLastQuarrel
+    # test: QuarrelRegistryTests.WriteThenRead_KeepsTheThingOfEachShiresLastQuarrel_AndAnOlderSaveHasNone
+    Scenario: A shire's quarrels are over different things
+      Given the last quarrel of Warwickshire was over the fishery
+      When a new quarrel begins there
+      Then it is over the mill, the wood, the bounds or a wardship, drawn evenly
 
     # test: QuarrelWordsTests.Choice_StatesWhatEachWayCosts_AndWhatDecidesIt
     Scenario: The choices of a lord

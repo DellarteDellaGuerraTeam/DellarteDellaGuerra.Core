@@ -19,7 +19,7 @@ public class QuarrelMessengersTests
         var quarrelMessengers = new QuarrelMessengers(
             _parts.Roll, _parts.Rig.Affinity, _parts.Answer, _parts.HisMans, _parts.HisHolding, _parts.Court, _parts.Settle,
             _parts.Withheld, _parts.Rules, words,
-            new QuarrelTidingWords(names, words, _parts.Rig.Affinity), names);
+            new QuarrelTidingWords(names, words, _parts.Rig.Affinity, new QuarrelRules()), names);
         _desk = new MessengerDesk(_parts.Queue, _parts.Post, new IMessengerMatter[] { quarrelMessengers });
     }
 

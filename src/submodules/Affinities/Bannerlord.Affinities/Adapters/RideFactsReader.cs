@@ -9,7 +9,7 @@ namespace Bannerlord.Affinities.Adapters;
 
 /// <summary>
 /// Gathers, for a party of a called house, the plain facts that decide whether it rides to its
-/// lord and what the ride is worth to it, and the way the game would take there. The way is asked
+/// lord, and the way the game would take there. The way is asked
 /// of the game's own path helper only when the lord is no farther than the reach in a straight
 /// line: a road is never shorter than the straight line, so a lord beyond it is too far by either
 /// measure and the straight line is given instead.
@@ -35,6 +35,7 @@ public sealed class RideFactsReader
         bool lordHasParty = lordParty is not null && lordParty.IsActive && lord is not null && lord.IsAlive && !lord.IsPrisoner;
         bool lordShutIn = lordHasParty && lordParty!.CurrentSettlement?.IsUnderSiege == true;
         float? route = lordHasParty && !lordShutIn ? RouteTo(party, lordParty!, out navigationType) : NoRoute(out navigationType);
+        bool byRoad = navigationType != MobileParty.NavigationType.None;
         ArmyManagementCalculationModel armyModel = Campaign.Current.Models.ArmyManagementCalculationModel;
 
         return new RideFacts(
@@ -50,11 +51,12 @@ public sealed class RideFactsReader
             LordShutIn: lordShutIn,
             RouteDistance: route,
             DaysOfFood: party.GetNumDaysForFoodToLast(),
-            MinimumFoodDays: armyModel.MinimumNeededFoodInDaysToCallToArmy,
             SizeRatio: party.PartySizeRatio,
             MinimumSizeRatio: lordParty?.IsMainParty == true
                 ? armyModel.PlayerMobilePartySizeRatioToCallToArmy
-                : armyModel.AIMobilePartySizeRatioToCallToArmy);
+                : armyModel.AIMobilePartySizeRatioToCallToArmy,
+            InBattle: party.MapEvent is not null,
+            ByRoad: byRoad);
     }
 
     private float? RouteTo(MobileParty party, MobileParty lordParty, out MobileParty.NavigationType navigationType)

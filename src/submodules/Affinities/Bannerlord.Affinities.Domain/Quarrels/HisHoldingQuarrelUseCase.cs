@@ -63,20 +63,25 @@ public sealed class HisHoldingQuarrelUseCase
         _quarrelRules = quarrelRules;
     }
 
+    /// <summary>The player's choices; a man who wears no lord's livery is not offered to ask a lord at all.</summary>
     public IReadOnlyList<ChoiceStakes> Stakes(Quarrel quarrel, string playerClanId)
     {
         string heroId = _households.HeadOf(playerClanId) ?? "";
         string? lordId = _affinity.LordOf(playerClanId);
         int gold = _purse.GoldOf(heroId);
+        var stakes = new List<ChoiceStakes>();
 
-        return new[]
+        if (lordId is not null)
         {
-            new ChoiceStakes(QuarrelChoice.AskLord, 0, _quarrelRules.MaintenanceFavour,
-                lordId is null ? null : WithLord(quarrel, lordId).FirstChance, AskLordRefusal(playerClanId)),
-            new ChoiceStakes(QuarrelChoice.Sue, _quarrelRules.SuitCost, 0, Alone(quarrel).FirstChance,
-                gold < _quarrelRules.SuitCost ? QuarrelRefusal.CannotPay : null),
-            new ChoiceStakes(QuarrelChoice.LetItLie, 0, 0, null, null)
-        };
+            stakes.Add(new ChoiceStakes(QuarrelChoice.AskLord, 0, _quarrelRules.MaintenanceFavour,
+                WithLord(quarrel, lordId).FirstChance, AskLordRefusal(playerClanId)));
+        }
+
+        stakes.Add(new ChoiceStakes(QuarrelChoice.Sue, _quarrelRules.SuitCost, 0, Alone(quarrel).FirstChance,
+            gold < _quarrelRules.SuitCost ? QuarrelRefusal.CannotPay : null));
+        stakes.Add(new ChoiceStakes(QuarrelChoice.LetItLie, 0, 0, null, null));
+
+        return stakes;
     }
 
     /// <summary>

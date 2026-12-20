@@ -43,6 +43,22 @@ public class QuarrelRegistryTests
     }
 
     [Fact]
+    public void WriteThenRead_KeepsTheThingOfEachShiresLastQuarrel_AndAnOlderSaveHasNone()
+    {
+        var registry = new QuarrelRegistry(new SaveLine());
+        registry.NoteThing("warwickshire", "fishery");
+
+        var loaded = new QuarrelRegistry(new SaveLine());
+        loaded.Read(registry.Write());
+
+        Assert.Equal("fishery", loaded.LastThingIn("warwickshire"));
+        Assert.Null(loaded.LastThingIn("kent"));
+
+        loaded.Read(new List<string>());
+        Assert.Null(loaded.LastThingIn("warwickshire"));
+    }
+
+    [Fact]
     public void Read_HoldsNoSeason_ForASaveMadeBeforeSeasons()
     {
         var registry = new QuarrelRegistry(new SaveLine());

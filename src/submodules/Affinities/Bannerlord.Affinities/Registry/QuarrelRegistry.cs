@@ -9,8 +9,9 @@ namespace Bannerlord.Affinities.Registry;
 /// The open quarrels and the day the player was last drawn into one. Lines:
 /// Q|Id|FirstHouseId|SecondHouseId|ThingId|PlaceId|ShireId|StartDay|SettleDay|LapseDay|RightWithFirst|Part|HoldingId|AskedLord
 /// for a quarrel, N|NextId for the next number, P|Day for the player, and K|HoldingId|KeeperId|UntilDay
-/// for a holding another house keeps for a season. A save from before the quarrels has none of
-/// them, which reads as nobody at law; one from before the seasons has no K, which reads as none.
+/// for a holding another house keeps for a season, and T|ShireId|ThingId for the thing the last
+/// quarrel of a shire was over. A save from before the quarrels has none of them, which reads as
+/// nobody at law; one from before the seasons has no K, and one from before T no T, which read as none.
 /// </summary>
 public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedState
 {
@@ -19,6 +20,7 @@ public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedSt
     private int _nextId = 1;
     private float? _lastTouchingThePlayer;
     private readonly Dictionary<string, ForfeitSeason> _seasons = new();
+    private readonly Dictionary<string, string> _lastThingByShire = new();
 
     public QuarrelRegistry(SaveLine saveLine)
     {
@@ -59,6 +61,10 @@ public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedSt
 
     public void EndSeason(string holdingId) => _seasons.Remove(holdingId);
 
+    public string? LastThingIn(string shireId) => _lastThingByShire.TryGetValue(shireId, out string? thingId) ? thingId : null;
+
+    public void NoteThing(string shireId, string thingId) => _lastThingByShire[shireId] = thingId;
+
     public List<string> Write()
     {
         List<string> lines = All()
@@ -75,6 +81,7 @@ public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedSt
         }
 
         lines.AddRange(Seasons().Select(season => _saveLine.Write("K", season.HoldingId, season.KeeperId, season.UntilDay)));
+        lines.AddRange(_lastThingByShire.OrderBy(entry => entry.Key).Select(entry => _saveLine.Write("T", entry.Key, entry.Value)));
 
         return lines;
     }
@@ -85,6 +92,7 @@ public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedSt
         _nextId = 1;
         _lastTouchingThePlayer = null;
         _seasons.Clear();
+        _lastThingByShire.Clear();
 
         foreach (string line in lines)
         {
@@ -109,6 +117,10 @@ public sealed class QuarrelRegistry : IQuarrelRoll, IContestedHoldings, ISavedSt
         else if (fields[0] == "K" && fields.Length >= 4)
         {
             Forfeit(new ForfeitSeason(fields[1], fields[2], _saveLine.Number(fields[3]) ?? 0f));
+        }
+        else if (fields[0] == "T" && fields.Length >= 3)
+        {
+            _lastThingByShire[fields[1]] = fields[2];
         }
     }
 
