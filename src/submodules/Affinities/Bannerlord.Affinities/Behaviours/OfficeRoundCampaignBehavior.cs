@@ -3,6 +3,7 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Service;
+using Bannerlord.Affinities.Domain.Talk;
 using Microsoft.Extensions.Logging;
 using TaleWorlds.CampaignSystem;
 
@@ -25,6 +26,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
     private readonly OfficeTidings _officeTidings;
     private readonly GiftTidings _giftTidings;
     private readonly ILogger<OfficeRoundCampaignBehavior> _logger;
+    private readonly RoundGossip _roundGossip;
 
     public OfficeRoundCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -36,7 +38,8 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         Names names,
         OfficeTidings officeTidings,
         GiftTidings giftTidings,
-        ILogger<OfficeRoundCampaignBehavior> logger)
+        ILogger<OfficeRoundCampaignBehavior> logger,
+        RoundGossip roundGossip)
     {
         _campaignLookup = campaignLookup;
         _muster = muster;
@@ -48,6 +51,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         _officeTidings = officeTidings;
         _giftTidings = giftTidings;
         _logger = logger;
+        _roundGossip = roundGossip;
     }
 
     public override void RegisterEvents()
@@ -78,6 +82,7 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
         }
 
         _giftTidings.Tell(vacancies);
+        _roundGossip.OfVacancies(vacancies, _campaignLookup.Today);
     }
 
     private void OnWeeklyTick()
@@ -87,8 +92,9 @@ public sealed class OfficeRoundCampaignBehavior : CampaignBehaviorBase
             return;
         }
 
-        int filled = _fillVacanciesUseCase.Execute(_campaignLookup.Today, _campaignLookup.PlayerClanId).Count;
-        _logger.LogInformation("Affinities week: {Filled} offices filled by their patrons.", filled);
+        IReadOnlyList<Office> filled = _fillVacanciesUseCase.Execute(_campaignLookup.Today, _campaignLookup.PlayerClanId);
+        _logger.LogInformation("Affinities week: {Filled} offices filled by their patrons.", filled.Count);
+        _roundGossip.OfOfficesGiven(filled, _campaignLookup.Today);
     }
 
     private void TellThePlayer(Vacancy vacancy)

@@ -9,6 +9,7 @@ using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Domain.Standing.Port;
+using Bannerlord.Affinities.Domain.Talk.Port;
 using Bannerlord.Affinities.Registry;
 using Bannerlord.Affinities.Spi;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,9 @@ public sealed class PortRegistrations
 
         services.AddSingleton<SoldierCompany>();
         services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<SoldierCompany>());
+
+        Saved<RumourLog, IRumourLog>(services);
+        Saved<HeardRumours, IHeardRumours>(services);
     }
 
     private void Saved<TRegistry, TPort>(IServiceCollection services)

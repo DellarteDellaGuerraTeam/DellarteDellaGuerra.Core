@@ -7,6 +7,7 @@ using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Talk;
 
 namespace Bannerlord.Affinities.Tests.Fakes;
 
@@ -120,6 +121,16 @@ public sealed class Rig
     public ComeOfAgeUseCase ComeOfAge { get; }
     public PassOnStandingUseCase PassOnStanding { get; }
 
+    public FakeRumourLog Rumours { get; } = new();
+    public FakeHeardRumours HeardRumours { get; } = new();
+    public RumourRules RumourRules { get; } = new();
+    public TalkOfTheShire TalkOfTheShire { get; }
+    public NewsOfTheRealm NewsOfTheRealm { get; }
+    public RoundGossip RoundGossip { get; }
+    public NameBands NameBands { get; }
+    public OfficeOpenings OfficeOpenings { get; }
+    public PlacesGoing PlacesGoing { get; }
+
     public Rig()
     {
         FavourBook = new FavourBook(Favour, FavourHistory);
@@ -210,5 +221,13 @@ public sealed class Rig
         SueLivery = new SueLiveryUseCase(Manors, World, World, ServiceRoll, InheritanceRules);
         ComeOfAge = new ComeOfAgeUseCase(Manors, InheritanceRules);
         PassOnStanding = new PassOnStandingUseCase(Standings, StandingLadder, InheritanceRules);
+
+        TalkOfTheShire = new TalkOfTheShire(Rumours, ShireMap, World, RumourRules);
+        NewsOfTheRealm = new NewsOfTheRealm(Rumours, HeardRumours);
+        RoundGossip = new RoundGossip(TalkOfTheShire, OfficePatrons);
+        NameBands = new NameBands(RetainingRules);
+        OfficeOpenings = new OfficeOpenings(Offices, OfficePatrons, OfficeCatalogue, PetitionOffice);
+        PlacesGoing = new PlacesGoing(
+            OfficeOpenings, SeekIndenture, Affinity, FeudBaronies, ShireMap, Manors, PurchaseManor, StandingLadder, PatronageRules);
     }
 }

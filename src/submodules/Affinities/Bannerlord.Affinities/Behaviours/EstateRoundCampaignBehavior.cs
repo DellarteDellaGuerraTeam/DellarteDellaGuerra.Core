@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Talk;
 using Microsoft.Extensions.Logging;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
@@ -27,6 +28,7 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
     private readonly LordsBuyManorsUseCase _lordsBuyManorsUseCase;
     private readonly Notifier _notifier;
     private readonly ILogger<EstateRoundCampaignBehavior> _logger;
+    private readonly RoundGossip _roundGossip;
 
     public EstateRoundCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -35,7 +37,8 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
         ReviewManorsUseCase reviewManorsUseCase,
         LordsBuyManorsUseCase lordsBuyManorsUseCase,
         Notifier notifier,
-        ILogger<EstateRoundCampaignBehavior> logger)
+        ILogger<EstateRoundCampaignBehavior> logger,
+        RoundGossip roundGossip)
     {
         _campaignLookup = campaignLookup;
         _muster = muster;
@@ -44,6 +47,7 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
         _lordsBuyManorsUseCase = lordsBuyManorsUseCase;
         _notifier = notifier;
         _logger = logger;
+        _roundGossip = roundGossip;
     }
 
     public override void RegisterEvents()
@@ -106,7 +110,8 @@ public sealed class EstateRoundCampaignBehavior : CampaignBehaviorBase
             .Take(BuyersPerWeek)
             .ToList();
 
-        int bought = _lordsBuyManorsUseCase.Execute(buyers, playerClanId).Count;
-        _logger.LogInformation("Affinities week: {Bought} manors bought by lords.", bought);
+        IReadOnlyList<Manor> bought = _lordsBuyManorsUseCase.Execute(buyers, playerClanId);
+        _logger.LogInformation("Affinities week: {Bought} manors bought by lords.", bought.Count);
+        _roundGossip.OfManorsBought(bought, _campaignLookup.Today);
     }
 }

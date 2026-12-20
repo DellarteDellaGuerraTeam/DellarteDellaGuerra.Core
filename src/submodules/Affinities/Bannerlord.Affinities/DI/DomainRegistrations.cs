@@ -8,6 +8,8 @@ using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Domain.Standing.Port;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bannerlord.Affinities.DI;
@@ -22,6 +24,7 @@ public sealed class DomainRegistrations
         AddEstatesAndInheritance(services);
         AddOfficesAndJurisdiction(services);
         AddAccounts(services);
+        AddTalk(services);
     }
 
     private void AddStandingAndService(IServiceCollection services)
@@ -141,5 +144,17 @@ public sealed class DomainRegistrations
         services.AddSingleton<IAccountSource, OfficeAccounts>();
         services.AddSingleton<IAccountSource, ShireFarm>();
         services.AddSingleton<CloseDayUseCase>();
+    }
+
+    private void AddTalk(IServiceCollection services)
+    {
+        services.AddSingleton(new RumourRules());
+        services.AddSingleton<TalkOfTheShire>();
+        services.AddSingleton<IRumourMill>(provider => provider.GetRequiredService<TalkOfTheShire>());
+        services.AddSingleton<NewsOfTheRealm>();
+        services.AddSingleton<RoundGossip>();
+        services.AddSingleton<NameBands>();
+        services.AddSingleton<OfficeOpenings>();
+        services.AddSingleton<PlacesGoing>();
     }
 }

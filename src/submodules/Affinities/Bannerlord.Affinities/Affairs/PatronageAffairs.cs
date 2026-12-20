@@ -3,6 +3,8 @@ using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -22,6 +24,7 @@ public sealed class PatronageAffairs
     private readonly StandingRules _standingRules;
     private readonly DistraintOfficers _distraintOfficers;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public PatronageAffairs(
         CampaignLookup campaignLookup,
@@ -34,7 +37,8 @@ public sealed class PatronageAffairs
         PatronageRules patronageRules,
         StandingRules standingRules,
         DistraintOfficers distraintOfficers,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _affinity = affinity;
@@ -47,6 +51,7 @@ public sealed class PatronageAffairs
         _standingRules = standingRules;
         _distraintOfficers = distraintOfficers;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>The house the player is retained by, or null.</summary>
@@ -73,6 +78,8 @@ public sealed class PatronageAffairs
 
         if (result == SeekIndentureResult.Retained)
         {
+            _rumourMill.Spread(RumourKind.LiveryTaken, _campaignLookup.Today, _campaignLookup.PlayerClanId!, lordClanId);
+
             return new Outcome(true, "You seal an indenture with " + lordName + " and wear his livery.");
         }
 
@@ -86,6 +93,7 @@ public sealed class PatronageAffairs
     {
         Indenture? indenture = _breakIndentureUseCase.Execute(
             _campaignLookup.PlayerClanId!, dismissedByLord: false, _campaignLookup.Today);
+        SpreadLeaving(indenture);
 
         return indenture is null
             ? new Outcome(false, "You wear nobody's livery.")
@@ -101,6 +109,7 @@ public sealed class PatronageAffairs
     public Outcome AskRelease()
     {
         Indenture? indenture = _breakIndentureUseCase.Release(_campaignLookup.PlayerClanId!, _campaignLookup.Today);
+        SpreadLeaving(indenture);
 
         return indenture is null
             ? new Outcome(false, "You wear nobody's livery.")
@@ -115,8 +124,7 @@ public sealed class PatronageAffairs
     /// <summary>Whether the lord's house is a knight's or greater: a lesser house dubs nobody.</summary>
     public bool MakesKnights(string lordClanId) => _dubKnightUseCase.MakesKnights(lordClanId);
 
-    public Outcome AskDubbing(string lordClanId) =>
-        DubbingAnswer(_dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today), lordClanId);
+    public Outcome AskDubbing(string lordClanId) => DubbingAnswer(Dub(lordClanId), lordClanId);
 
     /// <summary>
     /// Kneels to the lord's offer on the field, which may be answered long after it was made. A
@@ -124,7 +132,7 @@ public sealed class PatronageAffairs
     /// </summary>
     public Outcome AnswerFieldDubbing(string lordClanId) =>
         FieldDubbingAnswer(
-            _dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today),
+            Dub(lordClanId),
             lordClanId,
             _standingLadder.RankOf(_campaignLookup.PlayerHeroId!));
 
@@ -171,6 +179,27 @@ public sealed class PatronageAffairs
                 : result == ManorPetitionResult.FavourTooLow
                     ? new Outcome(false, "He wants favour of " + _patronageRules.FavourForManor + " before he parts with land.")
                     : new Outcome(false, "He has no manor to spare.");
+
+    /// <summary>Kneels to the lord, and the shire hears of it when he dubs the player.</summary>
+    private DubbingResult Dub(string lordClanId)
+    {
+        DubbingResult result = _dubKnightUseCase.Execute(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today);
+
+        if (result == DubbingResult.Dubbed)
+        {
+            _rumourMill.Spread(RumourKind.Dubbed, _campaignLookup.Today, _campaignLookup.PlayerClanId!, lordClanId);
+        }
+
+        return result;
+    }
+
+    private void SpreadLeaving(Indenture? indenture)
+    {
+        if (indenture is not null)
+        {
+            _rumourMill.Spread(RumourKind.LiveryLeft, _campaignLookup.Today, indenture.RetainerClanId, indenture.LordClanId);
+        }
+    }
 
     private static string Refusal(IndentureResult? refusal) =>
         refusal == IndentureResult.AlreadyRetained ? "You already wear a lord's livery." :

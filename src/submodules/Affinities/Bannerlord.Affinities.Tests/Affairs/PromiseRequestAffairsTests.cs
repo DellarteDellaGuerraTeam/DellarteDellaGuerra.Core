@@ -15,7 +15,7 @@ public class PromiseRequestAffairsTests
         var parts = new AffairsParts(rig);
         _promiseRequestAffairs = new PromiseRequestAffairs(
             parts.CampaignLookup, rig.FeudBaronies, rig.World, rig.Promises, rig.MakePromise, rig.PatronageRules,
-            parts.Names);
+            parts.Names, rig.TalkOfTheShire);
     }
 
     [Fact]

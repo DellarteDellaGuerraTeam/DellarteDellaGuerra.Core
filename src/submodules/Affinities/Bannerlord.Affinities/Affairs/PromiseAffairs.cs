@@ -4,6 +4,8 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Patronage.Port;
 using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -21,6 +23,7 @@ public sealed class PromiseAffairs
     private readonly GoodLordship _goodLordship;
     private readonly Affinity _affinity;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public PromiseAffairs(
         CampaignLookup campaignLookup,
@@ -30,7 +33,8 @@ public sealed class PromiseAffairs
         BreakWordUseCase breakWordUseCase,
         GoodLordship goodLordship,
         Affinity affinity,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _promiseRepository = promiseRepository;
@@ -40,6 +44,7 @@ public sealed class PromiseAffairs
         _goodLordship = goodLordship;
         _affinity = affinity;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>The barony the player could promise today, by name, or null when he has none to promise.</summary>
@@ -102,6 +107,11 @@ public sealed class PromiseAffairs
             return new Outcome(false, Refusal(result));
         }
 
+        string? titleId = _promiseRepository.GetAll()
+            .LastOrDefault(promise => promise.PatronClanId == _campaignLookup.PlayerClanId
+                                      && promise.ClanId == clanId && promise.Status == PromiseStatus.Open)?.TitleId;
+        _rumourMill.Spread(RumourKind.BaronyPromised, _campaignLookup.Today, clanId, _campaignLookup.PlayerClanId, thingId: titleId);
+
         return new Outcome(true, "You give " + _names.Patron(clanId) + " your word: " + (barony ?? "a barony")
                                  + " is theirs when your private war is won. They hold to you while your word stands.");
     }
@@ -116,6 +126,8 @@ public sealed class PromiseAffairs
         {
             return new Outcome(false, "You have given that house no word.");
         }
+
+        _rumourMill.Spread(RumourKind.PromiseBroken, _campaignLookup.Today, clanId, playerClanId, thingId: promise.TitleId);
 
         return new Outcome(true, "You take back your word to " + _names.Patron(clanId) + ". They are left a claim to "
                                  + Barony(promise.TitleId) + ", and your name for good lordship falls from "

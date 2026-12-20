@@ -21,7 +21,7 @@ public class LordshipAffairsTests
         _lordshipAffairs = new LordshipAffairs(
             campaignLookup, _rig.Offices, _rig.Affinity, _rig.Suitors, _rig.GoodLordship,
             _rig.SealIndenture, _rig.RetainSuitor, _rig.BreakIndenture, _rig.PromiseBond,
-            new OfficesGivenBack(_rig.Offices, new Notifier(NullLogger<Notifier>.Instance), names), names);
+            new OfficesGivenBack(_rig.Offices, new Notifier(NullLogger<Notifier>.Instance), names), names, _rig.TalkOfTheShire);
         ArrangeRealm("baron", Dignity.Baron);
     }
 

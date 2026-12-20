@@ -15,7 +15,7 @@ public class EstateAffairsTests
         var parts = new AffairsParts(rig);
         _estateAffairs = new EstateAffairs(
             parts.CampaignLookup, rig.Manors, rig.PurchaseManor, rig.SellManor, rig.TenantLevy, rig.SueLivery,
-            rig.EstateIncome, rig.EstateRules, parts.DistraintOfficers, parts.Names);
+            rig.EstateIncome, rig.EstateRules, parts.DistraintOfficers, parts.Names, rig.TalkOfTheShire);
     }
 
     [Fact]

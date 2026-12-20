@@ -18,7 +18,7 @@ public class PatronageAffairsTests
         _patronageAffairs = new PatronageAffairs(
             parts.CampaignLookup, rig.Affinity, rig.SeekIndenture,
             rig.BreakIndenture, rig.DubKnight, rig.StandingLadder, rig.PetitionManor, rig.PatronageRules, rig.StandingRules,
-            parts.DistraintOfficers, parts.Names);
+            parts.DistraintOfficers, parts.Names, rig.TalkOfTheShire);
     }
 
     [Fact]

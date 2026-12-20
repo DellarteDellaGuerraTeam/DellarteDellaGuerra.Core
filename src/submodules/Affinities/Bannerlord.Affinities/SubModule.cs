@@ -71,5 +71,6 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<LedgerAccessCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SettlementAffairsCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<LordTalkCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<ShireTalkCampaignBehavior>());
     }
 }

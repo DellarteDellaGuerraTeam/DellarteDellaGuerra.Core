@@ -2,6 +2,8 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Estates;
 using Bannerlord.Affinities.Domain.Estates.Port;
 using Bannerlord.Affinities.Domain.Inheritance;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
@@ -21,6 +23,7 @@ public sealed class EstateAffairs
     private readonly EstateRules _estateRules;
     private readonly DistraintOfficers _distraintOfficers;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public EstateAffairs(
         CampaignLookup campaignLookup,
@@ -32,7 +35,8 @@ public sealed class EstateAffairs
         EstateIncome estateIncome,
         EstateRules estateRules,
         DistraintOfficers distraintOfficers,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _manorRepository = manorRepository;
@@ -44,6 +48,7 @@ public sealed class EstateAffairs
         _estateRules = estateRules;
         _distraintOfficers = distraintOfficers;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>How land is come by, told to a player who holds none, whatever his degree.</summary>
@@ -80,6 +85,9 @@ public sealed class EstateAffairs
         {
             return new Outcome(false, manor is null ? "There is no such manor." : Refusal(result, manor));
         }
+
+        _rumourMill.Spread(
+            RumourKind.ManorBought, _campaignLookup.Today, _campaignLookup.PlayerClanId!, placeId: manor!.VillageId, thingId: manor.Id);
 
         return new Outcome(true, "You buy " + manor!.Name + " for " + PriceOf(manor) + " denars.", _distraintOfficers.Call);
     }

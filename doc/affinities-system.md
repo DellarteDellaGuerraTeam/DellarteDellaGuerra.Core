@@ -158,6 +158,86 @@ Esc with it, so neither way out costs gold); its text says the fine is paid from
   lord he would serve ("Serve Hastings as a soldier: 20 days still owed."), and so does the refusal
   while days are owed ("You still owe 20 days in Hastings's company.").
 
+## People speak of it
+
+What happens to the houses is talked of, and the player learns it, and much of what the ledger
+shows, by asking people face to face.
+
+- **The talk of the shire** is a log of the newest 60 rumours, saved with the campaign (a save
+  made before it loads with none). Each rumour has its day, its kind, its houses, and the place
+  and shire it is talked of in, read when it was spread, and the realm of its house (else of the
+  other house, else of the shire's Crown). The weekly round adds the houses that took a lord's
+  fee, changed livery ("They say Beaumont has left Willoughby's livery for Warwick's.") or gave
+  it back, the heads of houses dubbed by their lords, the offices given and the manors bought,
+  and once for each lord whose men left him because his name sank below 25 ("They say Willoughby
+  is an ill lord to his men, and they are leaving him."). The daily round adds the offices that
+  fell vacant, with whose gift each is now ("The bailiff's place at Kenilworth stands empty; it
+  is Clarence's to give."); an office the map no longer has is not talked of, nor a house that is
+  no more. The end of a private war adds the words of a barony kept or broken (a void one is
+  not talked of). The player's own acts are talked of too: a livery sought, left or released,
+  his dubbing, a house he retains or casts off, a house he dubs, an office he is given, grants
+  or takes back, a manor he buys, a barony promised to him or by him, and a word he takes back.
+  One kind of rumour is spread at most 8 times on one day, so a weekly round that fills many
+  bailiwicks does not push every other kind out of the log. Both numbers are in `RumourRules`.
+  Later work spreads its own kinds through the same port, `IRumourMill.Spread`.
+- **Any lord can be asked about himself.** The line "Whose livery do you wear, and what do you
+  hold?" is offered before any lord of a house who is not of the player's house and not of a
+  realm at war with his, whatever the player's degree. The lord names his lord ("I wear
+  Warwick's livery."), or says he is no man's man or that he rules; the offices his house holds
+  and of whose gift; how many houses wear his badge, three named and the rest counted; and how
+  he and the player stand: "We wear the same badge, you and I.", "I am your man.", "And you are
+  my man.", or, when their sides are at private war, "Your lord and mine are at feud. Mind how
+  you ride." (each side is the house's lord, else the house). From there the player can ask, and
+  ask again, until "Enough of that.":
+  - "What manner of lord is Warwick?" (or "What manner of lord are you?" of a lord with no lord):
+    the name for good lordship in words, never the number, in five bands: an ill lord whose men
+    are leaving (below 25, the leaving mark), a poor lord (to 39), a fair lord (to 59), a good
+    lord (to 79), the best of lords (80 and up); whether his livery has room; and the fee he
+    gives a man of the player's degree, or that he retains no man of it.
+  - "Who rules this shire?": for the shire the player stands in, its government and governor,
+    its sheriff and its justice of the peace (or that the place stands empty), and the dominant
+    house with the next two by power, or the greatest three when no house rules.
+  - "Is there a place going for a man like me?": at most three openings, one of each kind, the
+    best kind first: a vacant office in the lord's own gift the player could ask for (the
+    favour it wants, or that he has enough); the lord's livery, when he could retain the player;
+    his company for wages, when the player could enlist; his lord's (or his own) private war
+    with baronies to promise, told only to an esquire or a knight; a vacant office of the shire
+    in another's gift ("see Lancaster, whose gift it is"); and the cheapest manor of the shire the
+    player could buy today, with its price and its holder. An office counts when a petition
+    would be granted or refused only for want of favour. With nothing going: "None that I know."
+  - "What news of the affinities?": the newest rumour of the lord's realm, one of the shire they
+    stand in first, that the player has not heard from anyone yet; the next on asking again; "I
+    have heard nothing new." when there is none. Nobody tells the player of his own house's
+    doings. What he has heard is saved with the campaign.
+- **Notables speak too.** A village headman or a town notable is asked "Whose land is this?" and
+  answers for his settlement: what the player holds there himself first ("You hold Hall manor
+  here yourself."), the lay lord, or the see on church land, who holds its manors (a village:
+  three named, the rest counted), its bailiff, steward or constable, or that the place stands
+  empty and whose gift it is, and the sheriff of the shire. "What news?" tells one rumour of his
+  shire the player has not heard.
+- **Your own lord and your own men.** To the lord whose livery he wears the player can say "What
+  would you have of me, my lord?": the lord says how his favour stands in words, what it opens
+  next in the words of the Service page's lord row spoken in the first person ("I would promise
+  you a barony in my feud. At 60 I would grant a manor."), and that the player's fee is paid, or
+  that he is behind with his men's fees when he cannot show a week of them. To the head of a
+  house he retains: "How does your house fare?": its degree, its fee and whether the player is
+  behind with his fees, and the last battle it won at his side when it is 30 days old or less.
+- **Address by degree.** In these lines a lord calls the player by what he is, at the end of his
+  first sentence: "fellow" for a commoner, "Master Harry" for a gentleman, "Harry" for an
+  esquire, "Sir Harry" for a knight, "my lord" for a baron or greater, by the degree his house
+  counts as. His own lord calls him "my man"; his own retainer calls him "my lord". The game's
+  own greetings are not changed.
+- **Console.** `affinities.rumours` lists the talk of the shire, newest first, with each rumour's
+  serial, day, kind, shire, realm, whether the player has heard it, and its sentence.
+  `affinities.rumour_add <kind> <houseId> [otherHouseId|-] [placeId|-] [thingId|-]` stages a
+  rumour through the same mill the rounds use (kinds: LiveryTaken, LiveryChanged, LiveryLeft,
+  CastOff, Dubbed, OfficeGiven, OfficeTakenBack, OfficeVacant, ManorBought, BaronyPromised,
+  PromiseKept, PromiseBroken, NameSunk; the fields each fills are listed on `RumourKind`); an id
+  that names no house or see is refused. `affinities.talk <heroOrClanId>` prints every answer that
+  hero (or the head of that house) would give the player now, one block per question; its news
+  is looked at, not heard. Every line said in talk is also written to the mod's log as
+  `Affinities talk: <speaker>: <words>`.
+
 ## Power without ruling towns
 
 Every shire has a government and a balance of power.
@@ -657,3 +737,13 @@ These are known and were left as they are. None is a fault found in play.
 - **A lay patron with no gold still pays in the books.** The game keeps a hero's purse at nothing
   or more, so a lay lord who cannot pay a fee or a rent stays at nothing while the other house is
   credited in full. Only a see is held to what it has.
+- **The talk of the shire misses some changes.** Offices given back when a house leaves its lord
+  and offices emptied for a house that is no more are not talked of as vacant (the daily review
+  does not list them); they are talked of when the weekly round fills them. Barony promises settled by the test command `affinities.settle_war` are
+  not talked of; only a war ended through the host is.
+- **News is per realm and per shire, not per speaker.** Every lord of a realm knows every rumour
+  of it, and a rumour heard from one is heard from all. A rumour of a house with no realm and no
+  place, such as a see's, is talked of in no realm.
+- **A lady speaker is not turned.** The answers speak of other lords as "he" and "his"; only the
+  answer about a lord's name for good lordship turns to "she" for a lady. A tavern keeper sells no
+  rumours, and a lord at private war with the player answers like any other (both were optional).

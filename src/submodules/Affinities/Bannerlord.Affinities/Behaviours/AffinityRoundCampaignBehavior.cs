@@ -6,6 +6,7 @@ using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Talk;
 using Microsoft.Extensions.Logging;
 using TaleWorlds.CampaignSystem;
 
@@ -44,6 +45,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
     private readonly Notifier _notifier;
     private readonly Names _names;
     private readonly ILogger<AffinityRoundCampaignBehavior> _logger;
+    private readonly RoundGossip _roundGossip;
 
     public AffinityRoundCampaignBehavior(
         CampaignLookup campaignLookup,
@@ -64,7 +66,8 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         ReviewTidings reviewTidings,
         Notifier notifier,
         Names names,
-        ILogger<AffinityRoundCampaignBehavior> logger)
+        ILogger<AffinityRoundCampaignBehavior> logger,
+        RoundGossip roundGossip)
     {
         _campaignLookup = campaignLookup;
         _muster = muster;
@@ -85,6 +88,7 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         _notifier = notifier;
         _names = names;
         _logger = logger;
+        _roundGossip = roundGossip;
     }
 
     public override void RegisterEvents()
@@ -133,6 +137,9 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
                                + _goodLordship.ScoreOf(playerClanId) + ".");
         }
 
+        _roundGossip.OfReview(review, _campaignLookup.Today);
+        _roundGossip.OfDubbings(dubbed, _campaignLookup.Today);
+        _roundGossip.OfRetaining(round, _campaignLookup.Today);
         _reviewTidings.Tell(review, giftsNoted);
         TellOfFeesReRated(reRated, playerClanId);
         TellOfOwnFeeReRated(reRated, playerClanId, playerFee);

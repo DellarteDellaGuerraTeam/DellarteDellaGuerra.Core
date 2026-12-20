@@ -7,6 +7,8 @@ using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -27,6 +29,7 @@ public sealed class LordshipAffairs
     private readonly PromiseBond _promiseBond;
     private readonly OfficesGivenBack _officesGivenBack;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public LordshipAffairs(
         CampaignLookup campaignLookup,
@@ -39,7 +42,8 @@ public sealed class LordshipAffairs
         BreakIndentureUseCase breakIndentureUseCase,
         PromiseBond promiseBond,
         OfficesGivenBack officesGivenBack,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
@@ -52,6 +56,7 @@ public sealed class LordshipAffairs
         _promiseBond = promiseBond;
         _officesGivenBack = officesGivenBack;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>The houses that would take the player's fee today, the greatest first.</summary>
@@ -76,6 +81,15 @@ public sealed class LordshipAffairs
         if (result != RetainSuitorResult.Retained)
         {
             return new Outcome(false, Refusal(result));
+        }
+
+        if (oldLordClanId is null)
+        {
+            _rumourMill.Spread(RumourKind.LiveryTaken, _campaignLookup.Today, clanId, _campaignLookup.PlayerClanId);
+        }
+        else
+        {
+            _rumourMill.Spread(RumourKind.LiveryChanged, _campaignLookup.Today, clanId, _campaignLookup.PlayerClanId, thingId: oldLordClanId);
         }
 
         return new Outcome(true, _names.Patron(clanId) + " takes your fee of " + FeeOf(clanId)
@@ -122,6 +136,7 @@ public sealed class LordshipAffairs
         int nameBefore = _goodLordship.ScoreOf(playerClanId);
         List<Office> gifts = _officeRepository.HeldBy(clanId).Where(office => office.GrantedByPatronId == playerClanId).ToList();
         _breakIndentureUseCase.Execute(clanId, dismissedByLord: true, _campaignLookup.Today);
+        _rumourMill.Spread(RumourKind.CastOff, _campaignLookup.Today, clanId, playerClanId);
 
         return new Outcome(true, "You cast off " + _names.Patron(clanId) + ". " + _officesGivenBack.WithTheLivery(gifts) + " "
                                  + "Your name for good lordship falls from " + nameBefore + " to "

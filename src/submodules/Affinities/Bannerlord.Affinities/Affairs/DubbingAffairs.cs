@@ -2,6 +2,8 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -14,6 +16,7 @@ public sealed class DubbingAffairs
     private readonly GoodLordship _goodLordship;
     private readonly StandingRules _standingRules;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public DubbingAffairs(
         CampaignLookup campaignLookup,
@@ -21,7 +24,8 @@ public sealed class DubbingAffairs
         DubRetainerUseCase dubRetainerUseCase,
         GoodLordship goodLordship,
         StandingRules standingRules,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _households = households;
@@ -29,6 +33,7 @@ public sealed class DubbingAffairs
         _goodLordship = goodLordship;
         _standingRules = standingRules;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>Whether the player could dub the head of the house today.</summary>
@@ -71,6 +76,7 @@ public sealed class DubbingAffairs
         }
 
         int nameAfter = _goodLordship.ScoreOf(playerClanId);
+        _rumourMill.Spread(RumourKind.Dubbed, _campaignLookup.Today, clanId, playerClanId);
 
         return new Outcome(true, "You dub " + head + " a knight. " + _names.Patron(clanId) + " is a knight's house now"
                                  + (nameAfter > nameBefore

@@ -96,6 +96,15 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("to_main_menu", "affinities")]
     public static string ToMainMenu(List<string> args) => With<FieldConsole>(console => console.ToMainMenu());
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("rumours", "affinities")]
+    public static string Rumours(List<string> args) => With<TalkConsole>(console => console.Rumours());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("rumour_add", "affinities")]
+    public static string RumourAdd(List<string> args) => With<TalkConsole>(console => console.Add(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("talk", "affinities")]
+    public static string Talk(List<string> args) => With<TalkConsole>(console => console.Talk(args));
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

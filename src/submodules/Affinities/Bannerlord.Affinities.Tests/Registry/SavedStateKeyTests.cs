@@ -26,7 +26,9 @@ public class SavedStateKeyTests
             new ManorRegistry(saveLine),
             new OfficeRegistry(saveLine),
             new PromiseRegistry(saveLine),
-            new DistraintSummons(new StandingRules())
+            new DistraintSummons(new StandingRules()),
+            new RumourLog(saveLine),
+            new HeardRumours(saveLine, new RumourLog(saveLine))
         };
 
         var keys = states.Select(state => state.Key).ToList();

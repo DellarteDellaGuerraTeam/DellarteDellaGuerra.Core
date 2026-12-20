@@ -3,6 +3,8 @@ using System.Linq;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Patronage;
 using Bannerlord.Affinities.Domain.Patronage.Port;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -19,6 +21,7 @@ public sealed class PromiseRequestAffairs
     private readonly MakePromiseUseCase _makePromiseUseCase;
     private readonly PatronageRules _patronageRules;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public PromiseRequestAffairs(
         CampaignLookup campaignLookup,
@@ -27,7 +30,8 @@ public sealed class PromiseRequestAffairs
         IPromiseRepository promiseRepository,
         MakePromiseUseCase makePromiseUseCase,
         PatronageRules patronageRules,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _feudBaronies = feudBaronies;
@@ -36,6 +40,7 @@ public sealed class PromiseRequestAffairs
         _makePromiseUseCase = makePromiseUseCase;
         _patronageRules = patronageRules;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     /// <summary>The baronies lords have promised the player and not yet given, one line each.</summary>
@@ -67,6 +72,8 @@ public sealed class PromiseRequestAffairs
         {
             string? titleId = _baronies.FindPromisable(lordClanId, feud.Value.EnemyClanId);
             string barony = titleId is null ? "a barony" : _baronies.NameOf(titleId) ?? "a barony";
+            _rumourMill.Spread(
+                RumourKind.BaronyPromised, _campaignLookup.Today, _campaignLookup.PlayerClanId!, lordClanId, thingId: titleId);
 
             return new Outcome(true, _names.Patron(lordClanId) + " promises you " + barony + " when the war is won. It costs you "
                                      + _patronageRules.FavourSpentOnPromise + " of his favour.");

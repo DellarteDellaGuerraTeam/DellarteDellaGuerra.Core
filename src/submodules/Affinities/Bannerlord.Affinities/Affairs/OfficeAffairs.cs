@@ -3,6 +3,8 @@ using Bannerlord.Affinities.Domain.Jurisdiction;
 using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Domain.Retaining;
+using Bannerlord.Affinities.Domain.Talk;
+using Bannerlord.Affinities.Domain.Talk.Port;
 
 namespace Bannerlord.Affinities.Affairs;
 
@@ -23,6 +25,7 @@ public sealed class OfficeAffairs
     private readonly MakeOfferingUseCase _makeOfferingUseCase;
     private readonly GoodLordship _goodLordship;
     private readonly Names _names;
+    private readonly IRumourMill _rumourMill;
 
     public OfficeAffairs(
         CampaignLookup campaignLookup,
@@ -35,7 +38,8 @@ public sealed class OfficeAffairs
         TakeBackOfficeUseCase takeBackOfficeUseCase,
         MakeOfferingUseCase makeOfferingUseCase,
         GoodLordship goodLordship,
-        Names names)
+        Names names,
+        IRumourMill rumourMill)
     {
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
@@ -48,6 +52,7 @@ public sealed class OfficeAffairs
         _makeOfferingUseCase = makeOfferingUseCase;
         _goodLordship = goodLordship;
         _names = names;
+        _rumourMill = rumourMill;
     }
 
     public int OfferingCost => _makeOfferingUseCase.Cost;
@@ -76,6 +81,13 @@ public sealed class OfficeAffairs
         Office? office = _officeRepository.Find(officeId);
         PetitionResult result = _petitionOfficeUseCase.Execute(
             _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, officeId, _campaignLookup.Today);
+
+        if (result == PetitionResult.Appointed)
+        {
+            _rumourMill.Spread(
+                RumourKind.OfficeGiven, _campaignLookup.Today, _campaignLookup.PlayerClanId!, PatronOf(office!),
+                office!.SeatId, office.Id);
+        }
 
         return result == PetitionResult.Appointed
             ? new Outcome(true, "You are appointed " + _names.Office(office!) + ". It costs you "
@@ -115,6 +127,7 @@ public sealed class OfficeAffairs
         }
 
         int nameAfter = _goodLordship.ScoreOf(playerClanId);
+        _rumourMill.Spread(RumourKind.OfficeGiven, _campaignLookup.Today, clanId, playerClanId, office!.SeatId, office.Id);
 
         return new Outcome(true, "You give " + _names.Patron(clanId) + " the office of " + _names.Office(office!) + "."
                                  + (nameAfter > nameBefore
@@ -138,6 +151,9 @@ public sealed class OfficeAffairs
                 result == TakeBackOfficeResult.OwnOffice ? "You hold that office yourself." :
                 "That office was not given by you.");
         }
+
+        _rumourMill.Spread(
+            RumourKind.OfficeTakenBack, _campaignLookup.Today, office!.HolderClanId!, playerClanId, office.SeatId, office.Id);
 
         return new Outcome(true, "You take back the office of " + _names.Office(office!) + " from "
                                  + _names.Patron(office!.HolderClanId) + ". Your name for good lordship falls from "

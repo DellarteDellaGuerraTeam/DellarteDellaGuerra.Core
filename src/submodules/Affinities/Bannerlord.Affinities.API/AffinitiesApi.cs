@@ -12,6 +12,7 @@ using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
 using Bannerlord.Affinities.Domain.Standing.Port;
+using Bannerlord.Affinities.Domain.Talk;
 using Bannerlord.Affinities.Registry;
 using Bannerlord.Affinities.Spi;
 
@@ -76,6 +77,7 @@ public sealed class AffinitiesApi : IAffinitiesApi
             warId, winnerClanIds, loserClanIds, campaignLookup.Today, campaignLookup.PlayerClanId);
 
         Service<PromiseTidings>().Tell(settled, winnerClanIds);
+        Service<RoundGossip>().OfPromisesSettled(settled, campaignLookup.Today);
     }
 
     private TService Service<TService>() where TService : class

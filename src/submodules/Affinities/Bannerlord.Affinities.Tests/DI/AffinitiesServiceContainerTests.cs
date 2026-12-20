@@ -30,6 +30,7 @@ public class AffinitiesServiceContainerTests
     [InlineData(typeof(LedgerAccessCampaignBehavior))]
     [InlineData(typeof(SettlementAffairsCampaignBehavior))]
     [InlineData(typeof(LordTalkCampaignBehavior))]
+    [InlineData(typeof(ShireTalkCampaignBehavior))]
     public void Build_ResolvesEachCampaignBehaviour(Type behaviourType)
     {
         object behaviour = _serviceProvider.GetRequiredService(behaviourType);
@@ -69,6 +70,7 @@ public class AffinitiesServiceContainerTests
     [InlineData(typeof(HouseConsole))]
     [InlineData(typeof(FieldConsole))]
     [InlineData(typeof(ServiceConsole))]
+    [InlineData(typeof(TalkConsole))]
     public void Build_ResolvesEachConsole(Type consoleType)
     {
         Assert.IsType(consoleType, _serviceProvider.GetRequiredService(consoleType));
@@ -81,12 +83,12 @@ public class AffinitiesServiceContainerTests
     }
 
     [Fact]
-    public void Build_YieldsSeventeenSavedStatesWithDistinctKeys()
+    public void Build_YieldsNineteenSavedStatesWithDistinctKeys()
     {
         var states = _serviceProvider.GetServices<ISavedState>().ToList();
 
-        Assert.Equal(17, states.Count);
-        Assert.Equal(17, states.Select(state => state.Key).Distinct().Count());
+        Assert.Equal(19, states.Count);
+        Assert.Equal(19, states.Select(state => state.Key).Distinct().Count());
         Assert.Contains(states, state => state is DistraintSummons);
         Assert.Contains(states, state => state is PeerageHerald);
     }

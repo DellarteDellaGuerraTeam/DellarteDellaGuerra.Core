@@ -70,6 +70,30 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<SuccessionTidings>();
         services.AddSingleton<SuitorTidings>();
         services.AddSingleton<OfficesGivenBack>();
+        AddTalk(services);
+    }
+
+    private void AddTalk(IServiceCollection services)
+    {
+        services.AddSingleton<AddressWords>();
+        services.AddSingleton<TalkAddress>();
+        services.AddSingleton<OfficePlaceWords>();
+        services.AddSingleton<RumourWords>();
+        services.AddSingleton<TalkNews>();
+        services.AddSingleton<HouseWords>();
+        services.AddSingleton<HouseFactsReader>();
+        services.AddSingleton<LordshipWords>();
+        services.AddSingleton<ShireWords>();
+        services.AddSingleton<ShireFactsReader>();
+        services.AddSingleton<OpeningWords>();
+        services.AddSingleton<LandWords>();
+        services.AddSingleton<LandFactsReader>();
+        services.AddSingleton<ServiceWords>();
+        services.AddSingleton<LordTalkAnswers>();
+        services.AddSingleton<BondTalkAnswers>();
+        services.AddSingleton<NotableTalkAnswers>();
+        services.AddSingleton<TalkConsole>();
+        services.AddSingleton<ShireTalkCampaignBehavior>();
     }
 
     private void AddLedger(IServiceCollection services)

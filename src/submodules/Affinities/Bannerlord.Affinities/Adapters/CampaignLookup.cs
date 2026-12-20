@@ -54,8 +54,9 @@ public sealed class CampaignLookup
         return _heroIndex.Find(heroId!, stamp);
     }
 
+    /// <summary>The settlement, or null; null too while no campaign is loaded, when the game's own lookup would throw.</summary>
     public Settlement? Settlement(string? settlementId) =>
-        settlementId is null ? null : TaleWorlds.CampaignSystem.Settlements.Settlement.Find(settlementId);
+        settlementId is null || Campaign.Current is null ? null : TaleWorlds.CampaignSystem.Settlements.Settlement.Find(settlementId);
 
     /// <summary>The player's clan id, or null while no campaign is loaded.</summary>
     public string? PlayerClanId =>
