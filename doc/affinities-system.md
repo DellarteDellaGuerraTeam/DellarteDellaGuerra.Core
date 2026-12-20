@@ -572,6 +572,70 @@ his gift vacant. He does both himself, from the ledger.
   feuds from private wars, the lesser gentry from titles and fiefs (`DadgLesserGentry`).
 - Rules are pinned by Gherkin in `doc/features/affinities-*.feature`, one scenario per unit test.
 
+## Seen on the map
+
+The ledger stays the book of record, but its facts now show where the player meets them: over a
+party or a settlement on the campaign map, on the encyclopedia's pages, and in a settlement's menu.
+Nothing shows before the shires are mustered, and only for houses of a realm (as the weekly rounds
+count them) and the player's own, never for bandits.
+
+- **A lord's party** (hover over it on the map): under the game's owner lines, a block headed
+  "Affinity" with up to three lines. "Livery: wears the badge of Warwick" for a house of another's
+  livery, or "Livery: retains 3 houses" for a lord of no livery who retains some; "Office: Sheriff
+  of Warwickshire" for the greatest office the house holds, greatest by its fee, with "+1 more"
+  when it holds others; and for the player's circle "Your lord", "Your retainer" (a house of the
+  player's livery) or "Of your affinity" (a house of the same lord's livery as the player's). A lord with none of
+  these shows no block.
+- **A town, castle or village** (hover over it): "Shire: Warwickshire (Royal shire)", "Governed
+  by: York" (the Crown, the palatine lord or the see), "Sheriff: Beaumont", the place's own officer
+  ("Steward", "Constable" or "Bailiff") as its holder, "you" when it is the player, or "vacant", and
+  for a village "Manors: 3 manors, 2 held of the lord, most by Beaumont". A manor is held of the
+  lord when a house other than the village's lord holds it; the demesne never is. A village whose
+  manors no other house holds reads "all in the lord's hand", one on church land "church land". A
+  hideout, or a place the host drew into no shire, shows nothing.
+- **The encyclopedia**: a house's page gets five lines under the game's tier, strength and wealth:
+  "Degree:", "Lord:" ("wears the badge of Warwick", "rules the realm, no man's man" for a ruling
+  house, else "no man's man"), "Retains:" (three houses named, the rest counted, or "no house"),
+  "Offices:" (two named, the rest counted, or "none") and "Good lordship:" in words, never as a
+  number. A hero's page gets the same under the game's culture, age and occupation lines; the head
+  of the house reads "Degree: Knight", anyone else of it "House: Beaumont, a knight's house".
+- **Good lordship in words**, in five bands kept in `ReputeBands`: below 25, where retainers leave
+  their lord, "thought a bad lord; men leave such a lord"; 25 to 39 "little trusted"; 40 to 59
+  "neither praised nor blamed"; 60 to 79 "well thought of"; 80 and over "famed as a good lord".
+- **Ask who holds office here** (town, castle and village menus): a window titled "Who holds office
+  at Dover" says where the place lies ("Dover lies in Kent (Royal shire), governed by York."), then
+  under "Of the shire:" and "Of Dover:" each office greatest first with its holder and whose gift
+  it is today ("Sheriff of Kent: Beaumont, of York's gift.", "you hold it" for the player's own). A
+  vacant place says whose it is to give ("vacant, Cobham's to give.", "yours to give.", "in nobody's
+  gift.") and, when it is another's to give, either "You may petition for it (15 favour spent)." or
+  the Offices page's own refusal ("It asks favour of 30.", "Your house stands above its patron's.").
+  The last line counts the vacant places open to the player's petition. When one is open the window has
+  "Petition for a place", which lists every vacant place in another's gift: an open one as "Steward
+  of Dover (-15 favour)", a closed one greyed out with its refusal shown when pointed at. Choosing
+  one runs the same petition as the Offices page, which weighs the player afresh, and its answer is told on
+  the map. The window and the list are written to the log as `Affinities tiding:` lines.
+- **How it is hooked** (only a live game shows it): the hovers re-register the game's own tooltip
+  builders for parties and settlements (`TooltipRefresherCollection.RefreshMobilePartyTooltip` and
+  `RefreshSettlementTooltip`, registered by SandBox.View when it loads) with builders that run the
+  game's first, untouched, then insert the block just under the owner block, or at the end when
+  there is none. That uses the game's own `InformationManager.RegisterTooltip`, not Harmony. The
+  encyclopedia lines are UIExtenderEx mixins in DADG's glue (`EncyclopediaClanPageVM.Refresh`,
+  `EncyclopediaHeroPageVM.Refresh`) that add rows to the lists the pages already draw (`ClanInfo`,
+  `Stats`), so no prefab is changed. Every hook shows nothing on a fault and logs it once.
+- **Console**: `affinities.party_lines <partyId|clanId>` prints the lines the hover over that party
+  (or that house's lord's party) would show; `affinities.seat_lines <settlementId>` those of a
+  settlement; `affinities.who_holds <settlementId>` the window's title and text and one line per
+  place it would offer ("Choice dover:Steward | Steward of Dover (-15 favour) | open", or "closed:"
+  and the refusal). An id that names nothing is refused ("No settlement called 'x'.", "No party or
+  house called 'x'.").
+
+Left out: the hovers and the menu go only where the game's own builders and menus go, so another
+mod that registers its own party or settlement tooltip after this module replaces these lines.
+The encyclopedia lines are DADG's (they live in its glue, which ships UIExtenderEx); the module run
+on its own shows the hovers and the menu but not them. There is no mark on the map nameplates of
+the player's circle. The menu offers vacant places only: a sitting officer can still be supplanted
+from the Offices page, as before. AI houses are shown as they stand; nothing here moves them.
+
 ## Console commands (testing)
 
 `affinities.status`, `affinities.page <name>`, `affinities.press <page> <row>` read and work the

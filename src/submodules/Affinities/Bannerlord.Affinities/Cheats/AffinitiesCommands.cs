@@ -105,6 +105,15 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("talk", "affinities")]
     public static string Talk(List<string> args) => With<TalkConsole>(console => console.Talk(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("party_lines", "affinities")]
+    public static string PartyLines(List<string> args) => With<SeenConsole>(console => console.PartyLines(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("seat_lines", "affinities")]
+    public static string SeatLines(List<string> args) => With<SeenConsole>(console => console.SeatLines(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("who_holds", "affinities")]
+    public static string WhoHolds(List<string> args) => With<SeenConsole>(console => console.WhoHolds(args));
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

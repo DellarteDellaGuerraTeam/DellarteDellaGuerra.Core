@@ -32,6 +32,7 @@ public sealed class AffinitiesServiceContainer
         AddAffairs(services);
         AddLedger(services);
         AddBehaviours(services);
+        new SeenRegistrations().AddTo(services);
 
         return services.BuildServiceProvider();
     }

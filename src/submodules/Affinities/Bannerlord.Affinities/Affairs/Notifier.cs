@@ -88,6 +88,40 @@ public sealed class Notifier
         _logger.LogInformation("Affinities tiding: {Title}: {Question}", title, question);
     }
 
+    /// <summary>Tells the player something at length, with a way on only when there is one, and always a way out.</summary>
+    public void Present(string title, string text, string? goOn, string leave, Action? onGoOn)
+    {
+        InformationManager.ShowInquiry(
+            new InquiryData(title, text, goOn is not null, true, goOn, leave, onGoOn, null),
+            pauseGameActiveState: true);
+        _logger.LogInformation("Affinities tiding: {Title}: {Text}", title, text);
+    }
+
+    /// <summary>Offers the player one of several choices by id; a choice he cannot take is shown greyed with its reason.</summary>
+    public void Choose(
+        string title, string text, IReadOnlyList<(string Id, string Label, bool IsOpen, string Hint)> choices,
+        string confirm, string leave, Action<string> onChosen)
+    {
+        List<InquiryElement> elements = choices
+            .Select(choice => new InquiryElement(choice.Id, choice.Label, null, choice.IsOpen, choice.Hint))
+            .ToList();
+
+        MBInformationManager.ShowMultiSelectionInquiry(
+            new MultiSelectionInquiryData(
+                title, text, elements, true, 1, 1, confirm, leave,
+                chosen =>
+                {
+                    if (chosen.Count > 0 && chosen[0].Identifier is string id)
+                    {
+                        onChosen(id);
+                    }
+                }, null),
+            pauseGameActiveState: true);
+        _logger.LogInformation(
+            "Affinities tiding: {Title}: {Text} {Choices}", title, text,
+            string.Join("; ", choices.Select(choice => choice.Label + (choice.IsOpen ? "" : " (" + choice.Hint + ")"))));
+    }
+
     private void Banner(string message)
     {
         MBInformationManager.AddQuickInformation(new TextObject("{=!}" + message));
