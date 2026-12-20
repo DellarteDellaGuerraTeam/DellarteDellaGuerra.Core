@@ -111,6 +111,17 @@ public class CavalryChargeCycleTests
     }
 
     [Fact]
+    public void ARestartedCycleChargesAgain()
+    {
+        var cycle = Withdrawing(at: 4f);
+
+        cycle.Restart(6f);
+
+        Assert.Equal(CavalryChargePhase.Charging, cycle.Phase);
+        Assert.Equal(CavalryChargePhase.Charging, cycle.Advance(At(7f, distance: 60f, Moving, runUp: 0.1f)));
+    }
+
+    [Fact]
     public void AReformWaitsBrieflyForTheStragglers()
     {
         var cycle = Reforming(at: 20f);

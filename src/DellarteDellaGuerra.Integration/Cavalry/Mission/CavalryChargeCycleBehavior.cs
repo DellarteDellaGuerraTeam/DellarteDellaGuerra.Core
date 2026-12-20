@@ -19,6 +19,10 @@ namespace DellarteDellaGuerra.Integration.Cavalry.Mission;
 /// Being a subclass is what wires it in: every tactic weights cavalry through
 /// SetBehaviorWeight&lt;BehaviorTacticalCharge&gt;, which weights the first behaviour in the list that
 /// is one. <see cref="CavalryChargeCycleMissionLogic"/> puts this one ahead of the vanilla instance.
+///
+/// A formation under a player's Charge order is not AI controlled, so its AI never runs this behaviour.
+/// <see cref="CavalryChargeCycleMissionLogic"/> drives it through <see cref="TickUnderPlayerCharge"/>
+/// instead, until the player gives the formation another movement order.
 /// </summary>
 public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
 {
@@ -31,6 +35,7 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
     private Vec2 _chargeDirection = Vec2.Invalid;
     private WorldPosition _reformPosition;
     private int _cycles;
+    private bool _followsPlayerCharge;
 
     public CavalryChargeCycleBehavior(Formation formation, CavalryChargeCycle cavalryChargeCycle,
         CavalryRideOut cavalryRideOut, ILogger logger)
@@ -42,7 +47,36 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
     }
 
     /// <summary>Whether the formation is riding out to reform, which it does at full gallop.</summary>
-    public bool IsRidingOut => _cavalryChargeCycle.Phase == CavalryChargePhase.Withdrawing;
+    public bool IsRidingOut => _cavalryChargeCycle.Phase == CavalryChargePhase.Withdrawing &&
+                               (Formation.IsAIControlled ? Formation.AI.ActiveBehavior == this : _followsPlayerCharge);
+
+    /// <summary>A player's Charge order starts a fresh cycle; any other movement order ends it.</summary>
+    public void FollowPlayerCharge(bool follows)
+    {
+        _followsPlayerCharge = follows;
+
+        if (follows)
+        {
+            _cavalryChargeCycle.Restart(TaleWorlds.MountAndBlade.Mission.Current.CurrentTime);
+        }
+    }
+
+    /// <summary>Runs the cycle for a cavalry formation the player has ordered to charge.</summary>
+    public void TickUnderPlayerCharge()
+    {
+        var target = Formation.CachedClosestEnemyFormation;
+
+        if (!_followsPlayerCharge || Formation.IsAIControlled || target == null ||
+            !Formation.QuerySystem.IsCavalryFormation)
+        {
+            return;
+        }
+
+        Advance(target);
+        IssueOrderFor(_cavalryChargeCycle.Phase, target);
+        Formation.SetMovementOrder(CurrentOrder);
+        Formation.SetFacingOrder(CurrentFacingOrder);
+    }
 
     protected override void CalculateCurrentOrder()
     {
@@ -55,8 +89,9 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
         }
 
         // FindBestBehavior precalculates every candidate's order each AI tick. Only the active behaviour
-        // advances the cycle, so a candidate that is merely weighed neither changes phase nor logs.
-        if (Formation.AI.ActiveBehavior == this)
+        // of an AI formation advances the cycle, so a candidate that is merely weighed neither changes
+        // phase nor logs, and a player's formation advances only through TickUnderPlayerCharge.
+        if (Formation.IsAIControlled && Formation.AI.ActiveBehavior == this)
         {
             Advance(target);
         }

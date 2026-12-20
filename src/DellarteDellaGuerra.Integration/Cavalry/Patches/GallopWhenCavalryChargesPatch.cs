@@ -38,7 +38,7 @@ public class GallopWhenCavalryChargesPatch : IPatch
         }
 
         var charging = isCharging && formation.QuerySystem.IsCavalryFormationReadOnly;
-        var ridingOut = formation.AI.ActiveBehavior is CavalryChargeCycleBehavior { IsRidingOut: true };
+        var ridingOut = formation.AI.GetBehavior<CavalryChargeCycleBehavior>() is { IsRidingOut: true };
 
         if (charging || ridingOut)
         {

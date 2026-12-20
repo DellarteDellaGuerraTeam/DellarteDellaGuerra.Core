@@ -1,5 +1,6 @@
 using DellarteDellaGuerra.Domain.Cavalry;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
+using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
 namespace DellarteDellaGuerra.Integration.Cavalry.Mission;
@@ -13,11 +14,17 @@ namespace DellarteDellaGuerra.Integration.Cavalry.Mission;
 ///
 /// MissionCombatantsLogic.EarlyStart has added the team AIs by AfterStart, and no agent has spawned yet.
 /// Siege and sally-out team AIs are left alone.
+///
+/// It also runs the cycle for cavalry the player orders to charge, which vanilla takes off AI control.
 /// </summary>
 public class CavalryChargeCycleMissionLogic : MissionLogic
 {
+    private const float PlayerChargeTickSeconds = 0.5f;
+
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger _logger;
+
+    private float _nextPlayerChargeTick;
 
     public CavalryChargeCycleMissionLogic(ILoggerFactory loggerFactory)
     {
@@ -39,6 +46,8 @@ public class CavalryChargeCycleMissionLogic : MissionLogic
                 continue;
             }
 
+            team.OnOrderIssued += OnOrderIssued;
+
             foreach (var formation in team.FormationsIncludingSpecialAndEmpty)
             {
                 if (TryInstall(formation))
@@ -55,6 +64,54 @@ public class CavalryChargeCycleMissionLogic : MissionLogic
         _logger.Info($"[cavalry-ai] charge cycle installed on {installed} formations, " +
                      $"{skipped} already had vanilla behaviours");
     }
+
+    public override void OnMissionTick(float dt)
+    {
+        if (Mission.CurrentTime < _nextPlayerChargeTick)
+        {
+            return;
+        }
+
+        _nextPlayerChargeTick = Mission.CurrentTime + PlayerChargeTickSeconds;
+
+        foreach (var team in Mission.Teams)
+        {
+            foreach (var formation in team.FormationsIncludingEmpty)
+            {
+                formation.AI.GetBehavior<CavalryChargeCycleBehavior>()?.TickUnderPlayerCharge();
+            }
+        }
+    }
+
+    private void OnOrderIssued(OrderType orderType, MBReadOnlyList<Formation> appliedFormations,
+        OrderController orderController, params object[] delegateParams)
+    {
+        var charges = orderType is OrderType.Charge or OrderType.ChargeWithTarget;
+
+        if (!charges && !EndsCharge(orderType))
+        {
+            return;
+        }
+
+        foreach (var formation in appliedFormations)
+        {
+            var behavior = formation.AI.GetBehavior<CavalryChargeCycleBehavior>();
+
+            if (behavior == null)
+            {
+                continue;
+            }
+
+            behavior.FollowPlayerCharge(charges && formation.QuerySystem.IsCavalryFormation);
+            _logger.Info($"[cavalry-ai t={Mission.CurrentTime:F1}] {formation.Team.Side} {formation.FormationIndex} " +
+                         $"player order {orderType}, follows charge cycle={charges}");
+        }
+    }
+
+    // Every order that moves the formation somewhere else replaces the charge.
+    private static bool EndsCharge(OrderType orderType) =>
+        orderType is >= OrderType.Move and <= OrderType.FallBack
+            or OrderType.AttackEntity or OrderType.PointDefence or OrderType.Use;
 
     // A formation that already has vanilla's set would keep weighting the vanilla instance, so it is
     // left as it is rather than given a second, dead copy.

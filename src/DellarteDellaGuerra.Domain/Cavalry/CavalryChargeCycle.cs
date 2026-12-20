@@ -41,6 +41,14 @@ namespace DellarteDellaGuerra.Domain.Cavalry
         /// <summary>Seconds the current charge has been in contact, or 0 when it is not.</summary>
         public float ContactSeconds(float time) => _contactSince.HasValue ? time - _contactSince.Value : 0f;
 
+        /// <summary>Starts over with a charge, as a fresh charge order does.</summary>
+        public void Restart(float time)
+        {
+            Phase = CavalryChargePhase.Charging;
+            _phaseSince = time;
+            _contactSince = null;
+        }
+
         public CavalryChargePhase Advance(CavalryChargeSituation situation)
         {
             var next = Phase switch
