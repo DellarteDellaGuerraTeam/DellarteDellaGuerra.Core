@@ -64,7 +64,7 @@ public class TalkOfTheShireTests
     }
 
     [Fact]
-    public void Spread_LetsAKindDrop_WhenTheDayHasHadEightOfIt()
+    public void Spread_LetsAKindDrop_WhenTheDayHasHadFourOfIt()
     {
         for (int index = 0; index < 10; index++)
         {
@@ -74,8 +74,38 @@ public class TalkOfTheShireTests
         _rig.TalkOfTheShire.Spread(RumourKind.ManorBought, 4.7f, "beaumont", placeId: "stoneleigh", thingId: "hall");
         _rig.TalkOfTheShire.Spread(RumourKind.OfficeGiven, 5.1f, "beaumont", "lancaster", "stoneleigh", "next_day");
 
-        Assert.Equal(8, _rig.Rumours.Rumours.Count(rumour => rumour.Kind == RumourKind.OfficeGiven && rumour.Day < 5f));
+        Assert.Equal(4, _rig.Rumours.Rumours.Count(rumour => rumour.Kind == RumourKind.OfficeGiven && rumour.Day < 5f));
         Assert.Contains(_rig.Rumours.Rumours, rumour => rumour.Kind == RumourKind.ManorBought);
         Assert.Contains(_rig.Rumours.Rumours, rumour => rumour.ThingId == "next_day");
+    }
+
+    [Fact]
+    public void Spread_LetsAllKindsDrop_WhenTheDayHasHadTwenty()
+    {
+        foreach (RumourKind kind in Enum.GetValues<RumourKind>())
+        {
+            for (int index = 0; index < 4; index++)
+            {
+                _rig.TalkOfTheShire.Spread(kind, 4.5f, "beaumont", "lancaster", "stoneleigh", "o" + index);
+            }
+        }
+
+        Assert.Equal(20, _rig.Rumours.Rumours.Count);
+    }
+
+    [Fact]
+    public void Spread_KeepsTheNewsOfTheDayBefore_ThroughTheBusiestDay()
+    {
+        _rig.TalkOfTheShire.Spread(RumourKind.ManorBought, 3.2f, "beaumont", placeId: "stoneleigh", thingId: "yesterday");
+
+        foreach (RumourKind kind in Enum.GetValues<RumourKind>())
+        {
+            for (int index = 0; index < 8; index++)
+            {
+                _rig.TalkOfTheShire.Spread(kind, 4.5f, "beaumont", "lancaster", "stoneleigh", "o" + index);
+            }
+        }
+
+        Assert.Contains(_rig.Rumours.Rumours, rumour => rumour.ThingId == "yesterday");
     }
 }

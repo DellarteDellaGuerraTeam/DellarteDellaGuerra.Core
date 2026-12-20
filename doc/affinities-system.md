@@ -77,7 +77,9 @@ Esc with it, so neither way out costs gold); its text says the fine is paid from
   manor and that "Favour also opens the offices in his gift."
 - **Favour** is earned per patron by deeds he can see: a battle at his side (+8 won, +3 lost), a
   tournament in his town (+6), a week in his company (+4), bandits beaten in his shire (+3), an
-  office served out (+6), an offering to a bishop (+5, noticed once a week). Desertion costs 25.
+  office served out (+6), an offering to a bishop (+5, noticed once a week), a duty of an office
+  done (+4) and a call to arms answered (+6). Desertion costs 25, a duty neglected 6 and a call to
+  arms not answered 8 (see "Offices are jobs" and "The muster" for these and the judgements at court).
   A deed is remembered for 30 days, the longest any rule looks back (the log takes the longer of
   the dubbing window and the week between offerings from the rules), however many follow it.
   A fight won at his side against bandits alone, with no lord's men beaten, is a skirmish: it
@@ -147,7 +149,24 @@ Esc with it, so neither way out costs gold); its text says the fine is paid from
   reason the daily review takes no office for a changed patron in such a session: a see's
   officers keep their places though the plain drawing gives them to the Crown or a lay lord. A
   term that ran out, a house that is gone, a degree lost and war with the patron who gave the
-  office still vacate it.
+  office still vacate it. An office the player holds is also a job: it lays duties on him, and
+  two left undone in a row turn him out of it (see "Offices are jobs").
+- **Offices are jobs** (see the section of that name): each office the player holds lays a duty
+  every 14 days, done at its seat or in its shire within 10 days by a menu option there (courts
+  with cases to judge, audits, food or men to hand over, walls to see to) or by a fight won in the
+  shire. Done, it earns the patron's favour and the office's perquisites; neglected, it costs
+  favour, and twice in a row the office.
+- **People speak of it** (see the section of that name): the head of any house can be asked whose
+  livery he wears, what manner of lord his lord is, who rules the shire, whether a place is going
+  and what news there is; headmen and notables tell whose land it is. The talk of the shire
+  remembers what happens to the houses and is told as news.
+- **The muster** (see the section of that name): a lord at private war calls out his affinity and
+  his men ride with him on the map. The player is summoned by his own lord and answers by riding
+  to him, and as a lord calls out his own men from a settlement menu or in talk.
+- **Seen on the map** (see the section of that name): hovering over a lord's party or a
+  settlement, and the encyclopedia's house and hero pages, show the affinity lines (livery,
+  offices, officers, good lordship), and "Ask who holds office here" in a settlement menu lists
+  its officers and vacant places, with a petition for one.
 - **Inheritance**: your heir takes the manors in livery. He pays a relief (a year's rent) or serves
   the lord 20 days as a soldier ("1 of your manors awaits livery: pay the relief, or serve its lord
   as a soldier.", "2 of your manors await livery: ..."). An heir under 18 is in wardship until he
@@ -170,45 +189,61 @@ shows, by asking people face to face.
   fee, changed livery ("They say Beaumont has left Willoughby's livery for Warwick's.") or gave
   it back, the heads of houses dubbed by their lords, the offices given and the manors bought,
   and once for each lord whose men left him because his name sank below 25 ("They say Willoughby
-  is an ill lord to his men, and they are leaving him."). The daily round adds the offices that
+  is an ill lord to those who wear the badge, and they are leaving."). The daily round adds the offices that
   fell vacant, with whose gift each is now ("The bailiff's place at Kenilworth stands empty; it
   is Clarence's to give."); an office the map no longer has is not talked of, nor a house that is
   no more. The end of a private war adds the words of a barony kept or broken (a void one is
   not talked of). The player's own acts are talked of too: a livery sought, left or released,
   his dubbing, a house he retains or casts off, a house he dubs, an office he is given, grants
   or takes back, a manor he buys, a barony promised to him or by him, and a word he takes back.
-  One kind of rumour is spread at most 8 times on one day, so a weekly round that fills many
-  bailiwicks does not push every other kind out of the log. Both numbers are in `RumourRules`.
-  Later work spreads its own kinds through the same port, `IRumourMill.Spread`.
+  The duties add an officer turned out for neglect and a judgement sold (see "Offices are jobs"),
+  and every muster called adds "They say Warwick has called out the affinity against
+  Willoughby." (see "The muster"). One kind of rumour is spread at most 4 times on one day, and
+  all kinds together at most 20, so one busy day never pushes the news of the days before out of
+  the log. The numbers are in `RumourRules`. Every rumour goes through one door,
+  `IRumourMill.Spread`, which logs a rumour it cannot write and lets it drop, so no round and no
+  act of the player fails for the talk; the weekly round also spreads its talk only after the
+  player's own tidings are told.
 - **Any lord can be asked about himself.** The line "Whose livery do you wear, and what do you
-  hold?" is offered before any lord of a house who is not of the player's house and not of a
-  realm at war with his, whatever the player's degree. The lord names his lord ("I wear
+  hold?" is offered before the head of any house who is not of the player's house, not a
+  prisoner and not of a realm at war with his, whatever the player's degree; only the head is
+  asked, for every answer speaks for the house. The lord names his lord ("I wear
   Warwick's livery."), or says he is no man's man or that he rules; the offices his house holds
   and of whose gift; how many houses wear his badge, three named and the rest counted; and how
   he and the player stand: "We wear the same badge, you and I.", "I am your man.", "And you are
   my man.", or, when their sides are at private war, "Your lord and mine are at feud. Mind how
-  you ride." (each side is the house's lord, else the house). From there the player can ask, and
+  you ride." (each side is the house's lord, else the house). A lord who gave the player an
+  office whose last duty was left undone ends on it: "You let your duty as Sheriff of
+  Warwickshire lapse, and I have not forgotten it." (the player's own lord says it in his own
+  answer instead, below; a see has no one to say it). From there the player can ask, and
   ask again, until "Enough of that.":
   - "What manner of lord is Warwick?" (or "What manner of lord are you?" of a lord with no lord):
     the name for good lordship in words, never the number, in five bands: an ill lord whose men
     are leaving (below 25, the leaving mark), a poor lord (to 39), a fair lord (to 59), a good
     lord (to 79), the best of lords (80 and up); whether his livery has room; and the fee he
-    gives a man of the player's degree, or that he retains no man of it.
+    gives a man of the player's degree, or that he retains no man of it. The player's own
+    retainer is asked "What do men say of me as a lord?" and answers to the player's face ("You
+    are held a good lord to your men. Your livery has room for another house.").
   - "Who rules this shire?": for the shire the player stands in, its government and governor,
     its sheriff and its justice of the peace (or that the place stands empty), and the dominant
     house with the next two by power, or the greatest three when no house rules.
-  - "Is there a place going for a man like me?": at most three openings, one of each kind, the
+  - "Is there a place going for one like me?": at most three openings, one of each kind, the
     best kind first: a vacant office in the lord's own gift the player could ask for (the
     favour it wants, or that he has enough); the lord's livery, when he could retain the player;
-    his company for wages, when the player could enlist; his lord's (or his own) private war
-    with baronies to promise, told only to an esquire or a knight; a vacant office of the shire
+    his company for wages, when enlisting with him now would be granted (the same bars as the
+    request itself: a lord of a realm the player cannot fight for does not offer it); his lord's
+    (or his own) private war with baronies to promise "to the knights of that livery who serve
+    in it", told only to an esquire or a knight, as the way to a barony rather than a promise to
+    the player; a vacant office of the shire
     in another's gift ("see Lancaster, whose gift it is"); and the cheapest manor of the shire the
     player could buy today, with its price and its holder. An office counts when a petition
     would be granted or refused only for want of favour. With nothing going: "None that I know."
   - "What news of the affinities?": the newest rumour of the lord's realm, one of the shire they
     stand in first, that the player has not heard from anyone yet; the next on asking again; "I
     have heard nothing new." when there is none. Nobody tells the player of his own house's
-    doings. What he has heard is saved with the campaign.
+    doings, whatever part the house has in the rumour (the lord a house left counts), nor of a
+    house that is no more: such a rumour is counted heard and passed over (a see never falls).
+    What he has heard is saved with the campaign.
 - **Notables speak too.** A village headman or a town notable is asked "Whose land is this?" and
   answers for his settlement: what the player holds there himself first ("You hold Hall manor
   here yourself."), the lay lord, or the see on church land, who holds its manors (a village:
@@ -216,25 +251,33 @@ shows, by asking people face to face.
   empty and whose gift it is, and the sheriff of the shire. "What news?" tells one rumour of his
   shire the player has not heard.
 - **Your own lord and your own men.** To the lord whose livery he wears the player can say "What
-  would you have of me, my lord?": the lord says how his favour stands in words, what it opens
-  next in the words of the Service page's lord row spoken in the first person ("I would promise
-  you a barony in my feud. At 60 I would grant a manor."), and that the player's fee is paid, or
-  that he is behind with his men's fees when he cannot show a week of them. To the head of a
-  house he retains: "How does your house fare?": its degree, its fee and whether the player is
-  behind with his fees, and the last battle it won at his side when it is 30 days old or less.
-- **Address by degree.** In these lines a lord calls the player by what he is, at the end of his
-  first sentence: "fellow" for a commoner, "Master Harry" for a gentleman, "Harry" for an
-  esquire, "Sir Harry" for a knight, "my lord" for a baron or greater, by the degree his house
-  counts as. His own lord calls him "my man"; his own retainer calls him "my lord". The game's
-  own greetings are not changed.
+  would you have of me, my lord?" ("my lady" to a lady): the lord says how his favour stands in
+  words, what it opens next in the words of the Service page's lord row spoken in the first
+  person ("I would promise you a barony in my feud. At 60 I would grant a manor."), and that the
+  player's fee is paid, or that he is behind with his men's fees when he cannot show a week of
+  them, and last, when an office of his gift had its last duty left undone, that he has not
+  forgotten it. To the head of a house he retains: "How does your house fare?": its degree, its
+  fee and whether the player is behind with his fees, and the last battle it won at his side when
+  it is 30 days old or less.
+- **Address by degree, and by sex.** One helper (`AddressWords`) hails everyone in the lines of
+  this module (the talk and the muster; the duty and map lines hail nobody). A lord calls the player by what the player is, at
+  the end of his first sentence: "fellow" or "good woman" for a commoner, "Master Harry" or
+  "Mistress Joan" for a gentleman, "Harry" for an esquire, "Sir Harry" or "Dame Joan" for a
+  knight, "my lord" or "my lady" for a baron or greater, by the degree the house counts as. Her
+  own lord calls a man "my man" and a woman by her degree; a retainer calls the player "my lord"
+  or "my lady". A lord or lady the player speaks to is "my lord" or "my lady" by the sex of the
+  hero spoken to, filled in by the line's condition. A lady is never "my lord" nor "Sir". The
+  game's own greetings are not changed.
 - **Console.** `affinities.rumours` lists the talk of the shire, newest first, with each rumour's
   serial, day, kind, shire, realm, whether the player has heard it, and its sentence.
   `affinities.rumour_add <kind> <houseId> [otherHouseId|-] [placeId|-] [thingId|-]` stages a
   rumour through the same mill the rounds use (kinds: LiveryTaken, LiveryChanged, LiveryLeft,
   CastOff, Dubbed, OfficeGiven, OfficeTakenBack, OfficeVacant, ManorBought, BaronyPromised,
-  PromiseKept, PromiseBroken, NameSunk; the fields each fills are listed on `RumourKind`); an id
+  PromiseKept, PromiseBroken, NameSunk, TurnedOutForNeglect, JudgementSold, MusterCalled; the
+  fields each fills are listed on `RumourKind`); an id
   that names no house or see is refused. `affinities.talk <heroOrClanId>` prints every answer that
-  hero (or the head of that house) would give the player now, one block per question; its news
+  hero (or the head of that house; another member of a house gets no lord blocks, as in the talk)
+  would give the player now, one block per question; its news
   is looked at, not heard. Every line said in talk is also written to the mod's log as
   `Affinities talk: <speaker>: <words>`.
 
@@ -306,7 +349,8 @@ Every shire has a government and a balance of power.
     debt is filled from the farm before fees are paid in full again.
   - The bailiff serves at the see's pleasure. He can resign. Nobody takes the place back from
     him, and it does not fall vacant when the village changes its lord or when his house goes to
-    war with that lord, since a see is at war with nobody.
+    war with that lord, since a see is at war with nobody. Like every office the player holds, it
+    is a job too (see "Offices are jobs"): two duties left undone in a row turn him out of it.
   - The lay lord no longer has the place in his gift: it is not listed under "Offices in your
     gift" for a player who owns the town or castle, and he can neither give it nor take it back.
   - A see appoints nobody unasked. So a church bailiff's place stays vacant until the player
@@ -422,9 +466,9 @@ holders are taken to do their duty: no duties are raised for them.
   - Find for the commons against the right: mercy. Nobody pays, no favour, no talk; the house
     thinks the less of the player.
   - When one party wears the livery of the player's own lord, and the other does not, the lord
-    leans on him: a second map message when the duty is laid ("Beauchamp lets you know he would
-    see his man Beaumont win at the county court."), and the case says so. Finding for that man
-    earns the lord's favour (+5, "His man upheld at law"), whatever the right; finding against
+    leans on him: a second map message when the duty is laid ("Beauchamp lets you know that
+    Beaumont, who wears the same badge as you, should win at the county court."), and the case says so. Finding for that man
+    earns the lord's favour (+5, "Your lord's man upheld at law"), whatever the right; finding against
     him costs it (-5). The Crown's justice or one's lord.
   A case is made from two house ids (or one and the commons), a thing and a place
   (`CourtCases.Make`), and `JudgeCaseUseCase` does not ask where it came from, so a quarrel
@@ -433,8 +477,12 @@ holders are taken to do their duty: no duties are raised for them.
   neglected"). A second neglect in a row turns the player out of the office for neglect: it falls
   vacant as a patron's take-back empties it, but the patron's name for good lordship is not
   blamed for turning out a neglectful man, and the talk of the shire says so ("They say York has
-  turned Beaumont out of the place of Sheriff of Warwickshire for neglect."). A duty done clears
-  the count. A duty that could not be done when it lapsed is not neglect: the player a
+  turned Beaumont out of the place of Sheriff of Warwickshire for neglect."). Until the next duty
+  of the office is done the patron says so to the player's face, in one sentence at the end of
+  an answer he gives anyway ("You let your duty as Sheriff of Warwickshire lapse, and I have not
+  forgotten it."): the player's own lord in "What would you have of me", any other lord in his
+  answer to "Whose livery do you wear" (see "People speak of it"). A see has nobody to say it. A
+  duty done clears the count. A duty that could not be done when it lapsed is not neglect: the player a
   prisoner, or its place under siege or held by a house at war with his. It is laid again for
   another 10 days, and the map says why.
 - **Whose favour.** The patron who gave the office, else whoever has it in his gift today; the
@@ -474,8 +522,8 @@ holders are taken to do their duty: no duties are raised for them.
   `Cheats/DutyConsole.cs`, the wiring in `DI/DutyRegistrations.cs`.
 
 Left out: AI officers do no duties and never neglect or sell justice, so the talk of the shire
-hears only of the player's. The office's patron does not speak of neglect in the lord talk (that
-talk is being reworked; the Offices page and the map carry it). A case is drawn among the houses
+hears only of the player's. The patron speaks of neglect only while the last duty stands
+undone, and says nothing of a judgement sold or of the lord's man upheld. A case is drawn among the houses
 there, not out of a quarrel yet. The relation moves are the game's own and show its own notice.
 Victualling feeds the town's food stores, not a castle's (a steward's seat is always a town).
 There is no menu option for a duty of the field, and a fight won counts only for the shire of the
@@ -688,7 +736,13 @@ his gift vacant. He does both himself, from the ledger.
 ## Where the code is
 
 - `Bannerlord.Affinities.Domain`: the rules, no game types. One folder per subject (Standing,
-  Service, Retaining, Patronage, Estates, Inheritance, Offices, Jurisdiction, Accounts).
+  Service, Retaining, Patronage, Estates, Inheritance, Offices, Jurisdiction, Accounts, Talk,
+  Duties, Mustering).
+- The living world in the game layer: `Affairs/Talk` (the questions of the talk, one class per
+  question, the rumour words and `AddressWords`, the one way anyone is hailed), `Affairs/Duties`,
+  the muster's words in `Affairs`, `Seen/` (the map, the encyclopedia and the "who holds office"
+  window), and `Behaviours/TalkPartner.cs`, the one check of whom the player is speaking to that
+  every affinity line on the lord hub shares.
 - `Bannerlord.Affinities`: saved registries, campaign adapters, behaviours, the two game models
   (clan finance, party size), the ledger pages and screen, console commands.
 - `Bannerlord.Affinities.API`: `IAffinitiesApi` for a host mod.
@@ -696,6 +750,112 @@ his gift vacant. He does both himself, from the ledger.
   peerage from titles, overlords from allegiance, baronies and claims (`ClaimOrigin.Promise`),
   feuds from private wars, the lesser gentry from titles and fiefs (`DadgLesserGentry`).
 - Rules are pinned by Gherkin in `doc/features/affinities-*.feature`, one scenario per unit test.
+
+## The muster
+
+A lord calls out his affinity: for a fortnight the houses of his livery ride with him on the map.
+The rules are in `Bannerlord.Affinities.Domain/Mustering`, with their numbers in `MusterRules`.
+
+- **Why a lord calls his men out.** A lord who leads a side of a private war (the host's `IFeuds`)
+  and retains any house calls out every house he retains, at the daily round, for 14 days. He calls
+  them again for the same war only 14 days after the last muster ended. The player's own house is
+  never called out for him: he calls his men himself (below). A muster ends early when its cause is
+  gone: the private war is no longer fought, the lord's house is gone, or the player has sent every
+  house home. The musters, the day each lord last called all his men and last saw them go home, and
+  the muster the player last shirked are saved with the campaign; a save from before musters loads
+  with nobody's men out.
+- **How they ride.** While a muster runs, every lord party of a called house rides to its lord's
+  party and escorts it; when the lord is in a town, castle or village they ride into it after him,
+  as the game's own escorts do. Nothing is ordered: the game's party AI asks every few hours what a
+  party might do and what each is worth (`CampaignEvents.AiHourlyTickEvent` with its
+  `PartyThinkParams`), and the muster offers "escort your lord" (`AiBehavior.EscortParty`) at a
+  weight of 4. That beats patrolling and an ordinary visit to a town (1.25 to about 3 in the game),
+  and loses to following the realm's army (10 to 20) and a hungry or broken party's visit to a town
+  (up to 8 and more). A party short of food or of men weighs it at 2, by the measures the game's
+  army model uses when it calls a party to an army (fewer days of food than
+  `MinimumNeededFoodInDaysToCallToArmy`, or fewer men against its limit than
+  `AIMobilePartySizeRatioToCallToArmy`, or `PlayerMobilePartySizeRatioToCallToArmy` when the lord
+  is the player), so it still sees to its needs. The game still makes a party flee a stronger enemy
+  and join a battle as it would. A party does not ride when its realm is at war with its lord's
+  (the round has not yet ended the indenture), when it is in an army, besieging, shut in a besieged
+  place or its house's seat is besieged, when its leader is a prisoner, when its lord leads no party
+  or is a prisoner ("their lord is not in the field"), when he is shut in a besieged place, or when
+  the way the game would ride to him is longer than 150 units of the map (a day's ride or more) or
+  there is none: the reach is the length of the road, not the straight line, so a house across an
+  estuary is not sent round it. The player's own party and the other parties of his house are never
+  sent anywhere. When a lord's party is the player's, his called houses ride to the player's party,
+  as the game's own escorts of the player do; the game then counts a party escorting the player's
+  as under his command (`DefaultEncounterModel.IsPartyUnderPlayerCommand`), so in battle he commands his called-out retainers' troops too. When a house
+  is called or goes home its parties think again at their next hour, so they turn to their lord, or
+  away, at once; at the end of a muster they go about their business. A lord at private war thus
+  rides with his men around him.
+- **The player as a lord calls out his men.** In a town, castle or village, "Send riders to call
+  out your affinity" (shown when he retains any house) calls every house he retains for 14 days and
+  says so: "Riders go out to your 2 retainers, Beaumont and Clinton. They will ride with you until
+  <date>." He may do it once in 28 days, counted from the last such call, unless he leads a private
+  war; until then the option is greyed and says when ("You called out your affinity not long ago,
+  and men will not answer again so soon. Another call can go out in 8 days."), and while every house
+  he retains is out it says "Your affinity is called out already. It stands until <date>." In talk
+  with the head of a house he retains he may say "Ride with me. I have need of you." ("I will ride
+  with you, my lord.", "my lady" to a woman) to call that house alone, which does not count as the
+  general call, or to a called house "You have my leave to go home." ("Then I go home, my lord.").
+  A general call takes in
+  the houses already called one by one and gives the muster a fresh fortnight.
+- **Men called for nothing.** A called house that stood on the same side as its lord in a battle,
+  won or lost, while the muster ran, saw a battle. A called house that was ever sent riding to him
+  (judged free to ride: not held in an army, at a siege, too far and so on) is written down as
+  having ridden. At the end of the player's muster each called house still of his livery that rode
+  and saw no battle thinks the less of him; a house that was never free to come is not held against
+  him: his good lordship falls by 1 for
+  each, told once ("Your muster is over. Beaumont and Grey saw no fighting at your side and think
+  the less of you for it. Your name for good lordship is now 48."; "Your muster is over, and your
+  men go home." when every one fought). A house he sends home is judged as it goes. A battle won
+  beside them still counts as it does today. A lord at private war is not judged so.
+- **The player as a retainer is summoned.** When the lord whose livery he wears calls out his
+  affinity he is told "Warwick calls out their affinity. Join Warwick's company within 5 days." He
+  answers by coming within reach of the lord, by the same test as a soldier's attendance (the same
+  settlement, army or battle, or within a short ride): favour +6, told once ("You answer Warwick's
+  call to arms. Your favour with them is now 36."), a deed "A call to arms answered". When the 5
+  days pass first, favour -8, told once ("You did not answer Warwick's call to arms in time. ..."),
+  a deed "A call to arms not answered" (both figures in `MusterRules`, which the deed tariff
+  reads as it reads the duty figures from `DutyRules`). Time in which nobody could have answered does not count:
+  while the lord is a prisoner, leads no party, is shut in a besieged place or is at sea, or while
+  the player is held, the day to answer by moves back by as much. He is never made to follow. A
+  summons lapses, with nothing held against him, when the muster is over first (its war ended, its
+  days out, its lord's house gone, even between two daily rounds) or he leaves the lord's livery.
+  To his lord he may say "You sent for me, my lord." ("my lady" to a lady, by the shared address
+  helper of "People speak of it"; only the head of the house is asked, as in all the talk, and
+  not while a prisoner): the lord tells him to come by the day, thanks him once he came
+  ("You came when I called. I do not forget it."), or, for 28 days after a summons he shirked,
+  reproaches him ("I called out my affinity, and you did not come. I will remember it.").
+- **The talk of the shire** is told of a muster called for a private war and of the player's general
+  call through `IMusterRumours.Called`, which `MusterGossip` turns into a rumour of the lord's
+  realm ("They say Warwick has called out the affinity against Willoughby."; "They say Warwick
+  has called out the affinity." when no war is named). Lords of that realm tell it as news (see
+  "People speak of it"); the player never hears of his own call, as of any of his own doings.
+- **Console**: `affinities.muster_call <lordClanId> [days]` calls a lord's affinity out (for his
+  first private war when he has one, else a staged muster that runs its days and judges nobody; for
+  the player's own house, the general call with its refusals), for 14 days or the days given:
+  `affinities.muster_call warwick 3`. `affinities.muster_end <lordClanId>` ends it now as its
+  fortnight would, with its judgement. `affinities.musters` lists every muster: the lord, cause,
+  enemy, days, called houses and the player's summons; the lord's party and what it is doing; and
+  for each called house whether it rode and saw battle and, for each of its lord parties, whether
+  it rides ("rides to their lord" with its weight, 4.0 or 2.0, or why not: "too far from their
+  lord", "no way to their lord", "at war with their lord", "in an army", "besieging", "defending a
+  besieged seat", "a prisoner", "their lord is not in the field", "their lord is shut in a besieged
+  place") with the distance and what the party is doing now ("EscortParty Warwick's party"); last, the muster the player shirked.
+  An id that names no house is refused as elsewhere.
+
+Left out: a lord calls a muster only for a private war, not when one of his seats is besieged or
+for a realm's war, and the player's house is never called out for his own private war unless he
+calls it. AI lords are not judged for men called out for nothing. Only the parties of houses the
+lord retains directly ride; their own retainers ride to them, not to him. A party short of food or
+men weighs the ride at half the whole time, without the game's army rule that raises a nearby
+party's weight back up. A battle is seen only when the lord and the house were
+both on the field on one side when one of them joined it, so a house that came after its lord's
+party was beaten and gone is not counted. A muster is talked of in the lord's realm but not in a
+shire, so a headman, who tells only the news of his own shire, never tells it; nor is the end of a
+muster talked of, nor who answered or shirked it.
 
 ## Seen on the map
 
@@ -934,6 +1094,8 @@ These are known and were left as they are. None is a fault found in play.
 - **News is per realm and per shire, not per speaker.** Every lord of a realm knows every rumour
   of it, and a rumour heard from one is heard from all. A rumour of a house with no realm and no
   place, such as a see's, is talked of in no realm.
-- **A lady speaker is not turned.** The answers speak of other lords as "he" and "his"; only the
-  answer about a lord's name for good lordship turns to "she" for a lady. A tavern keeper sells no
+- **Some talk still says "he" of a lady.** The rumours, the shire and the places going name no
+  other hero by "he" or "she", and the answer about a lord's name for good lordship turns to "she"
+  for a lady; but a few older lines (the lord's own requests and refusals, the Service page's
+  lord row) still say "he" of a lord who may be a lady, and "a man of your degree" of the player. A lady is never hailed "my lord" or "Sir" in these lines. A tavern keeper sells no
   rumours, and a lord at private war with the player answers like any other (both were optional).

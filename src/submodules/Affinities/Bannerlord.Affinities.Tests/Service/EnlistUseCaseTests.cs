@@ -215,6 +215,25 @@ public class EnlistUseCaseTests
         Assert.Equal(EnlistResult.AlreadyEnlisted, result);
     }
 
+    [Fact]
+    public void Refusal_IsEnlisted_AndSavesNothing_WhenNothingBarsTheHero()
+    {
+        Rig rig = TwoHouses();
+
+        Assert.Equal(EnlistResult.Enlisted, rig.Enlist.Refusal("hero", "lord", "lord-house"));
+        Assert.Null(rig.Enlistments.Find("hero"));
+    }
+
+    [Fact]
+    public void Refusal_GivesTheSameBarAsExecute_WhenTheLordKeepsNoCompany()
+    {
+        Rig rig = TwoHouses();
+        rig.World.LordsWithoutCompany.Add("lord");
+
+        Assert.Equal(EnlistResult.NoCompany, rig.Enlist.Refusal("hero", "lord", "lord-house"));
+        Assert.Equal(EnlistResult.NoCompany, rig.Enlist.Execute("hero", "lord", "lord-house", 15f));
+    }
+
     private static Rig TwoHouses()
     {
         var rig = new Rig();

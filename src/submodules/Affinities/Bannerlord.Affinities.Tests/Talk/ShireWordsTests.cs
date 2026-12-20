@@ -35,8 +35,19 @@ public class ShireWordsTests
 
         Assert.Equal(
             "Warwickshire is a royal shire, governed by lancaster. Its sheriff is beaumont, and its justice's place stands empty. "
-            + "warwick is the greatest power there; after him come beaumont and grey.",
+            + "warwick is the greatest power there; next come beaumont and grey.",
             said);
+    }
+
+    [Fact]
+    public void Answer_SpeaksOfTheDominantHouse_WithoutHeOrShe()
+    {
+        var facts = new ShireFacts("Kent", "a royal shire", "lancaster", null, null, "percy", Array.Empty<string>());
+
+        Assert.Equal(
+            "Kent is a royal shire, governed by lancaster. Its sheriff's place stands empty, and its justice's place stands empty. "
+            + "percy is the greatest power there, and none can stand against that house.",
+            _shireWords.Answer(facts));
     }
 
     [Fact]

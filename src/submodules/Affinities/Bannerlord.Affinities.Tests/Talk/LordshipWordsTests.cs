@@ -31,6 +31,14 @@ public class LordshipWordsTests
     }
 
     [Fact]
+    public void Answer_SpeaksToThePlayersFace_WhenTheLordAskedAboutIsThePlayer()
+    {
+        string said = _lordshipWords.Answer(new LordshipFacts("you", Repute.Good, true, 2000, AboutYou: true));
+
+        Assert.Equal("You are held a good lord to your men. Your livery has room for another house.", said);
+    }
+
+    [Fact]
     public void Answer_SaysHeRetainsNoManOfTheDegree_WhenThePlayerIsBelowAGentleman()
     {
         Assert.EndsWith("He retains no man of your degree.", _lordshipWords.Answer(new LordshipFacts("warwick", Repute.Middling, true, null)));

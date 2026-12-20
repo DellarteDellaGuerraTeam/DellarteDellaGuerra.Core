@@ -22,7 +22,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly ShireMap _shireMap;
-    private readonly Whereabouts _whereabouts;
+    private readonly FieldOfBattle _fieldOfBattle;
     private readonly BattleHouses _battleHouses;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly RecordBattleDeedUseCase _recordBattleDeedUseCase;
@@ -33,7 +33,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
     public DeedsCampaignBehavior(
         CampaignLookup campaignLookup,
         ShireMap shireMap,
-        Whereabouts whereabouts,
+        FieldOfBattle fieldOfBattle,
         BattleHouses battleHouses,
         RecordDeedUseCase recordDeedUseCase,
         RecordBattleDeedUseCase recordBattleDeedUseCase,
@@ -43,7 +43,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
     {
         _campaignLookup = campaignLookup;
         _shireMap = shireMap;
-        _whereabouts = whereabouts;
+        _fieldOfBattle = fieldOfBattle;
         _battleHouses = battleHouses;
         _recordDeedUseCase = recordDeedUseCase;
         _recordBattleDeedUseCase = recordBattleDeedUseCase;
@@ -71,7 +71,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
 
         bool won = mapEvent.WinningSide == mapEvent.PlayerSide;
         List<string> lordClanIds = LordsBesideThePlayer(mapEvent);
-        List<string> enemyClanIds = _battleHouses.StandingOn(mapEvent, EnemySideOf(mapEvent));
+        List<string> enemyClanIds = _battleHouses.StandingOn(mapEvent, _fieldOfBattle.EnemySideOf(mapEvent));
 
         foreach (string lordClanId in lordClanIds)
         {
@@ -85,7 +85,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
             return;
         }
 
-        KeepThePeace(mapEvent);
+        KeepThePeace(_fieldOfBattle.WonByThePlayer(mapEvent));
 
         // One offer at a time: the first lord with something to offer makes it.
         foreach (string lordClanId in lordClanIds)
@@ -105,17 +105,14 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
             .Distinct()
             .ToList();
 
-    private BattleSideEnum EnemySideOf(MapEvent mapEvent) =>
-        mapEvent.PlayerSide == BattleSideEnum.Attacker ? BattleSideEnum.Defender : BattleSideEnum.Attacker;
-
-    private void KeepThePeace(MapEvent mapEvent)
+    private void KeepThePeace(FightWon? fight)
     {
-        if (mapEvent.GetMapEventSide(EnemySideOf(mapEvent)).MapFaction?.IsBanditFaction != true)
+        if (fight is not { OverBandits: true })
         {
             return;
         }
 
-        Shire? shire = _whereabouts.ShireAt(mapEvent.Position.ToVec2());
+        Shire? shire = fight.Value.Shire;
         string? governorId = shire is null ? null : _shireMap.GovernorOf(shire);
 
         if (governorId is null || governorId == _campaignLookup.PlayerClanId)

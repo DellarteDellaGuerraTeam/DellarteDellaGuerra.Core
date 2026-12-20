@@ -40,8 +40,8 @@ public sealed class ShireWords
         if (facts.Dominant is not null)
         {
             return facts.Greatest.Count == 0
-                ? facts.Dominant + " is the greatest power there, and none can stand against him."
-                : facts.Dominant + " is the greatest power there; after him come " + Join(facts.Greatest) + ".";
+                ? facts.Dominant + " is the greatest power there, and none can stand against that house."
+                : facts.Dominant + " is the greatest power there; next come " + Join(facts.Greatest) + ".";
         }
 
         return facts.Greatest.Count == 0

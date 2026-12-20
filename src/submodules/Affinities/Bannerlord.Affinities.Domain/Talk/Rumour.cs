@@ -13,7 +13,8 @@ namespace Bannerlord.Affinities.Domain.Talk;
 /// <item>BaronyPromised, PromiseKept, PromiseBroken: the promised house, the lord and the barony.</item>
 /// <item>NameSunk: the lord whose name for good lordship sank below the leaving mark.</item>
 /// <item>TurnedOutForNeglect: the officer, the patron, the office's seat and the office.</item>
-/// <item>JudgementSold: the officer, the house he found for, the court's place and the office.</item>
+/// <item>JudgementSold: the officer, the house the judgement went to, the court's place and the office.</item>
+/// <item>MusterCalled: the lord who called out the affinity, and the house it rides against, if any.</item>
 /// </list>
 /// </summary>
 public enum RumourKind
@@ -32,7 +33,8 @@ public enum RumourKind
     PromiseBroken,
     NameSunk,
     TurnedOutForNeglect,
-    JudgementSold
+    JudgementSold,
+    MusterCalled
 }
 
 /// <summary>

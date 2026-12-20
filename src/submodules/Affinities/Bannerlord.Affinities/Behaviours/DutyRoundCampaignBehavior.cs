@@ -18,7 +18,7 @@ public sealed class DutyRoundCampaignBehavior : CampaignBehaviorBase
 {
     private readonly Muster _muster;
     private readonly CampaignLookup _campaignLookup;
-    private readonly Whereabouts _whereabouts;
+    private readonly FieldOfBattle _fieldOfBattle;
     private readonly DutyRoundUseCase _dutyRoundUseCase;
     private readonly DutyTidings _dutyTidings;
     private readonly DutyAffairs _dutyAffairs;
@@ -27,7 +27,7 @@ public sealed class DutyRoundCampaignBehavior : CampaignBehaviorBase
     public DutyRoundCampaignBehavior(
         Muster muster,
         CampaignLookup campaignLookup,
-        Whereabouts whereabouts,
+        FieldOfBattle fieldOfBattle,
         DutyRoundUseCase dutyRoundUseCase,
         DutyTidings dutyTidings,
         DutyAffairs dutyAffairs,
@@ -35,7 +35,7 @@ public sealed class DutyRoundCampaignBehavior : CampaignBehaviorBase
     {
         _muster = muster;
         _campaignLookup = campaignLookup;
-        _whereabouts = whereabouts;
+        _fieldOfBattle = fieldOfBattle;
         _dutyRoundUseCase = dutyRoundUseCase;
         _dutyTidings = dutyTidings;
         _dutyAffairs = dutyAffairs;
@@ -66,24 +66,14 @@ public sealed class DutyRoundCampaignBehavior : CampaignBehaviorBase
 
     private void OnPlayerBattleEnd(MapEvent mapEvent)
     {
-        if (!_muster.IsReady || !mapEvent.HasWinner || mapEvent.WinningSide != mapEvent.PlayerSide || _campaignLookup.PlayerHeroId is null)
+        FightWon? fight = _muster.IsReady && _campaignLookup.PlayerHeroId is not null ? _fieldOfBattle.WonByThePlayer(mapEvent) : null;
+
+        if (fight is not { Shire: { } shire } won || (!won.OverBandits && !won.OverEnemies))
         {
             return;
         }
 
-        BattleSideEnum enemySide = mapEvent.PlayerSide == BattleSideEnum.Attacker ? BattleSideEnum.Defender : BattleSideEnum.Attacker;
-        IFaction? enemy = mapEvent.GetMapEventSide(enemySide).MapFaction;
-        bool bandits = enemy?.IsBanditFaction == true;
-        bool enemies = enemy is not null && !bandits && Hero.MainHero.MapFaction is { } own
-                       && FactionManager.IsAtWarAgainstFaction(own, enemy);
-        Shire? shire = _whereabouts.ShireAt(mapEvent.Position.ToVec2());
-
-        if (shire is null || (!bandits && !enemies))
-        {
-            return;
-        }
-
-        foreach (string done in _dutyAffairs.FoughtIn(shire.Id, bandits, enemies))
+        foreach (string done in _dutyAffairs.FoughtIn(shire.Id, won.OverBandits, won.OverEnemies))
         {
             _notifier.Announce(done);
         }

@@ -83,12 +83,12 @@ public class AffinitiesServiceContainerTests
     }
 
     [Fact]
-    public void Build_YieldsTwentyOneSavedStatesWithDistinctKeys()
+    public void Build_YieldsTwentyTwoSavedStatesWithDistinctKeys()
     {
         var states = _serviceProvider.GetServices<ISavedState>().ToList();
 
-        Assert.Equal(21, states.Count);
-        Assert.Equal(21, states.Select(state => state.Key).Distinct().Count());
+        Assert.Equal(22, states.Count);
+        Assert.Equal(22, states.Select(state => state.Key).Distinct().Count());
         Assert.Contains(states, state => state is DistraintSummons);
         Assert.Contains(states, state => state is PeerageHerald);
     }

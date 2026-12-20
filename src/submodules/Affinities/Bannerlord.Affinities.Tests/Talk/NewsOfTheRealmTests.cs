@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Talk;
 using Bannerlord.Affinities.Tests.Fakes;
+using Bannerlord.Affinities.Tests.JurisdictionTests;
 using Xunit;
 
 namespace Bannerlord.Affinities.Tests.TalkTests;
@@ -59,6 +60,36 @@ public class NewsOfTheRealmTests
         Told(2, "warwick", otherHouseId: Player);
 
         Assert.Null(_rig.NewsOfTheRealm.OfTheRealm("england", "warwick", Player));
+    }
+
+    [Fact]
+    public void OfTheRealm_LeavesOutAChangeOfLivery_AwayFromThePlayersHouse()
+    {
+        _rig.Rumours.Add(new Rumour(1, 1f, RumourKind.LiveryChanged, "beaumont", "warwick", ThingId: Player, ShireId: "warwick", RealmId: "england"));
+
+        Assert.Null(_rig.NewsOfTheRealm.OfTheRealm("england", "warwick", Player));
+    }
+
+    [Fact]
+    public void OfTheRealm_LeavesOutTheRumoursOfAHouseThatIsNoMore_AndCountsThemHeard()
+    {
+        Told(1, "warwick");
+        Told(2, "warwick", otherHouseId: "fallen");
+        _rig.World.FallenHouses.Add("fallen");
+
+        Assert.Equal(1, _rig.NewsOfTheRealm.OfTheRealm("england", "warwick", Player)!.Serial);
+        Assert.True(_rig.HeardRumours.HasHeard(2));
+        Assert.False(_rig.HeardRumours.HasHeard(1));
+    }
+
+    [Fact]
+    public void OfTheRealm_TellsTheRumoursOfASee_ThoughASeeIsNoHouseOfTheMap()
+    {
+        ShireFixtures.Govern(_rig, ShireFixtures.Ecclesiastical("warwick", "lancaster", "see_coventry", "Coventry", ShireFixtures.Village("stoneleigh")));
+        _rig.World.FallenHouses.Add("see_coventry");
+        Told(1, "warwick", houseId: "see_coventry", otherHouseId: null);
+
+        Assert.Equal(1, _rig.NewsOfTheRealm.OfTheRealm("england", "warwick", Player)!.Serial);
     }
 
     [Fact]

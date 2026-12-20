@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Bannerlord.Affinities.Domain.Duties;
 using Bannerlord.Affinities.Domain.Offices;
 
@@ -74,6 +76,17 @@ public sealed class DutyWords
             : "Done, it earns " + _dutyRules.FavourForDutyDone + " favour with " + _names.Patron(patronId) + " and "
               + perquisites + " denars; left undone, it costs " + -_dutyRules.FavourForNeglect + " favour.";
     }
+
+    /// <summary>
+    /// What the patron of the offices says to the player's face when their last duty was left
+    /// undone, one sentence; null when nothing was neglected.
+    /// </summary>
+    public string? Reproach(IReadOnlyList<Office> neglected) =>
+        neglected.Count == 0
+            ? null
+            : "You let your " + (neglected.Count == 1 ? "duty" : "duties") + " as "
+              + string.Join(" and as ", neglected.Select(office => _names.Office(office)))
+              + " lapse, and I have not forgotten it.";
 
     public string RowTitle(Duty duty, Office office) => "Duty: " + Task(duty, office);
 

@@ -78,6 +78,16 @@ public sealed class ServiceAffairs
     public int FavourWith(string patronId) =>
         _favourLedger.FavourWith(_campaignLookup.PlayerHeroId ?? "", patronId);
 
+    /// <summary>
+    /// Whether the lord would take the player into his company now: the same bars that
+    /// <see cref="Enlist"/> raises, so a lord never offers what he would then refuse.
+    /// </summary>
+    public bool WouldEnlist(Hero lord) =>
+        _campaignLookup.PlayerHeroId is { } heroId
+        && lord.Clan is not null
+        && _soldierCompany.CanFightBeside(lord)
+        && _enlistUseCase.Refusal(heroId, lord.StringId, lord.Clan.StringId) == EnlistResult.Enlisted;
+
     public Outcome Enlist(Hero lord)
     {
         if (lord.Clan is null)

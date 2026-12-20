@@ -2,24 +2,18 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Retaining.Port;
 using Bannerlord.Affinities.Domain.Standing;
-using Bannerlord.Affinities.Ledger;
 
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// What the two men bound to the player say when he asks after the bond: his own lord, how his
-/// favour stands and what it opens next, as the Service page's lord row has it; his retainer, how
-/// his house fares. Null when the house is not the player's lord, or not his man.
+/// "How does your house fare?", put to the head of a house of the player's livery: its degree,
+/// whether its fee is paid, and the last battle it won at the player's side when it is recent.
 /// </summary>
-public sealed class BondTalkAnswers
+public sealed class OwnManQuestion
 {
     private readonly CampaignLookup _campaignLookup;
     private readonly TalkAddress _talkAddress;
     private readonly IIndentureRepository _indentureRepository;
-    private readonly ServiceAffairs _serviceAffairs;
-    private readonly LadderAffairs _ladderAffairs;
-    private readonly PatronageAffairs _patronageAffairs;
-    private readonly NextRewardWords _nextRewardWords;
     private readonly FeesDue _feesDue;
     private readonly IVictoryRoll _victoryRoll;
     private readonly DignityRoll _dignityRoll;
@@ -27,14 +21,10 @@ public sealed class BondTalkAnswers
     private readonly ServiceWords _serviceWords;
     private readonly Names _names;
 
-    public BondTalkAnswers(
+    public OwnManQuestion(
         CampaignLookup campaignLookup,
         TalkAddress talkAddress,
         IIndentureRepository indentureRepository,
-        ServiceAffairs serviceAffairs,
-        LadderAffairs ladderAffairs,
-        PatronageAffairs patronageAffairs,
-        NextRewardWords nextRewardWords,
         FeesDue feesDue,
         IVictoryRoll victoryRoll,
         DignityRoll dignityRoll,
@@ -45,10 +35,6 @@ public sealed class BondTalkAnswers
         _campaignLookup = campaignLookup;
         _talkAddress = talkAddress;
         _indentureRepository = indentureRepository;
-        _serviceAffairs = serviceAffairs;
-        _ladderAffairs = ladderAffairs;
-        _patronageAffairs = patronageAffairs;
-        _nextRewardWords = nextRewardWords;
         _feesDue = feesDue;
         _victoryRoll = victoryRoll;
         _dignityRoll = dignityRoll;
@@ -57,32 +43,13 @@ public sealed class BondTalkAnswers
         _names = names;
     }
 
-    public bool IsYourLord(string clanId) =>
-        _campaignLookup.PlayerClanId is { } playerClanId && _indentureRepository.FindByRetainer(playerClanId)?.LordClanId == clanId;
+    public string Line => "How does your house fare?";
 
     public bool IsYourMan(string clanId) =>
         _campaignLookup.PlayerClanId is { } playerClanId && _indentureRepository.FindByRetainer(clanId)?.LordClanId == playerClanId;
 
-    public string? FromYourLord(string clanId)
-    {
-        Indenture? indenture = _campaignLookup.PlayerClanId is { } playerClanId ? _indentureRepository.FindByRetainer(playerClanId) : null;
-
-        if (indenture is null || indenture.LordClanId != clanId)
-        {
-            return null;
-        }
-
-        int favour = _serviceAffairs.FavourWith(clanId);
-        var facts = new OwnLordFacts(
-            favour,
-            _nextRewardWords.For(_ladderAffairs.Rank, favour, _patronageAffairs.WouldDubNow(clanId)),
-            indenture.AnnualFee,
-            !_feesDue.CanShow(clanId, _feesDue.ForAWeek(clanId)));
-
-        return _talkAddress.To(_serviceWords.FromYourLord(facts), clanId);
-    }
-
-    public string? FromYourMan(string clanId)
+    /// <summary>The retainer's answer, or null when the house is not the player's man.</summary>
+    public string? Answer(string clanId)
     {
         string? playerClanId = _campaignLookup.PlayerClanId;
         Indenture? indenture = _indentureRepository.FindByRetainer(clanId);

@@ -32,7 +32,13 @@ public enum DeedKind
     LordsManFailed,
 
     /// <summary>A judgement sold, when selling them has become a habit the patron hears of.</summary>
-    JusticeSold
+    JusticeSold,
+
+    /// <summary>The player came to the muster of the lord whose livery the player wears, in time.</summary>
+    MusterAnswered,
+
+    /// <summary>The player was summoned to that lord's muster and did not come.</summary>
+    MusterShirked
 }
 
 /// <summary>

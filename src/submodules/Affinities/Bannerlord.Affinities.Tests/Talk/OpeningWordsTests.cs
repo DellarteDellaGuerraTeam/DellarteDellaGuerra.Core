@@ -46,9 +46,9 @@ public class OpeningWordsTests
     [Fact]
     public void Answer_TellsOfAFeudWithBaroniesToPromise_HisOwnOrHisLords()
     {
-        Assert.Equal("I am at feud with mowbray, and have baronies to promise the knights who serve me in it.",
+        Assert.Equal("I am at feud with mowbray, and have baronies to promise to the knights of my livery who serve me in it.",
             Said(new Opening(OpeningKind.BaroniesToPromise, Lord, "mowbray")));
-        Assert.Equal("york is at feud with mowbray, and has baronies to promise the knights who serve him in it.",
+        Assert.Equal("york is at feud with mowbray, and has baronies to promise to the knights of that livery who serve in it.",
             Said(new Opening(OpeningKind.BaroniesToPromise, "york", "mowbray")));
     }
 

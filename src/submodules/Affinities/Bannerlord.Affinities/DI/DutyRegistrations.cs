@@ -42,6 +42,7 @@ public sealed class DutyRegistrations
         services.AddSingleton<JudgeCaseUseCase>();
         services.AddSingleton<DutyOptions>();
         services.AddSingleton<DoDutyUseCase>();
+        services.AddSingleton<NeglectedOffices>();
     }
 
     private void AddPorts(IServiceCollection services)

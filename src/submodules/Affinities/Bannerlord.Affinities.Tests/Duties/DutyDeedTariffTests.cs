@@ -1,4 +1,5 @@
 using Bannerlord.Affinities.Domain.Duties;
+using Bannerlord.Affinities.Domain.Mustering;
 using Bannerlord.Affinities.Domain.Service;
 using Xunit;
 
@@ -20,9 +21,18 @@ public class DutyDeedTariffTests
     [Fact]
     public void FavourFor_ReadsTheDutyRulesItIsGiven()
     {
-        var tariff = new DeedTariff(new DutyRules(FavourForDutyDone: 7));
+        var tariff = new DeedTariff(new DutyRules(FavourForDutyDone: 7), new MusterRules());
 
         Assert.Equal(7, tariff.FavourFor(DeedKind.DutyDone));
+    }
+
+    [Fact]
+    public void FavourFor_ReadsTheMusterRulesItIsGiven()
+    {
+        var tariff = new DeedTariff(new DutyRules(), new MusterRules(FavourForAnswering: 9, FavourForShirking: -3));
+
+        Assert.Equal(9, tariff.FavourFor(DeedKind.MusterAnswered));
+        Assert.Equal(-3, tariff.FavourFor(DeedKind.MusterShirked));
     }
 
     [Theory]

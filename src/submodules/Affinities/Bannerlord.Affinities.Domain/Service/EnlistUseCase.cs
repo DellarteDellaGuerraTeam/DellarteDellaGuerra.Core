@@ -45,6 +45,21 @@ public sealed class EnlistUseCase
 
     public EnlistResult Execute(string heroId, string lordHeroId, string lordClanId, float day)
     {
+        EnlistResult refusal = Refusal(heroId, lordHeroId, lordClanId);
+
+        if (refusal != EnlistResult.Enlisted)
+        {
+            return refusal;
+        }
+
+        _enlistmentRepository.Save(new Enlistment(heroId, lordHeroId, lordClanId, day, day, 0));
+
+        return EnlistResult.Enlisted;
+    }
+
+    /// <summary>Why the hero could not enlist with the lord now, or Enlisted when nothing bars it. Changes nothing.</summary>
+    public EnlistResult Refusal(string heroId, string lordHeroId, string lordClanId)
+    {
         if (_enlistmentRepository.Find(heroId) is not null)
         {
             return EnlistResult.AlreadyEnlisted;
@@ -67,13 +82,6 @@ public sealed class EnlistUseCase
             return EnlistResult.TooGreat;
         }
 
-        if (!_attendance.KeepsCompany(lordHeroId))
-        {
-            return EnlistResult.NoCompany;
-        }
-
-        _enlistmentRepository.Save(new Enlistment(heroId, lordHeroId, lordClanId, day, day, 0));
-
-        return EnlistResult.Enlisted;
+        return _attendance.KeepsCompany(lordHeroId) ? EnlistResult.Enlisted : EnlistResult.NoCompany;
     }
 }

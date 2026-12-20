@@ -150,7 +150,6 @@ public sealed class DomainRegistrations
     {
         services.AddSingleton(new RumourRules());
         services.AddSingleton<TalkOfTheShire>();
-        services.AddSingleton<IRumourMill>(provider => provider.GetRequiredService<TalkOfTheShire>());
         services.AddSingleton<NewsOfTheRealm>();
         services.AddSingleton<RoundGossip>();
         services.AddSingleton<ReputeBands>();

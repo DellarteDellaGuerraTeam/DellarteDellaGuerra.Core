@@ -42,9 +42,10 @@ public sealed class OpeningWords
             OpeningKind.Livery => "I would take you into my livery. " + Asking(opening.Amount, favourWithHim, "ask me."),
             OpeningKind.Company => "I would take you into my company, for wages.",
             OpeningKind.BaroniesToPromise => opening.PatronId == speakerClanId
-                ? "I am at feud with " + _names.Patron(opening.ThingId) + ", and have baronies to promise the knights who serve me in it."
+                ? "I am at feud with " + _names.Patron(opening.ThingId)
+                  + ", and have baronies to promise to the knights of my livery who serve me in it."
                 : _names.Patron(opening.PatronId) + " is at feud with " + _names.Patron(opening.ThingId)
-                  + ", and has baronies to promise the knights who serve him in it.",
+                  + ", and has baronies to promise to the knights of that livery who serve in it.",
             OpeningKind.OfficeOfTheShire => Capitalised(Office(opening)) + " stands empty; see "
                                             + _names.Patron(opening.PatronId) + ", whose gift it is.",
             _ => Manor(opening)

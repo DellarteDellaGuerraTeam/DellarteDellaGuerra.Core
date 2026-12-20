@@ -126,6 +126,15 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("duty_lapse", "affinities")]
     public static string DutyLapse(List<string> args) => With<DutyConsole>(console => console.Lapse(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("muster_call", "affinities")]
+    public static string CallMuster(List<string> args) => With<MusterConsole>(console => console.Call(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("muster_end", "affinities")]
+    public static string EndMuster(List<string> args) => With<MusterConsole>(console => console.End(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("musters", "affinities")]
+    public static string Musters(List<string> args) => With<MusterConsole>(console => console.Musters());
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

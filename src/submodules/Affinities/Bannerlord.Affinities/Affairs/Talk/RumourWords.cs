@@ -52,12 +52,15 @@ public sealed class RumourWords
             RumourKind.OfficeTakenBack => "They say " + other + " has taken " + Office(rumour) + " back from " + house + ".",
             RumourKind.OfficeVacant => Capitalised(Office(rumour)) + " stands empty; it is " + house + "'s to give.",
             RumourKind.ManorBought => "They say " + house + " has bought " + Manor(rumour) + ".",
-            RumourKind.BaronyPromised => "They say " + other + " has promised " + house + " " + Barony(rumour) + " when his feud is won.",
-            RumourKind.PromiseKept => "They say " + other + " has kept his word: " + house + " holds " + Barony(rumour) + " now.",
-            RumourKind.PromiseBroken => "They say " + other + " has broken his word to " + house + " over " + Barony(rumour) + ".",
-            RumourKind.NameSunk => "They say " + house + " is an ill lord to his men, and they are leaving him.",
+            RumourKind.BaronyPromised => "They say " + other + " has promised " + house + " " + Barony(rumour) + " when the feud is won.",
+            RumourKind.PromiseKept => "They say " + other + " has kept the word given: " + house + " holds " + Barony(rumour) + " now.",
+            RumourKind.PromiseBroken => "They say " + other + " has broken faith with " + house + " over " + Barony(rumour) + ".",
+            RumourKind.NameSunk => "They say " + house + " is an ill lord to those who wear the badge, and they are leaving.",
             RumourKind.TurnedOutForNeglect => "They say " + other + " has turned " + house + " out of " + Office(rumour) + " for neglect.",
             RumourKind.JudgementSold => "They say " + OfficerOf(rumour) + " packed the jury for " + other + ".",
+            RumourKind.MusterCalled => rumour.OtherHouseId is null
+                ? "They say " + house + " has called out the affinity."
+                : "They say " + house + " has called out the affinity against " + other + ".",
             _ => "They say something of " + house + "."
         };
     }

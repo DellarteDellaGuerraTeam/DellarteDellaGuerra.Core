@@ -20,8 +20,10 @@ public sealed class DeedWords
         kind == DeedKind.PeaceKept ? "The peace kept" :
         kind == DeedKind.DutyDone ? "A duty of office done" :
         kind == DeedKind.DutyNeglected ? "A duty of office neglected" :
-        kind == DeedKind.LordsManMaintained ? "His man upheld at law" :
-        kind == DeedKind.LordsManFailed ? "His man found against at law" :
+        kind == DeedKind.LordsManMaintained ? "Your lord's man upheld at law" :
+        kind == DeedKind.LordsManFailed ? "Your lord's man found against at law" :
         kind == DeedKind.JusticeSold ? "Known to sell judgements" :
+        kind == DeedKind.MusterAnswered ? "A call to arms answered" :
+        kind == DeedKind.MusterShirked ? "A call to arms not answered" :
         "An offering";
 }

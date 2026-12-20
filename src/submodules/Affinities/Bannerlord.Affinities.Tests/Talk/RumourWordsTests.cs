@@ -66,19 +66,36 @@ public class RumourWordsTests
     [Fact]
     public void Sentence_TellsOfABaronyPromised_KeptOrBroken()
     {
-        Assert.Equal("They say willoughby has promised beaumont Barony of okehampton when his feud is won.",
+        Assert.Equal("They say willoughby has promised beaumont Barony of okehampton when the feud is won.",
             Said(RumourKind.BaronyPromised, "beaumont", "willoughby", "okehampton"));
-        Assert.Equal("They say willoughby has kept his word: beaumont holds Barony of okehampton now.",
+        Assert.Equal("They say willoughby has kept the word given: beaumont holds Barony of okehampton now.",
             Said(RumourKind.PromiseKept, "beaumont", "willoughby", "okehampton"));
-        Assert.Equal("They say willoughby has broken his word to beaumont over Barony of okehampton.",
+        Assert.Equal("They say willoughby has broken faith with beaumont over Barony of okehampton.",
             Said(RumourKind.PromiseBroken, "beaumont", "willoughby", "okehampton"));
     }
 
     [Fact]
     public void Sentence_TellsOfALordWhoseNameSankBelowTheLeavingMark()
     {
-        Assert.Equal("They say willoughby is an ill lord to his men, and they are leaving him.",
+        Assert.Equal("They say willoughby is an ill lord to those who wear the badge, and they are leaving.",
             Said(RumourKind.NameSunk, "willoughby"));
+    }
+
+    [Fact]
+    public void Sentence_TellsOfAMusterCalled_AndWhomItRidesAgainst()
+    {
+        Assert.Equal("They say warwick has called out the affinity against willoughby.",
+            Said(RumourKind.MusterCalled, "warwick", "willoughby"));
+        Assert.Equal("They say warwick has called out the affinity.", Said(RumourKind.MusterCalled, "warwick"));
+    }
+
+    [Fact]
+    public void Sentence_NeverSpeaksOfAnotherHeroAsHeOrShe()
+    {
+        foreach (RumourKind kind in Enum.GetValues(typeof(RumourKind)))
+        {
+            Assert.DoesNotMatch(@"\b(he|his|him|she|her)\b", Said(kind, "beaumont", "willoughby", "hall"));
+        }
     }
 
     [Fact]

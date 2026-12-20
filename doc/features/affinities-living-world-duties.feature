@@ -465,7 +465,7 @@ Feature: Offices are jobs
 
     # test: DutyTidingWordsTests.LordLeans_TellsThatThePlayersLordWouldSeeHisManWin
     Scenario: The map tells the lord leaning on the player
-      Then "Beauchamp lets you know he would see his man Clinton win at the county court."
+      Then "Beauchamp lets you know that Clinton, who wears the same badge as you, should win at the county court."
 
     # test: DutyTidingWordsTests.RumourWords_TellOfAnOfficerTurnedOut_AndOfAJudgementSold
     Scenario: The talk of the shire tells of an officer turned out and of a judgement sold
@@ -474,7 +474,7 @@ Feature: Offices are jobs
 
     # test: DutyTidingWordsTests.DeedWords_NameTheDeedsOfDuty
     Scenario: The ledger names the deeds of duty
-      Then "A duty of office done", "A duty of office neglected", "His man upheld at law", "His man found against at law", "Known to sell judgements"
+      Then "A duty of office done", "A duty of office neglected", "Your lord's man upheld at law", "Your lord's man found against at law", "Known to sell judgements"
 
   # ---------------------------------------------------------------------------------------------
   # Wiring

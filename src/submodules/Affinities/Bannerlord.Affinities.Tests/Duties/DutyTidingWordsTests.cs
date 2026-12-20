@@ -74,7 +74,7 @@ public class DutyTidingWordsTests
     {
         Duty duty = _court with { Case = new CourtCase("beaumont", "clinton", "mill", "warwick", true, "clinton", "beauchamp") };
 
-        Assert.Equal("beauchamp lets you know he would see his man clinton win at the county court.",
+        Assert.Equal("beauchamp lets you know that clinton, who wears the same badge as you, should win at the county court.",
             _parts.DutyTidingWords.LordLeans(duty));
         Assert.Equal("", _parts.DutyTidingWords.LordLeans(_court));
     }
@@ -93,8 +93,8 @@ public class DutyTidingWordsTests
     [Theory]
     [InlineData(DeedKind.DutyDone, "A duty of office done")]
     [InlineData(DeedKind.DutyNeglected, "A duty of office neglected")]
-    [InlineData(DeedKind.LordsManMaintained, "His man upheld at law")]
-    [InlineData(DeedKind.LordsManFailed, "His man found against at law")]
+    [InlineData(DeedKind.LordsManMaintained, "Your lord's man upheld at law")]
+    [InlineData(DeedKind.LordsManFailed, "Your lord's man found against at law")]
     [InlineData(DeedKind.JusticeSold, "Known to sell judgements")]
     public void DeedWords_NameTheDeedsOfDuty(DeedKind kind, string expected)
     {

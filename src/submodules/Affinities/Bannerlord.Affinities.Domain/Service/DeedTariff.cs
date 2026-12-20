@@ -1,23 +1,27 @@
 using Bannerlord.Affinities.Domain.Duties;
+using Bannerlord.Affinities.Domain.Mustering;
 
 namespace Bannerlord.Affinities.Domain.Service;
 
 /// <summary>
-/// What each kind of deed is worth in a patron's favour. The deeds of an office's duties are
-/// worth what the duty rules say, so those numbers live in one place.
+/// What each kind of deed is worth in a patron's favour. The deeds of an office's duties and of a
+/// lord's muster are worth what the duty rules and the muster rules say, so those numbers live in
+/// one place each.
 /// </summary>
 public sealed class DeedTariff
 {
     private readonly DutyRules _dutyRules;
+    private readonly MusterRules _musterRules;
 
     public DeedTariff()
-        : this(new DutyRules())
+        : this(new DutyRules(), new MusterRules())
     {
     }
 
-    public DeedTariff(DutyRules dutyRules)
+    public DeedTariff(DutyRules dutyRules, MusterRules musterRules)
     {
         _dutyRules = dutyRules;
+        _musterRules = musterRules;
     }
 
     public int FavourFor(DeedKind kind) =>
@@ -36,5 +40,7 @@ public sealed class DeedTariff
         kind == DeedKind.LordsManMaintained ? _dutyRules.FavourForMaintainingLordsMan :
         kind == DeedKind.LordsManFailed ? _dutyRules.FavourForFailingLordsMan :
         kind == DeedKind.JusticeSold ? _dutyRules.FavourForSoldJustice :
+        kind == DeedKind.MusterAnswered ? _musterRules.FavourForAnswering :
+        kind == DeedKind.MusterShirked ? _musterRules.FavourForShirking :
         0;
 }

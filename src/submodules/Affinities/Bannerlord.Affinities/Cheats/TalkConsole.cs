@@ -27,8 +27,7 @@ public sealed class TalkConsole
     private readonly IRumourMill _rumourMill;
     private readonly IHeardRumours _heardRumours;
     private readonly RumourWords _rumourWords;
-    private readonly LordTalkAnswers _lordTalkAnswers;
-    private readonly BondTalkAnswers _bondTalkAnswers;
+    private readonly LordTalkQuestions _lordTalkQuestions;
     private readonly NotableTalkAnswers _notableTalkAnswers;
 
     public TalkConsole(
@@ -38,8 +37,7 @@ public sealed class TalkConsole
         IRumourMill rumourMill,
         IHeardRumours heardRumours,
         RumourWords rumourWords,
-        LordTalkAnswers lordTalkAnswers,
-        BondTalkAnswers bondTalkAnswers,
+        LordTalkQuestions lordTalkQuestions,
         NotableTalkAnswers notableTalkAnswers)
     {
         _campaignLookup = campaignLookup;
@@ -48,8 +46,7 @@ public sealed class TalkConsole
         _rumourMill = rumourMill;
         _heardRumours = heardRumours;
         _rumourWords = rumourWords;
-        _lordTalkAnswers = lordTalkAnswers;
-        _bondTalkAnswers = bondTalkAnswers;
+        _lordTalkQuestions = lordTalkQuestions;
         _notableTalkAnswers = notableTalkAnswers;
     }
 
@@ -113,9 +110,13 @@ public sealed class TalkConsole
 
         var talk = new StringBuilder(hero.Name + " (" + (hero.Clan?.StringId ?? "no house") + ")\n");
 
-        if (hero.IsLord && hero.Clan?.Leader is not null && hero.Clan != Clan.PlayerClan)
+        // Only the head of a house answers for it, as in the talk itself.
+        if (hero.IsLord && hero.Clan is not null && hero.Clan.Leader == hero && hero.Clan != Clan.PlayerClan)
         {
-            AddLordBlocks(talk, hero.Clan.StringId);
+            foreach ((string question, string answer) in _lordTalkQuestions.Asked(hero.Clan.StringId, hero.IsFemale))
+            {
+                Block(talk, question, answer);
+            }
         }
 
         Settlement? place = hero.IsNotable ? hero.CurrentSettlement ?? hero.HomeSettlement : null;
@@ -127,25 +128,6 @@ public sealed class TalkConsole
         }
 
         return talk.ToString().TrimEnd();
-    }
-
-    private void AddLordBlocks(StringBuilder talk, string clanId)
-    {
-        Block(talk, "Whose livery do you wear, and what do you hold?", _lordTalkAnswers.House(clanId));
-        Block(talk, _lordTalkAnswers.MannerQuestion(clanId), _lordTalkAnswers.Manner(clanId));
-        Block(talk, "Who rules this shire?", _lordTalkAnswers.Shire(clanId));
-        Block(talk, "Is there a place going for a man like me?", _lordTalkAnswers.Places(clanId));
-        Block(talk, "What news of the affinities?", _lordTalkAnswers.News(clanId, hear: false));
-
-        if (_bondTalkAnswers.FromYourLord(clanId) is { } fromYourLord)
-        {
-            Block(talk, "What would you have of me, my lord?", fromYourLord);
-        }
-
-        if (_bondTalkAnswers.FromYourMan(clanId) is { } fromYourMan)
-        {
-            Block(talk, "How does your house fare?", fromYourMan);
-        }
     }
 
     private static void Block(StringBuilder talk, string question, string answer)

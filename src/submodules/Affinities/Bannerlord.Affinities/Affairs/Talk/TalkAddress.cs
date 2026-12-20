@@ -2,12 +2,13 @@ using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Standing;
+using TaleWorlds.CampaignSystem;
 
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// Hails the player in a speaker's answer: by his degree, or as his man when the speaker is his
-/// lord, or as "my lord" when the speaker is his retainer.
+/// Hails the player in a speaker's answer, as <see cref="AddressWords"/> says: by degree and sex,
+/// or as the speaker's man, or as the speaker's lord or lady.
 /// </summary>
 public sealed class TalkAddress
 {
@@ -29,10 +30,11 @@ public sealed class TalkAddress
     {
         string? playerClanId = _campaignLookup.PlayerClanId;
         Dignity rank = playerClanId is null ? Dignity.Commoner : _dignityRoll.Of(playerClanId);
-        string firstName = _campaignLookup.Hero(_campaignLookup.PlayerHeroId)?.FirstName?.ToString() ?? "";
+        Hero? player = _campaignLookup.Hero(_campaignLookup.PlayerHeroId);
+        string firstName = player?.FirstName?.ToString() ?? "";
         bool fromHisLord = playerClanId is not null && _affinity.LordOf(playerClanId) == speakerClanId;
         bool fromHisMan = playerClanId is not null && _affinity.LordOf(speakerClanId) == playerClanId;
 
-        return _addressWords.Address(answer, _addressWords.Hail(rank, firstName, fromHisLord, fromHisMan));
+        return _addressWords.Address(answer, _addressWords.Hail(rank, firstName, player?.IsFemale == true, fromHisLord, fromHisMan));
     }
 }

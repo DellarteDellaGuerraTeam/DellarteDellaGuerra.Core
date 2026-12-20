@@ -17,6 +17,8 @@ public class DeedWordsTests
     [InlineData(DeedKind.EarlyDischarge, "Service cut short")]
     [InlineData(DeedKind.PeaceKept, "The peace kept")]
     [InlineData(DeedKind.Offering, "An offering")]
+    [InlineData(DeedKind.MusterAnswered, "A call to arms answered")]
+    [InlineData(DeedKind.MusterShirked, "A call to arms not answered")]
     public void Describe_GivesEachKindOfDeedItsWords(DeedKind kind, string words)
     {
         Assert.Equal(words, new DeedWords().Describe(kind));

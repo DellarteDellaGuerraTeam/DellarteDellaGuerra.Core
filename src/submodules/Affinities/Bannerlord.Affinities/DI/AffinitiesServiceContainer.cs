@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Affairs;
 using Bannerlord.Affinities.Behaviours;
 using Bannerlord.Affinities.Cheats;
 using Bannerlord.Affinities.Domain.Common;
+using Bannerlord.Affinities.Domain.Talk.Port;
 using Bannerlord.Affinities.GameModels;
 using Bannerlord.Affinities.Ledger;
 using Bannerlord.Affinities.Registry;
@@ -34,6 +35,7 @@ public sealed class AffinitiesServiceContainer
         AddBehaviours(services);
         new SeenRegistrations().AddTo(services);
         new DutyRegistrations().AddTo(services);
+        new MusterRegistrations().AddTo(services);
 
         return services.BuildServiceProvider();
     }
@@ -77,6 +79,7 @@ public sealed class AffinitiesServiceContainer
 
     private void AddTalk(IServiceCollection services)
     {
+        services.AddSingleton<IRumourMill, CarefulRumourMill>();
         services.AddSingleton<AddressWords>();
         services.AddSingleton<TalkAddress>();
         services.AddSingleton<OfficePlaceWords>();
@@ -91,8 +94,15 @@ public sealed class AffinitiesServiceContainer
         services.AddSingleton<LandWords>();
         services.AddSingleton<LandFactsReader>();
         services.AddSingleton<ServiceWords>();
-        services.AddSingleton<LordTalkAnswers>();
-        services.AddSingleton<BondTalkAnswers>();
+        services.AddSingleton<HouseQuestion>();
+        services.AddSingleton<MannerQuestion>();
+        services.AddSingleton<ShireQuestion>();
+        services.AddSingleton<PlacesQuestion>();
+        services.AddSingleton<NewsQuestion>();
+        services.AddSingleton<OwnLordQuestion>();
+        services.AddSingleton<OwnManQuestion>();
+        services.AddSingleton<LordTalkQuestions>();
+        services.AddSingleton<TalkPartner>();
         services.AddSingleton<NotableTalkAnswers>();
         services.AddSingleton<TalkConsole>();
         services.AddSingleton<ShireTalkCampaignBehavior>();
@@ -141,6 +151,7 @@ public sealed class AffinitiesServiceContainer
 
         services.AddSingleton<BattleRoll>();
         services.AddSingleton<BattleHouses>();
+        services.AddSingleton<FieldOfBattle>();
         services.AddSingleton<SavedStateCampaignBehavior>();
         services.AddSingleton<EstateRoundCampaignBehavior>();
         services.AddSingleton<OfficeRoundCampaignBehavior>();

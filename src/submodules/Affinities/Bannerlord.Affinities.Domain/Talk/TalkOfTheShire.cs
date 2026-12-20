@@ -8,8 +8,9 @@ namespace Bannerlord.Affinities.Domain.Talk;
 /// <summary>
 /// The talk of the shire: it takes in what happens to the houses and keeps the newest of it. A
 /// rumour is talked of in the shire of its place, a settlement or a shire itself, and in the realm
-/// of its house, else of the other house, else of the shire's Crown. One kind is spread only so
-/// many times a day, and the oldest rumours are forgotten when the log is full.
+/// of its house, else of the other house, else of the shire's Crown. One kind, and all kinds
+/// together, are spread only so many times a day, and the oldest rumours are forgotten when the
+/// log is full.
 /// </summary>
 public sealed class TalkOfTheShire : IRumourMill
 {
@@ -34,9 +35,10 @@ public sealed class TalkOfTheShire : IRumourMill
         string? placeId = null,
         string? thingId = null)
     {
-        int spreadToday = _rumourLog.All().Count(rumour => rumour.Kind == kind && (int)rumour.Day == (int)day);
+        var spreadToday = _rumourLog.All().Where(rumour => (int)rumour.Day == (int)day).ToList();
 
-        if (spreadToday >= _rumourRules.MostOfAKindADay)
+        if (spreadToday.Count >= _rumourRules.MostADay
+            || spreadToday.Count(rumour => rumour.Kind == kind) >= _rumourRules.MostOfAKindADay)
         {
             return;
         }

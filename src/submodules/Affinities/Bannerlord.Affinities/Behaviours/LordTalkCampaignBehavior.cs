@@ -25,7 +25,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
     private const string Answer = "affinities_answer";
     private const string BackToHub = "lord_pretalk";
 
-    private readonly Muster _muster;
+    private readonly TalkPartner _talkPartner;
     private readonly LadderAffairs _ladderAffairs;
     private readonly ServiceAffairs _serviceAffairs;
     private readonly PatronageAffairs _patronageAffairs;
@@ -38,7 +38,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
     private readonly Pronouns _pronouns;
 
     public LordTalkCampaignBehavior(
-        Muster muster,
+        TalkPartner talkPartner,
         LadderAffairs ladderAffairs,
         ServiceAffairs serviceAffairs,
         PatronageAffairs patronageAffairs,
@@ -50,7 +50,7 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
         Notifier notifier,
         Pronouns pronouns)
     {
-        _muster = muster;
+        _talkPartner = talkPartner;
         _ladderAffairs = ladderAffairs;
         _serviceAffairs = serviceAffairs;
         _patronageAffairs = patronageAffairs;
@@ -147,15 +147,8 @@ public sealed class LordTalkCampaignBehavior : CampaignBehaviorBase
 
     private bool CanSpeakOfService()
     {
-        Hero? lord = Hero.OneToOneConversationHero;
-
-        return _muster.IsReady
-               && lord is not null
-               && lord.IsLord
-               && lord.Clan is not null
-               && lord.Clan != Clan.PlayerClan
-               && !lord.IsPrisoner
-               && !lord.MapFaction.IsAtWarWith(Hero.MainHero.MapFaction)
+        return _talkPartner.IsLordOfAnotherHouse()
+               && _talkPartner.IsAtPeaceWithThePlayer()
                && _lordRequests.Any(Facts());
     }
 

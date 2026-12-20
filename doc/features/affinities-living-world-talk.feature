@@ -33,11 +33,25 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
       When 65 rumours are spread
       Then the newest 60 are kept, rumours 6 to 65
 
-    # test: TalkOfTheShireTests.Spread_LetsAKindDrop_WhenTheDayHasHadEightOfIt
-    Scenario: One kind of rumour is spread at most eight times a day
+    # test: TalkOfTheShireTests.Spread_LetsAKindDrop_WhenTheDayHasHadFourOfIt
+    Scenario: One kind of rumour is spread at most four times a day
       When ten offices are given on one day
-      Then eight of them are talked of
+      Then four of them are talked of
       And a manor bought that day and an office given the next are still talked of
+
+    # test: TalkOfTheShireTests.Spread_LetsAllKindsDrop_WhenTheDayHasHadTwenty
+    # test: TalkOfTheShireTests.Spread_KeepsTheNewsOfTheDayBefore_ThroughTheBusiestDay
+    Scenario: One busy day never pushes out the news of the days before
+      When every kind of rumour is spread eight times on one day
+      Then only twenty are talked of that day
+      And a rumour of the day before is still remembered
+
+    # test: CarefulRumourMillTests.Spread_LetsTheRumourDrop_WhenItCannotBeWritten
+    # test: CarefulRumourMillTests.Build_SendsEveryRumourThroughTheCarefulMill
+    Scenario: A rumour that cannot be written never stops a round or an act of the player
+      Given the talk of the shire cannot be written
+      When a rumour is spread
+      Then it is logged and dropped, and whatever spread it carries on
 
     # test: RumourLogTests.Read_RestoresWhatWasWritten_InTheSameOrder
     # test: RumourLogTests.Read_OfASaveWithNoTalk_LeavesTheLogEmpty
@@ -124,9 +138,18 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
 
     # test: NewsOfTheRealmTests.OfTheRealm_LeavesOutTheRumoursOfAnotherRealm
     # test: NewsOfTheRealmTests.OfTheRealm_LeavesOutTheDoingsOfThePlayersOwnHouse
+    # test: NewsOfTheRealmTests.OfTheRealm_LeavesOutAChangeOfLivery_AwayFromThePlayersHouse
     Scenario: A lord tells nothing of another realm, nor of the player's own doings
       Then a rumour of Scotland is not told by a lord of England
-      And a rumour of the player's own house is not told to him
+      And a rumour that names the player's own house in any part, even as the lord a house left, is not told to the player
+
+    # test: NewsOfTheRealmTests.OfTheRealm_LeavesOutTheRumoursOfAHouseThatIsNoMore_AndCountsThemHeard
+    # test: NewsOfTheRealmTests.OfTheRealm_TellsTheRumoursOfASee_ThoughASeeIsNoHouseOfTheMap
+    Scenario: Nobody tells of a house that is no more
+      Given a rumour of Beaumont and Lancaster, and Lancaster has since been destroyed
+      When a lord is asked for news
+      Then he passes over that rumour, which counts as heard from then on
+      And a rumour of a see is still told
 
     # test: NewsOfTheRealmTests.OfTheShire_TellsOnlyTheRumoursOfThatShire
     Scenario: A headman tells only the news of his shire
@@ -182,6 +205,30 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
         | his own lord's man  | my man       |
         | his own retainer's lord | my lord  |
 
+    # test: AddressWordsTests.Hail_CallsAWomanByWhatSheIs_NeverMyLordNorSir
+    # test: AddressWordsTests.Hail_IsByHerDegree_FromHerOwnLord_AndMyLady_FromHerOwnRetainer
+    Scenario Outline: A lady is never hailed "my lord" nor "Sir"
+      Given the player is a woman, <degree>, named Joan
+      When a lord answers her
+      Then the first sentence of the answer ends ", <hail>."
+
+      Examples:
+        | degree                  | hail          |
+        | a commoner              | good woman    |
+        | a gentleman             | Mistress Joan |
+        | an esquire              | Joan          |
+        | a knight                | Dame Joan     |
+        | a baron or greater      | my lady       |
+        | a knight, her lord's    | Dame Joan     |
+        | her own retainer's lady | my lady       |
+
+    # test: AddressWordsTests.Lordly_IsMyLady_ForALady_AndMyLord_ForALord
+    # test: MusterWordsTests.Address_HailsALadyAsMyLady_AndALordAsMyLord
+    Scenario: The player hails a lady "my lady"
+      Given the lord whose livery the player wears is a lady
+      When the player asks "What would you have of me, my lady?" or "You sent for me, my lady."
+      Then the line is filled from the sex of the hero spoken to, the same way in the talk and the muster
+
   Rule: From his answer the player can go on asking
 
     # test: LordshipWordsTests.Answer_SpeaksOfHisLordsNameInWords_NeverTheNumber
@@ -192,6 +239,37 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
       When the player asks what manner of lord the speaker's lord is, or the speaker when he has none
       Then the lord's name for good lordship is told in one of five bands, never as a number
       And whether his livery has room, and the fee he gives a man of the player's degree
+
+    # test: LordshipWordsTests.Answer_SpeaksToThePlayersFace_WhenTheLordAskedAboutIsThePlayer
+    Scenario: The player's own retainer speaks of the player to the player's face
+      Given the speaker wears the player's livery
+      When the player asks "What do men say of me as a lord?"
+      Then he says "You are held a good lord to your men. Your livery has room for another house."
+
+    # test: ShireWordsTests.Answer_SpeaksOfTheDominantHouse_WithoutHeOrShe
+    # test: RumourWordsTests.Sentence_NeverSpeaksOfAnotherHeroAsHeOrShe
+    # test: OpeningWordsTests.Answer_TellsOfAFeudWithBaroniesToPromise_HisOwnOrHisLords
+    Scenario: The talk names other heroes without "he" or "she"
+      Then the dominant house of a shire is one "none can stand against that house"
+      And no rumour says "he", "his", "him", "she" or "her" of anyone
+      And a feud's baronies are promised "to the knights of that livery who serve in it"
+
+    # test: EnlistUseCaseTests.Refusal_IsEnlisted_AndSavesNothing_WhenNothingBarsTheHero
+    # test: EnlistUseCaseTests.Refusal_GivesTheSameBarAsExecute_WhenTheLordKeepsNoCompany
+    Scenario: A lord offers his company only when he would take the player into it
+      When the player asks whether there is a place going
+      Then the lord tells of his company only when enlisting with him now would be granted, by the same bars as the request itself
+
+    # test: NeglectedOfficesTests.OfPatron_NamesTheOffice_WhoseLastDutyWasLeftUndone
+    # test: NeglectedOfficesTests.OfPatron_IsEmpty_ForAnotherPatron_AndOnceTheNextDutyIsDone
+    # test: NeglectedOfficesTests.OfPatron_IsEmpty_WhenNoDutyWasNeglected
+    # test: NeglectedOfficesTests.Reproach_SaysTheDutyLapsed_InOneSentence_OrNothing
+    Scenario: The patron of an office whose last duty was neglected says so
+      Given the player let the last duty of his place as Sheriff of Warwickshire, of York's gift, lapse
+      When the player speaks to the head of York's house
+      Then York ends his answer "You let your duty as Sheriff of Warwickshire lapse, and I have not forgotten it."
+      And says it in "What would you have of me" when he is the player's own lord, else in "Whose livery do you wear"
+      And says nothing once the next duty of that office is done
 
     # test: ShireWordsTests.Answer_NamesTheGovernmentTheOfficersAndTheDominantHouseWithTheNextTwo
     # test: ShireWordsTests.Answer_NamesTheGreatestThree_WhenNoHouseRules
@@ -210,7 +288,7 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
     # test: PlacesGoingTests.Told_TellsOfAVacantOfficeOfTheShireInAnothersGift_AndWhoseItIs
     # test: PlacesGoingTests.Told_TellsOfTheCheapestManorOfTheShireThePlayerCouldBuy
     # test: PlacesGoingTests.Told_TellsThreeAtMost_OneOfEachKind_TheBestFirst
-    Scenario: Is there a place going for a man like me
+    Scenario: Is there a place going for one like me
       When the player asks whether there is a place going
       Then the lord tells at most three openings, one of each kind, the best first:
         an office in his own gift, his livery, his company, his lord's feud with baronies to promise,
@@ -248,7 +326,7 @@ Feature: People speak of it: the talk of the shire, and what lords and notables 
     # test: ServiceWordsTests.FromYourLord_SpeaksTheServicePagesRowInTheFirstPerson_AndSaysTheFeeIsPaid
     # test: ServiceWordsTests.FromYourLord_OwnsHeIsBehindWithTheFees_WhenHeCannotShowAWeeksFees
     # test: ServiceWordsTests.FromYourLord_TellsAnEsquireAtWhatFavourHeWouldDubHim
-    Scenario: What would you have of me, my lord
+    Scenario: What would you have of me, my lord (or my lady)
       When the player asks his own lord
       Then the lord says how his favour stands in words, what it opens next as the Service page's row has it, and whether fees are owed
 

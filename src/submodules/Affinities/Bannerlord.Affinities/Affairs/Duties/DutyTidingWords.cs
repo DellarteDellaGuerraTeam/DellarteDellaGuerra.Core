@@ -41,12 +41,12 @@ public sealed class DutyTidingWords
         };
     }
 
-    /// <summary>"Beauchamp lets you know he would see his man Beaumont win at the county court."</summary>
+    /// <summary>"Beauchamp lets you know that Beaumont, who wears the same badge as you, should win at the county court."</summary>
     public string LordLeans(Duty duty) =>
         duty.Case?.LordsManId is null
             ? ""
-            : _names.Patron(duty.Case.LordId) + " lets you know he would see his man " + _names.Patron(duty.Case.LordsManId)
-              + " win at " + Court(duty.Kind) + ".";
+            : _names.Patron(duty.Case.LordId) + " lets you know that " + _names.Patron(duty.Case.LordsManId)
+              + ", who wears the same badge as you, should win at " + Court(duty.Kind) + ".";
 
     private string Hindrance(DutyEvent dutyEvent)
     {

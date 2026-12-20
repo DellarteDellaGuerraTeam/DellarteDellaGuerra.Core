@@ -223,7 +223,7 @@ public sealed class Rig
         PassOnStanding = new PassOnStandingUseCase(Standings, StandingLadder, InheritanceRules);
 
         TalkOfTheShire = new TalkOfTheShire(Rumours, ShireMap, World, RumourRules);
-        NewsOfTheRealm = new NewsOfTheRealm(Rumours, HeardRumours);
+        NewsOfTheRealm = new NewsOfTheRealm(Rumours, HeardRumours, World, ShireMap);
         RoundGossip = new RoundGossip(TalkOfTheShire, OfficePatrons);
         ReputeBands = new ReputeBands(RetainingRules);
         OfficeOpenings = new OfficeOpenings(Offices, OfficePatrons, OfficeCatalogue, PetitionOffice);

@@ -137,9 +137,6 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
                                + _goodLordship.ScoreOf(playerClanId) + ".");
         }
 
-        _roundGossip.OfReview(review, _campaignLookup.Today);
-        _roundGossip.OfDubbings(dubbed, _campaignLookup.Today);
-        _roundGossip.OfRetaining(round, _campaignLookup.Today);
         _reviewTidings.Tell(review, giftsNoted);
         TellOfFeesReRated(reRated, playerClanId);
         TellOfOwnFeeReRated(reRated, playerClanId, playerFee);
@@ -169,6 +166,11 @@ public sealed class AffinityRoundCampaignBehavior : CampaignBehaviorBase
         }
 
         _suitorTidings.CountWhenTheWeekIsDone();
+
+        // The talk of the shire comes last: the player's own tidings never wait on it.
+        _roundGossip.OfReview(review, _campaignLookup.Today);
+        _roundGossip.OfDubbings(dubbed, _campaignLookup.Today);
+        _roundGossip.OfRetaining(round, _campaignLookup.Today);
     }
 
     private void OnHourlyTick()

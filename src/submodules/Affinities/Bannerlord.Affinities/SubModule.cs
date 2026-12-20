@@ -76,5 +76,9 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<WhoHoldsOfficeCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<DutyRoundCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<DutyMenuCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterRoundCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterRideCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterTalkCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterMenuCampaignBehavior>());
     }
 }
