@@ -1,6 +1,7 @@
 using System.Linq;
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Estates.Port;
+using Bannerlord.Affinities.Domain.Quarrels.Port;
 using Bannerlord.Affinities.Domain.Standing.Port;
 
 namespace Bannerlord.Affinities.Domain.Estates;
@@ -10,13 +11,16 @@ public enum RentBar
 {
     Ravaged,
     AtWarWithLord,
-    NoLord
+    NoLord,
+
+    /// <summary>A neighbour disputes the manor at law, and its rents stop while the quarrel lasts.</summary>
+    InQuarrel
 }
 
 /// <summary>
 /// Who draws a manor's rents, and whether they come in at all. A manor in livery or wardship pays
 /// its guardian; a ravaged village pays nobody, and neither does a manor whose holder is at war
-/// with the lord of the village.
+/// with the lord of the village. Nor does a manor a neighbour disputes at law, while the quarrel lasts.
 /// </summary>
 public sealed class EstateIncome : IEstateIncome
 {
@@ -24,17 +28,20 @@ public sealed class EstateIncome : IEstateIncome
     private readonly IVillageState _villageState;
     private readonly ISeats _seats;
     private readonly IHostilities _hostilities;
+    private readonly IContestedHoldings? _contestedHoldings;
 
     public EstateIncome(
         IManorRepository manorRepository,
         IVillageState villageState,
         ISeats seats,
-        IHostilities hostilities)
+        IHostilities hostilities,
+        IContestedHoldings? contestedHoldings = null)
     {
         _manorRepository = manorRepository;
         _villageState = villageState;
         _seats = seats;
         _hostilities = hostilities;
+        _contestedHoldings = contestedHoldings;
     }
 
     /// <summary>The yearly rent of the manors the house holds outright, suspended or not.</summary>
@@ -56,7 +63,7 @@ public sealed class EstateIncome : IEstateIncome
             return manor.GuardianClanId;
         }
 
-        return IsAtOddsWithLord(manor) ? null : manor.HolderClanId;
+        return IsAtOddsWithLord(manor) || IsContested(manor) ? null : manor.HolderClanId;
     }
 
     /// <summary>
@@ -75,8 +82,15 @@ public sealed class EstateIncome : IEstateIncome
             return RentBar.AtWarWithLord;
         }
 
-        return _seats.LordClanOf(manor.VillageId) is null ? RentBar.NoLord : null;
+        if (_seats.LordClanOf(manor.VillageId) is null)
+        {
+            return RentBar.NoLord;
+        }
+
+        return IsContested(manor) ? RentBar.InQuarrel : null;
     }
+
+    private bool IsContested(Manor manor) => _contestedHoldings?.IsContested(manor.Id) == true;
 
     /// <summary>Whether the holder of a manor is at war with the lord of its village.</summary>
     public bool IsAtOddsWithLord(Manor manor)

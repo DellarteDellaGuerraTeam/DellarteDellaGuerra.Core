@@ -100,6 +100,7 @@ public sealed class EstateAffairs
         return bar == RentBar.Ravaged ? "Yours, but the village is ravaged and pays no rent." :
             bar == RentBar.AtWarWithLord ? "Yours, but you are at war with its lord and it pays no rent." :
             bar == RentBar.NoLord ? "Yours, but the village has no lord to pay its rent." :
+            bar == RentBar.InQuarrel ? "Yours, but a neighbour disputes it at law, and its rents stop while the quarrel lasts." :
             "Yours, and paying rent.";
     }
 

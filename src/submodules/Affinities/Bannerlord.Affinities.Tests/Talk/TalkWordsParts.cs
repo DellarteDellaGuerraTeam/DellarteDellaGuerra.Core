@@ -15,7 +15,8 @@ public sealed class TalkWordsParts
     {
         Names = new Names(new CampaignLookup(), rig.ShireMap, new PlaceNames());
         OfficePlaceWords = new OfficePlaceWords(Names);
-        RumourWords = new RumourWords(Names, OfficePlaceWords, rig.Offices, rig.Manors, rig.World);
+        RumourWords = new RumourWords(
+            Names, OfficePlaceWords, rig.Offices, rig.Manors, rig.World, new QuarrelThingWords(Names, OfficePlaceWords, rig.Manors, rig.Offices));
         OpeningWords = new OpeningWords(Names, OfficePlaceWords, rig.Offices, rig.Manors);
         HouseFactsReader = new HouseFactsReader(rig.Affinity, rig.Offices, rig.World, rig.World, Names);
         ShireFactsReader = new ShireFactsReader(rig.ShireMap, rig.RegionalPower, rig.Offices, Names);

@@ -1,6 +1,7 @@
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Domain.Common;
 using Bannerlord.Affinities.Domain.Patronage;
+using Bannerlord.Affinities.Domain.Quarrels;
 using Bannerlord.Affinities.Domain.Service.Port;
 using Bannerlord.Affinities.Domain.Standing;
 
@@ -8,7 +9,9 @@ namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
 /// What a lord offers the player unasked, when a deed has just raised him in the lord's eyes: to
-/// dub an esquire on the field, or to retain a gentleman. The player may always decline.
+/// dub an esquire on the field, or to retain a gentleman. The offer comes by a messenger, who waits
+/// for the player's answer on the map; the player may always decline, or think on it, and the
+/// lord's talk and the ledger keep the request open as before.
 /// </summary>
 public sealed class PatronOffers
 {
@@ -17,10 +20,9 @@ public sealed class PatronOffers
     private readonly StandingLadder _standingLadder;
     private readonly DubKnightUseCase _dubKnightUseCase;
     private readonly SeekIndentureUseCase _seekIndentureUseCase;
-    private readonly PatronageAffairs _patronageAffairs;
+    private readonly MessengerPost _messengerPost;
     private readonly PatronageRules _patronageRules;
-    private readonly Notifier _notifier;
-    private readonly Names _names;
+    private readonly QuarrelRules _quarrelRules;
 
     public PatronOffers(
         CampaignLookup campaignLookup,
@@ -28,60 +30,52 @@ public sealed class PatronOffers
         StandingLadder standingLadder,
         DubKnightUseCase dubKnightUseCase,
         SeekIndentureUseCase seekIndentureUseCase,
-        PatronageAffairs patronageAffairs,
+        MessengerPost messengerPost,
         PatronageRules patronageRules,
-        Notifier notifier,
-        Names names)
+        QuarrelRules quarrelRules)
     {
         _campaignLookup = campaignLookup;
         _favourLedger = favourLedger;
         _standingLadder = standingLadder;
         _dubKnightUseCase = dubKnightUseCase;
         _seekIndentureUseCase = seekIndentureUseCase;
-        _patronageAffairs = patronageAffairs;
+        _messengerPost = messengerPost;
         _patronageRules = patronageRules;
-        _notifier = notifier;
-        _names = names;
+        _quarrelRules = quarrelRules;
     }
 
     /// <summary>
-    /// Makes the lord's offer after a victory at his side. Returns whether he made one. He offers
+    /// Sends the lord's offer after a victory at his side. Returns whether he made one. He offers
     /// knighthood only when he would give it, so not after a skirmish with bandits alone.
     /// </summary>
     public bool AfterVictoryWith(string lordClanId)
     {
-        string heroId = _campaignLookup.PlayerHeroId!;
-        Dignity rank = _standingLadder.RankOf(heroId);
-        int favour = _favourLedger.FavourWith(heroId, lordClanId);
-        string lordName = _names.Patron(lordClanId);
+        float today = _campaignLookup.Today;
+        MessengerKind? kind = WouldDub(lordClanId) ? MessengerKind.KnighthoodOffered :
+            WouldRetain(lordClanId) ? MessengerKind.LiveryOffered :
+            null;
 
-        if (_dubKnightUseCase.Refusal(heroId, lordClanId, _campaignLookup.Today) is null)
-        {
-            _notifier.Ask(
-                "Knighthood on the field",
-                lordName + " calls you forward before the host. He would dub you knight for this day's work.",
-                "Kneel", "Decline",
-                () => _notifier.Show(_patronageAffairs.AnswerFieldDubbing(lordClanId)),
-                () => { });
-            return true;
-        }
-
-        bool wouldRetain = rank == Dignity.Gentleman
-                           && favour >= _patronageRules.FavourForIndenture
-                           && _seekIndentureUseCase.Refusal(_campaignLookup.PlayerClanId!, lordClanId) is null;
-
-        if (!wouldRetain)
+        if (kind is null)
         {
             return false;
         }
 
-        _notifier.Ask(
-            "An offer of livery",
-            lordName + " has marked how you fight. He offers to retain you by indenture, for a yearly fee and his good lordship.",
-            "Take his livery", "Decline",
-            () => _notifier.Show(_patronageAffairs.SeekIndenture(lordClanId)),
-            () => { });
+        _messengerPost.Send(kind.Value, lordClanId, today, today + _quarrelRules.OfferLapsesDays);
 
         return true;
+    }
+
+    /// <summary>Whether the lord would dub the player knight now.</summary>
+    public bool WouldDub(string lordClanId) =>
+        _dubKnightUseCase.Refusal(_campaignLookup.PlayerHeroId!, lordClanId, _campaignLookup.Today) is null;
+
+    /// <summary>Whether the lord would offer a gentleman his livery now.</summary>
+    public bool WouldRetain(string lordClanId)
+    {
+        string heroId = _campaignLookup.PlayerHeroId!;
+
+        return _standingLadder.RankOf(heroId) == Dignity.Gentleman
+               && _favourLedger.FavourWith(heroId, lordClanId) >= _patronageRules.FavourForIndenture
+               && _seekIndentureUseCase.Refusal(_campaignLookup.PlayerClanId!, lordClanId) is null;
     }
 }

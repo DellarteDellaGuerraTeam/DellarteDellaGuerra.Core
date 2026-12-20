@@ -36,6 +36,7 @@ public sealed class AffinitiesServiceContainer
         new SeenRegistrations().AddTo(services);
         new DutyRegistrations().AddTo(services);
         new MusterRegistrations().AddTo(services);
+        new QuarrelRegistrations().AddTo(services);
 
         return services.BuildServiceProvider();
     }

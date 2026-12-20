@@ -135,6 +135,27 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("musters", "affinities")]
     public static string Musters(List<string> args) => With<MusterConsole>(console => console.Musters());
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("quarrel_start", "affinities")]
+    public static string QuarrelStart(List<string> args) => With<QuarrelConsole>(console => console.Start(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("quarrel_draw", "affinities")]
+    public static string QuarrelDraw(List<string> args) => With<QuarrelConsole>(console => console.Draw());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("quarrels", "affinities")]
+    public static string Quarrels(List<string> args) => With<QuarrelConsole>(console => console.Quarrels());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("quarrel_settle", "affinities")]
+    public static string QuarrelSettle(List<string> args) => With<QuarrelConsole>(console => console.Settle(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("offer_now", "affinities")]
+    public static string OfferNow(List<string> args) => With<MessengerConsole>(console => console.OfferNow(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("messengers", "affinities")]
+    public static string Messengers(List<string> args) => With<MessengerConsole>(console => console.Messengers());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("messenger_answer", "affinities")]
+    public static string MessengerAnswer(List<string> args) => With<MessengerConsole>(console => console.Answer(args));
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;

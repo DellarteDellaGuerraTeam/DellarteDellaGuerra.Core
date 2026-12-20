@@ -19,19 +19,22 @@ public sealed class RumourWords
     private readonly IOfficeRepository _officeRepository;
     private readonly IManorRepository _manorRepository;
     private readonly IBaronies _baronies;
+    private readonly QuarrelThingWords _quarrelThingWords;
 
     public RumourWords(
         Names names,
         OfficePlaceWords officePlaceWords,
         IOfficeRepository officeRepository,
         IManorRepository manorRepository,
-        IBaronies baronies)
+        IBaronies baronies,
+        QuarrelThingWords quarrelThingWords)
     {
         _names = names;
         _officePlaceWords = officePlaceWords;
         _officeRepository = officeRepository;
         _manorRepository = manorRepository;
         _baronies = baronies;
+        _quarrelThingWords = quarrelThingWords;
     }
 
     public string Sentence(Rumour rumour)
@@ -61,6 +64,9 @@ public sealed class RumourWords
             RumourKind.MusterCalled => rumour.OtherHouseId is null
                 ? "They say " + house + " has called out the affinity."
                 : "They say " + house + " has called out the affinity against " + other + ".",
+            RumourKind.QuarrelBegun => "They say " + house + " and " + other + " are at law over " + Thing(rumour) + ".",
+            RumourKind.QuarrelSettled => "They say " + house + " has had the better of " + other + " over " + Thing(rumour) + ".",
+            RumourKind.QuarrelLoveDay => "They say " + house + " and " + other + " were made friends at a love-day over " + Thing(rumour) + ".",
             _ => "They say something of " + house + "."
         };
     }
@@ -86,6 +92,8 @@ public sealed class RumourWords
 
         return manor is null ? "a manor" : manor.Name + " at " + _names.Settlement(manor.VillageId);
     }
+
+    private string Thing(Rumour rumour) => _quarrelThingWords.Of(rumour.ThingId, rumour.PlaceId);
 
     private string Barony(Rumour rumour) =>
         (rumour.ThingId is null ? null : _baronies.NameOf(rumour.ThingId)) ?? "a barony";

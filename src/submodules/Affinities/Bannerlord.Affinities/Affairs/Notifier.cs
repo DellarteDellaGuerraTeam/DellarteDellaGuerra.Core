@@ -97,10 +97,13 @@ public sealed class Notifier
         _logger.LogInformation("Affinities tiding: {Title}: {Text}", title, text);
     }
 
-    /// <summary>Offers the player one of several choices by id; a choice he cannot take is shown greyed with its reason.</summary>
+    /// <summary>
+    /// Offers the player one of several choices by id; a choice he cannot take is shown greyed with
+    /// its reason. What leaving without a choice does, if anything, is onLeave.
+    /// </summary>
     public void Choose(
         string title, string text, IReadOnlyList<(string Id, string Label, bool IsOpen, string Hint)> choices,
-        string confirm, string leave, Action<string> onChosen)
+        string confirm, string leave, Action<string> onChosen, Action? onLeave = null)
     {
         List<InquiryElement> elements = choices
             .Select(choice => new InquiryElement(choice.Id, choice.Label, null, choice.IsOpen, choice.Hint))
@@ -115,7 +118,8 @@ public sealed class Notifier
                     {
                         onChosen(id);
                     }
-                }, null),
+                },
+                _ => onLeave?.Invoke()),
             pauseGameActiveState: true);
         _logger.LogInformation(
             "Affinities tiding: {Title}: {Text} {Choices}", title, text,

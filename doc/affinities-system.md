@@ -163,6 +163,10 @@ Esc with it, so neither way out costs gold); its text says the fine is paid from
 - **The muster** (see the section of that name): a lord at private war calls out his affinity and
   his men ride with him on the map. The player is summoned by his own lord and answers by riding
   to him, and as a lord calls out his own men from a settlement menu or in talk.
+- **Things come to you** (see the section of that name): neighbours of different liveries fall
+  out over a mill, a wood or the player's own manor; a messenger brings the quarrels that touch him
+  (his man asks his maintenance, his holding is disputed, two houses come before his court), and
+  lords' offers and houses seeking his fee, each answered there with its cost and what decides it.
 - **Seen on the map** (see the section of that name): hovering over a lord's party or a
   settlement, and the encyclopedia's house and hero pages, show the affinity lines (livery,
   offices, officers, good lordship), and "Ask who holds office here" in a settlement menu lists
@@ -779,6 +783,152 @@ his gift vacant. He does both himself, from the ledger.
   peerage from titles, overlords from allegiance, baronies and claims (`ClaimOrigin.Promise`),
   feuds from private wars, the lesser gentry from titles and fiefs (`DadgLesserGentry`).
 - Rules are pinned by Gherkin in `doc/features/affinities-*.feature`, one scenario per unit test.
+
+## Things come to you
+
+Neighbours fall out, and what the player holds, whom he retains and which offices he fills decide
+what comes of it. Lords' offers and houses seeking his fee come to him by messenger too, instead of
+only waiting in the ledger. The rules are in `Bannerlord.Affinities.Domain/Quarrels`, their numbers
+in `QuarrelRules`.
+
+- **Who quarrels.** Two houses of the map that are neighbours in a shire: each holds a manor
+  (held outright, not the demesne, not church land) or an office there. They must be of one realm,
+  at peace with each other, both standing, neither a see nor a house with itself, and wear
+  different lords' liveries; one may wear none, not both, and neither may be the other's lord.
+  Houses of one lord settle in his hall, houses at war settle in the field. The quarrel is over a
+  named thing at a real place of the shire: the mill, the wood, the bounds of their lands, a
+  wardship or the fishery at the village where both hold manors, else at a place where the first
+  holds something (a shire office counts as held at the shire's town). With whom the right seems
+  to lie is drawn when it begins.
+- **How often.** Each week, each realm falls into one new quarrel with a chance of 40 in 100,
+  while it has fewer than 3 open and the shire has none open (one at a time in a shire). Every
+  quarrel is talked of at once ("They say Beaumont and Clinton are at law over the mill at
+  Stoneleigh.").
+- **How the law decides: one rule for everyone.** A side weighs what its house counts for in the
+  shire (the power of "Power without ruling towns"), and, when a lord takes its part, what that
+  lord counts for there too. A side weighs 10 more when its house or that lord holds the sheriff's
+  place of the shire, and 6 more for the justice's. The first side's chance is its part of the two
+  weights, never below 10 in 100 nor above 90: the law is never quite certain. With no weight on
+  either side it is even. The player's own offices and manors count for his side like anyone's.
+  Before he chooses he is told who holds the law and which way the weight lies ("Willoughby holds
+  the sheriff's place in Warwickshire; the weight is against you."), and each choice gives his
+  chance in words ("about 7 in 10 to win").
+- **Between other houses.** A quarrel is settled by that rule 7 to 14 days after it began, each
+  house going to law with its own lord. The winner's lord is thought a better lord for it (+1 good
+  lordship), the loser's a worse one (-1); a house of no livery has no lord to judge. The talk of
+  the shire hears who won ("They say Clinton has had the better of Beaumont over the mill at
+  Stoneleigh."). A quarrel whose houses go to war, leave the realm or are gone is dropped with
+  nobody the winner, and is not talked of. Every quarrel is over 21 days after it began.
+- **Before the player's court.** When the player holds the sheriff's or a justice's place of the
+  shire, a quarrel between two other houses there is brought before him by messenger. It is a case
+  at his court like any other ("Offices are jobs"): made by the court's own case maker from the
+  two houses, the thing and the place, and judged by the court's own judgement, which earns and
+  costs what any judgement does (as the right lies, +4 favour with his patron and the loser thinks
+  the less of him; against the right, a douceur and talk, the habit counted; the man of his own
+  lord counted). The winner of the judgement wins the quarrel, and the lords' names move as above.
+  He may instead give no judgement, and the lords' weight decides it. Unjudged, it waits until its
+  21 days are out, then the weight decides; if he leaves the bench first it goes back to the
+  lords' weight on its day.
+- **The player is drawn in** by the same weekly round, with a chance of 30 in 100, when no quarrel
+  touches him and none began in the last 14 days: one quarrel at a time, at most one new one in a
+  fortnight. A house of his livery falls out with a neighbour of another livery, or a neighbour
+  disputes one of his own manors or offices. The player's men and his house are left out of the
+  realms' own draw.
+- **His man at law.** "Your man Beaumont is at law with Clinton, who wears Willoughby's badge,
+  over the mill at Stoneleigh. Beaumont asks your maintenance." He may
+  - maintain him: gold by the greater degree of the two houses (300 for an esquire's house or
+    less, 500 a knight's, 800 a baron's, 1200 greater), his own weight goes with his man's, his
+    name for good lordship rises by 1 for trying and by 3 if his man wins, and the other side's
+    lord (else the other house) thinks the less of him (relation -5);
+  - send them to a love-day: 100 denars, only while the other side's lord (else the other house)
+    does not dislike him (relation 0 or better); they are made friends, nobody loses, and the
+    talk of the shire hears of the love-day;
+  - leave him to the law: his name falls by 2, his man thinks the less of him (relation -5), and
+    his man goes to law with his own weight alone.
+  Left unanswered until its 21 days are out, it ends as if he had left his man to the law.
+- **His own holding contested.** "Clinton, who wears Willoughby's badge, disputes your right to
+  Croft manor at Stoneleigh. Its rents stop coming to you while the quarrel lasts." Rents of a
+  manor in quarrel stop (the Estates page says "Yours, but a neighbour disputes it at law, and
+  its rents stop while the quarrel lasts."), and an office in quarrel pays no fee. He may
+  - ask his lord's maintenance: the messenger's choice sends him to his lord, and the new line in
+    talk to the lord whose livery he wears, "I ask your maintenance, my lord, against Clinton over
+    Croft manor at Stoneleigh.", asks it. It spends 10 favour with the lord ("His maintenance
+    asked in a quarrel at law" among the favour changes) and needs that much; the lord's weight
+    goes with his. The lord answers in talk and the end is told;
+  - sue at the sessions himself: 300 denars and only his own weight, and he loses for certain when
+    the other side's house or lord holds the sheriff's or the justice's place there;
+  - let it lie: the other side has the better of it, and he loses the rents of those days and 5
+    renown.
+  Left unanswered (or asked of his lord but not spoken to) until its 21 days are out, it is let
+  lie. A quarrel over a manor or office he no longer holds is dropped.
+- **What it moves.** Gold comes out of the head of his house's purse; good lordship through the
+  module's good lordship; favour through the favour book, with its cause; relations through the
+  game's own relation change, with its notice; renown off his house's renown. Every end he had a
+  part in is told on the map ("You maintain Beaumont at law, and Clinton gives way over the mill at
+  Stoneleigh. Your name for good lordship is now 53."), one that ran out unanswered prefixed "The
+  quarrel's days ran out unanswered." The talk of the shire hears of every beginning and ending.
+- **Offers come in person.** A lord who would dub the player after a battle won at his side, or
+  retain a gentleman who fought well (the offers of "How to play it"), sends a messenger instead of
+  asking at once: "Accept" runs the very request of his talk and the ledger, "Decline" lets it go,
+  and "I will think on it" leaves it to be asked in person. The messenger waits 7 days, and an
+  offer the lord would no longer make when he is heard goes unheard.
+- **Suitors come in person.** Each week the greatest house that would take the player's fee (as
+  the Affinity page lists them) sends to say so, at most one a week, passing over a house he
+  refused in the last 28 days: "Take Beauchamp into your livery" retains it as the page's button
+  does, with its refusals; "Refuse Beauchamp" keeps it away for 28 days; "Let Beauchamp wait"
+  leaves it on the page. The count of suitors told each week goes on as before.
+- **The messengers.** A messenger is kept, and saved with the campaign, until he is answered or his
+  matter lapses (a quarrel's 21 days, an offer's 7, a suitor's week, or sooner when the matter is
+  gone, as when a quarrel is settled). He is shown at the hour when the player can hear him: on the
+  campaign map, on the open map or in the menu of a settlement he is in, never in a battle, a
+  siege, a conversation, an encounter's menu, while a prisoner, or while another question is on
+  the screen; and never two at once. The window pauses the campaign, sets out the matter and offers
+  each answer with what it costs and what decides it, a closed one greyed with its reason. "Not
+  yet" sends him away until the next day, as does an answer that cannot be given (too little gold).
+- **Saved.** The quarrels, the day the player was last drawn into one, the messengers waiting, the
+  last suitor's day and the houses refused are saved with the campaign (`AffinitiesQuarrels`,
+  `AffinitiesMessengers`); a save made before them loads with no quarrel and no messenger.
+- **Console.** `affinities.quarrel_start <clanA> <clanB> [settlementId]` begins a quarrel between
+  two houses as the round would, at the place given or one where both hold something; with the
+  player's own house it is over his manor or office there ("Your house holds no manor or office
+  there to quarrel over." when there is none), and a second quarrel touching him is refused (the
+  fortnight is not kept): `affinities.quarrel_start beaumont clinton stoneleigh`.
+  `affinities.quarrel_draw` runs the weekly draw now. `affinities.quarrels` lists every open
+  quarrel with its houses, thing, place, part, days, where the right lies, the lords' weight, the
+  law line, and one "Choice <id> | <words> | open" or "closed: <reason>" line per choice the
+  player has. `affinities.quarrel_settle <id>` settles it now by the lords' weight;
+  `affinities.quarrel_settle <id> <choice>` answers it (Maintain, LoveDay, LeaveToTheLaw, AskLord,
+  Sue, LetItLie, ForFirst, ForSecond, LetTheLawRun; AskLord asks the lord as the talk does) and
+  prints the end and what the map says. `affinities.offer_now [lordClanId]` sends the lord's offer
+  now (the player's own lord when none is named) if he would make one, and the week's suitor
+  whatever the week, then lists the messengers. `affinities.messengers` lists every messenger
+  waiting, with the window he would show and one "Choice" line per answer (and "Choice later");
+  `affinities.messenger_answer <id> <choice|later>` answers him, as the window does:
+  `affinities.messenger_answer 3 Maintain`. An id that names no house, settlement, quarrel or
+  messenger is refused in a sentence. The windows and the ends are written to the log as
+  `Affinities tiding:` lines.
+- **Where the code is.** Rules in `Bannerlord.Affinities.Domain/Quarrels`; the saved state in
+  `Registry/QuarrelRegistry.cs` and `Registry/MessengerRegistry.cs`; the words and the messengers'
+  matters in `Affairs/Quarrels`; the round in `Behaviours/QuarrelRoundCampaignBehavior.cs`, the
+  messengers in `Behaviours/MessengerCampaignBehavior.cs` (the moment in
+  `Adapters/MessengerMoment.cs`), the talk line in `Behaviours/QuarrelTalkCampaignBehavior.cs`, the
+  consoles in `Cheats/QuarrelConsole.cs` and `Cheats/MessengerConsole.cs`, the wiring in
+  `DI/QuarrelRegistrations.cs`.
+
+Left out: a quarrel brought before the player's court comes by messenger, not as the case of his
+open court duty, so judging it does not do that duty (the duty's own case stands); it does earn the
+patron's favour a just judgement earns. A quarrel's loser loses nothing but the name of his lord and
+the player's own rents and renown: no manor or office changes hands. AI lords never maintain their
+men, send them to love-days or leave them to the law; their quarrels are only weighed. A house
+quarrels only in a shire where it holds a manor or office, so a lord whose only stake is a seat he
+lords over is weighed but never a party. The player as a lord is not asked about a quarrel between
+two of his own men (they wear one livery and never quarrel). A quarrel that would touch the player
+is not drawn while one already does, and the realms' draw never picks his house or his men, so in a
+week he is not drawn in his men are at peace. The player cannot ride against the other side when
+he loses (the "May" of the design): no host port declares a private war for him. The offer and
+suitor messengers are not talked of in the shire, and declining an offer costs nothing. A
+messenger raised in a settlement menu while the campaign stands still waits for the next hour of
+campaign time.
 
 ## The muster
 

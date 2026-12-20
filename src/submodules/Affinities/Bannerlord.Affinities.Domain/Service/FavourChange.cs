@@ -14,7 +14,10 @@ public enum FavourCause
     Console,
 
     /// <summary>The retainer asked his lord for release from the indenture, and was granted it.</summary>
-    ReleaseGranted
+    ReleaseGranted,
+
+    /// <summary>The retainer asked his lord's maintenance in a quarrel at law, and was given it.</summary>
+    Maintenance
 }
 
 /// <summary>

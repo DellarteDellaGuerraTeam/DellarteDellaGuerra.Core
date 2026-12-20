@@ -56,6 +56,7 @@ public sealed class FavourHistorySection
         change.Cause == FavourCause.IndentureBroken ? "Your indenture broken" :
         change.Cause == FavourCause.ReleaseGranted ? "Released from your indenture at your asking" :
         change.Cause == FavourCause.Inheritance ? "Inherited from the last head of your house" :
+        change.Cause == FavourCause.Maintenance ? "His maintenance asked in a quarrel at law" :
         "Set by console";
 
     private static string Signed(int change) => change > 0 ? "+" + change : change.ToString();

@@ -15,6 +15,9 @@ namespace Bannerlord.Affinities.Domain.Talk;
 /// <item>TurnedOutForNeglect: the officer, the patron, the office's seat and the office.</item>
 /// <item>JudgementSold: the officer, the house the judgement went to, the court's place and the office.</item>
 /// <item>MusterCalled: the lord who called out the affinity, and the house it rides against, if any.</item>
+/// <item>QuarrelBegun: the house that went to law, the house it is at law with, the place and the thing.</item>
+/// <item>QuarrelSettled: the house that won, the house that lost, the place and the thing.</item>
+/// <item>QuarrelLoveDay: the two houses made friends at a love-day, the place and the thing.</item>
 /// </list>
 /// </summary>
 public enum RumourKind
@@ -34,7 +37,10 @@ public enum RumourKind
     NameSunk,
     TurnedOutForNeglect,
     JudgementSold,
-    MusterCalled
+    MusterCalled,
+    QuarrelBegun,
+    QuarrelSettled,
+    QuarrelLoveDay
 }
 
 /// <summary>

@@ -1,24 +1,31 @@
 using System.Collections.Generic;
 using Bannerlord.Affinities.Domain.Accounts;
 using Bannerlord.Affinities.Domain.Offices.Port;
+using Bannerlord.Affinities.Domain.Quarrels.Port;
 
 namespace Bannerlord.Affinities.Domain.Offices;
 
-/// <summary>The fees patrons pay the officers they appointed.</summary>
+/// <summary>
+/// The fees patrons pay the officers they appointed. An office a neighbour disputes at law pays no
+/// fee while the quarrel lasts.
+/// </summary>
 public sealed class OfficeAccounts : IAccountSource
 {
     private readonly IOfficeRepository _officeRepository;
     private readonly OfficeCatalogue _officeCatalogue;
     private readonly DailyRate _dailyRate;
+    private readonly IContestedHoldings? _contestedHoldings;
 
     public OfficeAccounts(
         IOfficeRepository officeRepository,
         OfficeCatalogue officeCatalogue,
-        DailyRate dailyRate)
+        DailyRate dailyRate,
+        IContestedHoldings? contestedHoldings = null)
     {
         _officeRepository = officeRepository;
         _officeCatalogue = officeCatalogue;
         _dailyRate = dailyRate;
+        _contestedHoldings = contestedHoldings;
     }
 
     public IReadOnlyList<AccountLine> Draw()
@@ -27,7 +34,7 @@ public sealed class OfficeAccounts : IAccountSource
 
         foreach (Office office in _officeRepository.GetAll())
         {
-            if (office.HolderClanId is null || office.GrantedByPatronId is null)
+            if (office.HolderClanId is null || office.GrantedByPatronId is null || _contestedHoldings?.IsContested(office.Id) == true)
             {
                 continue;
             }

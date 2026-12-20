@@ -80,5 +80,8 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterRideCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterTalkCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MusterMenuCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<QuarrelRoundCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<QuarrelTalkCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MessengerCampaignBehavior>());
     }
 }
