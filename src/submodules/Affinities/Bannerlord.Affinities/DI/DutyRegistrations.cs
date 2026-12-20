@@ -1,0 +1,71 @@
+using Bannerlord.Affinities.Adapters;
+using Bannerlord.Affinities.Affairs;
+using Bannerlord.Affinities.Behaviours;
+using Bannerlord.Affinities.Cheats;
+using Bannerlord.Affinities.Domain.Duties;
+using Bannerlord.Affinities.Domain.Duties.Port;
+using Bannerlord.Affinities.Ledger;
+using Bannerlord.Affinities.Registry;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Bannerlord.Affinities.DI;
+
+/// <summary>
+/// Registers the duties of the player's offices: their rules, their saved state, the game they
+/// touch (sieges, the party's food and men, relations, chance), their words, the round, the
+/// settlement menu, the Offices page rows and the console.
+/// </summary>
+public sealed class DutyRegistrations
+{
+    public void AddTo(IServiceCollection services)
+    {
+        AddRules(services);
+        AddPorts(services);
+        AddWords(services);
+
+        services.AddSingleton<DutyRows>();
+        services.AddSingleton<DutyRoundCampaignBehavior>();
+        services.AddSingleton<DutyMenuCampaignBehavior>();
+        services.AddSingleton<DutyConsole>();
+    }
+
+    private void AddRules(IServiceCollection services)
+    {
+        services.AddSingleton(new DutyRules());
+        services.AddSingleton<DutyPlans>();
+        services.AddSingleton<DutyPlaces>();
+        services.AddSingleton<CourtCases>();
+        services.AddSingleton<DutyGround>();
+        services.AddSingleton<DutyDischarge>();
+        services.AddSingleton<LayDutyUseCase>();
+        services.AddSingleton<DutyRoundUseCase>();
+        services.AddSingleton<JudgeCaseUseCase>();
+        services.AddSingleton<DutyOptions>();
+        services.AddSingleton<DoDutyUseCase>();
+    }
+
+    private void AddPorts(IServiceCollection services)
+    {
+        services.AddSingleton<DutyRegistry>();
+        services.AddSingleton<IDutyRepository>(provider => provider.GetRequiredService<DutyRegistry>());
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<DutyRegistry>());
+        services.AddSingleton<JudgementRoll>();
+        services.AddSingleton<IJudgementRoll>(provider => provider.GetRequiredService<JudgementRoll>());
+        services.AddSingleton<ISavedState>(provider => provider.GetRequiredService<JudgementRoll>());
+
+        services.AddSingleton<IDutyDraw, RandomDutyDraw>();
+        services.AddSingleton<ISieges, CampaignSieges>();
+        services.AddSingleton<IProvisions, CampaignProvisions>();
+        services.AddSingleton<IRegard, CampaignRegard>();
+    }
+
+    private void AddWords(IServiceCollection services)
+    {
+        services.AddSingleton<DutyWords>();
+        services.AddSingleton<CaseWords>();
+        services.AddSingleton<DutyChoiceWords>();
+        services.AddSingleton<DutyTidingWords>();
+        services.AddSingleton<DutyAffairs>();
+        services.AddSingleton<DutyTidings>();
+    }
+}

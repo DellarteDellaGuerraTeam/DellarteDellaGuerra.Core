@@ -12,6 +12,8 @@ namespace Bannerlord.Affinities.Domain.Talk;
 /// <item>ManorBought: the buyer, the village and the manor.</item>
 /// <item>BaronyPromised, PromiseKept, PromiseBroken: the promised house, the lord and the barony.</item>
 /// <item>NameSunk: the lord whose name for good lordship sank below the leaving mark.</item>
+/// <item>TurnedOutForNeglect: the officer, the patron, the office's seat and the office.</item>
+/// <item>JudgementSold: the officer, the house he found for, the court's place and the office.</item>
 /// </list>
 /// </summary>
 public enum RumourKind
@@ -28,7 +30,9 @@ public enum RumourKind
     BaronyPromised,
     PromiseKept,
     PromiseBroken,
-    NameSunk
+    NameSunk,
+    TurnedOutForNeglect,
+    JudgementSold
 }
 
 /// <summary>

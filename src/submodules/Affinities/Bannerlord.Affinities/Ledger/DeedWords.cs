@@ -18,5 +18,10 @@ public sealed class DeedWords
         kind == DeedKind.Desertion ? "Desertion" :
         kind == DeedKind.EarlyDischarge ? "Service cut short" :
         kind == DeedKind.PeaceKept ? "The peace kept" :
+        kind == DeedKind.DutyDone ? "A duty of office done" :
+        kind == DeedKind.DutyNeglected ? "A duty of office neglected" :
+        kind == DeedKind.LordsManMaintained ? "His man upheld at law" :
+        kind == DeedKind.LordsManFailed ? "His man found against at law" :
+        kind == DeedKind.JusticeSold ? "Known to sell judgements" :
         "An offering";
 }

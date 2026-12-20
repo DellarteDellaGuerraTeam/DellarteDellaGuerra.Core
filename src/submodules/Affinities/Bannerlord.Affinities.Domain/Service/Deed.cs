@@ -17,7 +17,22 @@ public enum DeedKind
     /// A fight won beside a lord in which no house of the map was beaten: bandits, mostly. The
     /// lord thinks as well of it as of a battle, but it makes no knight.
     /// </summary>
-    SkirmishWon
+    SkirmishWon,
+
+    /// <summary>A duty of an office done, in the sight of the office's patron.</summary>
+    DutyDone,
+
+    /// <summary>A duty of an office left undone past its day.</summary>
+    DutyNeglected,
+
+    /// <summary>A judgement given for the man of the player's own lord.</summary>
+    LordsManMaintained,
+
+    /// <summary>A judgement given against the man of the player's own lord.</summary>
+    LordsManFailed,
+
+    /// <summary>A judgement sold, when selling them has become a habit the patron hears of.</summary>
+    JusticeSold
 }
 
 /// <summary>

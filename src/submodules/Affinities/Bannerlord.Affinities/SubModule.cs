@@ -74,5 +74,7 @@ public class SubModule : MBSubModuleBase
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<ShireTalkCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<MapHoverCampaignBehavior>());
         campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<WhoHoldsOfficeCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<DutyRoundCampaignBehavior>());
+        campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<DutyMenuCampaignBehavior>());
     }
 }

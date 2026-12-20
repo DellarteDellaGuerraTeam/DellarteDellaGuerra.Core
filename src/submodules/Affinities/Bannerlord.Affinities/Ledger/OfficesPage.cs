@@ -9,8 +9,9 @@ using Bannerlord.Affinities.Domain.Offices.Port;
 namespace Bannerlord.Affinities.Ledger;
 
 /// <summary>
-/// The offices the player holds, those in his own gift, and those of one shire that he might
-/// petition for: the shire he is in, or another shire of his realm that he picked to look at.
+/// The offices the player holds and their open duties, those in his own gift, and those of one
+/// shire that he might petition for: the shire he is in, or another shire of his realm that he
+/// picked to look at.
 /// </summary>
 public sealed class OfficesPage : ILedgerPage
 {
@@ -23,6 +24,7 @@ public sealed class OfficesPage : ILedgerPage
     private readonly RealmShiresSection _realmShiresSection;
     private readonly SeeFeeRelief _seeFeeRelief;
     private readonly Names _names;
+    private readonly DutyRows _dutyRows;
 
     public OfficesPage(
         CampaignLookup campaignLookup,
@@ -33,7 +35,8 @@ public sealed class OfficesPage : ILedgerPage
         OfficesInGiftSection officesInGiftSection,
         RealmShiresSection realmShiresSection,
         SeeFeeRelief seeFeeRelief,
-        Names names)
+        Names names,
+        DutyRows dutyRows)
     {
         _campaignLookup = campaignLookup;
         _officeRepository = officeRepository;
@@ -44,6 +47,7 @@ public sealed class OfficesPage : ILedgerPage
         _realmShiresSection = realmShiresSection;
         _seeFeeRelief = seeFeeRelief;
         _names = names;
+        _dutyRows = dutyRows;
     }
 
     public string Name => "Offices";
@@ -62,6 +66,7 @@ public sealed class OfficesPage : ILedgerPage
         }
 
         rows.AddRange(held.Select(Held));
+        rows.AddRange(_dutyRows.Rows());
         rows.AddRange(_officesInGiftSection.Rows());
 
         Shire? shire = _realmShiresSection.Shown();

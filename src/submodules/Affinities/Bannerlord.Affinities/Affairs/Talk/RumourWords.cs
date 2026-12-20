@@ -56,6 +56,8 @@ public sealed class RumourWords
             RumourKind.PromiseKept => "They say " + other + " has kept his word: " + house + " holds " + Barony(rumour) + " now.",
             RumourKind.PromiseBroken => "They say " + other + " has broken his word to " + house + " over " + Barony(rumour) + ".",
             RumourKind.NameSunk => "They say " + house + " is an ill lord to his men, and they are leaving him.",
+            RumourKind.TurnedOutForNeglect => "They say " + other + " has turned " + house + " out of " + Office(rumour) + " for neglect.",
+            RumourKind.JudgementSold => "They say " + OfficerOf(rumour) + " packed the jury for " + other + ".",
             _ => "They say something of " + house + "."
         };
     }
@@ -65,6 +67,14 @@ public sealed class RumourWords
         Office? office = rumour.ThingId is null ? null : _officeRepository.Find(rumour.ThingId);
 
         return office is null ? "an office" : _officePlaceWords.Of(office);
+    }
+
+    /// <summary>"the Sheriff of Warwickshire": the officer of the office the rumour names.</summary>
+    private string OfficerOf(Rumour rumour)
+    {
+        Office? office = rumour.ThingId is null ? null : _officeRepository.Find(rumour.ThingId);
+
+        return office is null ? "an officer" : "the " + _names.Office(office);
     }
 
     private string Manor(Rumour rumour)

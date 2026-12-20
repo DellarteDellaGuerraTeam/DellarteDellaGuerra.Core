@@ -114,6 +114,18 @@ public static class AffinitiesCommands
     [CommandLineFunctionality.CommandLineArgumentFunction("who_holds", "affinities")]
     public static string WhoHolds(List<string> args) => With<SeenConsole>(console => console.WhoHolds(args));
 
+    [CommandLineFunctionality.CommandLineArgumentFunction("duty_lay", "affinities")]
+    public static string DutyLay(List<string> args) => With<DutyConsole>(console => console.Lay(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("duties", "affinities")]
+    public static string Duties(List<string> args) => With<DutyConsole>(console => console.Duties());
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("duty_do", "affinities")]
+    public static string DutyDo(List<string> args) => With<DutyConsole>(console => console.Do(args));
+
+    [CommandLineFunctionality.CommandLineArgumentFunction("duty_lapse", "affinities")]
+    public static string DutyLapse(List<string> args) => With<DutyConsole>(console => console.Lapse(args));
+
     private static string With<TConsole>(Func<TConsole, string> command) where TConsole : class
     {
         IServiceProvider? services = AffinitiesRuntimeServices.Current;
