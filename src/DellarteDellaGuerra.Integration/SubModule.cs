@@ -215,6 +215,9 @@ namespace DellarteDellaGuerra.Integration
                 .Disable(Campaign.Current.CampaignBehaviorManager);
             OrphanedFigureheads.Remove();
             _serviceProvider.GetRequiredService<DadgBattleSceneLoader>().Load();
+
+            // Mixins on view models that read CampaignUIHelper wait until a game's texts are loaded.
+            _serviceProvider.GetRequiredService<DadgUIExtenderRegistrar>().RegisterGameTimeMixins();
         }
 
         public override void OnBeforeMissionBehaviorInitialize(Mission mission)

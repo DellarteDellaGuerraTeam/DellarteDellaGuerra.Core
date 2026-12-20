@@ -1,5 +1,6 @@
 using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.ViewModels;
+using DellarteDellaGuerra.Integration.Initialisation;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Encyclopedia.Pages;
 
@@ -12,7 +13,7 @@ namespace DellarteDellaGuerra.Integration.Affinities.UI;
 /// after each.
 /// </summary>
 [ViewModelMixin(nameof(EncyclopediaClanPageVM.Refresh))]
-public sealed class EncyclopediaClanAffinityMixin : BaseViewModelMixin<EncyclopediaClanPageVM>
+public sealed class EncyclopediaClanAffinityMixin : BaseViewModelMixin<EncyclopediaClanPageVM>, IGameTimeMixin
 {
     private readonly EncyclopediaAffinityRows _encyclopediaAffinityRows = new();
 
