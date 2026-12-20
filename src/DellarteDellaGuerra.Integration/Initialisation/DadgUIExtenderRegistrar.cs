@@ -18,11 +18,13 @@ public class DadgUIExtenderRegistrar
     private readonly UIExtender _uiExtender = UIExtender.Create(UiExtenderModuleName);
     private readonly UIExtender _gameTimeUiExtender = UIExtender.Create(GameTimeUiExtenderModuleName);
 
+    private readonly GameTimeMixinFilter _gameTimeMixinFilter = new();
+
     private bool _gameTimeMixinsRegistered;
 
     public void RegisterAndEnable()
     {
-        _uiExtender.Register(typeof(DadgUIExtenderRegistrar).Assembly.GetTypes().Where(type => !IsGameTimeMixin(type)));
+        _uiExtender.Register(typeof(DadgUIExtenderRegistrar).Assembly.GetTypes().Where(type => !_gameTimeMixinFilter.HoldsBack(type)));
         _uiExtender.Enable();
     }
 
@@ -38,7 +40,7 @@ public class DadgUIExtenderRegistrar
         }
 
         _gameTimeMixinsRegistered = true;
-        _gameTimeUiExtender.Register(typeof(DadgUIExtenderRegistrar).Assembly.GetTypes().Where(IsGameTimeMixin));
+        _gameTimeUiExtender.Register(typeof(DadgUIExtenderRegistrar).Assembly.GetTypes().Where(_gameTimeMixinFilter.HoldsBack));
         _gameTimeUiExtender.Enable();
     }
 
@@ -46,6 +48,4 @@ public class DadgUIExtenderRegistrar
     {
         _uiExtender.Disable(extensionType);
     }
-
-    private static bool IsGameTimeMixin(Type type) => typeof(IGameTimeMixin).IsAssignableFrom(type) && !type.IsInterface;
 }

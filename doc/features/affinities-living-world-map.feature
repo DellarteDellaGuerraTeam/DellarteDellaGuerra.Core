@@ -236,3 +236,10 @@ Feature: Seen on the map
       When I run "affinities.seat_lines nowhere"
       Then it answers "No settlement called 'nowhere'."
       And each of party_lines, seat_lines and who_holds gives its usage without an id
+
+    # test: EncyclopediaMixinsRegistrationTests.HoldsBack_AMixinMarkedAsNeedingAGame
+    # test: EncyclopediaMixinsRegistrationTests.HoldsBack_NeitherAnUnmarkedTypeNorTheMarkItself
+    Scenario: The encyclopedia lines are added only once a game has initialised
+      Given the clan and hero page mixins read view models that use the game's campaign UI helper
+      Then both are held back from the registration done while the module loads
+      And a new campaign passes character creation and a save opens the map

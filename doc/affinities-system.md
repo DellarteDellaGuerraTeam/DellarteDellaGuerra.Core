@@ -1123,6 +1123,10 @@ count them) and the player's own, never for bandits.
   encyclopedia lines are UIExtenderEx mixins in DADG's glue (`EncyclopediaClanPageVM.Refresh`,
   `EncyclopediaHeroPageVM.Refresh`) that add rows to the lists the pages already draw (`ClanInfo`,
   `Stats`), so no prefab is changed. Every hook shows nothing on a fault and logs it once.
+  The two mixins are marked `IGameTimeMixin` and registered only once a game has finished
+  initialising: UIExtender compiles the page's `Refresh` when a mixin is registered, `Refresh`
+  reads `CampaignUIHelper`, and at the main menu that class's static initialiser fails for want of
+  the game's texts and stays failed, which crashed character creation and loading (live run 56).
 - **Console**: `affinities.party_lines <partyId|clanId>` prints the lines the hover over that party
   (or that house's lord's party) would show; `affinities.seat_lines <settlementId>` those of a
   settlement; `affinities.who_holds <settlementId>` the window's title and text and one line per
