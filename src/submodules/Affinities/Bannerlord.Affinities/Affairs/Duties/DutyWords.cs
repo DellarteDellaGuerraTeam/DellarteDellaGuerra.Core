@@ -28,6 +28,7 @@ public sealed class DutyWords
     {
         string place = duty.PlaceId is null ? "" : _names.Settlement(duty.PlaceId);
         string shire = _names.Shire(office.ShireId);
+        string band = "a band of " + Number(_dutyRules.OutlawBandAtLeast) + " or more";
 
         return duty.Kind switch
         {
@@ -38,10 +39,10 @@ public sealed class DutyWords
             DutyKind.StrengthenGarrison => "leave " + duty.Amount + " men in the garrison of " + place,
             DutyKind.SeeToWalls => "see to the walls of " + place,
             DutyKind.HoldSessions => "hold the sessions of the peace at " + place,
-            DutyKind.KeepThePeace => "keep the peace of " + shire + " by beating a band of outlaws there",
+            DutyKind.KeepThePeace => "keep the peace of " + shire + " by beating " + band + " outlaws there",
             DutyKind.HoldCountyCourt => "hold the county court at " + place,
-            DutyKind.TakeOutlaw => "take an outlaw in " + shire + " by beating a band of outlaws there",
-            DutyKind.RideTheMarch => "ride the march of " + shire + " and beat outlaws or the realm's enemies there",
+            DutyKind.TakeOutlaw => "take an outlaw in " + shire + " by beating " + band + " outlaws there",
+            DutyKind.RideTheMarch => "ride the march of " + shire + " and beat " + band + " outlaws or the realm's enemies there",
             _ => "leave " + duty.Amount + " men in the garrison of " + place
         };
     }
@@ -95,6 +96,14 @@ public sealed class DutyWords
         + (neglectedInARow + 1 >= _dutyRules.NeglectsBeforeTurnedOut
             ? " You let the last one lapse: leave this one too and you lose the office."
             : " " + _dutyRules.NeglectsBeforeTurnedOut + " duties left undone in a row lose the office.");
+
+    private static readonly string[] Small =
+    {
+        "none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"
+    };
+
+    /// <summary>A small number in words, as a herald would say it; a larger one in figures.</summary>
+    private static string Number(int count) => count >= 0 && count < Small.Length ? Small[count] : count.ToString();
 
     private static string Capitalised(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 }

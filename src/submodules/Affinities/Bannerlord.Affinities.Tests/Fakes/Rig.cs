@@ -94,6 +94,7 @@ public sealed class Rig
 
     public OfficePatrons OfficePatrons { get; }
     public OfficeRegister OfficeRegister { get; }
+    public FakeVacancyWatches VacancyWatches { get; } = new();
     public OfficeSurvey OfficeSurvey { get; }
     public PetitionOfficeUseCase PetitionOffice { get; }
     public ReviewOfficesUseCase ReviewOffices { get; }
@@ -143,7 +144,7 @@ public sealed class Rig
         Ennoble = new EnnobleUseCase(StandingLadder, World);
         SeedStandings = new SeedStandingsUseCase(LesserGentry, World, Standings, StandingLadder);
 
-        RecordDeed = new RecordDeedUseCase(DeedLog, Favour, FavourBook, new DeedTariff(), ServiceRules);
+        RecordDeed = new RecordDeedUseCase(DeedLog, Favour, FavourBook, new DeedTariff(new Bannerlord.Affinities.Domain.Duties.DutyRules(), new Bannerlord.Affinities.Domain.Mustering.MusterRules()), ServiceRules);
         Enlist = new EnlistUseCase(Enlistments, World, World, World, StandingLadder, ServiceRules);
         Discharge = new DischargeUseCase(Enlistments, World, RecordDeed, ServiceRules);
         TickEnlistment = new TickEnlistmentUseCase(
@@ -152,7 +153,7 @@ public sealed class Rig
         Affinity = new Affinity(Indentures);
         GoodLordship = new GoodLordship(GoodLordshipLedger, RetainingRules);
         SealIndenture = new SealIndentureUseCase(Indentures, World, DignityRoll, Affinity, RetainingRules);
-        OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue);
+        OfficeRegister = new OfficeRegister(Offices, World, DignityRoll, OfficeCatalogue, new[] { VacancyWatches });
         PromiseBond = new PromiseBond(Promises, World, Affinity);
         BreakIndenture = new BreakIndentureUseCase(Indentures, GoodLordship, OfficeRegister, World, FavourBook, PromiseBond);
         ReviewAffinities = new ReviewAffinitiesUseCase(

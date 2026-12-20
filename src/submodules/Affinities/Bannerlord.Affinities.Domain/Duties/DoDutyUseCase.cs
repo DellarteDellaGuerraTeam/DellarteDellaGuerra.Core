@@ -47,8 +47,10 @@ public readonly struct DutyResult
 
 /// <summary>
 /// The player does an open duty of one of his offices one of its ways. What the way asks for is
-/// weighed afresh, the food or men are handed over, the purse paid or filled, the favour moved,
-/// and the duty closed. A judgement is given through <see cref="JudgeCaseUseCase"/>.
+/// weighed afresh, the food or men are handed over, the purse paid or filled, the walls' money put
+/// into the place's works, the favour moved, the duty written on the office's roll (pickings as a
+/// corrupt act, which may make a habit the patron hears of), and the duty closed. A judgement is
+/// given through <see cref="JudgeCaseUseCase"/>.
 /// </summary>
 public sealed class DoDutyUseCase
 {
@@ -57,10 +59,13 @@ public sealed class DoDutyUseCase
     private readonly DutyOptions _dutyOptions;
     private readonly JudgeCaseUseCase _judgeCaseUseCase;
     private readonly DutyDischarge _dutyDischarge;
+    private readonly CorruptionHabit _corruptionHabit;
     private readonly IProvisions _provisions;
+    private readonly ISettlementWorks _settlementWorks;
     private readonly IPurse _purse;
     private readonly IFavourLedger _favourLedger;
     private readonly DutyPlans _dutyPlans;
+    private readonly DutyRules _dutyRules;
 
     public DoDutyUseCase(
         IDutyRepository dutyRepository,
@@ -71,17 +76,23 @@ public sealed class DoDutyUseCase
         IProvisions provisions,
         IPurse purse,
         IFavourLedger favourLedger,
-        DutyPlans dutyPlans)
+        DutyPlans dutyPlans,
+        CorruptionHabit corruptionHabit,
+        ISettlementWorks settlementWorks,
+        DutyRules dutyRules)
     {
         _dutyRepository = dutyRepository;
         _officeRepository = officeRepository;
         _dutyOptions = dutyOptions;
         _judgeCaseUseCase = judgeCaseUseCase;
         _dutyDischarge = dutyDischarge;
+        _corruptionHabit = corruptionHabit;
         _provisions = provisions;
+        _settlementWorks = settlementWorks;
         _purse = purse;
         _favourLedger = favourLedger;
         _dutyPlans = dutyPlans;
+        _dutyRules = dutyRules;
     }
 
     public DutyResult Execute(string heroId, string clanId, string officeId, DutyChoice choice, float day)
@@ -119,17 +130,33 @@ public sealed class DoDutyUseCase
     }
 
     /// <summary>
-    /// A fight won in the shire: does every open duty of the field there that such a fight answers,
-    /// bandits for all of them, a realm's enemies for riding the march.
+    /// A fight won in the shire: does the one open duty of the field there that such a fight
+    /// answers, the soonest due; bandits for all of them, a realm's enemies for riding the march.
+    /// The beaten side must have counted a band of men when the fight began. Null when it did none.
     /// </summary>
-    public IReadOnlyList<DutyResult> FoughtIn(string heroId, string clanId, string shireId, bool bandits, bool enemies, float day) =>
-        _dutyRepository.All()
-            .Where(duty => _dutyPlans.IsInTheField(duty.Kind) && (bandits || (enemies && _dutyPlans.CountsEnemies(duty.Kind))))
-            .Where(duty => _officeRepository.Find(duty.OfficeId)?.ShireId == shireId)
-            .ToList()
-            .Select(duty => Execute(heroId, clanId, duty.OfficeId, DutyChoice.Fight, day))
-            .Where(result => result.Kind == DutyResultKind.Done)
-            .ToList();
+    public DutyResult? FoughtIn(
+        string heroId, string clanId, string shireId, bool bandits, bool enemies, float day, int beatenAtStart)
+    {
+        if (beatenAtStart < _dutyRules.OutlawBandAtLeast)
+        {
+            return null;
+        }
+
+        Duty? duty = _dutyRepository.All()
+            .Where(each => _dutyPlans.IsInTheField(each.Kind) && (bandits || (enemies && _dutyPlans.CountsEnemies(each.Kind))))
+            .Where(each => _officeRepository.Find(each.OfficeId)?.ShireId == shireId)
+            .OrderBy(each => each.DueDay)
+            .FirstOrDefault();
+
+        if (duty is null)
+        {
+            return null;
+        }
+
+        DutyResult result = Execute(heroId, clanId, duty.OfficeId, DutyChoice.Fight, day);
+
+        return result.Kind == DutyResultKind.Done ? result : null;
+    }
 
     private void Do(string heroId, string clanId, Office office, Duty duty, DutyOption option, float day)
     {
@@ -153,14 +180,31 @@ public sealed class DoDutyUseCase
             _purse.Take(heroId, option.Cost);
         }
 
+        if (option.Choice == DutyChoice.Pay && duty.PlaceId is not null)
+        {
+            _settlementWorks.FundRepairs(duty.PlaceId, option.Cost);
+        }
+
         if (option.Gain > 0)
         {
             _purse.Give(heroId, option.Gain);
         }
 
+        Judge(heroId, clanId, office, option, day);
+    }
+
+    private void Judge(string heroId, string clanId, Office office, DutyOption option, float day)
+    {
+        bool corrupt = option.Choice == DutyChoice.TakePickings;
+        _corruptionHabit.Record(office.Id, corrupt);
+
         if (option.PatronFavour > 0)
         {
             _dutyDischarge.Deed(heroId, office, clanId, DeedKind.DutyDone, day);
+        }
+        else if (corrupt && option.PatronFavour < 0)
+        {
+            _dutyDischarge.Deed(heroId, office, clanId, DeedKind.JusticeSold, day);
         }
     }
 }

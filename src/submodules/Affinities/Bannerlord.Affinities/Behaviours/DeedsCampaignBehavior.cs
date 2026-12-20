@@ -14,7 +14,8 @@ namespace Bannerlord.Affinities.Behaviours;
 
 /// <summary>
 /// Turns what the player does in the world into deeds: a battle fought beside a lord, bandits
-/// beaten in a shire, a tournament won in a lord's town. A victory beside a lord may also bring
+/// beaten in a shire (or, when the fight answers one, a duty of the field done instead), a
+/// tournament won in a lord's town. A victory beside a lord may also bring
 /// that lord's offer. Whether a fight won was a battle or a skirmish is for the domain to say: it
 /// is told which houses stood on the other side, the house of a stormed town or castle among them.
 /// </summary>
@@ -27,6 +28,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly RecordBattleDeedUseCase _recordBattleDeedUseCase;
     private readonly PatronOffers _patronOffers;
+    private readonly DutyAffairs _dutyAffairs;
     private readonly Notifier _notifier;
     private readonly Names _names;
 
@@ -38,6 +40,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
         RecordDeedUseCase recordDeedUseCase,
         RecordBattleDeedUseCase recordBattleDeedUseCase,
         PatronOffers patronOffers,
+        DutyAffairs dutyAffairs,
         Notifier notifier,
         Names names)
     {
@@ -48,6 +51,7 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
         _recordDeedUseCase = recordDeedUseCase;
         _recordBattleDeedUseCase = recordBattleDeedUseCase;
         _patronOffers = patronOffers;
+        _dutyAffairs = dutyAffairs;
         _notifier = notifier;
         _names = names;
     }
@@ -85,7 +89,18 @@ public sealed class DeedsCampaignBehavior : CampaignBehaviorBase
             return;
         }
 
-        KeepThePeace(_fieldOfBattle.WonByThePlayer(mapEvent));
+        // One fight, one reward: a fight that does a duty of the field earns no "peace kept" besides.
+        FightWon? fight = _fieldOfBattle.WonByThePlayer(mapEvent);
+        string? dutyDone = _dutyAffairs.FoughtIn(fight);
+
+        if (dutyDone is not null)
+        {
+            _notifier.Announce(dutyDone);
+        }
+        else
+        {
+            KeepThePeace(fight);
+        }
 
         // One offer at a time: the first lord with something to offer makes it.
         foreach (string lordClanId in lordClanIds)

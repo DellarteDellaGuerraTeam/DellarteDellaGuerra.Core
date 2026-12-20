@@ -45,8 +45,19 @@ public class DutyChoiceWordsTests
         Assert.Equal(new[]
         {
             "Keep the rolls true: 400 denars, +4 favour with york.",
-            "Take your pickings from the rolls: 800 denars, no favour with york."
+            "Take your pickings from the rolls: 800 denars, no favour with york; take them often and you will be known to be corrupt."
         }, Labels(duty, office));
+    }
+
+    [Fact]
+    public void Label_OfPickings_WarnsOfTheFavourTheyWouldCost_WhenTheyWouldMakeAHabit()
+    {
+        (Duty duty, Office office) = Laid(OfficeKind.Steward, "warwick", DutyKind.AuditAccounts);
+        _duty.Judgements.Of(office.Id).Add(true);
+
+        Assert.Equal(
+            "Take your pickings from the rolls: 800 denars, and you will be known to be corrupt in this office: -8 favour with york.",
+            Labels(duty, office).Last());
     }
 
     [Fact]
@@ -61,8 +72,8 @@ public class DutyChoiceWordsTests
 
         Assert.Equal("Hand over 20 measures of food (you have 7): 400 denars, +4 favour with york.", Labels(food, steward).Single());
         Assert.Equal("You carry 7 measures of food; 20 are asked.", _parts.DutyChoiceWords.Hint(foodOption, food));
-        Assert.Equal("Leave 10 men (you have 3 to spare): 400 denars, +4 favour with york.", Labels(men, constable).Single());
-        Assert.Equal("You have 3 common soldiers to spare, and 10 are asked. Your companions are not given.",
+        Assert.Equal("Leave your 10 least seasoned men (you have 3 to spare): 400 denars, +4 favour with york.", Labels(men, constable).Single());
+        Assert.Equal("You have 3 common soldiers to spare, and 10 are asked. Your companions, the wounded and prisoners are not given.",
             _parts.DutyChoiceWords.Hint(menOption, men));
     }
 
@@ -75,10 +86,21 @@ public class DutyChoiceWordsTests
 
         Assert.Equal(new[]
         {
-            "Pay the 1000 denars of the repair yourself: 400 denars from the office, +4 favour with york.",
-            "Report the cost to york: 400 denars, no favour with york."
+            "Pay the 1000 denars of the repair yourself, which go to the works of kenilworth: 400 denars from the office, +4 favour with york.",
+            "Report the cost to york and leave the walls as they are: 400 denars, no favour with york."
         }, Labels(duty, office));
         Assert.Equal("The repair costs 1000 denars, and you have 600.", _parts.DutyChoiceWords.Hint(pay, duty));
+    }
+
+    [Fact]
+    public void Text_SaysNothingOfTheLord_WhenHeNoLongerLeans()
+    {
+        _duty.Retain(DutyRig.Player, "beauchamp");
+        _duty.Retain("clinton", "beauchamp");
+        (Duty duty, Office office) = Laid(OfficeKind.Sheriff, DutyRig.Shire, DutyKind.HoldCountyCourt);
+
+        Assert.Contains("beauchamp would see his man clinton win.", _parts.DutyChoiceWords.Text(office, duty));
+        Assert.DoesNotContain("beauchamp", _parts.DutyChoiceWords.Text(office, duty, lordLeans: false));
     }
 
     [Fact]

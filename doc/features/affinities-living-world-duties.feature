@@ -100,6 +100,21 @@ Feature: Offices are jobs
       Then the sheriff is laid the outlaw instead of the county court
       And the county court cannot be laid at all
 
+    # test: LayDutyUseCaseTests.Execute_GivesAManorCourtWhereOnlyThePatronHoldsAnything_WayToTheRents
+    Scenario: A manor court where only the patron is left gives way to the rents
+      Given the player holds both manors of Stoneleigh, whose lord York is the bailiff's patron
+      Then the bailiff is laid the rents instead of the manor court
+
+    # test: LayDutyUseCaseTests.Execute_SeatsTheShiresCourt_AwayFromATownUnderSiege
+    Scenario: A court is not seated at a town under siege
+      Given Warwick is under siege
+      Then the county court is laid at Kenilworth
+
+    # test: LayDutyUseCaseTests.Execute_GivesADutyWhoseOnlyPlaceIsRaided_WayToTheNextDuty
+    Scenario: A village being raided has no duty laid at it
+      Given Stoneleigh is being raided
+      Then the bailiff of Stoneleigh is laid no duty
+
     # test: LayDutyUseCaseTests.Execute_KeepsWhatWasDrawn_WhenTheDutyIsLookedAtAgain
     Scenario: Looking at a duty again does not draw it again
       Given a county court was laid with Clinton as the first party
@@ -144,6 +159,40 @@ Feature: Offices are jobs
       When the constable pays for the walls once and reports the cost once
       Then he has paid 1000, received 800, and has 4 favour with York
 
+    # test: DoDutyUseCaseTests.Execute_PayingForTheWalls_PutsTheSumIntoThePlacesWorks_WhileReportingItPutsNothing
+    Scenario: The walls' money goes into the place's works; a report changes nothing there
+      When the constable pays for the walls once and reports the cost once
+      Then 1000 denars go into Kenilworth's building reserve, and nothing more
+
+    # test: DoDutyUseCaseTests.Execute_OffersNoReport_WhenThereIsNoPatronToReportTo
+    Scenario: With no patron there is nobody to report the cost to
+      Given the player holds the constableship of Kenilworth in his own gift
+      Then reporting the cost of the walls is not offered
+
+    # test: DutyChoiceWordsTests.Label_OfTheWalls_SaysWhatPayingCosts_AndThatReportingEarnsNoFavour
+    Scenario: The walls' choices say what each does to the place
+      Then paying says the 1000 denars go to the works of Kenilworth, and reporting says the walls are left as they are
+
+    # test: DoDutyUseCaseTests.Execute_TakingPickingsTwiceInTheLastFourDutiesOfTheOffice_CostsThePatronsFavour
+    Scenario: Pickings count toward the habit of corruption
+      Given one of the steward's last three duties was done corruptly and he has 30 favour with York
+      When he takes his pickings from the accounts
+      Then his favour with York falls to 22, and the act is written on the office's roll
+
+    # test: DutyChoiceWordsTests.Label_OfPickings_WarnsOfTheFavourTheyWouldCost_WhenTheyWouldMakeAHabit
+    Scenario: The pickings choice warns of the habit
+      Given the steward's last duty was done corruptly
+      Then the pickings choice says he will be known to be corrupt in this office, for -8 favour with York
+
+    # test: DoDutyUseCaseTests.Execute_RecordsEveryDutyDone_OnTheOfficesRoll
+    Scenario: Every duty done is written on the office's roll
+      When the steward audits the accounts faithfully
+      Then an honest duty is written on the roll of the stewardship
+
+    # test: DutyChoiceWordsTests.Label_OfFoodAndMen_SaysHowManyAreAsked_AndHowManyThePlayerHas_WithTheReasonWhenTooFew
+    Scenario: The men's choice says the least seasoned go
+      Then it reads "Leave your 10 least seasoned men (you have 3 to spare)", and companions, the wounded and prisoners are not given
+
     # test: DoDutyUseCaseTests.Execute_RefusesToPayForTheWalls_FromAPurseTooLight
     Scenario: A purse too light cannot pay for the walls
       Given the player has 999 denars
@@ -168,6 +217,26 @@ Feature: Offices are jobs
       When the warden wins against a realm at war with his in the shire
       Then the march is ridden
 
+    # test: DoDutyUseCaseTests.FoughtIn_DoesADutyOfTheField_OnlyWhenTheBeatenSideWasABandOfTen
+    Scenario Outline: Only a band of ten or more does a duty of the field
+      When the sheriff beats <men> bandits in Warwickshire
+      Then the outlaw is <taken>
+
+      Examples:
+        | men | taken     |
+        | 9   | not taken |
+        | 10  | taken     |
+
+    # test: DoDutyUseCaseTests.FoughtIn_DoesOneDutyAFight_TheOneDueSoonest
+    Scenario: One fight does one duty, the one due soonest
+      Given the sheriff's outlaw and the warden's march are both open, the march due sooner
+      When the player beats a band of bandits in Warwickshire
+      Then the march is ridden and the outlaw stays open, for the next fight
+
+    # test: DutyWordsTests.Task_SaysWhatTheDutyAsks
+    Scenario: A duty of the field says how big a band it asks
+      Then taking an outlaw reads "by beating a band of ten or more outlaws there"
+
   # ---------------------------------------------------------------------------------------------
   # Cases at court
   # ---------------------------------------------------------------------------------------------
@@ -187,6 +256,16 @@ Feature: Offices are jobs
     # test: CourtCasesTests.Make_NamesNoLordsMan_WhenBothOrNeitherPartyWearsHisLivery
     Scenario: Nobody is the lord's man when both or neither are
       Then a case where neither or both wear Beauchamp's livery names no man of his
+
+    # test: CourtCasesTests.Make_TakesTheLordsOwnHouse_AsOnHisSide
+    Scenario: The lord's own house at law is on his side
+      Given the player wears Clinton's livery
+      Then a case between Beaumont and Clinton marks Clinton as Clinton's own cause
+
+    # test: CourtCasesTests.Draw_NeverPutsThePatronOfTheOfficeToLaw_BeforeHisOwnOfficer
+    Scenario: The patron is never a party before his own officer
+      Given York, the bailiff's patron, is lord of Stoneleigh
+      Then however the draws fall, York is never a party at the manor court
 
     # test: CourtCasesTests.Draw_AtAManorCourt_SetsTwoHousesOfTheVillageAtLaw_AsTheDrawSays
     Scenario: A manor court draws two houses of the village
@@ -226,8 +305,28 @@ Feature: Offices are jobs
 
     # test: JudgeCaseUseCaseTests.Stakes_ForgetsASaleOlderThanTheLastFourJudgements
     Scenario: A sale older than the last four is forgotten
-      Given his only sale is four judgements back
+      Given his only sale is four duties of the office back
       Then selling one now is no habit
+
+    # test: JudgeCaseUseCaseTests.Stakes_CountsPickingsTakenInTheSameOffice_TowardTheHabit
+    Scenario: Pickings taken in the same office count toward the habit
+      Given one of the sheriff's last three duties was done corruptly
+      Then selling a judgement now makes a habit
+
+    # test: JudgeCaseUseCaseTests.Stakes_DoesNotCountWhatWasDoneInAnotherOffice
+    Scenario: What was done in another office does not count
+      Given three corrupt duties of the constableship of Warwick
+      Then selling a judgement as sheriff makes no habit
+
+    # test: JudgeCaseUseCaseTests.Execute_AJudgementSoldToAHouseWithNoGold_PaysNothing_ButIsStillSold
+    Scenario: A judgement sold to a house with no gold is sold all the same
+      Given Clinton's head has no gold
+      When the player finds for Clinton against the right
+      Then nobody pays, but Clinton thinks the better of him, the shire talks of it, and it is written as corrupt
+
+    # test: CaseWordsTests.Judgement_SoldToAHouseWithNoGold_SaysItOffersNothing
+    Scenario: The choice says a house with no gold offers nothing
+      Then the choice reads "clinton offers you nothing for it, but thinks the better of you"
 
     # test: JudgeCaseUseCaseTests.Execute_FindingForTheCommonsAgainstTheRight_IsMercy_NobodyPaysAndThePatronIsNotPleased
     Scenario: Finding for the commons against the right is mercy
@@ -246,11 +345,31 @@ Feature: Offices are jobs
       When the player finds for Beaumont, with whom the right lies
       Then his favour with Beauchamp falls to 25 and he has 4 with York
 
+    # test: JudgeCaseUseCaseTests.Execute_WhenTheLordsOwnHouseIsAParty_FindingForItEarnsHisFavour
+    Scenario: Finding for the lord's own house earns his favour
+      Given the player wears Clinton's livery
+      When the player finds for Clinton against the right
+      Then he has 5 favour with Clinton
+
+    # test: JudgeCaseUseCaseTests.Execute_WhenThePlayerHasLeftTheLordSinceTheCaseWasMade_ItIsAnOrdinaryCase
+    Scenario: A player who has left the lord since the case was made judges an ordinary case
+      Given the case marked Clinton as Beauchamp's man, and the player has since left Beauchamp
+      Then finding against Clinton moves no favour with Beauchamp
+
+    # test: JudgeCaseUseCaseTests.Execute_WhenThePartyHasLeftTheLordSinceTheCaseWasMade_ItIsAnOrdinaryCase
+    Scenario: A party who has left the lord since the case was made is an ordinary party
+      Given the case marked Clinton as Beauchamp's man, and Clinton has since left Beauchamp
+      Then finding for Clinton moves no favour with Beauchamp
+
+    # test: DutyChoiceWordsTests.Text_SaysNothingOfTheLord_WhenHeNoLongerLeans
+    Scenario: The window says nothing of a lord who no longer leans
+      Then the case is set out without Beauchamp's wish
+
   # ---------------------------------------------------------------------------------------------
   # Neglect and hindrance
   # ---------------------------------------------------------------------------------------------
 
-  Rule: A duty left undone is neglect; twice in a row loses the office; a hindered duty is laid again
+  Rule: A duty left undone is neglect; twice in a row loses the office; a hindered duty is no neglect
 
     # test: DutyRoundUseCaseTests.Execute_CountsADutyPastItsDay_AsNeglect_ThatCostsFavourWithThePatron
     Scenario: A duty past its day is neglect
@@ -274,16 +393,45 @@ Feature: Offices are jobs
       When he takes the outlaw
       Then no neglect is counted
 
-    # test: DutyRoundUseCaseTests.Execute_LaysAHinderedDutyAgain_InsteadOfCountingItNeglect
-    Scenario Outline: A hindered duty is laid again, not neglected
-      Given the duty's town is <hindrance> when it lapses on day 13
+    # test: DutyRoundUseCaseTests.Execute_LaysADutyAgain_WhenThePlayerWasCaptive_InsteadOfCountingItNeglect
+    Scenario: A duty lapsed while the player was captive is laid again
+      Given the player is a prisoner when the county court lapses on day 13
       Then it is laid again, due on day 23, and no neglect or deed is written
 
+    # test: DutyRoundUseCaseTests.Execute_SetsAsideADutyWhosePlaceCannotBeReached_WithoutBlame_AndLaysTheNextInItsTurn
+    Scenario Outline: A duty whose place cannot be reached is set aside, and the next comes in its turn
+      Given the duty's town is <hindrance> when it lapses on day 13
+      Then it is set aside with no neglect or deed written
+      And on day 17 the outlaw is laid in its turn
+
       Examples:
-        | hindrance                         |
-        | besieged                          |
-        | held by an enemy                  |
-        | out of reach, the player captive  |
+        | hindrance        |
+        | besieged         |
+        | held by an enemy |
+
+    # test: DutyRoundUseCaseTests.Execute_SetsAsideADutyAtAVillageRaidedOrLooted_WithoutBlame
+    Scenario: A duty at a village raided or looted is set aside without blame
+      Given the bailiff's rents are due at Stoneleigh
+      When Stoneleigh is being raided or lies looted as the duty lapses
+      Then it is set aside and no neglect is counted; otherwise it is neglect
+
+    # test: DutyRoundUseCaseTests.Execute_DischargesADutyOfTheField_WithoutBlameOrPerquisites_WhenNoBandIsAbroadInTheShire
+    Scenario: A duty of the field with nobody to fight is discharged without blame
+      Given no band of ten or more outlaws is abroad in Warwickshire when the outlaw lapses
+      Then it is discharged with no neglect, no deed, and no perquisites
+
+    # test: DutyRoundUseCaseTests.Execute_CountsADutyOfTheField_AsNeglect_WhenABandWasAbroadInTheShire
+    Scenario: A duty of the field left undone with outlaws abroad is neglect
+      Given a band of outlaws is abroad in Warwickshire when the outlaw lapses
+      Then it is neglect
+
+    # test: DutyTidingWordsTests.Of_ADutyOfTheFieldWithNobodyToFight_SaysItIsDischargedWithoutBlame
+    Scenario: The map says when nobody was to be found
+      Then it reads "No outlaws were to be found in warwickshire; your duty as Sheriff of warwickshire is discharged without blame, and without its perquisites."
+
+    # test: DutyTidingWordsTests.Of_ADutySetAside_SaysWhatHinderedIt_AndThatItIsNoBlame
+    Scenario: The map says why a duty was set aside
+      Then it names the siege, the raid or the enemy's hold, and says another will be laid in its turn
 
     # test: DutyRoundUseCaseTests.LapseNow_LapsesTheOpenDuty_AsTheRoundWouldOnItsDay
     Scenario: A duty can be lapsed at once for testing
@@ -301,6 +449,20 @@ Feature: Offices are jobs
       Given the player loses the shrievalty with a duty open
       When the daily round comes
       Then nothing is told, and neither duty nor cycle is left
+
+    # test: DutyRoundUseCaseTests.Execute_DropsTheCycle_OfAnOfficeLostAndGotBackOnTheSameDay
+    Scenario: An office lost and got back within one day starts afresh
+      Given the player neglected a duty, lost the shrievalty and got it back the same day
+      Then neither duty nor cycle is left from before
+
+    # test: DutyRoundUseCaseTests.Execute_DropsTheDutyAndCycle_OfAnOfficeGivenStraightToAnotherHouse
+    Scenario: An office given straight to another house takes its duty with it
+      When York gives the shrievalty to Beaumont with the player's duty open
+      Then neither duty nor cycle is left
+
+    # test: DutyRegistrationsTests.Build_TellsTheDutiesWhenAnOfficeIsVacated
+    Scenario: The module tells the duties when an office is vacated
+      Then an office vacated through the register takes its cycle with it
 
     # test: DutyRoundUseCaseTests.Execute_StartsAfresh_ForAnOfficeLostAndGotBack
     Scenario: An office got back starts its duties afresh
@@ -326,8 +488,12 @@ Feature: Offices are jobs
     Scenario: A duty of an unknown kind is left out
       Then only the known duty is loaded
 
+    # test: DutyRegistryTests.JudgementRoll_LoadsAnOldSaveWithoutOffices_AsEmpty
+    Scenario: An older roll of judgements loads as none
+      Then a save whose roll names no office loads with an empty roll
+
     # test: DutyRegistryTests.JudgementRoll_RestoresWhatWasWritten_AndKeepsOnlyTheNewest
-    Scenario: The judgements are saved, the newest twenty
+    Scenario: The duties of each office are saved, the newest twenty
       Then twenty-five judgements read back as the newest twenty
 
     # test: DutyRegistryTests.Build_SavesEveryStateUnderAKeyOfItsOwn_TheDutiesIncluded
@@ -351,6 +517,10 @@ Feature: Offices are jobs
         | LordsManMaintained | 5      |
         | LordsManFailed     | -5     |
         | JusticeSold        | -8     |
+
+    # test: DutyDeedTariffTests.DeedTariff_HasOneConstructor_ThatTakesItsRules
+    Scenario: The tariff has one way to be made, from its rules
+      Then the deed tariff is made only from the duty and muster rules
 
     # test: DutyDeedTariffTests.FavourFor_ReadsTheDutyRulesItIsGiven
     Scenario: The tariff reads the rules it is given
@@ -401,11 +571,11 @@ Feature: Offices are jobs
 
     # test: DutyChoiceWordsTests.Label_OfTheRolls_SaysWhatKeepingThemTrueEarns_AndWhatPickingsPay
     Scenario: The ways of the rolls say what they earn
-      Then "Keep the rolls true: 400 denars, +4 favour with York." and "Take your pickings from the rolls: 800 denars, no favour with York."
+      Then "Keep the rolls true: 400 denars, +4 favour with York." and "Take your pickings from the rolls: 800 denars, no favour with York; take them often and you will be known to be corrupt."
 
     # test: DutyChoiceWordsTests.Label_OfFoodAndMen_SaysHowManyAreAsked_AndHowManyThePlayerHas_WithTheReasonWhenTooFew
     Scenario: Food and men say how many are asked and had
-      Then "Leave 10 men (you have 3 to spare): ..." is greyed with "Your companions are not given."
+      Then "Leave your 10 least seasoned men (you have 3 to spare): ..." is greyed with "Your companions, the wounded and prisoners are not given."
 
     # test: DutyChoiceWordsTests.Label_OfTheWalls_SaysWhatPayingCosts_AndThatReportingEarnsNoFavour
     Scenario: The walls say what paying costs
@@ -441,7 +611,15 @@ Feature: Offices are jobs
 
     # test: CaseWordsTests.Judgement_AgainstTheRight_WarnsOfTheHabit_AndWhatTheLordWouldHave
     Scenario: A sold judgement warns of the habit and of the lord
-      Then it says "you are known to sell judgements: -8 favour with York" and "Beauchamp sees his man win: +5 favour with him."
+      Then it says "you are known to be corrupt in this office: -8 favour with York" and "Beauchamp sees his man win: +5 favour with him."
+
+    # test: CaseWordsTests.Describe_WhenTheLordsOwnHouseIsAParty_SaysHeWouldSeeHisOwnCauseWin
+    Scenario: A case says the lord would see his own cause win
+      Then it ends "Clinton would see his own cause win."
+
+    # test: CaseWordsTests.Describe_WhenTheLordNoLongerLeans_SaysNothingOfHim
+    Scenario: A case says nothing of a lord who no longer leans
+      Then it ends "The right seems to lie with Beaumont."
 
     # test: DutyTidingWordsTests.Of_ADutyLaid_SaysWhatItAsks_ByWhen_AndWhatItEarnsAndCosts
     Scenario: The map tells a duty laid
@@ -451,9 +629,13 @@ Feature: Offices are jobs
     Scenario: The map warns of a duty near its day
       Then "2 days remain to hold the county court at Warwick, your duty as Sheriff of Warwickshire."
 
-    # test: DutyTidingWordsTests.Of_ADutyHindered_SaysWhatHinderedIt_AndThatItIsLaidAgain
-    Scenario: The map tells a duty laid again and why
-      Then "Warwick was under siege, so your duty as Sheriff of Warwickshire is laid on you again: ..."
+    # test: DutyTidingWordsTests.Of_ADutyHinderedByCaptivity_SaysItIsLaidAgain
+    Scenario: The map tells a duty laid again after captivity
+      Then "You were held captive, so your duty as Sheriff of Warwickshire is laid on you again: ..."
+
+    # test: DutyTidingWordsTests.LordLeans_TellsThatTheLordsOwnHouseIsAtLaw
+    Scenario: The map tells when the lord's own house is at law
+      Then "Clinton lets you know that his own house is at law at the county court, and he would see it win."
 
     # test: DutyTidingWordsTests.Of_ADutyNeglected_SaysTheFavourLost_AndWhatTheNextNeglectWouldCost
     Scenario: The map tells a duty neglected

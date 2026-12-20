@@ -33,7 +33,7 @@ public class JudgeCaseUseCaseTests
         Assert.Equal(-5, _duty.Regard.Of("clinton"));
         Assert.Equal(0, _duty.Regard.Of("beaumont"));
         Assert.Empty(_duty.Rig.Rumours.Rumours);
-        Assert.False(_duty.Judgements.Judgements.Single());
+        Assert.False(_duty.Judgements.Of(DutyRig.Sheriff).Single());
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class JudgeCaseUseCaseTests
         Assert.Equal(RumourKind.JudgementSold, rumour.Kind);
         Assert.Equal("clinton", rumour.OtherHouseId);
         Assert.Equal(DutyRig.Sheriff, rumour.ThingId);
-        Assert.True(_duty.Judgements.Judgements.Single());
+        Assert.True(_duty.Judgements.Of(DutyRig.Sheriff).Single());
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class JudgeCaseUseCaseTests
     public void Execute_SellingJudgementsTwiceInTheLastFour_IsAHabit_ThatCostsFavourWithThePatron()
     {
         _duty.Rig.Favour.Set(DutyRig.Hero, DutyRig.Crown, 30);
-        _duty.Judgements.Judgements.AddRange(new[] { true, false, false });
+        _duty.Judgements.Of(DutyRig.Sheriff).AddRange(new[] { true, false, false });
 
         CaseStakes stakes = Judge(Case(), forFirst: false);
 
@@ -80,9 +80,78 @@ public class JudgeCaseUseCaseTests
     [Fact]
     public void Stakes_ForgetsASaleOlderThanTheLastFourJudgements()
     {
-        _duty.Judgements.Judgements.AddRange(new[] { true, false, false, false });
+        _duty.Judgements.Of(DutyRig.Sheriff).AddRange(new[] { true, false, false, false });
 
-        Assert.False(_duty.Judge.Stakes(Case(), forFirst: false).MakesAHabit);
+        Assert.False(_duty.Judge.Stakes(Case(), forFirst: false, DutyRig.Player, DutyRig.Sheriff).MakesAHabit);
+    }
+
+    [Fact]
+    public void Stakes_CountsPickingsTakenInTheSameOffice_TowardTheHabit()
+    {
+        _duty.Judgements.Of(DutyRig.Sheriff).AddRange(new[] { false, true, false });
+
+        Assert.True(_duty.Judge.Stakes(Case(), forFirst: false, DutyRig.Player, DutyRig.Sheriff).MakesAHabit);
+    }
+
+    [Fact]
+    public void Stakes_DoesNotCountWhatWasDoneInAnotherOffice()
+    {
+        _duty.Judgements.Of("warwick:Constable").AddRange(new[] { true, true, true });
+
+        Assert.False(_duty.Judge.Stakes(Case(), forFirst: false, DutyRig.Player, DutyRig.Sheriff).MakesAHabit);
+    }
+
+    [Fact]
+    public void Execute_AJudgementSoldToAHouseWithNoGold_PaysNothing_ButIsStillSold()
+    {
+        _duty.Rig.World.Gold["will_clinton"] = 0;
+
+        CaseStakes stakes = Judge(Case(), forFirst: false);
+
+        Assert.True(stakes.IsSold);
+        Assert.Equal(0, stakes.Douceur);
+        Assert.Equal(5000, _duty.Rig.World.GoldOf(DutyRig.Hero));
+        Assert.Equal(5, _duty.Regard.Of("clinton"));
+        Assert.Equal(RumourKind.JudgementSold, Assert.Single(_duty.Rig.Rumours.Rumours).Kind);
+        Assert.True(_duty.Judgements.Of(DutyRig.Sheriff).Single());
+    }
+
+    [Fact]
+    public void Execute_WhenTheLordsOwnHouseIsAParty_FindingForItEarnsHisFavour()
+    {
+        _duty.Retain(DutyRig.Player, "clinton");
+
+        CaseStakes stakes = Judge(Case(rightWithFirst: true), forFirst: false);
+
+        Assert.Equal(5, stakes.LordFavour);
+        Assert.Equal(5, _duty.Rig.Favour.FavourWith(DutyRig.Hero, "clinton"));
+        Assert.Contains(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero), deed => deed.Kind == DeedKind.LordsManMaintained);
+    }
+
+    [Fact]
+    public void Execute_WhenThePlayerHasLeftTheLordSinceTheCaseWasMade_ItIsAnOrdinaryCase()
+    {
+        _duty.Retain(DutyRig.Player, "beauchamp");
+        _duty.Retain("clinton", "beauchamp");
+        CourtCase courtCase = Case(rightWithFirst: true);
+        _duty.Rig.Indentures.Remove(DutyRig.Player);
+
+        CaseStakes stakes = Judge(courtCase, forFirst: true);
+
+        Assert.Equal("beauchamp", courtCase.LordId);
+        Assert.Equal(0, stakes.LordFavour);
+        Assert.Equal(0, _duty.Rig.Favour.FavourWith(DutyRig.Hero, "beauchamp"));
+    }
+
+    [Fact]
+    public void Execute_WhenThePartyHasLeftTheLordSinceTheCaseWasMade_ItIsAnOrdinaryCase()
+    {
+        _duty.Retain(DutyRig.Player, "beauchamp");
+        _duty.Retain("clinton", "beauchamp");
+        CourtCase courtCase = Case(rightWithFirst: true);
+        _duty.Rig.Indentures.Remove("clinton");
+
+        Assert.Equal(0, Judge(courtCase, forFirst: false).LordFavour);
     }
 
     [Fact]

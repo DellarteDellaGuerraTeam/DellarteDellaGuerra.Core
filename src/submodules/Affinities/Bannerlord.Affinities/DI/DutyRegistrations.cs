@@ -4,6 +4,7 @@ using Bannerlord.Affinities.Behaviours;
 using Bannerlord.Affinities.Cheats;
 using Bannerlord.Affinities.Domain.Duties;
 using Bannerlord.Affinities.Domain.Duties.Port;
+using Bannerlord.Affinities.Domain.Offices.Port;
 using Bannerlord.Affinities.Ledger;
 using Bannerlord.Affinities.Registry;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,8 @@ namespace Bannerlord.Affinities.DI;
 
 /// <summary>
 /// Registers the duties of the player's offices: their rules, their saved state, the game they
-/// touch (sieges, the party's food and men, relations, chance), their words, the round, the
+/// touch (sieges and raids, the party's food and men, bands abroad, building works, relations,
+/// chance), their words, the round, the
 /// settlement menu, the Offices page rows and the console.
 /// </summary>
 public sealed class DutyRegistrations
@@ -37,6 +39,8 @@ public sealed class DutyRegistrations
         services.AddSingleton<CourtCases>();
         services.AddSingleton<DutyGround>();
         services.AddSingleton<DutyDischarge>();
+        services.AddSingleton<CorruptionHabit>();
+        services.AddSingleton<IVacancyWatch, DutiesEndWithOffice>();
         services.AddSingleton<LayDutyUseCase>();
         services.AddSingleton<DutyRoundUseCase>();
         services.AddSingleton<JudgeCaseUseCase>();
@@ -57,6 +61,8 @@ public sealed class DutyRegistrations
         services.AddSingleton<IDutyDraw, RandomDutyDraw>();
         services.AddSingleton<ISieges, CampaignSieges>();
         services.AddSingleton<IProvisions, CampaignProvisions>();
+        services.AddSingleton<IOutlawsAbroad, CampaignOutlaws>();
+        services.AddSingleton<ISettlementWorks, CampaignWorks>();
         services.AddSingleton<IRegard, CampaignRegard>();
     }
 

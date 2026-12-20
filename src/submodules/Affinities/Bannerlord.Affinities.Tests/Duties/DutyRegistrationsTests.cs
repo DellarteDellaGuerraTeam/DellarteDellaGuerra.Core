@@ -1,3 +1,4 @@
+using Bannerlord.Affinities.Domain.Offices;
 using Bannerlord.Affinities.Adapters;
 using Bannerlord.Affinities.Behaviours;
 using Bannerlord.Affinities.Cheats;
@@ -38,6 +39,19 @@ public class DutyRegistrationsTests
         Assert.IsType<JudgementRoll>(_serviceProvider.GetRequiredService<IJudgementRoll>());
         Assert.IsType<RandomDutyDraw>(_serviceProvider.GetRequiredService<IDutyDraw>());
         Assert.IsType<CampaignProvisions>(_serviceProvider.GetRequiredService<IProvisions>());
+        Assert.IsType<CampaignOutlaws>(_serviceProvider.GetRequiredService<IOutlawsAbroad>());
+        Assert.IsType<CampaignWorks>(_serviceProvider.GetRequiredService<ISettlementWorks>());
+    }
+
+    [Fact]
+    public void Build_TellsTheDutiesWhenAnOfficeIsVacated()
+    {
+        var dutyRepository = _serviceProvider.GetRequiredService<IDutyRepository>();
+        dutyRepository.SaveCycle(new DutyCycle("o", 0f, 3f));
+
+        _serviceProvider.GetRequiredService<OfficeRegister>().Vacate(new Office("o", OfficeKind.Sheriff, "s", "s", "player"));
+
+        Assert.Null(dutyRepository.FindCycle("o"));
     }
 
     [Fact]

@@ -15,7 +15,7 @@ public class DutyDeedTariffTests
     [InlineData(DeedKind.JusticeSold, -8)]
     public void FavourFor_PricesTheDeedsOfDuty_AsTheDutyRulesSay(DeedKind kind, int expected)
     {
-        Assert.Equal(expected, new DeedTariff().FavourFor(kind));
+        Assert.Equal(expected, new DeedTariff(new DutyRules(), new MusterRules()).FavourFor(kind));
     }
 
     [Fact]
@@ -45,5 +45,13 @@ public class DutyDeedTariffTests
     public void PerquisitesOf_PaysEachOfficeItsSum(Domain.Offices.OfficeKind kind, int expected)
     {
         Assert.Equal(expected, new DutyRules().PerquisitesOf(kind));
+    }
+
+    [Fact]
+    public void DeedTariff_HasOneConstructor_ThatTakesItsRules()
+    {
+        var constructor = Assert.Single(typeof(DeedTariff).GetConstructors());
+
+        Assert.Equal(new[] { typeof(DutyRules), typeof(MusterRules) }, constructor.GetParameters().Select(parameter => parameter.ParameterType));
     }
 }

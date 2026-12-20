@@ -3,8 +3,9 @@ using Bannerlord.Affinities.Domain.Duties;
 namespace Bannerlord.Affinities.Affairs;
 
 /// <summary>
-/// What the player is told on the map of his duties: a duty laid, near its day, laid again because
-/// something hindered it, neglected, and the office lost for neglect. A lord is spoken of as "he";
+/// What the player is told on the map of his duties: a duty laid, near its day, laid again while
+/// he is captive, set aside because its place could not be reached or no band was abroad,
+/// neglected, and the office lost for neglect. A lord is spoken of as "he";
 /// whoever shows the words turns it for a lady.
 /// </summary>
 public sealed class DutyTidingWords
@@ -33,6 +34,12 @@ public sealed class DutyTidingWords
             DutyEventKind.Warned => _dutyRules.WarningDaysBefore + " days remain to " + task + ", your duty as " + office + ".",
             DutyEventKind.Hindered => Hindrance(dutyEvent) + ", so your duty as " + office + " is laid on you again: " + task
                                       + ", " + _dutyWords.Before(dutyEvent.Duty) + ".",
+            DutyEventKind.SetAside when dutyEvent.Hindrance == DutyHindrance.NoOutlaws =>
+                "No outlaws" + (dutyEvent.Duty.Kind == DutyKind.RideTheMarch ? " or enemies" : "") + " were to be found in "
+                + _names.Shire(dutyEvent.Office.ShireId) + "; your duty as " + office
+                + " is discharged without blame, and without its perquisites.",
+            DutyEventKind.SetAside => Hindrance(dutyEvent) + ", so your duty as " + office + " (" + task
+                                      + ") is set aside without blame. Another will be laid in its turn.",
             DutyEventKind.Neglected => "You did not " + task + ", and your duty as " + office + " has lapsed."
                                        + Favour(dutyEvent, patron)
                                        + " Leave the next one undone and you will be turned out of the office.",
@@ -43,8 +50,10 @@ public sealed class DutyTidingWords
 
     /// <summary>"Beauchamp lets you know that Beaumont, who wears the same badge as you, should win at the county court."</summary>
     public string LordLeans(Duty duty) =>
-        duty.Case?.LordsManId is null
-            ? ""
+        duty.Case?.LordsManId is null ? "" :
+        duty.Case.LordsManId == duty.Case.LordId
+            ? _names.Patron(duty.Case.LordId) + " lets you know that his own house is at law at " + Court(duty.Kind)
+              + ", and he would see it win."
             : _names.Patron(duty.Case.LordId) + " lets you know that " + _names.Patron(duty.Case.LordsManId)
               + ", who wears the same badge as you, should win at " + Court(duty.Kind) + ".";
 
@@ -56,6 +65,7 @@ public sealed class DutyTidingWords
         {
             DutyHindrance.Captive => "You were held captive",
             DutyHindrance.Besieged => place + " was under siege",
+            DutyHindrance.Raided => place + " was raided",
             _ => place + " was held by your enemies"
         };
     }

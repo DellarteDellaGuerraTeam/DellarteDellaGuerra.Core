@@ -12,7 +12,7 @@ namespace Bannerlord.Affinities.Tests.DutiesTests;
 /// "player" headed by "hero", the shire "warwickshire" governed by the Crown "york", with the town
 /// "warwick", the castle "kenilworth" and the village "stoneleigh", each lorded over by "york".
 /// The player is sheriff of the shire by York's gift. Two houses, "beaumont" and "clinton", hold
-/// manors at Stoneleigh.
+/// manors at Stoneleigh. A band of outlaws is abroad in the shire unless a test clears Outlaws.
 /// </summary>
 public sealed class DutyRig
 {
@@ -34,16 +34,21 @@ public sealed class DutyRig
         Rig.Manors.Save(new Manor("hall", "Hall manor", "stoneleigh", "beaumont", 600, false));
         Rig.Manors.Save(new Manor("grange", "Grange manor", "stoneleigh", "clinton", 600, false));
 
+        Rig.VacancyWatches.Watches.Add(new DutiesEndWithOffice(Duties));
+        Outlaws.OutlawShires.Add(Shire);
+
         Plans = new DutyPlans(Rules);
-        Places = new DutyPlaces(Rig.ShireMap, Plans, Draw);
-        Cases = new CourtCases(Rig.Manors, Rig.Offices, Rig.World, Rig.ShireMap, Rig.Affinity, Draw);
-        Ground = new DutyGround(Rig.World, Sieges, Rig.World, Rig.World);
+        Ground = new DutyGround(Rig.World, Sieges, Rig.World, Rig.World, Outlaws, Plans, Rules);
+        Places = new DutyPlaces(Rig.ShireMap, Plans, Draw, Ground);
         Discharge = new DutyDischarge(Duties, Rig.OfficePatrons, Rig.RecordDeed, Rig.World, Rules);
+        Cases = new CourtCases(Rig.Manors, Rig.Offices, Rig.World, Rig.ShireMap, Rig.Affinity, Draw, Discharge);
         Lay = new LayDutyUseCase(Duties, Plans, Places, Cases, Rules);
         Round = new DutyRoundUseCase(Duties, Rig.Offices, Lay, Ground, Discharge, Rig.OfficeRegister, Rig.TalkOfTheShire, Rules);
-        Judge = new JudgeCaseUseCase(Judgements, Rig.World, Rig.World, Regard, Rig.RecordDeed, Discharge, Rig.TalkOfTheShire, Rules);
-        Options = new DutyOptions(Plans, Judge, Provisions, Rig.World, Rules);
-        Do = new DoDutyUseCase(Duties, Rig.Offices, Options, Judge, Discharge, Provisions, Rig.World, Rig.Favour, Plans);
+        Habit = new CorruptionHabit(Judgements, Rules);
+        Judge = new JudgeCaseUseCase(Judgements, Rig.World, Rig.World, Regard, Rig.RecordDeed, Discharge, Rig.TalkOfTheShire, Rules, Rig.Affinity);
+        Options = new DutyOptions(Plans, Judge, Provisions, Rig.World, Rules, Habit, Discharge);
+        Do = new DoDutyUseCase(
+            Duties, Rig.Offices, Options, Judge, Discharge, Provisions, Rig.World, Rig.Favour, Plans, Habit, Works, Rules);
     }
 
     public Rig Rig { get; } = new();
@@ -54,11 +59,14 @@ public sealed class DutyRig
     public FakeSieges Sieges { get; } = new();
     public FakeProvisions Provisions { get; } = new();
     public FakeRegard Regard { get; } = new();
+    public FakeOutlaws Outlaws { get; } = new();
+    public FakeWorks Works { get; } = new();
 
     public DutyPlans Plans { get; }
     public DutyPlaces Places { get; }
     public CourtCases Cases { get; }
     public DutyGround Ground { get; }
+    public CorruptionHabit Habit { get; }
     public DutyDischarge Discharge { get; }
     public LayDutyUseCase Lay { get; }
     public DutyRoundUseCase Round { get; }

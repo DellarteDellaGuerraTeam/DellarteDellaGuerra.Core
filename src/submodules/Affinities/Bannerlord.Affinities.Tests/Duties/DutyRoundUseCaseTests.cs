@@ -133,11 +133,27 @@ public class DutyRoundUseCaseTests
         Assert.Equal(0, _duty.Duties.FindCycle(DutyRig.Sheriff)!.NeglectedInARow);
     }
 
+    [Fact]
+    public void Execute_LaysADutyAgain_WhenThePlayerWasCaptive_InsteadOfCountingItNeglect()
+    {
+        _duty.MakeSheriff(day: 0f);
+        _duty.RoundOn(3f);
+        _duty.Rig.World.HeldHeroes.Add(DutyRig.Hero);
+
+        DutyEvent hindered = Assert.Single(_duty.RoundOn(13f));
+
+        Assert.Equal(DutyEventKind.Hindered, hindered.Kind);
+        Assert.Equal(DutyHindrance.Captive, hindered.Hindrance);
+        Assert.Equal(23f, _duty.Duties.Find(DutyRig.Sheriff)!.DueDay);
+        Assert.Equal(0, _duty.Duties.FindCycle(DutyRig.Sheriff)!.NeglectedInARow);
+        Assert.Empty(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero));
+    }
+
     [Theory]
-    [InlineData("besieged")]
-    [InlineData("enemy")]
-    [InlineData("captive")]
-    public void Execute_LaysAHinderedDutyAgain_InsteadOfCountingItNeglect(string hindrance)
+    [InlineData("besieged", DutyHindrance.Besieged)]
+    [InlineData("enemy", DutyHindrance.HeldByEnemy)]
+    public void Execute_SetsAsideADutyWhosePlaceCannotBeReached_WithoutBlame_AndLaysTheNextInItsTurn(
+        string hindrance, DutyHindrance expected)
     {
         _duty.MakeSheriff(day: 0f);
         _duty.RoundOn(3f);
@@ -147,22 +163,93 @@ public class DutyRoundUseCaseTests
         {
             _duty.Sieges.Besieged.Add(placeId);
         }
-        else if (hindrance == "enemy")
+        else
         {
             _duty.Rig.World.LordBySettlement[placeId] = "beauchamp";
             _duty.Rig.World.SetAtWar(DutyRig.Player, "beauchamp");
         }
-        else
-        {
-            _duty.Rig.World.HeldHeroes.Add(DutyRig.Hero);
-        }
 
-        DutyEvent hindered = Assert.Single(_duty.RoundOn(13f));
+        DutyEvent setAside = Assert.Single(_duty.RoundOn(13f));
+        DutyEvent next = Assert.Single(_duty.RoundOn(17f));
 
-        Assert.Equal(DutyEventKind.Hindered, hindered.Kind);
-        Assert.Equal(23f, _duty.Duties.Find(DutyRig.Sheriff)!.DueDay);
+        Assert.Equal(DutyEventKind.SetAside, setAside.Kind);
+        Assert.Equal(expected, setAside.Hindrance);
         Assert.Equal(0, _duty.Duties.FindCycle(DutyRig.Sheriff)!.NeglectedInARow);
         Assert.Empty(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero));
+        Assert.Equal(DutyEventKind.Laid, next.Kind);
+        Assert.Equal(DutyKind.TakeOutlaw, next.Duty.Kind);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Execute_SetsAsideADutyAtAVillageRaidedOrLooted_WithoutBlame(bool raided)
+    {
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+        _duty.Lay.Execute(office, _duty.Round.CycleOf(office, 1f), DutyRig.Player, 1f, DutyKind.GatherRents);
+
+        if (raided)
+        {
+            _duty.Sieges.Raided.Add("stoneleigh");
+        }
+
+        DutyEvent lapsed = Assert.Single(_duty.RoundOn(11f));
+
+        Assert.Equal(raided ? DutyEventKind.SetAside : DutyEventKind.Neglected, lapsed.Kind);
+        Assert.Equal(raided ? DutyHindrance.Raided : DutyHindrance.None, lapsed.Hindrance);
+        Assert.Equal(raided ? 0 : 1, _duty.Duties.FindCycle(office.Id)!.NeglectedInARow);
+    }
+
+    [Fact]
+    public void Execute_DischargesADutyOfTheField_WithoutBlameOrPerquisites_WhenNoBandIsAbroadInTheShire()
+    {
+        Office office = _duty.MakeSheriff(day: 0f);
+        _duty.Lay.Execute(office, _duty.Round.CycleOf(office, 1f), DutyRig.Player, 1f, DutyKind.TakeOutlaw);
+        _duty.Outlaws.OutlawShires.Clear();
+
+        DutyEvent lapsed = Assert.Single(_duty.RoundOn(11f));
+
+        Assert.Equal(DutyEventKind.SetAside, lapsed.Kind);
+        Assert.Equal(DutyHindrance.NoOutlaws, lapsed.Hindrance);
+        Assert.Equal(10, _duty.Outlaws.AskedAtLeast.Single());
+        Assert.Null(_duty.Duties.Find(DutyRig.Sheriff));
+        Assert.Equal(0, _duty.Duties.FindCycle(DutyRig.Sheriff)!.NeglectedInARow);
+        Assert.Empty(_duty.Rig.DeedLog.DeedsOf(DutyRig.Hero));
+        Assert.Equal(5000, _duty.Rig.World.GoldOf(DutyRig.Hero));
+    }
+
+    [Fact]
+    public void Execute_CountsADutyOfTheField_AsNeglect_WhenABandWasAbroadInTheShire()
+    {
+        Office office = _duty.MakeSheriff(day: 0f);
+        _duty.Lay.Execute(office, _duty.Round.CycleOf(office, 1f), DutyRig.Player, 1f, DutyKind.TakeOutlaw);
+
+        Assert.Equal(DutyEventKind.Neglected, Assert.Single(_duty.RoundOn(11f)).Kind);
+    }
+
+    [Fact]
+    public void Execute_DropsTheCycle_OfAnOfficeLostAndGotBackOnTheSameDay()
+    {
+        Office office = _duty.MakeSheriff(day: 0f);
+        _duty.RoundOn(3f);
+        _duty.RoundOn(13f);
+        _duty.Rig.OfficeRegister.Vacate(office);
+        _duty.Rig.OfficeRegister.Appoint(_duty.Rig.Offices.Find(DutyRig.Sheriff)!, DutyRig.Player, DutyRig.Crown, 0f);
+
+        Assert.Empty(_duty.Duties.Cycles());
+        Assert.Empty(_duty.Duties.All());
+    }
+
+    [Fact]
+    public void Execute_DropsTheDutyAndCycle_OfAnOfficeGivenStraightToAnotherHouse()
+    {
+        Office office = _duty.MakeSheriff(day: 0f);
+        _duty.RoundOn(3f);
+
+        _duty.Rig.OfficeRegister.Appoint(office, "beaumont", DutyRig.Crown, 4f);
+
+        Assert.Empty(_duty.Duties.Cycles());
+        Assert.Empty(_duty.Duties.All());
     }
 
     [Fact]

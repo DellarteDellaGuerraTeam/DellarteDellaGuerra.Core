@@ -5,15 +5,18 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// <summary>
 /// The numbers of an office's duties. A duty is laid FirstDutyAfterDays after the office is taken
 /// and then every DutyEveryDays, and must be done within DaysToDo; the player is warned
-/// WarningDaysBefore it lapses. A duty that cannot be done when it lapses (its seat besieged or
-/// held by an enemy, the player a prisoner) is laid again for DaysToDo more. Done, it earns
+/// WarningDaysBefore it lapses. A duty that cannot be done when it lapses is not neglect: with the
+/// player a prisoner it is laid again for DaysToDo more; at a place besieged, raided or held by an
+/// enemy it is set aside and the next is laid in its turn. Done, it earns
 /// FavourForDutyDone with the office's patron and the office's perquisites; neglected it costs
 /// FavourForNeglect, and NeglectsBeforeTurnedOut neglects in a row lose the office. At court a
 /// judgement for the man of the player's own lord earns FavourForMaintainingLordsMan with that
 /// lord, one against him costs FavourForFailingLordsMan. A judgement found against the right for a
 /// house is sold: the house pays a Douceur and thinks RegardWon better of the player, the loser
 /// RegardLost worse; when SoldJudgementsForAHabit of the last JudgementsRemembered were sold, the
-/// patron hears of it and FavourForSoldJustice is taken.
+/// patron hears of it and FavourForSoldJustice is taken; pickings taken from the rolls count as
+/// a sale, and the last duties of the one office are counted. A duty of the field needs a beaten
+/// band of OutlawBandAtLeast men, and lapses without blame when no such band is abroad.
 /// </summary>
 public record DutyRules(
     float FirstDutyAfterDays = 3f,
@@ -33,7 +36,8 @@ public record DutyRules(
     int RegardLost = -5,
     int FoodToVictual = 20,
     int MenForGarrison = 10,
-    int WallsRepairCost = 1000)
+    int WallsRepairCost = 1000,
+    int OutlawBandAtLeast = 10)
 {
     /// <summary>What the office yields its holder each time a duty of it is done.</summary>
     public int PerquisitesOf(OfficeKind kind) =>

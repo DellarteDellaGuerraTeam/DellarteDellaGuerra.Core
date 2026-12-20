@@ -85,4 +85,31 @@ public class CourtCasesTests
 
         Assert.Null(_duty.Cases.Draw(office, DutyKind.HoldCountyCourt, "warwick", DutyRig.Player));
     }
+
+    [Fact]
+    public void Make_TakesTheLordsOwnHouse_AsOnHisSide()
+    {
+        _duty.Retain(DutyRig.Player, "clinton");
+
+        CourtCase courtCase = _duty.Cases.Make("beaumont", "clinton", "mill", "stoneleigh", true, DutyRig.Player);
+
+        Assert.Equal("clinton", courtCase.LordsManId);
+        Assert.Equal("clinton", courtCase.LordId);
+    }
+
+    [Fact]
+    public void Draw_NeverPutsThePatronOfTheOfficeToLaw_BeforeHisOwnOfficer()
+    {
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+
+        for (int draw = 0; draw < 3; draw++)
+        {
+            _duty.Draw.Next.Enqueue(draw);
+            _duty.Draw.Next.Enqueue(draw);
+            CourtCase courtCase = _duty.Cases.Draw(office, DutyKind.HoldManorCourt, "stoneleigh", DutyRig.Player)!;
+
+            Assert.NotEqual(DutyRig.Crown, courtCase.FirstHouseId);
+            Assert.NotEqual(DutyRig.Crown, courtCase.SecondHouseId);
+        }
+    }
 }

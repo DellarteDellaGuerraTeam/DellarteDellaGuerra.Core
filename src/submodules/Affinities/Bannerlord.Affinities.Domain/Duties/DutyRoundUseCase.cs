@@ -15,8 +15,9 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// office he holds lays its first duty a few days after he took it and the next a cadence after
 /// that. A duty near its day is warned of once. A duty past its day is neglect, which costs favour
 /// with the patron and, a second time in a row, the office itself, which the talk of the shire
-/// hears of; but a duty that was hindered (the player a prisoner, its place besieged or held by
-/// his enemy) is laid again instead. Only the player's offices raise duties.
+/// hears of. A duty that was hindered is no neglect: with the player a prisoner it is laid again;
+/// at a place besieged, raided or held by his enemy, or in the field with no band abroad, it is set
+/// aside and the next duty comes in its turn. Only the player's offices raise duties.
 /// </summary>
 public sealed class DutyRoundUseCase
 {
@@ -152,14 +153,22 @@ public sealed class DutyRoundUseCase
 
     private DutyEvent Lapse(string heroId, string clanId, Office office, Duty duty, float day)
     {
-        DutyHindrance hindrance = _dutyGround.HindranceOf(duty, heroId, clanId);
+        DutyHindrance hindrance = _dutyGround.HindranceOf(duty, heroId, clanId, office.ShireId);
 
-        if (hindrance != DutyHindrance.None)
+        if (hindrance == DutyHindrance.Captive)
         {
             Duty again = duty with { LaidDay = day, DueDay = day + _dutyRules.DaysToDo, Warned = false };
             _dutyRepository.Save(again);
 
             return new DutyEvent(DutyEventKind.Hindered, office, again, Hindrance: hindrance);
+        }
+
+        // A place that cannot be reached, or a shire with nobody to fight, would only hinder the same duty again.
+        if (hindrance != DutyHindrance.None)
+        {
+            _dutyRepository.Remove(office.Id);
+
+            return new DutyEvent(DutyEventKind.SetAside, office, duty, Hindrance: hindrance);
         }
 
         _dutyRepository.Remove(office.Id);

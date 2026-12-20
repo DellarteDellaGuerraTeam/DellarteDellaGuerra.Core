@@ -140,19 +140,22 @@ public class DoDutyUseCaseTests
         Assert.Equal(DutyResultKind.NoDuty, Do(office.Id, DutyChoice.Faithfully).Kind);
     }
 
+    private DutyResult? Fought(string shireId, bool bandits, bool enemies, int beaten = 12) =>
+        _duty.Do.FoughtIn(DutyRig.Hero, DutyRig.Player, shireId, bandits, enemies, 2f, beaten);
+
     [Fact]
     public void FoughtIn_TakesTheSheriffsOutlaw_WithBanditsBeatenInHisShire()
     {
         Office office = _duty.MakeSheriff();
         LayOn(office, DutyKind.TakeOutlaw);
 
-        IReadOnlyList<DutyResult> elsewhere = _duty.Do.FoughtIn(DutyRig.Hero, DutyRig.Player, "kent", true, false, 2f);
-        IReadOnlyList<DutyResult> enemies = _duty.Do.FoughtIn(DutyRig.Hero, DutyRig.Player, DutyRig.Shire, false, true, 2f);
-        IReadOnlyList<DutyResult> bandits = _duty.Do.FoughtIn(DutyRig.Hero, DutyRig.Player, DutyRig.Shire, true, false, 2f);
+        DutyResult? elsewhere = Fought("kent", true, false);
+        DutyResult? enemies = Fought(DutyRig.Shire, false, true);
+        DutyResult? bandits = Fought(DutyRig.Shire, true, false);
 
-        Assert.Empty(elsewhere);
-        Assert.Empty(enemies);
-        Assert.Equal(DutyKind.TakeOutlaw, bandits.Single().Duty!.Kind);
+        Assert.Null(elsewhere);
+        Assert.Null(enemies);
+        Assert.Equal(DutyKind.TakeOutlaw, bandits!.Value.Duty!.Kind);
         Assert.Equal(5600, _duty.Rig.World.GoldOf(DutyRig.Hero));
     }
 
@@ -162,8 +165,82 @@ public class DoDutyUseCaseTests
         Office office = _duty.Appoint("warwickshire:Warden", OfficeKind.WardenOfTheMarches, DutyRig.Shire);
         LayOn(office, DutyKind.RideTheMarch);
 
-        IReadOnlyList<DutyResult> done = _duty.Do.FoughtIn(DutyRig.Hero, DutyRig.Player, DutyRig.Shire, false, true, 2f);
+        Assert.Equal(DutyKind.RideTheMarch, Fought(DutyRig.Shire, false, true)!.Value.Duty!.Kind);
+    }
 
-        Assert.Equal(DutyKind.RideTheMarch, done.Single().Duty!.Kind);
+    [Theory]
+    [InlineData(9, false)]
+    [InlineData(10, true)]
+    public void FoughtIn_DoesADutyOfTheField_OnlyWhenTheBeatenSideWasABandOfTen(int beaten, bool done)
+    {
+        Office office = _duty.MakeSheriff();
+        LayOn(office, DutyKind.TakeOutlaw);
+
+        Assert.Equal(done, Fought(DutyRig.Shire, true, false, beaten).HasValue);
+        Assert.Equal(!done, _duty.Duties.Find(office.Id) is not null);
+    }
+
+    [Fact]
+    public void FoughtIn_DoesOneDutyAFight_TheOneDueSoonest()
+    {
+        Office sheriff = _duty.MakeSheriff();
+        Office warden = _duty.Appoint("warwickshire:Warden", OfficeKind.WardenOfTheMarches, DutyRig.Shire);
+        LayOn(sheriff, DutyKind.TakeOutlaw);
+        _duty.Duties.Save(_duty.Lay.Execute(warden, _duty.Round.CycleOf(warden, 1f), DutyRig.Player, 1f, DutyKind.RideTheMarch)!
+            with { DueDay = 5f });
+
+        DutyResult? first = Fought(DutyRig.Shire, true, false);
+
+        Assert.Equal(warden.Id, first!.Value.Office!.Id);
+        Assert.NotNull(_duty.Duties.Find(sheriff.Id));
+        Assert.Equal(sheriff.Id, Fought(DutyRig.Shire, true, false)!.Value.Office!.Id);
+    }
+
+    [Fact]
+    public void Execute_PayingForTheWalls_PutsTheSumIntoThePlacesWorks_WhileReportingItPutsNothing()
+    {
+        Office office = _duty.Appoint("kenilworth:Constable", OfficeKind.Constable, "kenilworth");
+        LayOn(office, DutyKind.SeeToWalls);
+        Do(office.Id, DutyChoice.Pay);
+        LayOn(office, DutyKind.SeeToWalls);
+        Do(office.Id, DutyChoice.Report);
+
+        Assert.Equal(("kenilworth", 1000), _duty.Works.Funded.Single());
+    }
+
+    [Fact]
+    public void Execute_OffersNoReport_WhenThereIsNoPatronToReportTo()
+    {
+        Office office = _duty.Appoint("kenilworth:Constable", OfficeKind.Constable, "kenilworth", patronId: DutyRig.Player);
+        LayOn(office, DutyKind.SeeToWalls);
+
+        Assert.Equal(DutyResultKind.NoSuchChoice, Do(office.Id, DutyChoice.Report).Kind);
+    }
+
+    [Fact]
+    public void Execute_TakingPickingsTwiceInTheLastFourDutiesOfTheOffice_CostsThePatronsFavour()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        _duty.Rig.Favour.Set(DutyRig.Hero, DutyRig.Crown, 30);
+        _duty.Judgements.Of(office.Id).AddRange(new[] { true, false, false });
+        LayOn(office, DutyKind.AuditAccounts);
+
+        DutyResult result = Do(office.Id, DutyChoice.TakePickings);
+
+        Assert.Equal(-8, result.Option!.Value.PatronFavour);
+        Assert.Equal(22, _duty.Rig.Favour.FavourWith(DutyRig.Hero, DutyRig.Crown));
+        Assert.Equal(DeedKind.JusticeSold, _duty.Rig.DeedLog.DeedsOf(DutyRig.Hero).Single().Kind);
+        Assert.True(_duty.Judgements.Of(office.Id).Last());
+    }
+
+    [Fact]
+    public void Execute_RecordsEveryDutyDone_OnTheOfficesRoll()
+    {
+        Office office = _duty.Appoint("warwick:Steward", OfficeKind.Steward, "warwick");
+        LayOn(office, DutyKind.AuditAccounts);
+
+        Do(office.Id, DutyChoice.Faithfully);
+
+        Assert.False(_duty.Judgements.Of(office.Id).Single());
     }
 }

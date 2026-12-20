@@ -85,6 +85,34 @@ public class LayDutyUseCaseTests
     }
 
     [Fact]
+    public void Execute_GivesAManorCourtWhereOnlyThePatronHoldsAnything_WayToTheRents()
+    {
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+        _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("hall")! with { HolderClanId = DutyRig.Player });
+        _duty.Rig.Manors.Save(_duty.Rig.Manors.Find("grange")! with { HolderClanId = DutyRig.Player });
+
+        Assert.Equal(DutyKind.GatherRents, Lay(office)!.Kind);
+    }
+
+    [Fact]
+    public void Execute_SeatsTheShiresCourt_AwayFromATownUnderSiege()
+    {
+        _duty.Sieges.Besieged.Add("warwick");
+        Office office = _duty.MakeSheriff();
+
+        Assert.Equal("kenilworth", Lay(office, DutyKind.HoldCountyCourt)!.PlaceId);
+    }
+
+    [Fact]
+    public void Execute_GivesADutyWhoseOnlyPlaceIsRaided_WayToTheNextDuty()
+    {
+        _duty.Sieges.Raided.Add("stoneleigh");
+        Office office = _duty.Appoint("stoneleigh:Bailiff", OfficeKind.Bailiff, "stoneleigh");
+
+        Assert.Null(Lay(office));
+    }
+
+    [Fact]
     public void Execute_KeepsWhatWasDrawn_WhenTheDutyIsLookedAtAgain()
     {
         Office office = _duty.MakeSheriff();

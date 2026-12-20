@@ -22,10 +22,11 @@ public sealed class DutyChoiceWords
 
     public string Title(Office office, Duty duty) => _names.Office(office) + ": " + _dutyWords.Short(duty.Kind);
 
-    public string Text(Office office, Duty duty) =>
+    /// <summary>The duty and its case; the lord's wish is said only while he still leans in it.</summary>
+    public string Text(Office office, Duty duty, bool lordLeans = true) =>
         "Your duty as " + _names.Office(office) + " is to " + _dutyWords.Task(duty, office) + ", "
         + _dutyWords.Before(duty) + "."
-        + (duty.Case is null ? "" : " " + _caseWords.Describe(duty.Case))
+        + (duty.Case is null ? "" : " " + _caseWords.Describe(duty.Case, lordLeans))
         + " What will you do?";
 
     public string Label(DutyOption option, Duty duty, string? patronId)
@@ -38,27 +39,33 @@ public sealed class DutyChoiceWords
         string patron = _names.Patron(patronId);
         string favour = patronId is null ? "" : ", +" + option.PatronFavour + " favour with " + patron;
         string noFavour = patronId is null ? "" : ", no favour with " + patron;
+        string habit = patronId is null ? "" : option.PatronFavour < 0
+            ? ", and you will be known to be corrupt in this office: " + option.PatronFavour + " favour with " + patron
+            : ", no favour with " + patron + "; take them often and you will be known to be corrupt";
 
         return option.Choice switch
         {
             DutyChoice.Faithfully => "Keep the rolls true: " + option.Perquisites + " denars" + favour + ".",
-            DutyChoice.TakePickings => "Take your pickings from the rolls: " + (option.Perquisites + option.Gain) + " denars" + noFavour + ".",
+            DutyChoice.TakePickings => "Take your pickings from the rolls: " + (option.Perquisites + option.Gain) + " denars" + habit + ".",
             DutyChoice.HandOver when duty.Kind == DutyKind.VictualHousehold =>
                 "Hand over " + option.Needs + " measures of food (you have " + option.Has + "): " + option.Perquisites + " denars" + favour + ".",
             DutyChoice.HandOver =>
-                "Leave " + option.Needs + " men (you have " + option.Has + " to spare): " + option.Perquisites + " denars" + favour + ".",
-            DutyChoice.Pay => "Pay the " + option.Cost + " denars of the repair yourself: " + option.Perquisites + " denars from the office" + favour + ".",
-            DutyChoice.Report => "Report the cost to " + patron + ": " + option.Perquisites + " denars" + noFavour + ".",
+                "Leave your " + option.Needs + " least seasoned men (you have " + option.Has + " to spare): " + option.Perquisites + " denars" + favour + ".",
+            DutyChoice.Pay => "Pay the " + option.Cost + " denars of the repair yourself, which go to the works of " + Place(duty) + ": "
+                              + option.Perquisites + " denars from the office" + favour + ".",
+            DutyChoice.Report => "Report the cost to " + patron + " and leave the walls as they are: " + option.Perquisites + " denars" + noFavour + ".",
             _ => "Beat a band in the field: " + option.Perquisites + " denars" + favour + "."
         };
     }
+
+    private string Place(Duty duty) => duty.PlaceId is null ? "the place" : _names.Settlement(duty.PlaceId);
 
     /// <summary>Why a way is closed, or an empty string when it is open.</summary>
     public string Hint(DutyOption option, Duty duty) =>
         option.IsOpen ? "" :
         option.Choice == DutyChoice.Pay ? "The repair costs " + option.Needs + " denars, and you have " + option.Has + "." :
         duty.Kind == DutyKind.VictualHousehold ? "You carry " + option.Has + " measures of food; " + option.Needs + " are asked." :
-        "You have " + option.Has + " common soldiers to spare, and " + option.Needs + " are asked. Your companions are not given.";
+        "You have " + option.Has + " common soldiers to spare, and " + option.Needs + " are asked. Your companions, the wounded and prisoners are not given.";
 
     public string Done(DutyResult result)
     {

@@ -13,11 +13,6 @@ public sealed class DeedTariff
     private readonly DutyRules _dutyRules;
     private readonly MusterRules _musterRules;
 
-    public DeedTariff()
-        : this(new DutyRules(), new MusterRules())
-    {
-    }
-
     public DeedTariff(DutyRules dutyRules, MusterRules musterRules)
     {
         _dutyRules = dutyRules;

@@ -62,15 +62,27 @@ public class DutyRegistryTests
 
         for (int index = 0; index < 25; index++)
         {
-            roll.Record(index == 24);
+            roll.Record("o", index == 24);
         }
 
+        roll.Record("p", true);
         var loaded = new JudgementRoll(_saveLine);
         loaded.Read(roll.Write());
 
-        Assert.Equal(20, loaded.Recent().Count);
-        Assert.True(loaded.Recent().Last());
-        Assert.Equal(roll.Recent(), loaded.Recent());
+        Assert.Equal(20, loaded.Recent("o").Count);
+        Assert.True(loaded.Recent("o").Last());
+        Assert.Equal(roll.Recent("o"), loaded.Recent("o"));
+        Assert.True(Assert.Single(loaded.Recent("p")));
+    }
+
+    [Fact]
+    public void JudgementRoll_LoadsAnOldSaveWithoutOffices_AsEmpty()
+    {
+        var loaded = new JudgementRoll(_saveLine);
+
+        loaded.Read(new List<string> { _saveLine.Write(true), _saveLine.Write(false) });
+
+        Assert.Empty(loaded.Recent("o"));
     }
 
     [Fact]

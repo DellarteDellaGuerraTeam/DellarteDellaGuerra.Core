@@ -60,14 +60,43 @@ public class CaseWordsTests
     [Fact]
     public void Judgement_AgainstTheRight_WarnsOfTheHabit_AndWhatTheLordWouldHave()
     {
-        _duty.Judgements.Judgements.Add(true);
+        _duty.Judgements.Of(DutyRig.Sheriff).Add(true);
         _duty.Retain(DutyRig.Player, "beauchamp");
         _duty.Retain("clinton", "beauchamp");
         CourtCase courtCase = Case();
 
-        string said = _parts.CaseWords.Judgement(courtCase, _duty.Judge.Stakes(courtCase, false), DutyRig.Crown, 600);
+        string said = _parts.CaseWords.Judgement(
+            courtCase, _duty.Judge.Stakes(courtCase, false, DutyRig.Player, DutyRig.Sheriff), DutyRig.Crown, 600);
 
-        Assert.Contains("you are known to sell judgements: -8 favour with york", said);
+        Assert.Contains("you are known to be corrupt in this office: -8 favour with york", said);
         Assert.EndsWith("beauchamp sees his man win: +5 favour with him.", said);
+    }
+
+    [Fact]
+    public void Judgement_SoldToAHouseWithNoGold_SaysItOffersNothing()
+    {
+        _duty.Rig.World.Gold["will_clinton"] = 0;
+        CourtCase courtCase = Case();
+
+        Assert.StartsWith(
+            "Find for clinton, against the right: clinton offers you nothing for it, but thinks the better of you, 600 denars",
+            _parts.CaseWords.Judgement(courtCase, _duty.Judge.Stakes(courtCase, false), DutyRig.Crown, 600));
+    }
+
+    [Fact]
+    public void Describe_WhenTheLordsOwnHouseIsAParty_SaysHeWouldSeeHisOwnCauseWin()
+    {
+        _duty.Retain(DutyRig.Player, "clinton");
+
+        Assert.EndsWith("clinton would see his own cause win.", _parts.CaseWords.Describe(Case()));
+    }
+
+    [Fact]
+    public void Describe_WhenTheLordNoLongerLeans_SaysNothingOfHim()
+    {
+        _duty.Retain(DutyRig.Player, "beauchamp");
+        _duty.Retain("clinton", "beauchamp");
+
+        Assert.EndsWith("The right seems to lie with beaumont.", _parts.CaseWords.Describe(Case(), lordLeans: false));
     }
 }

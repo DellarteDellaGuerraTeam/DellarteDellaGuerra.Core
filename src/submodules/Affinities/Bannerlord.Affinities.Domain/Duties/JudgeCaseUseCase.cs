@@ -1,8 +1,8 @@
 using System;
-using System.Linq;
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Duties.Port;
 using Bannerlord.Affinities.Domain.Offices;
+using Bannerlord.Affinities.Domain.Retaining;
 using Bannerlord.Affinities.Domain.Service;
 using Bannerlord.Affinities.Domain.Talk;
 using Bannerlord.Affinities.Domain.Talk.Port;
@@ -13,21 +13,23 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// The player gives judgement in a case at his court; it does not matter where the case came from.
 /// Found as the right lies, the duty is done in the patron's sight and the loser thinks the less
 /// of him. Found against the right for a house, the judgement is sold: that house pays a douceur
-/// and thinks the better of him, the loser the less, and the talk of the shire hears of it; when
-/// enough of his last judgements were sold, the patron hears too and his favour falls. Found
-/// against the right for the commons, it is mercy: nobody pays and the patron is not pleased.
-/// When one party is the man of the player's own lord, finding for him earns that lord's favour,
-/// whatever the right, and finding against him costs it.
+/// (nothing, when its head has no gold) and thinks the better of him, the loser the less, and the
+/// talk of the shire hears of it; when enough of the last duties of that office were done
+/// corruptly, the patron hears too and his favour falls. Found against the right for the commons,
+/// it is mercy: nobody pays and the patron is not pleased. When one party is on the side of the
+/// player's own lord (his own house or his man) and still is when judgement is given, finding for
+/// it earns that lord's favour, whatever the right, and finding against it costs it.
 /// </summary>
 public sealed class JudgeCaseUseCase
 {
-    private readonly IJudgementRoll _judgementRoll;
+    private readonly CorruptionHabit _corruptionHabit;
     private readonly IHouseholds _households;
     private readonly IPurse _purse;
     private readonly IRegard _regard;
     private readonly RecordDeedUseCase _recordDeedUseCase;
     private readonly DutyDischarge _dutyDischarge;
     private readonly IRumourMill _rumourMill;
+    private readonly Affinity _affinity;
     private readonly DutyRules _dutyRules;
 
     public JudgeCaseUseCase(
@@ -38,27 +40,44 @@ public sealed class JudgeCaseUseCase
         RecordDeedUseCase recordDeedUseCase,
         DutyDischarge dutyDischarge,
         IRumourMill rumourMill,
-        DutyRules dutyRules)
+        DutyRules dutyRules,
+        Affinity affinity)
     {
-        _judgementRoll = judgementRoll;
+        // Made here rather than injected, so that callers of this use case build it as before.
+        _corruptionHabit = new CorruptionHabit(judgementRoll, dutyRules);
         _households = households;
         _purse = purse;
         _regard = regard;
         _recordDeedUseCase = recordDeedUseCase;
         _dutyDischarge = dutyDischarge;
         _rumourMill = rumourMill;
+        _affinity = affinity;
         _dutyRules = dutyRules;
     }
 
-    public CaseStakes Stakes(CourtCase courtCase, bool forFirst)
+    /// <summary>
+    /// Whether the player's lord still leans in the case: the player still wears the lord's livery,
+    /// and the party is still the lord's own house or his man.
+    /// </summary>
+    public bool Leans(CourtCase courtCase, string playerClanId) =>
+        courtCase.LordId is not null && courtCase.LordsManId is not null
+        && _affinity.LordOf(playerClanId) == courtCase.LordId
+        && (courtCase.LordsManId == courtCase.LordId || _affinity.LordOf(courtCase.LordsManId) == courtCase.LordId);
+
+    /// <summary>
+    /// What the judgement would bring. Without the player's house the lord's lean is taken as the
+    /// case has it; without the office no habit is counted.
+    /// </summary>
+    public CaseStakes Stakes(CourtCase courtCase, bool forFirst, string? playerClanId = null, string? officeId = null)
     {
         string? winnerId = courtCase.Party(forFirst);
         bool isJust = forFirst == courtCase.RightWithFirst;
         bool isSold = !isJust && winnerId is not null;
-        bool makesAHabit = isSold && SoldWithThisOne() >= _dutyRules.SoldJudgementsForAHabit;
+        bool makesAHabit = isSold && _corruptionHabit.WouldMakeAHabit(officeId);
         int patronFavour = isJust ? _dutyRules.FavourForDutyDone : makesAHabit ? _dutyRules.FavourForSoldJustice : 0;
+        bool leans = playerClanId is null ? courtCase.LordsManId is not null : Leans(courtCase, playerClanId);
         int lordFavour =
-            courtCase.LordsManId is null ? 0 :
+            !leans ? 0 :
             courtCase.LordsManId == winnerId ? _dutyRules.FavourForMaintainingLordsMan :
             _dutyRules.FavourForFailingLordsMan;
 
@@ -69,8 +88,8 @@ public sealed class JudgeCaseUseCase
 
     public CaseStakes Execute(string heroId, string clanId, Office office, CourtCase courtCase, bool forFirst, float day)
     {
-        CaseStakes stakes = Stakes(courtCase, forFirst);
-        _judgementRoll.Record(stakes.IsSold);
+        CaseStakes stakes = Stakes(courtCase, forFirst, clanId, office.Id);
+        _corruptionHabit.Record(office.Id, stakes.IsSold);
 
         if (stakes.IsJust)
         {
@@ -113,12 +132,6 @@ public sealed class JudgeCaseUseCase
 
         _rumourMill.Spread(RumourKind.JudgementSold, day, clanId, stakes.WinnerId, courtCase.PlaceId, office.Id);
     }
-
-    /// <summary>How many of the judgements remembered would be sold, counting one more sold now.</summary>
-    private int SoldWithThisOne() =>
-        _judgementRoll.Recent()
-            .Skip(Math.Max(0, _judgementRoll.Recent().Count - (_dutyRules.JudgementsRemembered - 1)))
-            .Count(sold => sold) + 1;
 
     private int DouceurFrom(string houseId)
     {

@@ -8,8 +8,8 @@ namespace Bannerlord.Affinities.Domain.Duties;
 /// <summary>
 /// Lays the next duty of an office on its holder. The office's duties come in turn; a kind that
 /// cannot be laid (a court with no house to be at law, a march with no castle) gives way to the
-/// next. The place and the case are drawn now and kept with the duty, so neither changes however
-/// often the player looks or reloads. The next duty is laid a cadence after this one.
+/// next, and so does one whose every place is hindered now. The place and the case are drawn now
+/// and kept with the duty, so neither changes however often the player looks or reloads. The next duty is laid a cadence after this one.
 /// </summary>
 public sealed class LayDutyUseCase
 {
@@ -64,12 +64,12 @@ public sealed class LayDutyUseCase
 
     private Duty? Laid(Office office, DutyKind kind, string playerClanId, float day)
     {
-        if (!_dutyPlaces.HasPlaceFor(office, kind))
+        if (!_dutyPlaces.HasPlaceFor(office, kind, playerClanId))
         {
             return null;
         }
 
-        string? placeId = _dutyPlaces.Draw(office, kind);
+        string? placeId = _dutyPlaces.Draw(office, kind, playerClanId);
         CourtCase? courtCase = _dutyPlans.IsCourt(kind) ? _courtCases.Draw(office, kind, placeId!, playerClanId) : null;
 
         if (_dutyPlans.IsCourt(kind) && courtCase is null)

@@ -422,54 +422,71 @@ holders are taken to do their duty: no duties are raised for them.
   | Bailiff | hold the manor court at the village (a case) | see the lord's rents gathered there |
   | Steward | audit the accounts at the town | victual the household: hand over 20 measures of food there |
   | Constable | strengthen the garrison: leave 10 men in the castle | see to the walls: pay the 1000 denars of the repair, or report the cost |
-  | Justice of the peace | hold the sessions of the peace at a town of the shire (a case) | keep the peace: beat a band of outlaws in the shire |
-  | Sheriff | hold the county court at a town of the shire (a case) | take an outlaw: beat a band of outlaws in the shire |
-  | Warden of the Marches | ride the march: beat outlaws or a realm at war with his in the shire | leave 10 men in a castle of the march |
+  | Justice of the peace | hold the sessions of the peace at a town of the shire (a case) | keep the peace: beat a band of ten or more outlaws in the shire |
+  | Sheriff | hold the county court at a town of the shire (a case) | take an outlaw: beat a band of ten or more outlaws in the shire |
+  | Warden of the Marches | ride the march: beat a band of ten or more outlaws or of a realm at war with his in the shire | leave 10 men in a castle of the march |
 
   A bailiff, steward or constable does his duty at his own seat. The sheriff and the justice sit
   at a town of the shire, or a castle where it has none; the warden's castle is one of the march.
-  Which place, and the case at court, are drawn when the duty is laid and kept with it, so
-  looking again or loading a save never changes them. A court with no house to be at law there,
-  or a march with no castle, gives way to the office's other duty.
+  A place under siege, being raided or lying looted, or held by a house at war with the
+  player's is not drawn. Which place, and the case at court, are drawn when the duty is laid and
+  kept with it, so looking again or loading a save never changes them. A court with no house to
+  be at law there, a march with no castle, or a duty whose every place is hindered gives way to
+  the office's other duty.
 - **Doing it.** While a duty is open its town, castle or village has a menu option, "Hold the
   county court (your duty as Sheriff of Warwickshire)". It opens a window that sets out the duty
   and its case, with each way of doing it and what that way costs and earns, before the player
   picks; "Not now" leaves it open. Every way pays the office's perquisites: 150 denars for a
   bailiff, 400 for a steward or a constable, 300 for a justice, 600 for a sheriff or a warden.
   - The rolls (rents, accounts): "Keep the rolls true" earns 4 favour with the office's patron;
-    "Take your pickings from the rolls" pays the perquisites twice over and earns no favour.
+    "Take your pickings from the rolls" pays the perquisites twice over and earns no favour. Pickings
+    are a corrupt act and count toward the same habit as a sold judgement (below); the option warns
+    of it, and names the -8 when this time would make the habit.
   - Food and men: as many as asked, from the party's baggage (food items, not livestock) or its
-    healthy common soldiers, never a companion or any other hero. The option says how many are
-    asked and how many the player has, and is greyed with the reason when he has too few. Food
-    goes into the town's stores; men join the garrison, which is raised for a castle that has
-    none yet, as the game raises one when troops are left there. Done, 4 favour.
+    healthy common soldiers, the least seasoned (lowest tier) first, never a companion or any
+    other hero, a wounded man or a prisoner ("Leave your 10 least seasoned men"). The option says
+    how many are asked and how many the player has, and is greyed with the reason when he has too
+    few. Food goes into the town's stores; men join the garrison, which is raised for a castle that
+    has none yet, as the game raises one when troops are left there. Done, 4 favour.
   - The walls: pay the repair yourself (1000 denars, greyed when the purse is lighter) for 4
-    favour, or report the cost to the patron for none.
-  - A duty of the field is done by a fight won inside the office's shire, read as the "peace
-    kept" deed reads one (the nearest settlement's shire): bandits for the outlaw and the peace,
-    bandits or a realm at war with the player's for the march. It has no menu option; the map
-    tells it done.
+    favour; the sum goes into the place's building reserve (`Town.BoostBuildingProcess`, the
+    reserve its owner fills from the management screen), which speeds its works in hand. Or
+    report the cost to the patron: the walls are left as they are, the perquisites are paid, no
+    favour. Both options say so. With no patron (an office in the player's own gift) there is
+    nobody to report to, and only paying is offered.
+  - A duty of the field is done by a fight won inside the office's shire (the nearest
+    settlement's shire) over a band that counted at least 10 healthy men when the fight began
+    (`OutlawBandAtLeast`), alone or inside another's army: bandits for the outlaw and the peace,
+    bandits or a realm at war with the player's for the march. One fight does one duty, the one
+    due soonest, and a fight that does a duty earns no "peace kept" deed besides: one fight, one
+    reward. It has no menu option; the map tells it done.
 - **Cases at court.** A case sets two houses that hold manors or offices there at law over a thing
   (the mill, the wood, the bounds of their lands, a wardship, the fishery), or a house against
   the commons of the place when only one is there (the common, the rents, the mill), and says
   with whom the right seems to lie. At a manor court the houses are those holding manors at the
   village and its lord; at the sessions and the county court those holding manors or offices in
-  the shire. The player's own house is never a party.
+  the shire. The player's own house is never a party, nor is the office's patron: he is not
+  judged by his own officer. When that leaves nobody, the court gives way to the office's other
+  duty.
   - Find as the right lies: the duty is done in the patron's sight (+4 favour), and the loser
     thinks the less of the player (relation -5 with the head of his house).
   - Find for a house against the right: the judgement is sold. That house pays a douceur of up
-    to 500 denars from its head's purse and thinks the better of the player (+5), the loser the
-    less (-5), no favour is earned, and the talk of the shire hears of it ("They say the Sheriff
-    of Warwickshire packed the jury for Beaumont."). When 2 of the player's last 4 judgements
-    were sold, this one counted, the patron hears of it too: -8 favour ("Known to sell
-    judgements").
+    to 500 denars from its head's purse (when he has no gold, the choice says the house "offers
+    you nothing for it", and the judgement is sold all the same) and thinks the better of the
+    player (+5), the loser the less (-5), no favour is earned, and the talk of the shire hears of
+    it ("They say the Sheriff of Warwickshire packed the jury for Beaumont."). When 2 of the last 4
+    duties of that office were done corruptly (a judgement sold or pickings taken), this one
+    counted, the patron hears of it too: -8 favour ("Known to sell judgements").
   - Find for the commons against the right: mercy. Nobody pays, no favour, no talk; the house
     thinks the less of the player.
-  - When one party wears the livery of the player's own lord, and the other does not, the lord
-    leans on him: a second map message when the duty is laid ("Beauchamp lets you know that
-    Beaumont, who wears the same badge as you, should win at the county court."), and the case says so. Finding for that man
-    earns the lord's favour (+5, "Your lord's man upheld at law"), whatever the right; finding against
-    him costs it (-5). The Crown's justice or one's lord.
+  - When one party is on the side of the player's own lord (his own house, or a house of his
+    livery) and the other is not, the lord leans: a second map message when the duty is laid
+    ("Beauchamp lets you know that Beaumont, who wears the same badge as you, should win at the
+    county court.", or "his own house is at law" when it is his), and the case says so. Finding
+    for that side earns the lord's favour (+5, "Your lord's man upheld at law"), whatever the
+    right; finding against it costs it (-5). The Crown's justice or one's lord. The lean is
+    weighed again when judgement is given: if the player no longer wears that lord's livery, or
+    the party is no longer his man, it is an ordinary case and the window says nothing of him.
   A case is made from two house ids (or one and the commons), a thing and a place
   (`CourtCases.Make`), and `JudgeCaseUseCase` does not ask where it came from, so a quarrel
   between houses can be brought to court as it stands.
@@ -482,25 +499,34 @@ holders are taken to do their duty: no duties are raised for them.
   an answer he gives anyway ("You let your duty as Sheriff of Warwickshire lapse, and I have not
   forgotten it."): the player's own lord in "What would you have of me", any other lord in his
   answer to "Whose livery do you wear" (see "People speak of it"). A see has nobody to say it. A
-  duty done clears the count. A duty that could not be done when it lapsed is not neglect: the player a
-  prisoner, or its place under siege or held by a house at war with his. It is laid again for
-  another 10 days, and the map says why.
+  duty done clears the count. A duty that could not be done when it lapsed is not neglect, and
+  the map says why. The player a prisoner: the same duty is laid again for another 10 days. Its
+  place under siege, being raided or lying looted, or held by a house at war with his: it is set
+  aside without blame and the next is laid in its turn, at a place drawn afresh, so a lost place
+  does not come back for ever. A duty of the field when no band of 10 or more (outlaws, or for the
+  warden enemies too) is abroad in the shire as it lapses: it is discharged without blame, favour
+  or perquisites ("No outlaws were to be found in Kent; your duty as Sheriff of Kent is discharged
+  without blame, and without its perquisites.").
 - **Whose favour.** The patron who gave the office, else whoever has it in his gift today; the
   player's own house is never its own patron. Favour is the player's hero's, so an heir who
   takes the house earns his own; the heir does not inherit the offices (succession empties them),
   and their duties go with them.
-- **Offices lost and got back.** A duty of an office the player no longer holds (resigned,
-  taken back, turned out, lost at succession or by the daily review) is dropped at the next daily
-  round without a word. An office lost and got back starts its duties afresh: the first 3 days
-  after it was got back, no neglect counted from before. A save made before duties loads with
+- **Offices lost and got back.** Whenever an office is emptied or given to another house
+  (resigned, taken back, turned out, lost at succession or by the daily review), its open duty,
+  its cycle and its count of neglects are dropped at once, without a word (the office register
+  tells the duties through `IVacancyWatch`). An office lost and got back, even on the same day,
+  starts its duties afresh: the first 3 days after it was got back, no neglect counted from
+  before. A save made before duties loads with
   none: each office held lays its first duty 3 days after the first daily round.
 - **Saved.** The open duties (their place and case included), each office's cycle (next duty,
-  which kind is next, neglects in a row) and the player's last 20 judgements are saved with the
-  campaign (`AffinitiesDuties`, `AffinitiesJudgements`).
+  which kind is next, neglects in a row) and the last 20 duties of each office, corrupt or not,
+  are saved with the campaign (`AffinitiesDuties`, `AffinitiesJudgements`; a save with the older
+  roll of judgements loads with none).
 - **The numbers** are in `DutyRules`: the cadence (3, 14, 10, warned 2 days before), favour
   (+4 done, -6 neglected, 2 neglects lose the office, +5 and -5 over the lord's man, -8 for the
-  habit), the habit (2 sold of the last 4), the douceur (500), relations (+5, -5), the food (20),
-  the men (10), the repair (1000), and the perquisites by office. The deed tariff reads its duty
+  habit), the habit (2 corrupt of the last 4 of the office), the douceur (500), relations (+5,
+  -5), the food (20), the men (10), the repair (1000), the band (10), and the perquisites by
+  office. The deed tariff reads its duty
   deeds from the same rules.
 - **Console.** `affinities.duty_lay <officeId> [kind]` lays a duty of an office the player holds
   now, the next in turn or the kind named (HoldManorCourt, GatherRents, AuditAccounts,
@@ -513,11 +539,12 @@ holders are taken to do their duty: no duties are raised for them.
   <choice>` does the duty that way (Faithfully, TakePickings, HandOver, Pay, Report, ForFirst,
   ForSecond, or Fight for a duty of the field) and prints what the map says.
   `affinities.duty_lapse <officeId>` lets the open duty lapse now, as the round does on its day,
-  and prints Neglected, TurnedOut or Hindered with the message. Every message also goes to the
+  and prints Neglected, TurnedOut, Hindered or SetAside with the message. Every message also goes to the
   log as `Affinities tiding: ...`, the window as `Affinities tiding: <title>: <text> <choices>`.
 - **Where the code is.** Rules in `Bannerlord.Affinities.Domain/Duties`; the saved state in
   `Registry/DutyRegistry.cs` and `Registry/JudgementRoll.cs`; the words in `Affairs/Duties`; the
-  round in `Behaviours/DutyRoundCampaignBehavior.cs`, the menu in
+  round in `Behaviours/DutyRoundCampaignBehavior.cs`, the fight in
+  `Behaviours/DeedsCampaignBehavior.cs`, the menu in
   `Behaviours/DutyMenuCampaignBehavior.cs`, the rows in `Ledger/DutyRows.cs`, the console in
   `Cheats/DutyConsole.cs`, the wiring in `DI/DutyRegistrations.cs`.
 
@@ -527,8 +554,10 @@ undone, and says nothing of a judgement sold or of the lord's man upheld. A case
 there, not out of a quarrel yet. The relation moves are the game's own and show its own notice.
 Victualling feeds the town's food stores, not a castle's (a steward's seat is always a town).
 There is no menu option for a duty of the field, and a fight won counts only for the shire of the
-settlement nearest to where it was fought. A duty laid at a place that later changes hands to a
-lord at war with the player is excused only when it lapses, not withdrawn at once.
+settlement nearest to where it was fought; whether a band is abroad is read only as the duty
+lapses. A duty laid at a place that later changes hands to a lord at war with the player is
+excused only when it lapses, not withdrawn at once. The walls' money speeds whatever the place is
+building, as the game's own boost does; it does not mend a breach.
 
 ## Lords use it too
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Bannerlord.Affinities.Domain.Common.Port;
 using Bannerlord.Affinities.Domain.Offices.Port;
@@ -15,17 +16,20 @@ public sealed class OfficeRegister
     private readonly IHostilities _hostilities;
     private readonly DignityRoll _dignityRoll;
     private readonly OfficeCatalogue _officeCatalogue;
+    private readonly IReadOnlyList<IVacancyWatch> _vacancyWatches;
 
     public OfficeRegister(
         IOfficeRepository officeRepository,
         IHostilities hostilities,
         DignityRoll dignityRoll,
-        OfficeCatalogue officeCatalogue)
+        OfficeCatalogue officeCatalogue,
+        IEnumerable<IVacancyWatch>? vacancyWatches = null)
     {
         _officeRepository = officeRepository;
         _hostilities = hostilities;
         _dignityRoll = dignityRoll;
         _officeCatalogue = officeCatalogue;
+        _vacancyWatches = vacancyWatches?.ToList() ?? new List<IVacancyWatch>();
     }
 
     public bool IsOfRank(string clanId, OfficeKind kind) =>
@@ -44,6 +48,13 @@ public sealed class OfficeRegister
     public void Appoint(Office office, string clanId, string patronId, float day)
     {
         int? termDays = _officeCatalogue.TermsOf(office.Kind).TermDays;
+        string? holderClanId = _officeRepository.Find(office.Id)?.HolderClanId ?? office.HolderClanId;
+
+        // A house turned out by another's appointment loses what the office asked of it.
+        if (holderClanId is not null && holderClanId != clanId)
+        {
+            TellVacated(office.Id);
+        }
 
         _officeRepository.Save(office with
         {
@@ -63,6 +74,7 @@ public sealed class OfficeRegister
             HeldSinceDay = null,
             TermEndsDay = null
         });
+        TellVacated(office.Id);
     }
 
     /// <summary>
@@ -93,5 +105,13 @@ public sealed class OfficeRegister
         }
 
         return held.Length;
+    }
+
+    private void TellVacated(string officeId)
+    {
+        foreach (IVacancyWatch vacancyWatch in _vacancyWatches)
+        {
+            vacancyWatch.Vacated(officeId);
+        }
     }
 }

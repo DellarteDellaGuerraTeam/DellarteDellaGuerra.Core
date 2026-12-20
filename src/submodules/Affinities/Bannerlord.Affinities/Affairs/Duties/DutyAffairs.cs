@@ -38,6 +38,7 @@ public sealed class DutyAffairs
     private readonly IOfficeRepository _officeRepository;
     private readonly DutyOptions _dutyOptions;
     private readonly DoDutyUseCase _doDutyUseCase;
+    private readonly JudgeCaseUseCase _judgeCaseUseCase;
     private readonly DutyDischarge _dutyDischarge;
     private readonly DutyChoiceWords _dutyChoiceWords;
     private readonly DutyWords _dutyWords;
@@ -49,6 +50,7 @@ public sealed class DutyAffairs
         IOfficeRepository officeRepository,
         DutyOptions dutyOptions,
         DoDutyUseCase doDutyUseCase,
+        JudgeCaseUseCase judgeCaseUseCase,
         DutyDischarge dutyDischarge,
         DutyChoiceWords dutyChoiceWords,
         DutyWords dutyWords,
@@ -59,6 +61,7 @@ public sealed class DutyAffairs
         _officeRepository = officeRepository;
         _dutyOptions = dutyOptions;
         _doDutyUseCase = doDutyUseCase;
+        _judgeCaseUseCase = judgeCaseUseCase;
         _dutyDischarge = dutyDischarge;
         _dutyChoiceWords = dutyChoiceWords;
         _dutyWords = dutyWords;
@@ -96,7 +99,8 @@ public sealed class DutyAffairs
 
     public string Title(Duty duty, Office office) => _dutyChoiceWords.Title(office, duty);
 
-    public string Text(Duty duty, Office office) => Turned(duty, _dutyChoiceWords.Text(office, duty));
+    public string Text(Duty duty, Office office) =>
+        Turned(duty, _dutyChoiceWords.Text(office, duty, duty.Case is not null && _judgeCaseUseCase.Leans(duty.Case, _campaignLookup.PlayerClanId!)));
 
     public IReadOnlyList<DutyChoiceShown> Choices(Duty duty, Office office)
     {
@@ -121,12 +125,23 @@ public sealed class DutyAffairs
             : new Outcome(false, _dutyChoiceWords.Refusal(result));
     }
 
-    /// <summary>The words of every duty of the field a fight won in the shire did.</summary>
-    public IReadOnlyList<string> FoughtIn(string shireId, bool bandits, bool enemies) =>
-        _doDutyUseCase.FoughtIn(
-                _campaignLookup.PlayerHeroId!, _campaignLookup.PlayerClanId!, shireId, bandits, enemies, _campaignLookup.Today)
-            .Select(result => _dutyChoiceWords.Done(result))
-            .ToList();
+    /// <summary>
+    /// Does the duty of the field a fight the player won answers, and returns its words, or null
+    /// when it answered none: then the fight is left to earn what any fight earns.
+    /// </summary>
+    public string? FoughtIn(FightWon? fight)
+    {
+        if (fight is not { Shire: { } shire } won || _campaignLookup.PlayerHeroId is null || _campaignLookup.PlayerClanId is null)
+        {
+            return null;
+        }
+
+        DutyResult? done = _doDutyUseCase.FoughtIn(
+            _campaignLookup.PlayerHeroId, _campaignLookup.PlayerClanId, shire.Id, won.OverBandits, won.OverEnemies,
+            _campaignLookup.Today, won.BeatenAtStart);
+
+        return done is null ? null : _dutyChoiceWords.Done(done.Value);
+    }
 
     /// <summary>Turns "he" and "his" to a lady's words when the lord the case speaks of is a lady.</summary>
     public string Turned(Duty duty, string text) =>

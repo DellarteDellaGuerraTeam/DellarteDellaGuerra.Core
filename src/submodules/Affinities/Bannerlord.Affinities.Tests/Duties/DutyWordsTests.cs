@@ -28,9 +28,9 @@ public class DutyWordsTests
     [InlineData(DutyKind.VictualHousehold, "warwick", 20, "victual the household at warwick with 20 measures of food")]
     [InlineData(DutyKind.StrengthenGarrison, "kenilworth", 10, "leave 10 men in the garrison of kenilworth")]
     [InlineData(DutyKind.SeeToWalls, "kenilworth", 1000, "see to the walls of kenilworth")]
-    [InlineData(DutyKind.TakeOutlaw, null, 0, "take an outlaw in warwickshire by beating a band of outlaws there")]
-    [InlineData(DutyKind.KeepThePeace, null, 0, "keep the peace of warwickshire by beating a band of outlaws there")]
-    [InlineData(DutyKind.RideTheMarch, null, 0, "ride the march of warwickshire and beat outlaws or the realm's enemies there")]
+    [InlineData(DutyKind.TakeOutlaw, null, 0, "take an outlaw in warwickshire by beating a band of ten or more outlaws there")]
+    [InlineData(DutyKind.KeepThePeace, null, 0, "keep the peace of warwickshire by beating a band of ten or more outlaws there")]
+    [InlineData(DutyKind.RideTheMarch, null, 0, "ride the march of warwickshire and beat a band of ten or more outlaws or the realm's enemies there")]
     public void Task_SaysWhatTheDutyAsks(DutyKind kind, string? placeId, int amount, string expected)
     {
         Assert.Equal(expected, _parts.DutyWords.Task(DutyOf(kind, placeId, amount), _sheriff));

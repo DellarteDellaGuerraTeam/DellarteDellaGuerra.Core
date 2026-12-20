@@ -20,7 +20,7 @@ public class DeedTariffTests
     [InlineData(DeedKind.MusterShirked, -8)]
     public void FavourFor_ReturnsTheTariffedAmount_ForEachKindOfDeed(DeedKind kind, int expected)
     {
-        var tariff = new DeedTariff();
+        var tariff = new DeedTariff(new Bannerlord.Affinities.Domain.Duties.DutyRules(), new Bannerlord.Affinities.Domain.Mustering.MusterRules());
 
         int favour = tariff.FavourFor(kind);
 
@@ -30,7 +30,7 @@ public class DeedTariffTests
     [Fact]
     public void FavourFor_ReturnsZero_ForAKindOfDeedTheTariffDoesNotKnow()
     {
-        var tariff = new DeedTariff();
+        var tariff = new DeedTariff(new Bannerlord.Affinities.Domain.Duties.DutyRules(), new Bannerlord.Affinities.Domain.Mustering.MusterRules());
 
         int favour = tariff.FavourFor((DeedKind)99);
 
@@ -40,7 +40,7 @@ public class DeedTariffTests
     [Fact]
     public void FavourFor_CoversEveryKindOfDeed_WithANonZeroAmount()
     {
-        var tariff = new DeedTariff();
+        var tariff = new DeedTariff(new Bannerlord.Affinities.Domain.Duties.DutyRules(), new Bannerlord.Affinities.Domain.Mustering.MusterRules());
 
         foreach (DeedKind kind in Enum.GetValues<DeedKind>())
         {

@@ -40,15 +40,37 @@ public class DutyTidingWordsTests
         Assert.Equal("2 days remain to hold the county court at warwick, your duty as Sheriff of warwickshire.", Told(DutyEventKind.Warned));
     }
 
-    [Theory]
-    [InlineData(DutyHindrance.Captive, "You were held captive")]
-    [InlineData(DutyHindrance.Besieged, "warwick was under siege")]
-    [InlineData(DutyHindrance.HeldByEnemy, "warwick was held by your enemies")]
-    public void Of_ADutyHindered_SaysWhatHinderedIt_AndThatItIsLaidAgain(DutyHindrance hindrance, string opening)
+    [Fact]
+    public void Of_ADutyHinderedByCaptivity_SaysItIsLaidAgain()
     {
         Assert.Equal(
-            opening + ", so your duty as Sheriff of warwickshire is laid on you again: hold the county court at warwick, before day 13.",
-            Told(DutyEventKind.Hindered, hindrance: hindrance));
+            "You were held captive, so your duty as Sheriff of warwickshire is laid on you again: hold the county court at warwick, before day 13.",
+            Told(DutyEventKind.Hindered, hindrance: DutyHindrance.Captive));
+    }
+
+    [Theory]
+    [InlineData(DutyHindrance.Besieged, "warwick was under siege")]
+    [InlineData(DutyHindrance.HeldByEnemy, "warwick was held by your enemies")]
+    [InlineData(DutyHindrance.Raided, "warwick was raided")]
+    public void Of_ADutySetAside_SaysWhatHinderedIt_AndThatItIsNoBlame(DutyHindrance hindrance, string opening)
+    {
+        Assert.Equal(
+            opening + ", so your duty as Sheriff of warwickshire (hold the county court at warwick) is set aside without blame. "
+            + "Another will be laid in its turn.",
+            Told(DutyEventKind.SetAside, hindrance: hindrance));
+    }
+
+    [Theory]
+    [InlineData(DutyKind.TakeOutlaw, "No outlaws were")]
+    [InlineData(DutyKind.RideTheMarch, "No outlaws or enemies were")]
+    public void Of_ADutyOfTheFieldWithNobodyToFight_SaysItIsDischargedWithoutBlame(DutyKind kind, string opening)
+    {
+        var field = new DutyEvent(DutyEventKind.SetAside, _sheriff, _court with { Kind = kind, PlaceId = null }, Hindrance: DutyHindrance.NoOutlaws);
+
+        Assert.Equal(
+            opening + " to be found in warwickshire; your duty as Sheriff of warwickshire is discharged without blame, "
+            + "and without its perquisites.",
+            _parts.DutyTidingWords.Of(field));
     }
 
     [Fact]
@@ -77,6 +99,15 @@ public class DutyTidingWordsTests
         Assert.Equal("beauchamp lets you know that clinton, who wears the same badge as you, should win at the county court.",
             _parts.DutyTidingWords.LordLeans(duty));
         Assert.Equal("", _parts.DutyTidingWords.LordLeans(_court));
+    }
+
+    [Fact]
+    public void LordLeans_TellsThatTheLordsOwnHouseIsAtLaw()
+    {
+        Duty duty = _court with { Case = new CourtCase("beaumont", "clinton", "mill", "warwick", true, "clinton", "clinton") };
+
+        Assert.Equal("clinton lets you know that his own house is at law at the county court, and he would see it win.",
+            _parts.DutyTidingWords.LordLeans(duty));
     }
 
     [Fact]

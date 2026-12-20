@@ -13,6 +13,9 @@ public enum DutyEventKind
     /// <summary>A duty lapsed while something kept it from being done, and is laid again.</summary>
     Hindered,
 
+    /// <summary>A duty lapsed that could not be done where or when it was laid, and is set aside without blame.</summary>
+    SetAside,
+
     /// <summary>A duty lapsed undone, and the patron thinks the less of the officer.</summary>
     Neglected,
 

@@ -13,10 +13,12 @@ namespace Bannerlord.Affinities.Domain.Duties;
 
 /// <summary>
 /// Makes the cases that come before the player's courts. <see cref="Make"/> takes any two houses
-/// (or a house and the commons), a thing and a place, and marks the party that wears the livery
-/// of the player's own lord, so a quarrel between houses can be brought to court as it stands.
+/// (or a house and the commons), a thing and a place, and marks the party on the side of the
+/// player's own lord (his own house, or a house of his livery), so a quarrel between houses can be
+/// brought to court as it stands.
 /// <see cref="Draw"/> finds a case among the houses that hold manors or offices there: at a manor
-/// court the houses of that village, at the sessions and the county court those of the shire.
+/// court the houses of that village, at the sessions and the county court those of the shire;
+/// never the patron of the office, who is not judged by his own officer.
 /// </summary>
 public sealed class CourtCases
 {
@@ -29,6 +31,7 @@ public sealed class CourtCases
     private readonly ShireMap _shireMap;
     private readonly Affinity _affinity;
     private readonly IDutyDraw _dutyDraw;
+    private readonly DutyDischarge _dutyDischarge;
 
     public CourtCases(
         IManorRepository manorRepository,
@@ -36,7 +39,8 @@ public sealed class CourtCases
         ISeats seats,
         ShireMap shireMap,
         Affinity affinity,
-        IDutyDraw dutyDraw)
+        IDutyDraw dutyDraw,
+        DutyDischarge dutyDischarge)
     {
         _manorRepository = manorRepository;
         _officeRepository = officeRepository;
@@ -44,14 +48,15 @@ public sealed class CourtCases
         _shireMap = shireMap;
         _affinity = affinity;
         _dutyDraw = dutyDraw;
+        _dutyDischarge = dutyDischarge;
     }
 
     public CourtCase Make(
         string firstHouseId, string? secondHouseId, string thingId, string placeId, bool rightWithFirst, string playerClanId)
     {
         string? lordId = _affinity.LordOf(playerClanId);
-        bool firstIsLordsMan = lordId is not null && IsManOf(firstHouseId, lordId);
-        bool secondIsLordsMan = lordId is not null && secondHouseId is not null && IsManOf(secondHouseId, lordId);
+        bool firstIsLordsMan = lordId is not null && IsOnTheSideOf(firstHouseId, lordId);
+        bool secondIsLordsMan = lordId is not null && secondHouseId is not null && IsOnTheSideOf(secondHouseId, lordId);
         string? lordsManId = firstIsLordsMan == secondIsLordsMan ? null : firstIsLordsMan ? firstHouseId : secondHouseId;
 
         return new CourtCase(
@@ -61,8 +66,9 @@ public sealed class CourtCases
     /// <summary>A case for the court at the place, or null when no house there could be at law.</summary>
     public CourtCase? Draw(Office office, DutyKind kind, string placeId, string playerClanId)
     {
+        string? patronId = _dutyDischarge.PatronOf(office, playerClanId);
         List<string> houses = (kind == DutyKind.HoldManorCourt ? HousesOfVillage(placeId) : HousesOfShire(office.ShireId))
-            .Where(houseId => houseId != playerClanId)
+            .Where(houseId => houseId != playerClanId && houseId != patronId)
             .Distinct()
             .OrderBy(houseId => houseId)
             .ToList();
@@ -82,7 +88,8 @@ public sealed class CourtCases
         return Make(first, second, thing, placeId, rightWithFirst, playerClanId);
     }
 
-    private bool IsManOf(string houseId, string lordId) => houseId != lordId && _affinity.LordOf(houseId) == lordId;
+    /// <summary>The lord's own house is on his side, as are the houses of his livery.</summary>
+    private bool IsOnTheSideOf(string houseId, string lordId) => houseId == lordId || _affinity.LordOf(houseId) == lordId;
 
     private IEnumerable<string> HousesOfVillage(string villageId)
     {

@@ -1,5 +1,6 @@
 using Bannerlord.Affinities.Domain.Duties;
 using Bannerlord.Affinities.Domain.Duties.Port;
+using Bannerlord.Affinities.Domain.Offices.Port;
 
 namespace Bannerlord.Affinities.Tests.Fakes;
 
@@ -27,11 +28,63 @@ public sealed class FakeDutyRepository : IDutyRepository
 
 public sealed class FakeJudgementRoll : IJudgementRoll
 {
-    public List<bool> Judgements { get; } = new();
+    public Dictionary<string, List<bool>> ByOffice { get; } = new();
 
-    public void Record(bool sold) => Judgements.Add(sold);
+    /// <summary>The roll of one office, made when first asked for.</summary>
+    public List<bool> Of(string officeId)
+    {
+        if (!ByOffice.TryGetValue(officeId, out List<bool>? roll))
+        {
+            roll = new List<bool>();
+            ByOffice[officeId] = roll;
+        }
 
-    public IReadOnlyList<bool> Recent() => Judgements.ToList();
+        return roll;
+    }
+
+    public void Record(string officeId, bool corrupt) => Of(officeId).Add(corrupt);
+
+    public IReadOnlyList<bool> Recent(string officeId) => Of(officeId).ToList();
+}
+
+/// <summary>Tells every watch added to it, so a rig's register can be watched after it is made.</summary>
+public sealed class FakeVacancyWatches : IVacancyWatch
+{
+    public List<IVacancyWatch> Watches { get; } = new();
+    public List<string> Vacated { get; } = new();
+
+    void IVacancyWatch.Vacated(string officeId)
+    {
+        Vacated.Add(officeId);
+
+        foreach (IVacancyWatch watch in Watches)
+        {
+            watch.Vacated(officeId);
+        }
+    }
+}
+
+public sealed class FakeOutlaws : IOutlawsAbroad
+{
+    public HashSet<string> OutlawShires { get; } = new();
+    public HashSet<string> EnemyShires { get; } = new();
+    public List<int> AskedAtLeast { get; } = new();
+
+    public bool OutlawBandIn(string shireId, int atLeast)
+    {
+        AskedAtLeast.Add(atLeast);
+
+        return OutlawShires.Contains(shireId);
+    }
+
+    public bool EnemyBandIn(string clanId, string shireId, int atLeast) => EnemyShires.Contains(shireId);
+}
+
+public sealed class FakeWorks : ISettlementWorks
+{
+    public List<(string SettlementId, int Amount)> Funded { get; } = new();
+
+    public void FundRepairs(string settlementId, int amount) => Funded.Add((settlementId, amount));
 }
 
 /// <summary>Draws what it is told, in order, and 0 once it has nothing left to tell.</summary>
@@ -51,8 +104,11 @@ public sealed class FakeDutyDraw : IDutyDraw
 public sealed class FakeSieges : ISieges
 {
     public HashSet<string> Besieged { get; } = new();
+    public HashSet<string> Raided { get; } = new();
 
     public bool IsBesieged(string settlementId) => Besieged.Contains(settlementId);
+
+    public bool IsRaided(string settlementId) => Raided.Contains(settlementId);
 }
 
 public sealed class FakeProvisions : IProvisions
