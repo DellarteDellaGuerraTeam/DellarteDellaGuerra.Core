@@ -1,3 +1,4 @@
+using DellarteDellaGuerra.Domain.Cavalry;
 using DellarteDellaGuerra.Domain.Combat;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
@@ -8,17 +9,21 @@ namespace DellarteDellaGuerra.Integration.Combat
     /// <summary>
     /// Takes the armour's absorption off the final damage. AgentApplyDamageModel.CalculateDamage ends with
     /// ApplyGeneralDamageModifiers, so the absorbed fraction comes off last. That step also runs for blocked hits, which
-    /// never touched the armour. Everything else stays with the wrapped model.
+    /// never touched the armour. A pike braced on foot hits a horse harder (<see cref="BracedPikeDamage"/>).
+    /// Everything else stays with the wrapped model.
     /// </summary>
     public class DadgAgentApplyDamageModel : AgentApplyDamageModel
     {
         private readonly AgentArmourReader _armourReader;
         private readonly ArmourAbsorption _absorption;
+        private readonly BracedPikeDamage _bracedPikeDamage;
 
-        public DadgAgentApplyDamageModel(AgentArmourReader armourReader, ArmourAbsorption absorption)
+        public DadgAgentApplyDamageModel(AgentArmourReader armourReader, ArmourAbsorption absorption,
+            BracedPikeDamage bracedPikeDamage)
         {
             _armourReader = armourReader;
             _absorption = absorption;
+            _bracedPikeDamage = bracedPikeDamage;
         }
 
         public override float ApplyGeneralDamageModifiers(in AttackInformation attackInformation,
@@ -49,7 +54,12 @@ namespace DellarteDellaGuerra.Integration.Combat
         public override float ApplyDamageAmplifications(in AttackInformation attackInformation,
             in AttackCollisionData collisionData, float baseDamage)
         {
-            return BaseModel.ApplyDamageAmplifications(in attackInformation, in collisionData, baseDamage);
+            var damage = BaseModel.ApplyDamageAmplifications(in attackInformation, in collisionData, baseDamage);
+            var bracedOnFoot = attackInformation.IsAttackerAgentDoingPassiveAttack &&
+                               attackInformation.IsAttackerAgentHuman && !attackInformation.DoesAttackerHaveMountAgent;
+
+            // After armour and past the 500 magnitude cap, which a braced hit at the gallop already reaches.
+            return _bracedPikeDamage.Apply(damage, bracedOnFoot, attackInformation.IsVictimAgentMount);
         }
 
         public override float ApplyDamageScaling(in AttackInformation attackInformation,

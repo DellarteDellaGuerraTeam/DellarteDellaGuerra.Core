@@ -1,3 +1,4 @@
+using DellarteDellaGuerra.Domain.Cavalry;
 using DellarteDellaGuerra.Domain.Combat;
 using DellarteDellaGuerra.Domain.Combat.Port;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
@@ -47,7 +48,7 @@ namespace DellarteDellaGuerra.Integration.Combat
             }
 
             starter.AddModel(new DadgStrikeMagnitudeModel(_halfSword, _nonTipThrust));
-            starter.AddModel(new DadgAgentApplyDamageModel(_armourReader, _absorption));
+            starter.AddModel(new DadgAgentApplyDamageModel(_armourReader, _absorption, new BracedPikeDamage()));
             starter.AddModel(new DadgItemValueModel(_catalog, _loggerFactory));
         }
     }

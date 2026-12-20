@@ -69,7 +69,8 @@ public class CavalryCombatLogMissionLogic : MissionLogic
 
         _hits.Add(group, blow.InflictedDamage + (int)blow.AbsorbedByArmor, armour, blow.InflictedDamage, killed);
         _logger.Debug($"[cavalry-hit t={Mission.CurrentTime:F1}] {group} {weapon} " +
-                      $"damage={blow.InflictedDamage} hp={affectedAgent.Health:F0} armour={armour:F0} " +
+                      $"damage={blow.InflictedDamage} absorbed={blow.AbsorbedByArmor:F0} mag={blow.BaseMagnitude:F0} " +
+                      $"hp={affectedAgent.Health:F0} armour={armour:F0} " +
                       $"speed={speed:F1} bonus={blow.MovementSpeedDamageModifier:F2} " +
                       $"flags={blow.BlowFlag} by={attacker.Index} on={affectedAgent.Index}");
     }
