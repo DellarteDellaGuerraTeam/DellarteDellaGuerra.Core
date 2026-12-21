@@ -50,7 +50,7 @@ public sealed class TitleEncyclopediaPage : DefaultEncyclopediaConceptPage
     private readonly Dictionary<string, TitleEncyclopediaEntry> _entries = new();
     public TitleEncyclopediaPage() => HomePageOrderIndex = 110;
     public override string GetViewFullyQualifiedName() => "DadgTitleEncyclopediaPage";
-    public override string GetStringID() => "EncyclopediaSettlement";
+    public override string GetStringID() => "EncyclopediaConcept";
     public override TextObject GetName() => new("{=dadg_title_index}Titles and concepts");
     public override TextObject GetDescriptionText() => new("{=dadg_title_index_description}The earldoms, lordships, estates and other territories of the realm.");
     public override MBObjectBase GetObject(string typeName, string stringID)
