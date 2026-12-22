@@ -1,4 +1,5 @@
 using Bannerlord.ExpandedTemplate.API.HeroOutfits;
+using DellarteDellaGuerra.Integration.SiegeOutfit;
 using DellarteDellaGuerra.Integration.UI.Inventory;
 using Harmony.DependencyInjection.Patches;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,9 @@ public static class SiegeOutfitServiceContainer
         services.AddSingleton<SiegeOutfitPreview>();
         services.AddSingleton<IPatch, SiegeOutfitPreviewAfterCharacterUpdatePatch>();
         services.AddSingleton<IPatch, SiegeOutfitPreviewAfterRefreshPatch>();
+
+        // Transient: it holds a per-save flag, so each campaign needs its own instance.
+        services.AddTransient<SiegeOutfitResetCampaignBehavior>();
         return services;
     }
 }

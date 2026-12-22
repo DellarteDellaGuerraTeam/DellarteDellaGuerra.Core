@@ -5,6 +5,7 @@ using Bannerlord.ExpandedTemplate.API;
 using Bannerlord.ExpandedTemplate.API.HeroOutfits;
 using DellarteDellaGuerra.Domain.SiegeOutfit;
 using DellarteDellaGuerra.Integration.ExpandedTemplateApi.SiegeOutfit;
+using DellarteDellaGuerra.Integration.SiegeOutfit;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
 using DellarteDellaGuerra.Dialogue.Api.Campaign;
@@ -153,6 +154,7 @@ namespace DellarteDellaGuerra.Integration
             campaignGameStarter.AddBehavior(new DadgWandererDialogueBehavior());
             campaignGameStarter.AddBehavior(new PrisonBreakRescueDialogueBehavior());
             campaignGameStarter.AddBehavior(new PrisonBreakStoneHintBehavior());
+            campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SiegeOutfitResetCampaignBehavior>());
             campaignGameStarter.AddBehavior(new NavmeshDiagnosticsCampaignBehavior(
                 _serviceProvider.GetRequiredService<ILoggerFactory>()));
 
