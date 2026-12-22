@@ -225,6 +225,7 @@ public class DadgServiceContainer
         services.AddTransient<LaneLadderTops>();
         services.AddTransient<WallCapMissionLogic>();
         services.AddSingleton<BreachHoldRule>();
+        services.AddSingleton<BreachDefenceRule>();
         services.AddTransient<DefenderMopUpMissionLogic>();
         services.AddTransient<WaitingShieldsMissionLogic>();
         services.AddTransient<DefendersOffLaddersMissionLogic>();
@@ -232,6 +233,8 @@ public class DadgServiceContainer
         services.AddTransient<GateFightsFirstMissionLogic>();
         services.AddTransient<PlayerLadderOrdersMissionLogic>();
         services.AddTransient<BreachLanesMissionLogic>();
+        services.AddTransient<BreachDefendersInsideMissionLogic>();
+        services.AddTransient<BreachDefenceMissionLogic>();
         services.AddSingleton<LadderTops>();
         services.AddTransient<SiegeCrossingDiagnosticsMissionLogic>();
         services.AddTransient<MeleeOutcomeDiagnosticsMissionLogic>();

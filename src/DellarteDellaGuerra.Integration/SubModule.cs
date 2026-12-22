@@ -283,6 +283,8 @@ namespace DellarteDellaGuerra.Integration
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<GateFightsFirstMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<PlayerLadderOrdersMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachLanesMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachDefendersInsideMissionLogic>());
+            mission.AddMissionBehavior(_serviceProvider.GetRequiredService<BreachDefenceMissionLogic>());
             mission.AddMissionBehavior(_serviceProvider.GetRequiredService<CapacityWeightedAssaultMissionLogic>());
         }
 
