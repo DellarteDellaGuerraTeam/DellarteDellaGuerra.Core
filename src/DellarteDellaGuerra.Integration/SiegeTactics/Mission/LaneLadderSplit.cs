@@ -103,7 +103,7 @@ public class LaneLadderSplit
     /// scripted move to a raising point, and with every man sent to his place no ladder rose at
     /// Coventry in 195 s (run 73). Men taken to raise a ladder are left to it.
     /// </summary>
-    public void March(Formation formation, IReadOnlyList<SiegeLadder> ladders)
+    public void March(Formation formation, IReadOnlyList<SiegeLadder> ladders, bool laddersAreReleased)
     {
         RanksFor(ladders, formation.CountOfUnits);
 
@@ -115,7 +115,10 @@ public class LaneLadderSplit
         waitingRanks.ForgetAllBut(formation);
         var now = TaleWorlds.MountAndBlade.Mission.Current.CurrentTime;
 
-        foreach (var agent in _ladderRaisers.Free(formation, ladders, now))
+        // Men are freed to raise the ladders only once they are released (LadderHold).
+        var raisers = laddersAreReleased ? _ladderRaisers.Free(formation, ladders, now) : new List<Agent>();
+
+        foreach (var agent in raisers)
         {
             waitingRanks.Leave(agent, liftScriptedMove: true);
         }

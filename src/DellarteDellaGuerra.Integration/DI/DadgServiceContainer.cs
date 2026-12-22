@@ -215,6 +215,7 @@ public class DadgServiceContainer
         services.AddSingleton<DefenderMopUpRule>();
         services.AddSingleton<StarvedLadderLaneRule>();
         services.AddSingleton<RamCrewRule>();
+        services.AddSingleton<LadderHoldRule>();
         services.AddSingleton(sp => new SiegeFeatureToggleConfig(sp.GetRequiredService<DadgConfigWatcher>()));
         services.AddSingleton<ISiegeFeatureToggle>(sp => sp.GetRequiredService<SiegeFeatureToggleConfig>());
         services.AddSingleton<IWallCapConfiguration>(sp => sp.GetRequiredService<SiegeFeatureToggleConfig>());

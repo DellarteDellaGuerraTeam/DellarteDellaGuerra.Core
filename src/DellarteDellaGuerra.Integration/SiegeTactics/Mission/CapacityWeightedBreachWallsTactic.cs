@@ -57,13 +57,14 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
     private readonly FlankPartyRule _flankPartyRule;
     private readonly StarvedLadderLaneTopUp _starvedLadderLaneTopUp;
     private readonly RamCrewTopUp _ramCrewTopUp;
+    private readonly LadderHold _ladderHold;
 
     private float _nextRepairTime;
 
     public CapacityWeightedBreachWallsTactic(Team team, ILogger logger, UnmannedOpenLaneRule unmannedOpenLaneRule,
         GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule,
         GateOpeningRule gateOpeningRule, StormTargetRule stormTargetRule, FlankPartyRule flankPartyRule,
-        RamCrewRule ramCrewRule)
+        RamCrewRule ramCrewRule, LadderHoldRule ladderHoldRule)
         : base(team)
     {
         _logger = logger;
@@ -75,31 +76,19 @@ public class CapacityWeightedBreachWallsTactic : TacticBreachWalls
         _flankPartyRule = flankPartyRule;
         _starvedLadderLaneTopUp = new StarvedLadderLaneTopUp(team, starvedLadderLaneRule, logger);
         _ramCrewTopUp = new RamCrewTopUp(team, ramCrewRule, logger);
+        _ladderHold = new LadderHold(team, ladderHoldRule, logger);
     }
 
     public override void TickOccasionally()
     {
         base.TickOccasionally();
-        ReleaseTheLadders();
+        _ladderHold.Tick();
         RepairRunawayLane();
         _ramCrewTopUp.TopUp();
         ManUnmannedOpenLane();
         TopUpStarvedLadderLane();
         LetCourtFormationsBreakTheInnerGate();
         LetLadderFormationsStorm();
-    }
-
-    // Vanilla holds every ladder while a ram is still on its way (BatteringRam.HoldLadders), so the
-    // ladders and the ram reach the walls together. DADG's approaches are long and the defenders
-    // have cannons: the ladder formations waited 120-200 s under fire for the ram, and at Coventry
-    // they lost two thirds of their men before a ladder rose (run 76). Without a ram every ladder
-    // was up by 26 s (run 74).
-    private void ReleaseTheLadders()
-    {
-        if (Team.TeamAI is TeamAISiegeComponent siegeAi && !siegeAi.AreLaddersReady)
-        {
-            siegeAi.SetAreLaddersReady(true);
-        }
     }
 
     // Gives every lane formation BehaviorStormLadders and restores its weight factor, which the lane

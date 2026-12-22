@@ -28,7 +28,8 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 ///
 /// Before any of the lane's ladders is up, the formation marches each man straight to his waiting
 /// place (LadderStormRule.ShouldMarchToRanks, LaneLadderSplit.March) instead of vanilla's walk to the
-/// ladders in one block.
+/// ladders in one block. While the ladders are held (LadderHold) the men wait there, behind the
+/// barricades, and no one raises a ladder until they are released.
 ///
 /// The split is lifted as soon as the formation leaves AI control: a player's order to follow him
 /// or fall back must not leave his men barred from ladders.
@@ -37,6 +38,9 @@ public class BehaviorStormLadders : BehaviorComponent
 {
     // Above BehaviorAssaultWalls' 0.25, and 0.75 once the castle is breached.
     private const float StormWeight = 1f;
+    // Above vanilla's BehaviorWaitForLadders, 1 while the ladders are held: left to it, the lane's
+    // men stood in one block in the open at Coventry while the ram rolled to the gate.
+    private const float MarchWhileHeldWeight = 1.5f;
 
     private const float ClimberLogSeconds = 15f;
 
@@ -105,7 +109,7 @@ public class BehaviorStormLadders : BehaviorComponent
 
         if (_isMarching)
         {
-            _laneLadderSplit.March(Formation, Ladders(lane).ToList());
+            _laneLadderSplit.March(Formation, Ladders(lane).ToList(), AreLaddersReleased());
             return;
         }
 
@@ -225,6 +229,11 @@ public class BehaviorStormLadders : BehaviorComponent
             }
         }
 
+        if (isMarching && !AreLaddersReleased())
+        {
+            return MarchWhileHeldWeight;
+        }
+
         return isStorming || isMarching ? StormWeight : 0f;
     }
 
@@ -232,7 +241,7 @@ public class BehaviorStormLadders : BehaviorComponent
     {
         var lane = Lane();
 
-        if (lane == null)
+        if (lane == null || !AreLaddersReleased())
         {
             return;
         }
@@ -241,6 +250,12 @@ public class BehaviorStormLadders : BehaviorComponent
         {
             Formation.StartUsingMachine(ladder);
         }
+    }
+
+    // Until then the lane's men wait in their places and no ladder is raised (LadderHold).
+    private bool AreLaddersReleased()
+    {
+        return Formation.Team.TeamAI is TeamAISiegeComponent { AreLaddersReady: true };
     }
 
     private SiegeLane? Lane()

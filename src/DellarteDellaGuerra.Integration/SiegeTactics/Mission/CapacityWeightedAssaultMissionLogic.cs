@@ -15,11 +15,12 @@ public class CapacityWeightedAssaultMissionLogic : MissionLogic
     private readonly StormTargetRule _stormTargetRule;
     private readonly FlankPartyRule _flankPartyRule;
     private readonly RamCrewRule _ramCrewRule;
+    private readonly LadderHoldRule _ladderHoldRule;
 
     public CapacityWeightedAssaultMissionLogic(ILoggerFactory loggerFactory, UnmannedOpenLaneRule unmannedOpenLaneRule,
         GateCourtRule gateCourtRule, LadderStormRule ladderStormRule, StarvedLadderLaneRule starvedLadderLaneRule,
         GateOpeningRule gateOpeningRule, StormTargetRule stormTargetRule, FlankPartyRule flankPartyRule,
-        RamCrewRule ramCrewRule)
+        RamCrewRule ramCrewRule, LadderHoldRule ladderHoldRule)
     {
         _loggerFactory = loggerFactory;
         _unmannedOpenLaneRule = unmannedOpenLaneRule;
@@ -30,6 +31,7 @@ public class CapacityWeightedAssaultMissionLogic : MissionLogic
         _stormTargetRule = stormTargetRule;
         _flankPartyRule = flankPartyRule;
         _ramCrewRule = ramCrewRule;
+        _ladderHoldRule = ladderHoldRule;
     }
 
     // MissionCombatantsLogic.EarlyStart gives the attacker team a TacticBreachWalls option. Swapping
@@ -47,6 +49,6 @@ public class CapacityWeightedAssaultMissionLogic : MissionLogic
         attackers.AddTacticOption(new CapacityWeightedBreachWallsTactic(
             attackers, _loggerFactory.CreateLogger<CapacityWeightedBreachWallsTactic>(), _unmannedOpenLaneRule,
             _gateCourtRule, _ladderStormRule, _starvedLadderLaneRule, _gateOpeningRule,
-            _stormTargetRule, _flankPartyRule, _ramCrewRule));
+            _stormTargetRule, _flankPartyRule, _ramCrewRule, _ladderHoldRule));
     }
 }
