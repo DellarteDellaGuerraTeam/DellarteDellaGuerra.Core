@@ -2,8 +2,9 @@ using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 using System;
 using System.Linq;
 using Bannerlord.ExpandedTemplate.API;
-using Bannerlord.ExpandedTemplate.Domain.EquipmentPool.Model;
-using Bannerlord.ExpandedTemplate.Domain.HeroEquipment.Model;
+using Bannerlord.ExpandedTemplate.API.HeroOutfits;
+using DellarteDellaGuerra.Domain.SiegeOutfit;
+using DellarteDellaGuerra.Integration.ExpandedTemplateApi.SiegeOutfit;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
 using DellarteDellaGuerra.Dialogue.Api.Campaign;
@@ -73,6 +74,7 @@ namespace DellarteDellaGuerra.Integration
     {
         private const string McmModuleId = "Bannerlord.MBOptionScreen";
         private readonly ILogger _logger;
+        private readonly HeroOutfitPreview _heroOutfitPreview;
         private IServiceProvider _serviceProvider;
 
         public SubModule()
@@ -88,12 +90,11 @@ namespace DellarteDellaGuerra.Integration
             var loggerFactory = new LoggingContainer().Build().GetRequiredService<ILoggerFactory>();
             _logger = loggerFactory.CreateLogger<SubModule>();
 
-            // The inventory's stealth outfit is DADG's siege outfit. Stealth missions use the civilian outfit.
-            new BannerlordExpandedTemplateApi()
-                .UseLoggerFactory(new ExpandedTemplateLoggerFactory(loggerFactory))
-                .RouteHeroEquipment(EncounterType.Siege, HeroEquipmentSlot.Stealth, HeroEquipmentSlot.Battle)
-                .RouteHeroEquipment(EncounterType.Stealth, HeroEquipmentSlot.Civilian, HeroEquipmentSlot.Battle)
-                .Bind();
+            var expandedTemplateApi = new BannerlordExpandedTemplateApi()
+                .UseLoggerFactory(new ExpandedTemplateLoggerFactory(loggerFactory));
+            new SiegeOutfitRouteAdapter(new SiegeOutfitRoutes()).AddTo(expandedTemplateApi);
+            _heroOutfitPreview = expandedTemplateApi.CreateHeroOutfitPreview();
+            expandedTemplateApi.Bind();
         }
 
         protected override void OnBeforeInitialModuleScreenSetAsRoot()
@@ -120,7 +121,7 @@ namespace DellarteDellaGuerra.Integration
         protected override void OnSubModuleLoad()
         {
             NavalXmlSelector.Apply();
-            _serviceProvider = new DadgServiceContainer().Build();
+            _serviceProvider = new DadgServiceContainer(_heroOutfitPreview).Build();
             _serviceProvider.GetRequiredService<IEventPublisher<SubModuleLoadEvent>>()
                 .Publish(new SubModuleLoadEvent());
 

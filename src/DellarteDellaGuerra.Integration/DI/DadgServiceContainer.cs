@@ -78,6 +78,7 @@ using DellarteDellaGuerra.PrisonBreak.Guards;
 using DellarteDellaGuerra.PrisonBreak.Missions;
 using DellarteDellaGuerra.PrisonBreak.Noise;
 using DellarteDellaGuerra.PrisonBreak.Prisoner;
+using Bannerlord.ExpandedTemplate.API.HeroOutfits;
 using Harmony.DependencyInjection;
 using Harmony.DependencyInjection.Patches;
 using Microsoft.Extensions.DependencyInjection;
@@ -87,6 +88,16 @@ namespace DellarteDellaGuerra.Integration.DI;
 
 public class DadgServiceContainer
 {
+    private readonly HeroOutfitPreview _heroOutfitPreview;
+
+    /// <param name="heroOutfitPreview">
+    /// From the Expanded Template API, which SubModule sets up in its constructor, before this container exists.
+    /// </param>
+    public DadgServiceContainer(HeroOutfitPreview heroOutfitPreview)
+    {
+        _heroOutfitPreview = heroOutfitPreview;
+    }
+
     public IServiceProvider Build()
     {
         // The logger's config path and the War Sails check both read the loaded modules, so they
@@ -116,6 +127,7 @@ public class DadgServiceContainer
         RegisterMissionServices(services);
         services.AddDadgCombat();
         services.AddDadgCavalry();
+        services.AddDadgSiegeOutfit(_heroOutfitPreview);
         RegisterPatches(services, warSailsActive);
         services.AddHarmonyPatching();
 
