@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace DellarteDellaGuerra.Domain.SiegeTactics
 {
     /// <summary>
@@ -28,6 +31,17 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
         {
             return !isInside && !hasBeenInside && metresToBreach > AtTheBreachMetres &&
                    metresToBreach + ClearlyNearerMetres > metresToOtherBreach;
+        }
+
+        // A held man is sent to his breach's OUTSIDE rubble, and from beside the other breach his
+        // cheapest path there ran in through the other breach, across the court and out of his own:
+        // at Newcastle, walls down, the right breach's formation all crossed the left breach and its
+        // defenders were never attacked from outside. Barring him from the other breaches' rubble
+        // faces keeps his path outside the walls. The face he stands on is never barred, or he
+        // would be stranded on it.
+        public IReadOnlyList<int> BreachFacesToBar(IEnumerable<int> otherBreachFaces, int currentFace)
+        {
+            return otherBreachFaces.Where(face => face > 0 && face != currentFace).Distinct().ToList();
         }
     }
 }

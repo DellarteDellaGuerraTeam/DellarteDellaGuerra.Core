@@ -12,7 +12,8 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// Sends the men of each breach lane's formation to their own breach while they are outside the
 /// walls (see BreachHoldRule), when the AI attacks through two or more breaches. Each man is moved
 /// on his own to his breach's outside rubble (BreachOutsideRubble), and let go there or once inside, where the
-/// formation's charge takes over. Only AI formations of the siege attacker's team AI are steered:
+/// formation's charge takes over. While held he is barred from the other breaches' rubble, so his
+/// path to his own breach stays outside the walls. Only AI formations of the siege attacker's team AI are steered:
 /// the player's orders or a single breach let every man go at once. A formation given two
 /// breaches is held to the first.
 /// </summary>
@@ -24,11 +25,14 @@ public class BreachLanesMissionLogic : MissionLogic
     private readonly LadderStormRule _ladderStormRule;
     private readonly ILogger _logger;
     private readonly BreachOutsideRubble _breachOutsideRubble = new();
+    private readonly BreachRubbleFaces _breachRubbleFaces = new();
+    private readonly BreachFaceBars _breachFaceBars = new();
     private readonly Dictionary<Agent, WallSegment> _breachOfMan = new();
     private readonly HashSet<Agent> _beenInside = new();
 
     private float _nextTickTime;
     private int _loggedBreaches;
+    private int _menHeldAgain;
 
     public BreachLanesMissionLogic(BreachHoldRule breachHoldRule, LadderStormRule ladderStormRule, ILoggerFactory loggerFactory)
     {
@@ -70,9 +74,13 @@ public class BreachLanesMissionLogic : MissionLogic
 
         foreach (var breach in breaches)
         {
-            var otherRubble = breaches.Where(other => other.Wall != breach.Wall).Select(other => _breachOutsideRubble.Of(other.Wall)).ToList();
-            breach.Formation.ApplyActionOnEachUnit(agent => Hold(agent, breach.Wall, otherRubble));
+            var otherWalls = breaches.Where(other => other.Wall != breach.Wall).Select(other => other.Wall).ToList();
+            var otherRubble = otherWalls.Select(_breachOutsideRubble.Of).ToList();
+            var otherRubbleFaces = otherWalls.SelectMany(_breachRubbleFaces.Of).ToList();
+            breach.Formation.ApplyActionOnEachUnit(agent => Hold(agent, breach.Wall, otherRubble, otherRubbleFaces));
         }
+
+        LogMenHeldAgain();
     }
 
     private static IEnumerable<(Formation Formation, WallSegment Wall)> BreachesOf(Team team)
@@ -86,7 +94,7 @@ public class BreachLanesMissionLogic : MissionLogic
             .Select(breach => (breach.Formation!, breach.Wall!));
     }
 
-    private void Hold(Agent agent, WallSegment wall, List<WorldPosition> otherRubble)
+    private void Hold(Agent agent, WallSegment wall, List<WorldPosition> otherRubble, List<int> otherRubbleFaces)
     {
         if (agent.IsUsingGameObject || agent.AIMoveToGameObjectIsEnabled() || agent.IsDetachedFromFormation)
         {
@@ -109,12 +117,21 @@ public class BreachLanesMissionLogic : MissionLogic
             return;
         }
 
+        // A charging formation's men lose the scripted move and follow the charge into the nearest
+        // breach (Newcastle, London), so a held man whose move is gone is sent again.
         if (_breachOfMan.TryGetValue(agent, out var held) && held == wall)
         {
+            if ((agent.GetScriptedFlags() & Agent.AIScriptedFrameFlags.GoToPosition) == 0)
+            {
+                agent.SetScriptedPosition(ref breach, addHumanLikeDelay: false);
+                _menHeldAgain++;
+            }
+
             return;
         }
 
         agent.SetScriptedPosition(ref breach, addHumanLikeDelay: false);
+        _breachFaceBars.Bar(agent, _breachHoldRule.BreachFacesToBar(otherRubbleFaces, agent.GetCurrentNavigationFaceId()));
         _breachOfMan[agent] = wall;
     }
 
@@ -130,6 +147,17 @@ public class BreachLanesMissionLogic : MissionLogic
             $"{breach.Formation.FormationIndex}[n={breach.Formation.CountOfUnits}]->({_breachOutsideRubble.Of(breach.Wall).X:0},{_breachOutsideRubble.Of(breach.Wall).Y:0})")));
     }
 
+    private void LogMenHeldAgain()
+    {
+        if (_menHeldAgain == 0)
+        {
+            return;
+        }
+
+        _logger.Debug($"[siege-ai] breach hold lost and set again: {_menHeldAgain} men");
+        _menHeldAgain = 0;
+    }
+
     private void ReleaseAll()
     {
         foreach (var agent in _breachOfMan.Keys.ToList())
@@ -140,6 +168,8 @@ public class BreachLanesMissionLogic : MissionLogic
 
     private void Release(Agent agent)
     {
+        _breachFaceBars.Lift(agent);
+
         if (_breachOfMan.Remove(agent) && agent.IsActive())
         {
             agent.DisableScriptedMovement();

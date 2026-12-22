@@ -41,4 +41,22 @@ public class BreachHoldRuleShould
     {
         Assert.False(_breachHoldRule.ShouldHold(isInside: false, hasBeenInside: false, metresToBreach: 30f, metresToOtherBreach: 45f));
     }
+
+    [Fact]
+    public void BarTheOtherBreachesRubbleFaces()
+    {
+        Assert.Equal(new[] { 371, 381, 361 }, _breachHoldRule.BreachFacesToBar(new[] { 371, 381, 361 }, currentFace: 5));
+    }
+
+    [Fact]
+    public void NeverBarTheFaceTheManStandsOn()
+    {
+        Assert.Equal(new[] { 371, 361 }, _breachHoldRule.BreachFacesToBar(new[] { 371, 381, 361 }, currentFace: 381));
+    }
+
+    [Fact]
+    public void SkipMissingFaceIdsAndDuplicates()
+    {
+        Assert.Equal(new[] { 371 }, _breachHoldRule.BreachFacesToBar(new[] { -1, 0, 371, 371 }, currentFace: 5));
+    }
 }
