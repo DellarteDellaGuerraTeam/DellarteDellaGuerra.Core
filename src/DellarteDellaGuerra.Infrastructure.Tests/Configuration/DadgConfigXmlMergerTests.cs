@@ -28,7 +28,8 @@ public class DadgConfigXmlMergerTests
         "    <EnableWallCaps>true</EnableWallCaps>\n" +
         "    <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>\n" +
         "    <WallCapConfig>\n" +
-        "      <SquareMetresPerMan>3.5</SquareMetresPerMan>\n" +
+        "      <SquareMetresPerMan>2</SquareMetresPerMan>\n" +
+        "      <DefenderSquareMetresPerMan>1.1</DefenderSquareMetresPerMan>\n" +
         "      <LadderTopRadius>6</LadderTopRadius>\n" +
         "    </WallCapConfig>\n" +
         "  </SiegeConfig>\n" +
@@ -89,7 +90,7 @@ public class DadgConfigXmlMergerTests
 
         XElement root = XElement.Parse(merged!);
         Assert.Equal("FFFF0000", root.Element("PrivateWarConfig")!.Element("PrivateWarEnemyNameplateColorArgb")!.Value);
-        Assert.Equal("3.5", root.Element("SiegeConfig")!.Element("WallCapConfig")!.Element("SquareMetresPerMan")!.Value);
+        Assert.Equal("2", root.Element("SiegeConfig")!.Element("WallCapConfig")!.Element("SquareMetresPerMan")!.Value);
     }
 
     [Fact]

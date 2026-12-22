@@ -21,6 +21,7 @@ public class WallCapSettings
     {
         var limits = wallCapConfiguration.WallCapLimits;
         SquareMetresPerMan = limits.SquareMetresPerMan;
+        DefenderSquareMetresPerMan = limits.DefenderSquareMetresPerMan;
         LadderTopRadius = limits.LadderTopRadius;
     }
 
@@ -29,6 +30,8 @@ public class WallCapSettings
     public int DefenderCap { get; set; } = MaxMenOnWall;
 
     public float SquareMetresPerMan { get; set; }
+
+    public float DefenderSquareMetresPerMan { get; set; }
 
     public float LadderTopRadius { get; }
 

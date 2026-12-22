@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
@@ -13,22 +14,40 @@ namespace DellarteDellaGuerra.Integration.SiegeTactics.Mission;
 /// Keeps each ladder lane's wall to its caps (see WallCapRule), with the numbers of WallCapSettings.
 /// A lane's wall is the walk within WallRadius of its defence point (vanilla's DefenderOrigin) and
 /// within WallHeightBand of its height. Attackers count while fighting within LadderTopRadius of one
-/// of the lane's ladder tops, and ask how many more may start up the lane's ladders. Melee defenders of the lane beyond
-/// the cap wait at the lane's vanilla wait position: every defender on the wall and every man of the
-/// lane on his way up counts, one is let go for each place free, and a waiting man is let go at once
-/// when an attacker comes near him.
+/// of the lane's ladder tops, and ask how many more may start up the lane's ladders.
+///
+/// The lane's infantry on the wall are a formation of their own (WallFormations), filled to the cap
+/// from the men vanilla has defending the lane, the nearest first. Every other man of those formations
+/// waits behind the barricades by the lane's vanilla wait position (DefenderReserve), and is let go at
+/// once when an attacker comes near him. The cap is a ceiling: any other defender on the wall counts
+/// against it, and those above it who are not in the fight are taken off. Once vanilla gives the wall
+/// up, no one more is sent to it.
+///
+/// Only infantry fill a cap and are held to it: men on foot with no bow, crossbow or gun, and not
+/// crewing a cannon (CountsAgainstTheCap). Archers and cannoneers of either side take the wall as
+/// usual; counted, the defenders' archers at their wall places used up the cap their infantry
+/// should have had.
 /// </summary>
 public class WallCapMissionLogic : MissionLogic
 {
     private const float TickSeconds = 0.5f;
     private const float LogSeconds = 10f;
     private const float ThreatRadius = 6f;
+    // A defender this close to an attacker on his level is in the fight and stays on the wall.
+    private const float EngagedRadius = 2f;
 
     private readonly WallCapSettings _wallCapSettings;
     private readonly LaneWallCaps _laneWallCaps;
+    private readonly WallCrowdReport _wallCrowdReport = new();
     private readonly LaneLadderTops _laneLadderTops;
     private readonly WallCapRule _wallCapRule;
     private readonly ILogger _logger;
+    private readonly WallFormations _wallFormations = new();
+    private readonly DefenderReserve _defenderReserve = new();
+    private readonly MBList<Agent> _nearbyAgents = new();
+    // Men taken off a wall above its cap, whatever their formation: held until there is room or an
+    // attacker comes near, or the next tick would let them walk straight back up.
+    private readonly HashSet<Agent> _takenOffTheWall = new();
     private readonly Dictionary<FormationAI.BehaviorSide, int> _attackersOnWall = new();
     private readonly Dictionary<FormationAI.BehaviorSide, HashSet<Agent>> _heldBack = new();
     private readonly Dictionary<FormationAI.BehaviorSide, int> _attackersOnTheirWay = new();
@@ -57,11 +76,24 @@ public class WallCapMissionLogic : MissionLogic
         return _wallCapRule.RoomOnTheWall(onWall, onTheirWay, _laneWallCaps.AttackerCapOf(side));
     }
 
+    /// <summary>Whether the man fills a wall cap and is held to it: infantry only, cannon crews left out.</summary>
+    public bool CountsAgainstTheCap(Agent agent)
+    {
+        return !agent.HasMount && !agent.IsRangedCached && agent.Detachment is not RangedSiegeWeapon;
+    }
+
+    /// <summary>Whether the formation is a lane's wall formation (WallFormations).</summary>
+    public bool IsWallFormation(Formation formation)
+    {
+        return _wallFormations.IsWallFormation(formation);
+    }
+
     public void SetCaps(int attackerCap, int defenderCap, float squareMetresPerMan)
     {
         _wallCapSettings.AttackerCap = attackerCap;
         _wallCapSettings.DefenderCap = defenderCap;
         _wallCapSettings.SquareMetresPerMan = squareMetresPerMan;
+        _wallCapSettings.DefenderSquareMetresPerMan = squareMetresPerMan;
         _laneWallCaps.Forget();
         _logger.Info($"[siege-cap] caps set: attackers={attackerCap} defenders={defenderCap} perMan={squareMetresPerMan:F1}m2");
     }
@@ -107,6 +139,9 @@ public class WallCapMissionLogic : MissionLogic
         }
 
         _heldBack.Clear();
+        _wallFormations.Clear();
+        _defenderReserve.LeaveAll();
+        _takenOffTheWall.Clear();
     }
 
     private void CapLane(SiegeLane lane, List<(FormationAI.BehaviorSide Side, Vec3 Top)> tops, float now, bool shouldLog)
@@ -118,7 +153,8 @@ public class WallCapMissionLogic : MissionLogic
         // lane full for 150 s (run 92), and men fighting at its tower door, 10 m along the wall, kept
         // its clear ladders idle (run 95). A wall with no defenders left counts none.
         var attackersOnWall = Mission.Agents
-            .Where(agent => agent.IsHuman && agent.IsActive() && agent.Team?.Side == BattleSideEnum.Attacker && IsAtALadderTopOf(lane.LaneSide, agent.Position, tops))
+            .Where(agent => agent.IsHuman && agent.IsActive() && agent.Team?.Side == BattleSideEnum.Attacker &&
+                            CountsAgainstTheCap(agent) && IsAtALadderTopOf(lane.LaneSide, agent.Position, tops))
             .ToList();
         _attackersOnWall[lane.LaneSide] = attackersOnWall.Count(IsFighting);
 
@@ -128,18 +164,34 @@ public class WallCapMissionLogic : MissionLogic
             _heldBack[lane.LaneSide] = held;
         }
 
-        held.RemoveWhere(agent => !agent.IsActive());
         var reserve = ReserveSpot(lane, wall);
-        var defenders = DefendersOf(lane);
-        var defendersOnWall = onWall.Where(agent => agent.Team?.Side == BattleSideEnum.Defender).ToList();
+        var defendersOnWall = onWall.Where(agent => agent.Team?.Side == BattleSideEnum.Defender && CountsAgainstTheCap(agent)).ToList();
+        var defenders = DefendingMenOf(lane);
+        var defending = new HashSet<Agent>(defenders);
+        // The wall formation fills from the AI's men defending the wall or, when the player commands
+        // the defenders, from his own infantry.
+        var source = defenders.Count > 0 ? defenders : PlayerInfantry();
 
-        if (reserve == null || !_wallCapRule.HoldsDefenders(caps.Defenders, IsOuterGateOpen()))
+        // Men who fell, or whose formation vanilla no longer has defending this wall, are let go at once:
+        // let go a few a tick by the cap, 58 stood at Coventry's left reserve after their lane was given
+        // up (run 11); kept while their formation was still the lane's, 91 stood there to the end (run 18).
+        LetGo(held, held.Where(agent => !agent.IsActive() || !defending.Contains(agent) && !_takenOffTheWall.Contains(agent)).ToList());
+
+        var wallFormation = _wallFormations.Of(lane.LaneSide);
+
+        if (reserve == null || !_wallCapRule.HoldsDefenders(caps.Defenders))
         {
             LetGo(held, held.ToList());
         }
         else
         {
-            KeepTheCap(held, defenders, defendersOnWall, reserve.Value, wall, caps.Defenders);
+            if (source.Count > 0 && Mission.DefenderTeam != null)
+            {
+                wallFormation = _wallFormations.Raise(lane, Mission.DefenderTeam, wall, reserve.Value.AsVec2, _wallCapSettings.WallHeightBand);
+            }
+
+            KeepTheCap(lane, held, defenders, source, defendersOnWall, reserve.Value, wall, _wallFormations.MenOf(lane.LaneSide, caps.Defenders),
+                wallFormation);
         }
 
         if (shouldLog)
@@ -147,52 +199,94 @@ public class WallCapMissionLogic : MissionLogic
             _attackersOnTheirWay.TryGetValue(lane.LaneSide, out var attackersOnTheirWay);
             _logger.Info($"[siege-cap t={now:F1}] side={lane.LaneSide} caps={caps.Attackers}/{caps.Defenders} " +
                          $"attackersOnWall={_attackersOnWall[lane.LaneSide]} attackersIdle={attackersOnWall.Count - _attackersOnWall[lane.LaneSide]} attackersOnTheirWay={attackersOnTheirWay} defendersOnWall={defendersOnWall.Count} " +
-                         $"defendersOnTheirWay={OnTheirWay(defenders, held, wall).Count} laneDefenders={defenders.Count} heldBack={held.Count} wallZ={wall.z:F1} " +
-                         $"reserve={(reserve == null ? "none" : $"{reserve.Value.GetGroundVec3().z:F1}")}");
+                         $"laneDefenders={defenders.Count} heldBack={held.Count} wallZ={wall.z:F1} " +
+                         $"reserve={(reserve == null ? "none" : $"{reserve.Value.GetGroundVec3().z:F1}")} " +
+                         $"places={_wallFormations.PlacesOf(lane.LaneSide, caps.Defenders)} wallFormation={_wallFormations.Describe(lane.LaneSide, position => IsOnWall(position, wall))} " +
+                         $"waiting={_defenderReserve.Describe(lane.LaneSide)} " +
+                         _wallCrowdReport.Describe(onWall, tops.Where(top => top.Side == lane.LaneSide).Select(top => top.Top), wallFormation));
         }
     }
 
-    private void KeepTheCap(HashSet<Agent> held, List<Agent> defenders, List<Agent> defendersOnWall, WorldPosition reserve, Vec3 wall, int defenderCap)
+    private void KeepTheCap(SiegeLane lane, HashSet<Agent> held, List<Agent> defenders, List<Agent> source, List<Agent> defendersOnWall,
+        WorldPosition reserve, Vec3 wall, int defenderCap, Formation? wallFormation)
     {
-        LetGo(held, held.Where(IsThreatened).ToList());
-        var onTheWall = defendersOnWall.Count(agent => !held.Contains(agent));
-        var onTheirWay = OnTheirWay(defenders, held, wall);
-        var room = _wallCapRule.RoomOnTheWall(onTheWall, onTheirWay.Count, defenderCap);
+        // A man taken off a crowded wall walks down past attackers: only a fight within reach lets him go.
+        LetGo(held, held.Where(agent => _takenOffTheWall.Contains(agent) ? HasEnemyWithin(agent, EngagedRadius) : IsThreatened(agent)).ToList());
 
-        if (room > 0)
+        if (wallFormation != null)
         {
-            LetGo(held, held.OrderBy(agent => agent.Position.DistanceSquared(wall)).Take(room).ToList());
-            return;
+            _wallFormations.Trim(lane, Mission.DefenderTeam, wall, defenderCap, CountsAgainstTheCap);
+            FillTheWallFormation(held, source, defendersOnWall, wallFormation, wall, defenderCap);
         }
 
-        var toHold = _wallCapRule.DefendersToHoldBack(onTheWall, onTheirWay.Count, defenderCap);
-        var newlyHeld = onTheirWay
-            .Where(agent => !agent.IsUsingGameObject && !agent.IsDetachedFromFormation)
-            .OrderByDescending(agent => agent.Position.DistanceSquared(wall))
-            .Take(toHold)
+        // The lane's other men wait behind the barricades; with no wall formation they are left to the game.
+        var newlyHeld = wallFormation == null
+            ? new List<Agent>()
+            : defenders.Where(agent => agent.IsActive() && agent.Formation != wallFormation && !held.Contains(agent) && !agent.IsUsingGameObject &&
+                                       !agent.IsDetachedFromFormation && !IsThreatened(agent)).ToList();
+
+        // Above the cap on the wall itself, the men not in the fight go down too, the calm ones first,
+        // then the furthest out. Taking off only calm men let 43-45 defenders stand on Coventry's left
+        // wall, capped at 22, once the attackers were on it: every man had one within 6 m (run 14). Men
+        // the player commands go where he orders them.
+        var onTheWall = defendersOnWall.Count(agent => !held.Contains(agent));
+        var toTakeOff = _wallCapRule.DefendersToTakeOffTheWall(onTheWall, defenderCap);
+        var takenOff = defendersOnWall
+            .Where(agent => agent.Formation is { IsAIControlled: true } && agent.Formation != wallFormation && !held.Contains(agent) &&
+                            !newlyHeld.Contains(agent) && !agent.IsUsingGameObject &&
+                            !agent.IsDetachedFromFormation && !HasEnemyWithin(agent, EngagedRadius))
+            .OrderBy(agent => IsThreatened(agent))
+            .ThenByDescending(agent => agent.Position.DistanceSquared(wall))
+            .Take(toTakeOff)
             .ToList();
+        _takenOffTheWall.UnionWith(takenOff);
+        newlyHeld.AddRange(takenOff);
+
+        var otherReserves = OtherReserves(lane);
 
         foreach (var agent in newlyHeld)
         {
-            var spot = reserve;
-            agent.SetScriptedPosition(ref spot, false);
+            _defenderReserve.Stand(lane, agent, reserve, wall, otherReserves, defenders.Count);
             held.Add(agent);
         }
     }
 
-    // The lane's men neither held back nor on the wall yet: all walk up to it, and count against the
-    // cap until they arrive. Counted for 20 s after being let go, a slow climber dropped out of the
-    // count and another went up. A man fighting an attacker below is not on his way.
-    private List<Agent> OnTheirWay(List<Agent> defenders, HashSet<Agent> held, Vec3 wall)
+    // Fills the wall formation to the cap, less the other defenders on the wall, from the men waiting
+    // behind the barricades and the source (see CapLane), the nearest first. Once vanilla gives the wall
+    // up (no formation defends it) no one more is sent.
+    private void FillTheWallFormation(HashSet<Agent> held, List<Agent> source, List<Agent> defendersOnWall, Formation wallFormation, Vec3 wall,
+        int defenderCap)
     {
-        return defenders.Where(agent => !held.Contains(agent) && !IsOnWall(agent.Position, wall) && !IsThreatened(agent)).ToList();
+        if (source.Count == 0)
+        {
+            return;
+        }
+
+        var othersOnWall = defendersOnWall.Count(agent => agent.Formation != wallFormation && !held.Contains(agent));
+        var room = _wallCapRule.RoomOnTheWall(othersOnWall, wallFormation.CountOfUnits, defenderCap);
+        var joining = held.Concat(source)
+            .Distinct()
+            .Where(agent => agent.IsActive() && agent.Formation != wallFormation && !agent.IsUsingGameObject && !agent.IsDetachedFromFormation)
+            .OrderBy(agent => agent.Position.DistanceSquared(wall))
+            .Take(room)
+            .ToList();
+        LetGo(held, joining.Where(held.Contains).ToList());
+
+        foreach (var agent in joining)
+        {
+            agent.Formation = wallFormation;
+        }
     }
 
-    private bool IsOuterGateOpen()
+    // The other ladder lanes' reserves: a barricade nearer one of them shelters that lane's men.
+    private List<Vec2> OtherReserves(SiegeLane lane)
     {
-        var outerGate = (Mission.DefenderTeam?.TeamAI as TeamAISiegeComponent)?.OuterGate;
-
-        return outerGate != null && (outerGate.IsGateOpen || outerGate.IsDestroyed);
+        return TeamAISiegeComponent.SiegeLanes
+            .Where(other => other != lane && !other.HasGate && !other.IsBreach)
+            .Select(other => ReserveSpot(other, other.DefenderOrigin.GetGroundVec3()))
+            .Where(spot => spot != null)
+            .Select(spot => spot!.Value.AsVec2)
+            .ToList();
     }
 
     private bool IsFighting(Agent attacker)
@@ -200,30 +294,75 @@ public class WallCapMissionLogic : MissionLogic
         return Mission.HasAnyAgentsOfSideInRange(attacker.Position, _wallCapSettings.FightRadius, BattleSideEnum.Defender);
     }
 
+    // An attacker near him on his own level: counted from the ground, the attackers at the ladder feet
+    // 12 m below sent Coventry's wall guards back down to the court (run 8).
     private bool IsThreatened(Agent agent)
     {
-        return Mission.HasAnyAgentsOfSideInRange(agent.Position, ThreatRadius, BattleSideEnum.Attacker);
+        return HasEnemyWithin(agent, ThreatRadius);
+    }
+
+    private bool HasEnemyWithin(Agent agent, float radius)
+    {
+        if (agent.Team == null)
+        {
+            return false;
+        }
+
+        return Mission.GetNearbyEnemyAgents(agent.Position.AsVec2, radius, agent.Team, _nearbyAgents)
+            .Any(enemy => enemy.IsActive() && MathF.Abs(enemy.Position.z - agent.Position.z) <= _wallCapSettings.WallHeightBand);
     }
 
     private void LetGo(HashSet<Agent> held, List<Agent> agents)
     {
         foreach (var agent in agents)
         {
-            agent.DisableScriptedMovement();
+            _defenderReserve.Leave(agent);
+            _takenOffTheWall.Remove(agent);
+
+            if (agent.IsActive())
+            {
+                agent.DisableScriptedMovement();
+            }
+
             held.Remove(agent);
         }
     }
 
-    // The melee formations vanilla set to defend this lane's wall; archers keep their wall places.
-    private List<Agent> DefendersOf(SiegeLane lane)
+    // The infantry of the formations the AI has defending this lane's wall: the men who fill its wall
+    // formation and wait behind the barricades. Once vanilla gives the wall up, none is sent there; the
+    // cap then only takes the men above it off the wall. Archers keep their wall places.
+    private List<Agent> DefendingMenOf(SiegeLane lane)
+    {
+        return InfantryOf(formation => formation.IsAIControlled && formation.AI.Side == lane.LaneSide &&
+                                       formation.AI.ActiveBehavior is BehaviorDefendCastleKeyPosition);
+    }
+
+    // The player's own infantry when he commands the defenders: the AI gives his formations no lane, so
+    // they fill the wall formations of every lane, the nearest men first, but are never held back.
+    private List<Agent> PlayerInfantry()
+    {
+        if (Mission.DefenderTeam is not { IsPlayerTeam: true })
+        {
+            return new List<Agent>();
+        }
+
+        return InfantryOf(formation => !formation.IsAIControlled).Where(agent => !agent.IsPlayerControlled).ToList();
+    }
+
+    private List<Agent> InfantryOf(Func<Formation, bool> isWanted)
     {
         var defenders = new List<Agent>();
 
         foreach (var formation in Mission.DefenderTeam?.FormationsIncludingEmpty.Where(formation =>
-                     formation.CountOfUnits > 0 && formation.AI.Side == lane.LaneSide &&
-                     formation.AI.ActiveBehavior is BehaviorDefendCastleKeyPosition) ?? Enumerable.Empty<Formation>())
+                     formation.CountOfUnits > 0 && !_wallFormations.IsWallFormation(formation) && isWanted(formation)) ?? Enumerable.Empty<Formation>())
         {
-            formation.ApplyActionOnEachUnit(agent => defenders.Add(agent));
+            formation.ApplyActionOnEachUnit(agent =>
+            {
+                if (CountsAgainstTheCap(agent))
+                {
+                    defenders.Add(agent);
+                }
+            });
         }
 
         return defenders;

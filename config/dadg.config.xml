@@ -18,7 +18,8 @@
     <EnableWallCaps>true</EnableWallCaps>
     <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>
     <WallCapConfig>
-      <SquareMetresPerMan>3.5</SquareMetresPerMan>
+      <SquareMetresPerMan>2</SquareMetresPerMan>
+      <DefenderSquareMetresPerMan>1.1</DefenderSquareMetresPerMan>
       <LadderTopRadius>6</LadderTopRadius>
     </WallCapConfig>
   </SiegeConfig>

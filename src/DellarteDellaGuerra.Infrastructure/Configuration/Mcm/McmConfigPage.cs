@@ -150,7 +150,12 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Mcm
             .AddFloatingInteger("SquareMetresPerMan", "Wall space per man (m²)", 1f, 10f,
                 new ProxyRef<float>(() => Config.SiegeConfig.WallCapConfig.SquareMetresPerMan,
                     value => Config.SiegeConfig.WallCapConfig.SquareMetresPerMan = value),
-                property => property.SetHintText("Each defender on a ladder's wall needs this much space.")
+                property => property.SetHintText("Each attacker on a ladder's wall needs this much space.")
+                    .SetRequireRestart(true).AddValueFormat("0.0"))
+            .AddFloatingInteger("DefenderSquareMetresPerMan", "Defender wall space per man (m²)", 0.5f, 10f,
+                new ProxyRef<float>(() => Config.SiegeConfig.WallCapConfig.DefenderSquareMetresPerMan,
+                    value => Config.SiegeConfig.WallCapConfig.DefenderSquareMetresPerMan = value),
+                property => property.SetHintText("Each defending footman on a ladder's wall needs this much space.")
                     .SetRequireRestart(true).AddValueFormat("0.0"))
             .AddFloatingInteger("LadderTopRadius", "Ladder top radius (m)", 2f, 15f,
                 new ProxyRef<float>(() => Config.SiegeConfig.WallCapConfig.LadderTopRadius,

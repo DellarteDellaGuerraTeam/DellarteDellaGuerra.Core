@@ -32,13 +32,14 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
         }
 
         /// <summary>
-        /// Whether defenders are held back at all. Once the outer gate is open the fight is inside the
-        /// walls: vanilla moved the lanes' melee formations between the wall and the court every ten
-        /// seconds, and up to 59 men stayed parked at the reserve for 80 s (run 89).
+        /// Whether defenders are held back at all: whenever there is a cap, whatever the gates do.
+        /// Lifted once the outer gate was open, it let every held defender go just as the ladders
+        /// rose behind the ram, and 94-97 defenders stood on a wall capped at 15 against 15 attackers
+        /// (Coventry, 2026-12-19).
         /// </summary>
-        public bool HoldsDefenders(int defenderCap, bool outerGateIsOpen)
+        public bool HoldsDefenders(int defenderCap)
         {
-            return defenderCap > 0 && !outerGateIsOpen;
+            return defenderCap > 0;
         }
 
         /// <summary>How many more men of a side may be sent up to the lane's wall.</summary>
@@ -50,6 +51,21 @@ namespace DellarteDellaGuerra.Domain.SiegeTactics
             }
 
             return Math.Max(0, cap - onTheWall - onTheirWay);
+        }
+
+        /// <summary>
+        /// How many of the defenders already on the wall go back down to wait below: those above the
+        /// cap. A cap is a ceiling: once vanilla gave Coventry's left wall up, 18-20 defenders stood on
+        /// a wall capped at 12 (run 12).
+        /// </summary>
+        public int DefendersToTakeOffTheWall(int onTheWall, int cap)
+        {
+            if (cap <= 0)
+            {
+                return 0;
+            }
+
+            return Math.Max(0, onTheWall - cap);
         }
 
         /// <summary>How many of the defenders on their way up go back to wait below.</summary>

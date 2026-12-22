@@ -30,7 +30,7 @@ namespace DellarteDellaGuerra.Infrastructure.SiegeTactics
             {
                 var config = Siege.WallCapConfig ?? new WallCapConfig();
 
-                return new WallCapLimits(config.SquareMetresPerMan, config.LadderTopRadius);
+                return new WallCapLimits(config.SquareMetresPerMan, config.DefenderSquareMetresPerMan, config.LadderTopRadius);
             }
         }
 

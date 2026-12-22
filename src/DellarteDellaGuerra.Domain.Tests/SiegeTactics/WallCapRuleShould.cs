@@ -37,21 +37,15 @@ public class WallCapRuleShould
     }
 
     [Fact]
-    public void HoldDefendersWhileTheOuterGateIsShut()
+    public void HoldDefendersWithACap()
     {
-        Assert.True(_wallCapRule.HoldsDefenders(defenderCap: 40, outerGateIsOpen: false));
-    }
-
-    [Fact]
-    public void HoldNoDefendersOnceTheOuterGateIsOpen()
-    {
-        Assert.False(_wallCapRule.HoldsDefenders(defenderCap: 40, outerGateIsOpen: true));
+        Assert.True(_wallCapRule.HoldsDefenders(defenderCap: 40));
     }
 
     [Fact]
     public void HoldNoDefendersWithoutACap()
     {
-        Assert.False(_wallCapRule.HoldsDefenders(defenderCap: 0, outerGateIsOpen: false));
+        Assert.False(_wallCapRule.HoldsDefenders(defenderCap: 0));
     }
 
     [Fact]
@@ -94,6 +88,24 @@ public class WallCapRuleShould
     public void HoldBackTheDefendersOnTheirWayWhenOthersAlreadyFillTheWall()
     {
         Assert.Equal(10, _wallCapRule.DefendersToHoldBack(onTheWall: 35, onTheirWay: 15, cap: 40));
+    }
+
+    [Fact]
+    public void TakeTheDefendersAboveTheCapOffTheWall()
+    {
+        Assert.Equal(8, _wallCapRule.DefendersToTakeOffTheWall(onTheWall: 20, cap: 12));
+    }
+
+    [Fact]
+    public void TakeNoOneOffAWallAtOrBelowTheCap()
+    {
+        Assert.Equal(0, _wallCapRule.DefendersToTakeOffTheWall(onTheWall: 12, cap: 12));
+    }
+
+    [Fact]
+    public void TakeNoOneOffTheWallWithoutACap()
+    {
+        Assert.Equal(0, _wallCapRule.DefendersToTakeOffTheWall(onTheWall: 20, cap: 0));
     }
 
     [Fact]

@@ -31,7 +31,8 @@ public class SiegeFeatureToggleConfigTests
     {
         var limits = new SiegeFeatureToggleConfig(new FixedConfiguration(new DadgConfig())).WallCapLimits;
 
-        Assert.Equal(3.5f, limits.SquareMetresPerMan);
+        Assert.Equal(2f, limits.SquareMetresPerMan);
+        Assert.Equal(1.1f, limits.DefenderSquareMetresPerMan);
         Assert.Equal(6f, limits.LadderTopRadius);
     }
 
@@ -49,12 +50,13 @@ public class SiegeFeatureToggleConfigTests
     [Fact]
     public void WallCapNumbersComeFromTheConfiguration()
     {
-        var wallCaps = new WallCapConfig { LadderTopRadius = 3f, SquareMetresPerMan = 4f };
+        var wallCaps = new WallCapConfig { LadderTopRadius = 3f, SquareMetresPerMan = 4f, DefenderSquareMetresPerMan = 1.5f };
         var config = new DadgConfig { SiegeConfig = new SiegeConfig { WallCapConfig = wallCaps } };
 
         var limits = new SiegeFeatureToggleConfig(new FixedConfiguration(config)).WallCapLimits;
 
         Assert.Equal(3f, limits.LadderTopRadius);
         Assert.Equal(4f, limits.SquareMetresPerMan);
+        Assert.Equal(1.5f, limits.DefenderSquareMetresPerMan);
     }
 }
