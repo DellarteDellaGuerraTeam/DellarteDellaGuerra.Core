@@ -31,6 +31,11 @@ public class BehaviorBreakInnerGate : BehaviorComponent
     // point 4 m out did, while 2 m and 10 m out were reachable.
     private static readonly float[] GateSideOffsets = { 2f, 6f, 10f };
 
+    // How much longer than the way to the gate a walk to its far side may be and still count as a way
+    // round it. Any walk counted: once the ladder lanes were taken, the way round over Coventry's walls
+    // was enough, and the gate-lane formation left the inner gate at 923 of 1000 hp (run 47).
+    private const float WayRoundMetres = 40f;
+
     private readonly GateCourtRule _gateCourtRule;
     private readonly ILogger _logger;
 
@@ -128,9 +133,14 @@ public class BehaviorBreakInnerGate : BehaviorComponent
         var lane = TeamAISiegeComponent.SiegeLanes?.FirstOrDefault(l => l.LaneSide == Formation.AI.Side);
         var shouldBreak = _gateCourtRule.ShouldBreakInnerGate(
             lane is { IsBreach: true }, lane is { HasGate: true }, outerGate.IsGateOpen || outerGate.IsDestroyed,
-            _pathToCourtSide < float.MaxValue, _pathToInnerSide < float.MaxValue, Formation.AI.ActiveBehavior == this);
+            _pathToCourtSide < float.MaxValue, HasAWayRound(), Formation.AI.ActiveBehavior == this);
 
         return shouldBreak ? innerGate : null;
+    }
+
+    private bool HasAWayRound()
+    {
+        return _pathToInnerSide < float.MaxValue && (_pathToCourtSide == float.MaxValue || _pathToInnerSide <= _pathToCourtSide + WayRoundMetres);
     }
 
     // Walking distances from the formation to either side of the inner gate; MaxValue when the
