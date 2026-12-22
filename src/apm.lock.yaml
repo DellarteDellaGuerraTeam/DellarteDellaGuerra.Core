@@ -22,7 +22,7 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
   host: github.com
-  resolved_commit: ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10
+  resolved_commit: c01848810e995f356b91dfcf5d1d24fa8c5dda67
   version: unknown
   virtual_path: skills/ponytail
   is_virtual: true
@@ -40,9 +40,9 @@ dependencies:
   materialization_repo_url: JoeFwd/dadg-agent
   name: dadg-agent
   host: github.com
-  resolved_commit: 82776f772243fcbdc62b6a8d8b80f2f2a2fc96b9
-  resolved_ref: v0.3.8
-  version: 0.3.8
+  resolved_commit: 21e89704ad8e6a806bdf6047fcbff7d01c9ff987
+  resolved_ref: v0.3.9
+  version: 0.3.9
   package_type: apm_package
   deployed_files:
   - .agents/skills/bannerlord-agent-settings
@@ -140,7 +140,7 @@ dependencies:
     .agents/skills/dadg-tools-refactor/SKILL.md: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
     .agents/skills/dadg-worktree-playtest/SKILL.md: sha256:5c7bf54e3ea3b284fb6960b2e684f3322b8fedcdfde03571072d12bf8a5006a0
     .agents/skills/dadg-worktree-playtest/references/commands.md: sha256:f08751d6ad749e01ce77bfcd4f3e54da4f4ea655746cf3d60c0119a4a21dad1e
-    .claude/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
+    .claude/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:146e4f4a4a4468e9da607d9eb3fbf66b4f30745bcd045d5db51729136e14b507
     .claude/skills/bannerlord-agent-settings/SKILL.md: sha256:5279f774504991dd29b16ea21b6fa5f24962878af6a3ed2e3db58edfc6ebea5d
     .claude/skills/bannerlord-scotland-settlement-placement/SKILL.md: sha256:be0ba883d87fce6a0c9f9d22531cd133223e738a5c858f12aaa183315692343f
     .claude/skills/bannerlord-scotland-settlement-placement/agents/openai.yaml: sha256:76cd2ad72a4cfebe5aa92231d0a67d3320672178916e6ca0b4b818d048a948be
@@ -167,8 +167,8 @@ dependencies:
     .claude/skills/dadg-tools-refactor/SKILL.md: sha256:38eea471b18ba09df182371636116cd0e4d629dbf1783a1c8b50f871f930bf63
     .claude/skills/dadg-worktree-playtest/SKILL.md: sha256:5c7bf54e3ea3b284fb6960b2e684f3322b8fedcdfde03571072d12bf8a5006a0
     .claude/skills/dadg-worktree-playtest/references/commands.md: sha256:f08751d6ad749e01ce77bfcd4f3e54da4f4ea655746cf3d60c0119a4a21dad1e
-    .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
-  content_hash: sha256:2018ef1cfee240587964bc3234b6b0c35fa9747d08593f246bb0a69e75b0715a
+    .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:146e4f4a4a4468e9da607d9eb3fbf66b4f30745bcd045d5db51729136e14b507
+  content_hash: sha256:9ef58140f60848315b85cc9deadbc77491cb37a088ea5442ddc2ab401b767a2c
 - repo_url: joefwd/bannerlord-agent
   materialization_repo_url: JoeFwd/bannerlord-agent
   name: bannerlord-agent
@@ -387,7 +387,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
+  content_hash: sha256:146e4f4a4a4468e9da607d9eb3fbf66b4f30745bcd045d5db51729136e14b507
 - kind: project-relative
   target: claude
   value: .claude/skills/adversarial-reviewer
@@ -1872,7 +1872,7 @@ deployments:
   owners:
   - joefwd/dadg-agent
   active_owner: joefwd/dadg-agent
-  content_hash: sha256:ca13364b1a6bb4f33d0551b965b9b162d8dd5cf9890726c7cd00040d4733e050
+  content_hash: sha256:146e4f4a4a4468e9da607d9eb3fbf66b4f30745bcd045d5db51729136e14b507
 - kind: uri
   target: mcp
   value: bannerlord-game-controller
