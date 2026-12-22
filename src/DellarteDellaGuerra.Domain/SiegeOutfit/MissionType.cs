@@ -21,7 +21,7 @@ namespace DellarteDellaGuerra.Domain.SiegeOutfit
         HideoutAttack,
 
         /// <summary>
-        /// A stealth mission in a settlement, such as a prison break or a town event.
+        /// A stealth mission in a settlement, such as a prison break, a town event or walking a town in disguise.
         /// </summary>
         SettlementStealth
     }
