@@ -12,6 +12,10 @@ namespace DellarteDellaGuerra.Integration.SiegeOutfit;
 /// player's inventory. Saves made before the siege outfit hold old stealth gear there. Once it is empty, heroes fight
 /// sieges in their battle equipment until the player fills the siege outfit.
 /// New campaigns are left alone: their siege outfits only hold what the player has put in them.
+///
+/// Deprecated: this only migrates saves made before the siege outfit. Drop this class, its registration in
+/// SiegeOutfitServiceContainer and its AddBehavior call in SubModule with the first release that breaks save
+/// compatibility.
 /// </summary>
 public class SiegeOutfitResetCampaignBehavior : CampaignBehaviorBase
 {
