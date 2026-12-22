@@ -42,9 +42,6 @@ internal static class PoliticalMapToolbar
             ImageFitType = ImageFit.ImageFitTypes.Contain,
             ImageFitHorizontalAlignment = ImageFit.ImageHorizontalAlignments.Center,
             ImageFitVerticalAlignment = ImageFit.ImageVerticalAlignments.Center,
-            // Gauntlet HSV factors are percentage offsets, with zero leaving the sprite unchanged.
-            SaturationFactor = -100f,
-            ValueFactor = -40f,
             ExtendTop = -4,
             ExtendBottom = -4,
             ExtendLeft = -4,
