@@ -15,7 +15,7 @@
   </PrivateWarConfig>
   <SiegeConfig>
     <EnableSiegeAi>true</EnableSiegeAi>
-    <EnableWallCaps>true</EnableWallCaps>
+    <EnableWallCaps>false</EnableWallCaps>
     <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>
     <WallCapConfig>
       <SquareMetresPerMan>2</SquareMetresPerMan>

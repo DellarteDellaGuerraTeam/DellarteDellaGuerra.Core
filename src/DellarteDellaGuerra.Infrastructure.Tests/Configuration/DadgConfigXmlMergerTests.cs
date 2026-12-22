@@ -25,7 +25,7 @@ public class DadgConfigXmlMergerTests
         "  </PrivateWarConfig>\n" +
         "  <SiegeConfig>\n" +
         "    <EnableSiegeAi>true</EnableSiegeAi>\n" +
-        "    <EnableWallCaps>true</EnableWallCaps>\n" +
+        "    <EnableWallCaps>false</EnableWallCaps>\n" +
         "    <EnableSiegeDiagnostics>false</EnableSiegeDiagnostics>\n" +
         "    <WallCapConfig>\n" +
         "      <SquareMetresPerMan>2</SquareMetresPerMan>\n" +

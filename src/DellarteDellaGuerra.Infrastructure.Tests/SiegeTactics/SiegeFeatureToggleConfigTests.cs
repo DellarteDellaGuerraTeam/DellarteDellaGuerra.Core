@@ -7,12 +7,12 @@ namespace DellarteDellaGuerra.Infrastructure.Tests.SiegeTactics;
 public class SiegeFeatureToggleConfigTests
 {
     [Fact]
-    public void SiegeAiAndWallCapsAreOnWhenTheConfigurationIsMissing()
+    public void SiegeAiIsOnAndWallCapsAreOffWhenTheConfigurationIsMissing()
     {
         var toggle = new SiegeFeatureToggleConfig(new FixedConfiguration(null));
 
         Assert.True(toggle.IsSiegeAiEnabled);
-        Assert.True(toggle.AreWallCapsEnabled);
+        Assert.False(toggle.AreWallCapsEnabled);
         Assert.False(toggle.IsSiegeDiagnosticsEnabled);
     }
 

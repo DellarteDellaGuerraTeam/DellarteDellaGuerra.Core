@@ -8,7 +8,7 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Models
         public bool EnableSiegeAi { get; set; } = true;
 
         [XmlElement(ElementName = "EnableWallCaps")]
-        public bool EnableWallCaps { get; set; } = true;
+        public bool EnableWallCaps { get; set; } = false;
 
         [XmlElement(ElementName = "EnableSiegeDiagnostics")]
         public bool EnableSiegeDiagnostics { get; set; }
