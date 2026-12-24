@@ -30,6 +30,8 @@ using DellarteDellaGuerra.Integration.Hideouts;
 using DellarteDellaGuerra.Integration.Music.Patches;
 using DellarteDellaGuerra.Integration.Naval;
 using DellarteDellaGuerra.Integration.PrivateWars;
+using DellarteDellaGuerra.Integration.Recruitment;
+using DellarteDellaGuerra.Domain.Recruitment;
 using HarmonyLib;
 using DellarteDellaGuerra.Integration.ExpandedTemplateApi.Logging;
 using DellarteDellaGuerra.Integration.Music.Patches;
@@ -143,6 +145,21 @@ namespace DellarteDellaGuerra.Integration
         {
             LogManager.Shutdown();
             _serviceProvider.GetRequiredService<DadgConfigWatcher>().Destroy();
+        }
+
+        // Bannerlord.PrivateWars adds its volunteer model in InitializeGameStarter, after this module's.
+        // OnGameStart runs once every module has done so, so this wraps that model instead of being
+        // replaced by it.
+        protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
+        {
+            if (game.GameType is not Campaign || gameStarterObject is not CampaignGameStarter campaignGameStarter)
+            {
+                return;
+            }
+
+            campaignGameStarter.AddModel(new DadgVolunteerModel(
+                campaignGameStarter.Models.OfType<VolunteerModel>().Last(),
+                new CastleVillageVolunteerPolicy()));
         }
 
         protected override void InitializeGameStarter(Game game, IGameStarter starterObject)
