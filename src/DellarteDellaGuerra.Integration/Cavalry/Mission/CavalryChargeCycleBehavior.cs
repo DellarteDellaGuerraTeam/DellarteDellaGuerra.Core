@@ -28,23 +28,39 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
 {
     private const float ApproachDistance = 20f;
 
+    // A rider halted this slowly with no enemy this close is waiting, not stuck in the melee.
+    private const float HaltedSpeed = 1f;
+    private const float MeleeDistance = 10f;
+
+    // Most tactics weight vanilla's plain charge as much as this one for cavalry; this sees it beaten.
+    private const float OutrankFactor = 10f;
+
     private readonly CavalryChargeCycle _cavalryChargeCycle;
     private readonly CavalryRideOut _cavalryRideOut;
+    private readonly EnemyStrength _enemyStrength;
     private readonly ILogger _logger;
 
     private Vec2 _chargeDirection = Vec2.Invalid;
     private WorldPosition _reformPosition;
+    private Formation _chargedFormation;
     private int _cycles;
     private bool _followsPlayerCharge;
 
     public CavalryChargeCycleBehavior(Formation formation, CavalryChargeCycle cavalryChargeCycle,
-        CavalryRideOut cavalryRideOut, ILogger logger)
+        CavalryRideOut cavalryRideOut, EnemyStrength enemyStrength, ILogger logger)
         : base(formation)
     {
         _cavalryChargeCycle = cavalryChargeCycle;
         _cavalryRideOut = cavalryRideOut;
+        _enemyStrength = enemyStrength;
         _logger = logger;
     }
+
+    /// <summary>
+    /// Whether the enemy is broken, so vanilla's plain charge, every rider at the nearest enemy, should run
+    /// down the survivors instead of this cycle.
+    /// </summary>
+    public bool IsMoppingUp => _enemyStrength.IsBroken;
 
     /// <summary>Whether the formation is riding out to reform, which it does at full gallop.</summary>
     public bool IsRidingOut => _cavalryChargeCycle.Phase == CavalryChargePhase.Withdrawing &&
@@ -78,9 +94,49 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
         Formation.SetFacingOrder(CurrentFacingOrder);
     }
 
+    protected override float GetAiWeight()
+    {
+        var weight = base.GetAiWeight();
+
+        if (!Formation.QuerySystem.IsCavalryFormation)
+        {
+            return weight;
+        }
+
+        _enemyStrength.Observe(FightingEnemies());
+        return _enemyStrength.IsBroken ? 0f : weight * OutrankFactor;
+    }
+
+    private int FightingEnemies()
+    {
+        var fighting = 0;
+
+        foreach (var team in TaleWorlds.MountAndBlade.Mission.Current.Teams)
+        {
+            if (!team.IsEnemyOf(Formation.Team))
+            {
+                continue;
+            }
+
+            foreach (var agent in team.ActiveAgents)
+            {
+                if (!agent.IsRunningAway)
+                {
+                    fighting++;
+                }
+            }
+        }
+
+        return fighting;
+    }
+
     protected override void CalculateCurrentOrder()
     {
-        var target = Formation.CachedClosestEnemyFormation;
+        // Riding away from the charged formation brings others closer; following the closest one made
+        // the reform point jump between them, and the riders circled instead of getting out.
+        var target = _cavalryChargeCycle.Phase != CavalryChargePhase.Charging && _chargedFormation?.CountOfUnits > 0
+            ? _chargedFormation.QuerySystem
+            : Formation.CachedClosestEnemyFormation;
 
         if (target == null || !Formation.QuerySystem.IsCavalryFormation)
         {
@@ -116,8 +172,7 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
         if (phase == CavalryChargePhase.Withdrawing)
         {
             _cycles++;
-            _cavalryRideOut.Choose(Formation.CachedAveragePosition, target.Formation.CachedMedianPosition,
-                _chargeDirection);
+            _chargedFormation = target.Formation;
         }
 
         _logger.Info($"[cavalry-ai t={time:F1}] {Formation.Team.Side} {Formation.FormationIndex} " +
@@ -140,8 +195,15 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
         var enemyNear = TaleWorlds.MountAndBlade.Mission.Current.GetNearbyEnemyAgentCount(Formation.Team,
             Formation.CachedAveragePosition, CavalryChargeCycle.EnemyNearDistance) > 0;
 
+        // While charging, the ride-out is chosen every tick: its reach says whether there is room for one.
+        if (_cavalryChargeCycle.Phase == CavalryChargePhase.Charging)
+        {
+            _cavalryRideOut.Choose(Formation.CachedAveragePosition, target.Formation.CachedMedianPosition,
+                _chargeDirection);
+        }
+
         return new CavalryChargeSituation(time, distance, speedRatio, targetIsMounted, RunUpRatio(targetPosition),
-            enemyNear);
+            enemyNear, _cavalryRideOut.Reach);
     }
 
     private float RunUpRatio(Vec2 targetPosition)
@@ -153,13 +215,27 @@ public class CavalryChargeCycleBehavior : BehaviorTacticalCharge
         {
             riders++;
 
-            if (agent.Position.AsVec2.Distance(targetPosition) >= _cavalryRideOut.RunUpDistance)
+            if (HasRunUp(agent, targetPosition))
             {
                 withRunUp++;
             }
         });
 
         return riders > 0 ? (float)withRunUp / riders : 0f;
+    }
+
+    // A rider halted short of the run-up and clear of the melee has gone as far as he can: a map edge or his
+    // own formation's ranks held them there, and a formation waited 17 minutes for them (2026-12-24).
+    private bool HasRunUp(Agent agent, Vec2 targetPosition)
+    {
+        if (agent.Position.AsVec2.Distance(targetPosition) >= _cavalryRideOut.RunUpDistance)
+        {
+            return true;
+        }
+
+        return (agent.MountAgent ?? agent).Velocity.AsVec2.Length < HaltedSpeed &&
+               TaleWorlds.MountAndBlade.Mission.Current.GetNearbyEnemyAgentCount(Formation.Team,
+                   agent.Position.AsVec2, MeleeDistance) == 0;
     }
 
     private void IssueOrderFor(CavalryChargePhase phase, FormationQuerySystem target)

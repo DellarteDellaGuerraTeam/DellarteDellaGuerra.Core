@@ -5,6 +5,8 @@ namespace DellarteDellaGuerra.Domain.Combat
         Default,
         OneHandedSword,
         TwoHandedSword,
-        TwoHandedPolearm
+        TwoHandedPolearm,
+        Arrow,
+        Bolt
     }
 }

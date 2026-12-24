@@ -93,21 +93,23 @@ public class CavalryChargeCycleTests
     }
 
     [Fact]
-    public void AWithdrawEndsOnceHalfTheRidersAreOut()
+    public void ATargetWithNoRoomToRideOutStaysAMelee()
     {
-        var cycle = Withdrawing(at: 4f);
+        var cycle = new CavalryChargeCycle();
 
-        Assert.Equal(CavalryChargePhase.Withdrawing, cycle.Advance(At(10f, distance: 70f, Moving, runUp: 0.4f)));
-        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(11f, distance: 80f, Moving, runUp: 0.5f)));
+        cycle.Advance(At(0f, distance: 10f, Stalled, rideOutReach: 60f));
+        var phase = cycle.Advance(At(30f, distance: 10f, Stalled, rideOutReach: 60f));
+
+        Assert.Equal(CavalryChargePhase.Charging, phase);
     }
 
     [Fact]
-    public void AWithdrawGivesUpAfterTwentySeconds()
+    public void AWithdrawEndsOnceMostRidersAreOut()
     {
         var cycle = Withdrawing(at: 4f);
 
-        Assert.Equal(CavalryChargePhase.Withdrawing, cycle.Advance(At(23.5f, distance: 60f, Moving, runUp: 0.1f)));
-        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(24f, distance: 60f, Moving, runUp: 0.1f)));
+        Assert.Equal(CavalryChargePhase.Withdrawing, cycle.Advance(At(10f, distance: 120f, Moving, runUp: 0.7f)));
+        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(11f, distance: 130f, Moving, runUp: 0.8f)));
     }
 
     [Fact]
@@ -122,11 +124,21 @@ public class CavalryChargeCycleTests
     }
 
     [Fact]
-    public void AReformWaitsBrieflyForTheStragglers()
+    public void AWithdrawWaitsForRidersStillStuckInTheMelee()
+    {
+        var cycle = Withdrawing(at: 4f);
+
+        var phase = cycle.Advance(At(120f, distance: 110f, Stalled, runUp: 0.7f));
+
+        Assert.Equal(CavalryChargePhase.Withdrawing, phase);
+    }
+
+    [Fact]
+    public void AReformWaitsForTheStragglers()
     {
         var cycle = Reforming(at: 20f);
 
-        var phase = cycle.Advance(At(22f, distance: 100f, Moving, runUp: 0.5f));
+        var phase = cycle.Advance(At(60f, distance: 140f, Moving, runUp: 0.7f));
 
         Assert.Equal(CavalryChargePhase.Reforming, phase);
     }
@@ -136,17 +148,18 @@ public class CavalryChargeCycleTests
     {
         var cycle = Reforming(at: 20f);
 
-        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(20.5f, distance: 100f, Moving, runUp: 0.9f)));
-        Assert.Equal(CavalryChargePhase.Charging, cycle.Advance(At(21f, distance: 100f, Moving, runUp: 0.6f)));
+        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(20.5f, distance: 140f, Moving, runUp: 1f)));
+        Assert.Equal(CavalryChargePhase.Charging, cycle.Advance(At(21f, distance: 140f, Moving, runUp: 0.8f)));
     }
 
     [Fact]
-    public void AReformNeverLastsMoreThanFourSeconds()
+    public void AReformWhoseRidersDriftedOffRidesOutAgain()
     {
         var cycle = Reforming(at: 20f);
 
-        Assert.Equal(CavalryChargePhase.Reforming, cycle.Advance(At(23.5f, distance: 100f, Moving, runUp: 0.2f)));
-        Assert.Equal(CavalryChargePhase.Charging, cycle.Advance(At(24f, distance: 100f, Moving, runUp: 0.2f)));
+        var phase = cycle.Advance(At(40f, distance: 127f, Moving, runUp: 0.4f));
+
+        Assert.Equal(CavalryChargePhase.Withdrawing, phase);
     }
 
     [Fact]
@@ -164,7 +177,7 @@ public class CavalryChargeCycleTests
     {
         var cycle = Reforming(at: 20f);
 
-        var phase = cycle.Advance(At(20.5f, distance: 40f, Moving, runUp: 0.2f));
+        var phase = cycle.Advance(At(20.5f, distance: 40f, Moving, runUp: 0.9f));
 
         Assert.Equal(CavalryChargePhase.Reforming, phase);
     }
@@ -174,7 +187,7 @@ public class CavalryChargeCycleTests
     {
         var cycle = Reforming(at: 20f);
 
-        cycle.Advance(At(22f, distance: 100f, Moving, runUp: 0.9f));
+        cycle.Advance(At(22f, distance: 140f, Moving, runUp: 1f));
         var phase = cycle.Advance(At(30f, distance: 40f, Moving));
 
         Assert.Equal(CavalryChargePhase.Charging, phase);
@@ -196,13 +209,13 @@ public class CavalryChargeCycleTests
     {
         var cycle = Withdrawing(at: 4f);
 
-        cycle.Advance(At(at, distance: 90f, Moving, runUp: 0.6f));
+        cycle.Advance(At(at, distance: 140f, Moving, runUp: 0.95f));
 
         Assert.Equal(CavalryChargePhase.Reforming, cycle.Phase);
         return cycle;
     }
 
     private static CavalryChargeSituation At(float time, float distance, float speedRatio,
-        bool targetIsMounted = false, float runUp = 0f, bool enemyNear = false) =>
-        new(time, distance, speedRatio, targetIsMounted, runUp, enemyNear);
+        bool targetIsMounted = false, float runUp = 0f, bool enemyNear = false, float rideOutReach = 150f) =>
+        new(time, distance, speedRatio, targetIsMounted, runUp, enemyNear, rideOutReach);
 }

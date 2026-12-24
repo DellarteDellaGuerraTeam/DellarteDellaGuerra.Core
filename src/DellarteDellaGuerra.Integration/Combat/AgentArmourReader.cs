@@ -59,6 +59,10 @@ namespace DellarteDellaGuerra.Integration.Combat
                     return CombatWeaponClass.TwoHandedSword;
                 case WeaponClass.TwoHandedPolearm:
                     return CombatWeaponClass.TwoHandedPolearm;
+                case WeaponClass.Arrow:
+                    return CombatWeaponClass.Arrow;
+                case WeaponClass.Bolt:
+                    return CombatWeaponClass.Bolt;
                 default:
                     return CombatWeaponClass.Default;
             }

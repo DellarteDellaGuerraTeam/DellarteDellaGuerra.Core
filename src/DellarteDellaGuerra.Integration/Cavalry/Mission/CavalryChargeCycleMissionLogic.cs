@@ -12,6 +12,9 @@ namespace DellarteDellaGuerra.Integration.Cavalry.Mission;
 /// vanilla still adds everything, and this behaviour stays first in the list. That is the instance that
 /// SetBehaviorWeight&lt;BehaviorTacticalCharge&gt; finds, so the vanilla copy is never weighted. No Harmony.
 ///
+/// Vanilla's TacticCharge is swapped for <see cref="CavalryCycleTacticCharge"/>, or cavalry under the
+/// all-out charge would never use this behaviour.
+///
 /// MissionCombatantsLogic.EarlyStart has added the team AIs by AfterStart, and no agent has spawned yet.
 /// Siege and sally-out team AIs are left alone.
 ///
@@ -47,6 +50,9 @@ public class CavalryChargeCycleMissionLogic : MissionLogic
             }
 
             team.OnOrderIssued += OnOrderIssued;
+            // MissionCombatantsLogic gives every field-battle team AI a TacticCharge.
+            team.RemoveTacticOption(typeof(TacticCharge));
+            team.AddTacticOption(new CavalryCycleTacticCharge(team));
 
             foreach (var formation in team.FormationsIncludingSpecialAndEmpty)
             {
@@ -122,7 +128,7 @@ public class CavalryChargeCycleMissionLogic : MissionLogic
             return false;
         }
 
-        formation.AI.AddAiBehavior(new CavalryChargeCycleBehavior(formation, new CavalryChargeCycle(), new CavalryRideOut(),
+        formation.AI.AddAiBehavior(new CavalryChargeCycleBehavior(formation, new CavalryChargeCycle(), new CavalryRideOut(), new EnemyStrength(),
             _loggerFactory.CreateLogger<CavalryChargeCycleBehavior>()));
         return true;
     }

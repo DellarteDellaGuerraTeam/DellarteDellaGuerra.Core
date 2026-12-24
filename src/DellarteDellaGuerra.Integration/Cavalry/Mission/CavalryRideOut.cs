@@ -39,11 +39,11 @@ public class CavalryRideOut
     public float Turn { get; private set; }
 
     /// <summary>
-    /// How far from the target a rider must be to count as out: the full run-up, or nearly the whole
-    /// ride-out when the boundary cuts it short, so the formation is not left waiting for riders who
-    /// cannot get any further.
+    /// How far from the target a rider must be to count as out: at the reform point, give or take a
+    /// formation's depth. It follows the reach, so a ride-out the boundary cuts short does not leave the
+    /// formation waiting for riders who cannot get any further.
     /// </summary>
-    public float RunUpDistance => MathF.Min(CavalryChargeCycle.RunUpDistance, _reach - StragglerAllowance);
+    public float RunUpDistance => _reach - StragglerAllowance;
 
     // Ride out on the side the formation already stands, which after a pass is the far side and when
     // stuck in front is straight back out. A formation sitting on the target's centre has no such side,
@@ -69,6 +69,12 @@ public class CavalryRideOut
                 _direction = turned;
                 Turn = turn;
             }
+
+            // No other turn can reach further than the full ride-out.
+            if (_reach >= CavalryChargeCycle.WithdrawDistance)
+            {
+                break;
+            }
         }
     }
 
@@ -81,17 +87,21 @@ public class CavalryRideOut
         return reformPosition;
     }
 
+    // Walks out from the target and stops at the first hole, so houses, walls and other static
+    // obstacles, which cut the navmesh, shorten the reach.
+    // shortcut: samples every 10 m, so a narrow obstacle or a prop that leaves the navmesh whole is
+    // missed; raycast instead if cavalry still wheel into clutter.
     private static float ReachAlong(WorldPosition origin, Vec2 direction)
     {
-        for (var reach = CavalryChargeCycle.WithdrawDistance; reach > MinimumReach; reach -= ReachStep)
+        var reach = 0f;
+
+        while (reach < CavalryChargeCycle.WithdrawDistance &&
+               IsReachable(origin, origin.AsVec2 + direction * (reach + ReachStep)))
         {
-            if (IsReachable(origin, origin.AsVec2 + direction * reach))
-            {
-                return reach;
-            }
+            reach += ReachStep;
         }
 
-        return MinimumReach;
+        return MathF.Max(reach, MinimumReach);
     }
 
     private static bool IsReachable(WorldPosition origin, Vec2 point)

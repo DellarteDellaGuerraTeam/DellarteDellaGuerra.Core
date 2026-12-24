@@ -47,8 +47,9 @@ namespace DellarteDellaGuerra.Integration.Combat
                 return;
             }
 
-            starter.AddModel(new DadgStrikeMagnitudeModel(_halfSword, _nonTipThrust));
-            starter.AddModel(new DadgAgentApplyDamageModel(_armourReader, _absorption, new BracedPikeDamage()));
+            starter.AddModel(new DadgStrikeMagnitudeModel(_halfSword, _nonTipThrust, new FirearmArmourPiercing()));
+            starter.AddModel(new DadgAgentApplyDamageModel(_armourReader, _absorption, new FootAgainstMountDamage(),
+                new HookDismount(), new MissileHeadshot()));
             starter.AddModel(new DadgItemValueModel(_catalog, _loggerFactory));
         }
     }

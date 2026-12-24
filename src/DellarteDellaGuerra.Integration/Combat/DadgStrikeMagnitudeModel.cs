@@ -6,18 +6,22 @@ using TaleWorlds.MountAndBlade.ComponentInterfaces;
 namespace DellarteDellaGuerra.Integration.Combat
 {
     /// <summary>
-    /// Scales half-sword swings and thrusts behind the point. Everything else stays with the wrapped model,
-    /// so armour, shields, perks and the damage formula are untouched.
+    /// Scales half-sword swings and thrusts behind the point, and halves armour against bullets
+    /// (<see cref="FirearmArmourPiercing"/>). Everything else stays with the wrapped model, so shields, perks and
+    /// the damage formula are untouched.
     /// </summary>
     public class DadgStrikeMagnitudeModel : StrikeMagnitudeCalculationModel
     {
         private readonly HalfSword _halfSword;
         private readonly NonTipThrust _nonTipThrust;
+        private readonly FirearmArmourPiercing _firearmArmourPiercing;
 
-        public DadgStrikeMagnitudeModel(HalfSword halfSword, NonTipThrust nonTipThrust)
+        public DadgStrikeMagnitudeModel(HalfSword halfSword, NonTipThrust nonTipThrust,
+            FirearmArmourPiercing firearmArmourPiercing)
         {
             _halfSword = halfSword;
             _nonTipThrust = nonTipThrust;
+            _firearmArmourPiercing = firearmArmourPiercing;
         }
 
         public override float CalculateAdjustedArmorForBlow(in AttackInformation attackInformation,
@@ -25,8 +29,11 @@ namespace DellarteDellaGuerra.Integration.Combat
             BasicCharacterObject attackerCaptainCharacter, BasicCharacterObject victimCharacter,
             BasicCharacterObject victimCaptainCharacter, WeaponComponentData weaponComponent)
         {
-            return BaseModel.CalculateAdjustedArmorForBlow(in attackInformation, in collisionData, baseArmor,
+            var armour = BaseModel.CalculateAdjustedArmorForBlow(in attackInformation, in collisionData, baseArmor,
                 attackerCharacter, attackerCaptainCharacter, victimCharacter, victimCaptainCharacter, weaponComponent);
+
+            return _firearmArmourPiercing.EffectiveArmour(armour,
+                AgentArmourReader.BlowTypeOf((DamageTypes)collisionData.DamageType, weaponComponent?.WeaponClass));
         }
 
         // Same conditions as the blunt override in MissionCombatMechanicsHelper.GetAttackCollisionResults.

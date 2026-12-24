@@ -9,21 +9,34 @@ namespace DellarteDellaGuerra.Integration.Combat
     /// <summary>
     /// Takes the armour's absorption off the final damage. AgentApplyDamageModel.CalculateDamage ends with
     /// ApplyGeneralDamageModifiers, so the absorbed fraction comes off last. That step also runs for blocked hits, which
-    /// never touched the armour. A pike braced on foot hits a horse harder (<see cref="BracedPikeDamage"/>).
+    /// never touched the armour. Men on foot hit horses harder (<see cref="FootAgainstMountDamage"/>) and hook
+    /// stalled riders down (<see cref="HookDismount"/>). Plate helmets lose vanilla's double damage for an arrow
+    /// in the head (<see cref="MissileHeadshot"/>).
     /// Everything else stays with the wrapped model.
     /// </summary>
     public class DadgAgentApplyDamageModel : AgentApplyDamageModel
     {
+        // Vanilla horse charges did about 2 damage at 6-10 m/s and 6 at a gallop. 8 rolled over braced bills
+        // without loss (2026-12-24 set-piece test); 4 is the next try.
+        private const float HorseChargeOnFootScale = 4f;
+
+        // Gallop speed in m/s; slower horses, bogged down in the crowd, still hurt but leave men standing.
+        private const float KnockDownChargeSpeed = 11f;
+
         private readonly AgentArmourReader _armourReader;
         private readonly ArmourAbsorption _absorption;
-        private readonly BracedPikeDamage _bracedPikeDamage;
+        private readonly FootAgainstMountDamage _footAgainstMountDamage;
+        private readonly HookDismount _hookDismount;
+        private readonly MissileHeadshot _missileHeadshot;
 
         public DadgAgentApplyDamageModel(AgentArmourReader armourReader, ArmourAbsorption absorption,
-            BracedPikeDamage bracedPikeDamage)
+            FootAgainstMountDamage footAgainstMountDamage, HookDismount hookDismount, MissileHeadshot missileHeadshot)
         {
             _armourReader = armourReader;
             _absorption = absorption;
-            _bracedPikeDamage = bracedPikeDamage;
+            _footAgainstMountDamage = footAgainstMountDamage;
+            _hookDismount = hookDismount;
+            _missileHeadshot = missileHeadshot;
         }
 
         public override float ApplyGeneralDamageModifiers(in AttackInformation attackInformation,
@@ -40,9 +53,12 @@ namespace DellarteDellaGuerra.Integration.Combat
             var blow = DadgStrikeMagnitudeModel.BlowTypeOf(in attackInformation, in collisionData,
                 weapon.IsEmpty ? null : weapon.CurrentUsageItem);
             var material = _armourReader.MaterialAt(victim, collisionData.VictimHitBodyPart);
+            var weaponClass = AgentArmourReader.WeaponClassOf(weapon.IsEmpty ? null : weapon.CurrentUsageItem);
+            var headOrNeck = collisionData.VictimHitBodyPart == BoneBodyPartType.Head ||
+                             collisionData.VictimHitBodyPart == BoneBodyPartType.Neck;
 
-            return damage * (1f - _absorption.Absorbed(material, blow,
-                AgentArmourReader.WeaponClassOf(weapon.IsEmpty ? null : weapon.CurrentUsageItem)));
+            return _missileHeadshot.Apply(damage * (1f - _absorption.Absorbed(material, blow, weaponClass)),
+                weaponClass, headOrNeck, material);
         }
 
         public override bool IsDamageIgnored(in AttackInformation attackInformation,
@@ -55,11 +71,15 @@ namespace DellarteDellaGuerra.Integration.Combat
             in AttackCollisionData collisionData, float baseDamage)
         {
             var damage = BaseModel.ApplyDamageAmplifications(in attackInformation, in collisionData, baseDamage);
-            var bracedOnFoot = attackInformation.IsAttackerAgentDoingPassiveAttack &&
-                               attackInformation.IsAttackerAgentHuman && !attackInformation.DoesAttackerHaveMountAgent;
+            var attackerOnFoot = attackInformation.IsAttackerAgentHuman && !attackInformation.DoesAttackerHaveMountAgent;
 
             // After armour and past the 500 magnitude cap, which a braced hit at the gallop already reaches.
-            return _bracedPikeDamage.Apply(damage, bracedOnFoot, attackInformation.IsVictimAgentMount);
+            damage = _footAgainstMountDamage.Apply(damage, attackerOnFoot, attackInformation.IsVictimAgentMount);
+
+            return collisionData.IsHorseCharge && attackInformation.IsVictimAgentHuman
+                && !attackInformation.DoesVictimHaveMountAgent
+                ? damage * HorseChargeOnFootScale
+                : damage;
         }
 
         public override float ApplyDamageScaling(in AttackInformation attackInformation,
@@ -195,8 +215,17 @@ namespace DellarteDellaGuerra.Integration.Combat
         public override bool DecideAgentDismountedByBlow(Agent attackerAgent, Agent victimAgent,
             in AttackCollisionData collisionData, WeaponComponentData attackerWeapon, in Blow blow)
         {
-            return BaseModel.DecideAgentDismountedByBlow(attackerAgent, victimAgent, in collisionData, attackerWeapon,
-                in blow);
+            if (BaseModel.DecideAgentDismountedByBlow(attackerAgent, victimAgent, in collisionData, attackerWeapon,
+                    in blow))
+            {
+                return true;
+            }
+
+            var mount = victimAgent.MountAgent;
+            var polearmSwingOnFoot = !attackerAgent.HasMount && blow.StrikeType == StrikeType.Swing
+                && attackerWeapon?.WeaponClass == WeaponClass.TwoHandedPolearm;
+            return mount != null && victimAgent.Health - collisionData.InflictedDamage >= 1f
+                && _hookDismount.PullsOff(polearmSwingOnFoot, mount.Velocity.AsVec2.Length, MBRandom.RandomFloat);
         }
 
         public override bool DecideAgentKnockedBackByBlow(Agent attackerAgent, Agent victimAgent,
@@ -209,6 +238,12 @@ namespace DellarteDellaGuerra.Integration.Combat
         public override bool DecideAgentKnockedDownByBlow(Agent attackerAgent, Agent victimAgent,
             in AttackCollisionData collisionData, WeaponComponentData attackerWeapon, in Blow blow)
         {
+            if (collisionData.IsHorseCharge
+                && (attackerAgent.MountAgent ?? attackerAgent).Velocity.AsVec2.Length < KnockDownChargeSpeed)
+            {
+                return false;
+            }
+
             return BaseModel.DecideAgentKnockedDownByBlow(attackerAgent, victimAgent, in collisionData, attackerWeapon,
                 in blow);
         }
