@@ -6,6 +6,7 @@ using Bannerlord.ExpandedTemplate.API.HeroOutfits;
 using DellarteDellaGuerra.Domain.SiegeOutfit;
 using DellarteDellaGuerra.Integration.ExpandedTemplateApi.SiegeOutfit;
 using DellarteDellaGuerra.Integration.SiegeOutfit;
+using DellarteDellaGuerra.Integration.Tutorials;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
 using DellarteDellaGuerra.Dialogue.Api.Campaign;
@@ -174,6 +175,7 @@ namespace DellarteDellaGuerra.Integration
             campaignGameStarter.AddBehavior(new PrisonBreakRescueDialogueBehavior());
             campaignGameStarter.AddBehavior(new PrisonBreakStoneHintBehavior());
             campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SiegeOutfitResetCampaignBehavior>());
+            campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<SiegeOutfitTutorialCampaignBehavior>());
             campaignGameStarter.AddBehavior(new NavmeshDiagnosticsCampaignBehavior(
                 _serviceProvider.GetRequiredService<ILoggerFactory>()));
 
@@ -263,6 +265,18 @@ namespace DellarteDellaGuerra.Integration
             Campaign.Current.CampaignMissionManager = new PrisonBreakCampaignMissionManager(
                 Campaign.Current.CampaignMissionManager,
                 _serviceProvider.GetRequiredService<PrisonBreakMissionOpener>());
+
+            _serviceProvider.GetRequiredService<CampaignTutorialSystem>().Start();
+        }
+
+        public override void OnGameEnd(Game game)
+        {
+            base.OnGameEnd(game);
+
+            if (game.GameType is Campaign)
+            {
+                _serviceProvider.GetRequiredService<CampaignTutorialSystem>().Stop();
+            }
         }
 
         // The siege diagnostics log several lines a second (the ladder-top trace ten times a second),

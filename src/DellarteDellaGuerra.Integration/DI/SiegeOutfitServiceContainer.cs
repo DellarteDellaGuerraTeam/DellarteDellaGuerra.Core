@@ -1,5 +1,7 @@
 using Bannerlord.ExpandedTemplate.API.HeroOutfits;
+using DellarteDellaGuerra.Domain.SiegeOutfit;
 using DellarteDellaGuerra.Integration.SiegeOutfit;
+using DellarteDellaGuerra.Integration.Tutorials;
 using DellarteDellaGuerra.Integration.UI.Inventory;
 using Harmony.DependencyInjection.Patches;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,11 @@ public static class SiegeOutfitServiceContainer
 
         // Transient: it holds a per-save flag, so each campaign needs its own instance.
         services.AddTransient<SiegeOutfitResetCampaignBehavior>();
+
+        // Transient too: whether the tutorial has been seen is kept per save.
+        services.AddTransient<SiegeOutfitTutorial>();
+        services.AddTransient<SiegeOutfitTutorialCampaignBehavior>();
+        services.AddSingleton<CampaignTutorialSystem>();
         return services;
     }
 }
