@@ -10,6 +10,9 @@ using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.MainMenu;
 using DellarteDellaGuerra.DisplayCompilingShaders.Providers;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
+using DellarteDellaGuerra.Domain.Diplomacy;
+using DellarteDellaGuerra.Domain.Diplomacy.Port;
+using DellarteDellaGuerra.Infrastructure.Diplomacy.Spi;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders.Ports;
 using DellarteDellaGuerra.Domain.GraphicsQuality;
@@ -151,6 +154,10 @@ public class DadgServiceContainer
         services.AddSingleton<CampaignBehaviourDisabler>();
         services.AddSingleton<DadgBattleSceneLoader>();
         services.AddSingleton<DadgCampaignTimeModel>();
+
+        // Built anew for each campaign start, so an edit to dadg_constant_wars.xml applies to the next game loaded.
+        services.AddSingleton<IConstantWarRepository, ConstantWarXmlRepository>();
+        services.AddTransient<ConstantWarPolicy>();
         services.AddSingleton<DadgCampaignStartButtonAdder>();
         services.AddSingleton<VanillaCampaignButtonsRemover>();
         services.AddSingleton<CampaignButtonsQualityGuard>();

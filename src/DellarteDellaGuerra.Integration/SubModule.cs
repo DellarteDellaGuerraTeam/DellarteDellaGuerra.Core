@@ -9,6 +9,8 @@ using DellarteDellaGuerra.Integration.SiegeOutfit;
 using DellarteDellaGuerra.DisableNativeBehaviour.MissionBehaviours;
 using DellarteDellaGuerra.DisplayCompilingShaders;
 using DellarteDellaGuerra.Dialogue.Api.Campaign;
+using DellarteDellaGuerra.Diplomacy;
+using DellarteDellaGuerra.Domain.Diplomacy;
 using DellarteDellaGuerra.MainMenu;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
@@ -163,6 +165,10 @@ namespace DellarteDellaGuerra.Integration
                 campaignGameStarter.Models.OfType<HeroCreationModel>().Last()));
             campaignGameStarter.AddModel(_serviceProvider.GetRequiredService<DadgCampaignTimeModel>());
             _serviceProvider.GetRequiredService<PrivateWarsFeatureInstaller>().InstallCampaign(campaignGameStarter);
+
+            campaignGameStarter.AddModel(
+                new DadgDiplomacyModel(_serviceProvider.GetRequiredService<ConstantWarPolicy>()));
+            campaignGameStarter.AddBehavior(new ConstantWarCampaignBehavior());
 
             campaignGameStarter.AddModel(new DadgMapWeatherModel(
                 campaignGameStarter.Models.OfType<MapWeatherModel>().Last()));
