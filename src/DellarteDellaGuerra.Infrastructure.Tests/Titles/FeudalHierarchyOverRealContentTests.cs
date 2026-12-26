@@ -121,7 +121,7 @@ public class FeudalHierarchyOverRealContentTests
         var vassalsByLiege = holdingClans.ToDictionary(clan => clan, content.DirectVassals);
         IReadOnlyList<string> england = content.HoldingClansUnder("kingdom_england");
 
-        Assert.Equal(25, vassalsByLiege[Crown].Count);
+        Assert.Equal(27, vassalsByLiege[Crown].Count);
         Assert.Equal(14, vassalsByLiege.Count(entry => england.Contains(entry.Key) && entry.Value.Count > 0));
 
         foreach (string clanId in holdingClans)

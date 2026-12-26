@@ -149,12 +149,12 @@
         <Barony id="barony_exeter" name="Episcopal estate of Sherborne" seat="dadg_Sherborne_castle" holderClanId="clan_holland" heldSince="1445" dignityName="Duchy of Exeter" dignityRank="Duke" allegiance="kingdom_england" mapLabelRank="Baron">
           <Claim clanId="clan_grey_of_groby" strength="Weak" />
         </Barony>
-        <Barony id="barony_dunster" name="Honour of Dunster" seat="dadg_Dunster_castle" holderClanId="clan_herbert" heldSince="1463" dignityName="Barony of Dunster" dignityRank="Baron" allegiance="county_devon" mapLabelRank="Baron" />
-        <Barony id="barony_taunton" name="Manor of Taunton Deane" seat="dadg_Taunton_castle" holderClanId="clan_harrington" heldSince="1460" dignityName="Barony of Taunton" dignityRank="Baron" allegiance="county_devon" mapLabelRank="Baron" />
+        <Barony id="barony_dunster" name="Honour of Dunster" seat="dadg_Dunster_castle" holderClanId="clan_herbert" heldSince="1463" dignityName="Barony of Dunster" dignityRank="Baron" allegiance="kingdom_england" mapLabelRank="Baron" />
+        <Barony id="barony_taunton" name="Manor of Taunton Deane" seat="dadg_Taunton_castle" holderClanId="clan_harrington" heldSince="1460" dignityName="Barony of Taunton" dignityRank="Baron" allegiance="kingdom_england" mapLabelRank="Baron" />
       </Duchy>
       <Duchy id="shire_devon" dignityRank="Earl" name="Devon" mapLabelRank="Earl">
         <County id="county_devon" name="City of Exeter" seat="Exeter_town" holderClanId="clan_courtenay" heldSince="1335" dignityName="Earldom of Devon" allegiance="kingdom_england" dignityRank="Earl" mapLabelRank="Baron" />
-        <Barony id="barony_plymouth" name="Borough of Plymouth" seat="dadg_Plymouth_castle" holderClanId="clan_blount" heldSince="1465" dignityName="Barony of Plymouth" dignityRank="Baron" allegiance="county_devon" mapLabelRank="Baron" />
+        <Barony id="barony_plymouth" name="Borough of Plymouth" seat="dadg_Plymouth_castle" holderClanId="clan_blount" heldSince="1465" dignityName="Barony of Plymouth" dignityRank="Baron" allegiance="kingdom_england" mapLabelRank="Baron" />
         <Barony id="barony_totnes" name="Barony of Totnes" seat="dadg_Totnes_castle" holderClanId="clan_basset" heldSince="1430" dignityName="Barony of Totnes" dignityRank="Baron" allegiance="county_devon" mapLabelRank="Baron" />
         <Barony id="barony_okehampton" name="Barony of Okehampton" seat="dadg_Okehampton_castle" holderClanId="clan_courtenay" heldSince="1173" dignityName="Barony of Okehampton" dignityRank="Baron" allegiance="county_cornwall" mapLabelRank="Baron" />
       </Duchy>
