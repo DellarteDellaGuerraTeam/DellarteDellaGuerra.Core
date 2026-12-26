@@ -16,3 +16,6 @@
 [submodule "src/submodules/bannerlord-agent"]
 	path = src/submodules/bannerlord-agent
 	url = https://github.com/JoeFwd/bannerlord-agent.git
+[submodule "src/submodules/CustomSpawns"]
+	path = src/submodules/CustomSpawns
+	url = https://github.com/CustomSpawnsTeam/CustomSpawns.git

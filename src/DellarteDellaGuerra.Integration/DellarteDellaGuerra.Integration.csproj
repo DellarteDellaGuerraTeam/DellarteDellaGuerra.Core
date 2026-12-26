@@ -43,6 +43,11 @@
         <ProjectReference Include="..\submodules\ExpandedTemplate\Bannerlord.ExpandedTemplate.API\Bannerlord.ExpandedTemplate.API.csproj" />
 
         <ProjectReference Include="..\submodules\PocColor\src\PocColor.Integration\PocColor.Integration.csproj" />
+
+        <!-- Built for the DellarteDellaGuerraSpawns module, not linked: see DeployCustomSpawns -->
+        <ProjectReference Include="..\submodules\CustomSpawns\CustomSpawns\CustomSpawns.csproj"
+                          ReferenceOutputAssembly="false" Private="false"
+                          AdditionalProperties="GameFolder=$(CustomSpawnsStagingGameFolder)" />
     </ItemGroup>
 
     <!-- Project properties -->
@@ -76,6 +81,31 @@
         </ItemGroup>
         <Copy SourceFiles="@(ModuleConfigFile)"
               DestinationFiles="@(ModuleConfigFile->'$(GameFolder)\Modules\$(ModuleId)\config\%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
+    </Target>
+
+    <!--
+    The DellarteDellaGuerraSpawns module carries its own Custom Spawns. The submodule deploys into a
+    staging game folder under obj/, so the standalone CustomSpawns module is left alone, and its DLL is
+    copied from there into the spawns module.
+    -->
+    <PropertyGroup>
+        <CustomSpawnsStagingGameFolder>$(MSBuildThisFileDirectory)obj\customspawns-game</CustomSpawnsStagingGameFolder>
+        <SpawnsModuleId Condition="'$(SpawnsModuleId)' == ''">DellarteDellaGuerraSpawns</SpawnsModuleId>
+        <SpawnsModuleFolder>$(GameFolder)\Modules\$(SpawnsModuleId)</SpawnsModuleFolder>
+    </PropertyGroup>
+
+    <!-- The submodule only deploys into a game folder that exists -->
+    <Target Name="CreateCustomSpawnsStagingGameFolder" BeforeTargets="ResolveProjectReferences">
+        <MakeDir Directories="$(CustomSpawnsStagingGameFolder)" />
+    </Target>
+
+    <Target Name="DeployCustomSpawns" AfterTargets="Build" Condition="Exists('$(SpawnsModuleFolder)')">
+        <ItemGroup>
+            <CustomSpawnsBinary Include="$(CustomSpawnsStagingGameFolder)\Modules\CustomSpawns\bin\**\CustomSpawns.*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(CustomSpawnsBinary)"
+              DestinationFiles="@(CustomSpawnsBinary->'$(SpawnsModuleFolder)\bin\%(RecursiveDir)%(Filename)%(Extension)')"
               SkipUnchangedFiles="true" />
     </Target>
 
