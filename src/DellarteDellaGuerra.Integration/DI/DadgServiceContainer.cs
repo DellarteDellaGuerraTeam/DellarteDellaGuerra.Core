@@ -1,4 +1,8 @@
 using DellarteDellaGuerra.Infrastructure.SiegeTactics;
+using DellarteDellaGuerra.Domain.Navigation;
+using DellarteDellaGuerra.Domain.Navigation.Port;
+using DellarteDellaGuerra.Infrastructure.Navigation;
+using DellarteDellaGuerra.Infrastructure.Navigation.Patches;
 using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 using System;
 using Bannerlord.PrivateWars.Api;
@@ -395,6 +399,12 @@ public class DadgServiceContainer
         services.AddSingleton<IPatch, MapConversationTableauTickPatch>();
         // Naval: navmesh diagnostics in the mod log
         services.AddSingleton<IPatch, CountPathSearchesPatch>();
+        // Navigation: no path search to another land mass by land, and none repeated within a day of failing
+        services.AddSingleton<ILandRoutes, BannerlordLandRoutes>();
+        services.AddSingleton<LandMasses>();
+        services.AddSingleton<DeadEnds>();
+        services.AddSingleton<IPatch, SkipKnownDeadEndsPatch>();
+        services.AddSingleton<IPatch, RememberDeadEndsPatch>();
         // Naval: the generated no-War-Sails campaign map
         if (!warSailsActive)
         {

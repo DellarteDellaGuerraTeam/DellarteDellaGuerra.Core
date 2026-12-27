@@ -248,5 +248,12 @@ public class CountPathSearchesPatch : IPatch
 
     public PatchType PatchType => PatchType.Postfix;
 
-    private static void Postfix(MobileParty __instance, bool __result) => NavmeshCounters.Path(__instance, __result);
+    // A search that SkipKnownDeadEndsPatch answered without searching is not counted.
+    private static void Postfix(MobileParty __instance, bool __result, bool __runOriginal)
+    {
+        if (__runOriginal)
+        {
+            NavmeshCounters.Path(__instance, __result);
+        }
+    }
 }

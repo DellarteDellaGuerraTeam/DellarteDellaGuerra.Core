@@ -1,5 +1,6 @@
 using DellarteDellaGuerra.Domain.SiegeTactics.Port;
 using System;
+using DellarteDellaGuerra.Infrastructure.Navigation;
 using System.Linq;
 using Bannerlord.ExpandedTemplate.API;
 using Bannerlord.ExpandedTemplate.API.HeroOutfits;
@@ -161,6 +162,11 @@ namespace DellarteDellaGuerra.Integration
             campaignGameStarter.AddModel(new DadgVolunteerModel(
                 campaignGameStarter.Models.OfType<VolunteerModel>().Last(),
                 new CastleVillageVolunteerPolicy()));
+
+            // War Sails adds its distance model in its own InitializeGameStarter, so it is wrapped here.
+            campaignGameStarter.AddModel(ActivatorUtilities.CreateInstance<LandMassMapDistanceModel>(
+                _serviceProvider,
+                campaignGameStarter.Models.OfType<MapDistanceModel>().Last()));
         }
 
         protected override void InitializeGameStarter(Game game, IGameStarter starterObject)
