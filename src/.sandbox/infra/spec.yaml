@@ -1,15 +1,86 @@
-﻿# syntax=docker/sandbox-kit:3
+# syntax=docker/sandbox-kit:3
 
 schemaVersion: "3"
 
 kind: mixin
-version: 1.0.0
+version: 1.1.0
 
 capabilities:
+  # The user's git identity, supplied by sbx: commits made in the sandbox are theirs.
+  - type: com.docker.sandbox/git-identity@1
+    description: Attribute commits to the user's Git identity
+
+  # create-agent.ps1 binds these to the Windows folders:
+  #   /bannerlord-dir          <- the Bannerlord install (Steam folder)
+  #   /bannerlord-documents    <- Documents\Mount and Blade II Bannerlord (configs, mod logs, saves)
+  #   /bannerlord-programdata  <- C:\ProgramData\Mount and Blade II Bannerlord (crash reports, native logs)
   - type: com.docker.sandbox/host-mount@1
     config:
       path: /bannerlord-dir
-
-  - type: com.docker.sandbox/agent-context@1
+  - type: com.docker.sandbox/host-mount@1
     config:
-      contentFile: ./AGENTS.md
+      path: /bannerlord-documents
+  - type: com.docker.sandbox/host-mount@1
+    config:
+      path: /bannerlord-programdata
+
+  # @2 with inline delivery puts this text straight into the agent's CLAUDE.md.
+  # @1 (and @2's default, progressive) only adds a pointer the agent may never follow.
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      delivery: inline
+      content: |
+        # Environment
+
+        - Bannerlord files are mounted at `/bannerlord-dir`.
+        - The project workspace is accessible at `/bannerlord-dir/Modules/DellarteDellaGuerra.Core/src`.
+        - `Documents\Mount and Blade II Bannerlord` (configs, `Configs/ModLogs`, saves) is mounted at `/bannerlord-documents`.
+        - `C:\ProgramData\Mount and Blade II Bannerlord` (crash reports, native logs) is mounted at `/bannerlord-programdata`.
+        - The game and Rider run on the user's Windows PC. The MCP servers (bannerlord-search, GABS,
+          the pause monitor) run in this sandbox, started by the project's SessionStart hook.
+        - Relays make the PC's ports look local: sandbox `127.0.0.1` ports 4825-4827 (GABP, game
+          slots 1-3) and 29202 (Rider Debugger MCP) forward to `host.docker.internal`. Use
+          `localhost` for them, as on Windows.
+        - Windows-only steps stay with the user: starting Steam and AssertAutoIgnore.
+
+  # The project's Claude hooks (.claude/settings.json) run through pwsh, and the
+  # SessionStart hook installs .NET tools from NuGet and runs GABS.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - github.com:443
+          - release-assets.githubusercontent.com:443
+          - api.nuget.org:443
+          # The user's PC, reached through host.docker.internal: GABP game slots and Rider.
+          - localhost:4825
+          - localhost:4826
+          - localhost:4827
+          - localhost:29202
+
+  # The scripts live in the workspace (src/.sandbox/infra/scripts): a kit can only carry
+  # inline content, and *.sh is checked out with LF so bash can run it on a Windows checkout.
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: bash "$WORKSPACE_DIR/.sandbox/infra/scripts/configure-git.sh"
+          env: [WORKSPACE_DIR]
+          user: "0"
+          description: Commit without Claude attribution, with LF line endings and Git LFS
+        - command: bash "$WORKSPACE_DIR/.sandbox/infra/scripts/install-pwsh.sh"
+          env: [WORKSPACE_DIR]
+          user: "0"
+          description: Install PowerShell (pwsh) for the project's Claude hooks
+        - command: bash "$WORKSPACE_DIR/.sandbox/infra/scripts/install-dotnet.sh"
+          env: [WORKSPACE_DIR]
+          user: "0"
+          description: Install the .NET 10 SDK for the MCP server tools
+        - command: bash "$WORKSPACE_DIR/.sandbox/infra/scripts/install-gabs.sh"
+          env: [WORKSPACE_DIR]
+          user: "0"
+          description: Install GABS for the bannerlord-game-controller MCP server
+      startup:
+        - command: bash "$WORKSPACE_DIR/.sandbox/infra/scripts/start-host-relays.sh"
+          env: [WORKSPACE_DIR]
+          user: "0"
+          description: Relay GABP and Rider ports from the sandbox loopback to the Windows host
