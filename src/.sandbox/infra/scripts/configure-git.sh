@@ -21,3 +21,7 @@ if ! command -v git-lfs > /dev/null; then
   apt-get update -qq
   apt-get install -y -qq git-lfs
 fi
+
+# The proxy adds the GitHub token on the way out, so git has no credentials to give LFS:
+# its pre-push lock check then aborts every push. No repo marks files lockable.
+git config --system lfs.locksverify false
