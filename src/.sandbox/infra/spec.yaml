@@ -12,4 +12,4 @@ capabilities:
 
   - type: com.docker.sandbox/agent-context@1
     config:
-      contentFile: ./CONTEXT.md
+      contentFile: ./AGENTS.md
