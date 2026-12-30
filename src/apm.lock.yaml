@@ -40,9 +40,9 @@ dependencies:
   materialization_repo_url: JoeFwd/dadg-agent
   name: dadg-agent
   host: github.com
-  resolved_commit: 93a6ed586ada130631a74a4df93d8b2596bd743c
-  resolved_ref: v0.3.10
-  version: 0.3.10
+  resolved_commit: cf246e41684f4d31bd390bd9dd5f180ecb9ff223
+  resolved_ref: v0.3.11
+  version: 0.3.11
   package_type: apm_package
   deployed_files:
   - .agents/skills/bannerlord-agent-settings
@@ -168,14 +168,14 @@ dependencies:
     .claude/skills/dadg-worktree-playtest/SKILL.md: sha256:5c7bf54e3ea3b284fb6960b2e684f3322b8fedcdfde03571072d12bf8a5006a0
     .claude/skills/dadg-worktree-playtest/references/commands.md: sha256:f08751d6ad749e01ce77bfcd4f3e54da4f4ea655746cf3d60c0119a4a21dad1e
     .codex/hooks/dadg-agent/.apm/hooks/context/dadg-agent.md: sha256:146e4f4a4a4468e9da607d9eb3fbf66b4f30745bcd045d5db51729136e14b507
-  content_hash: sha256:aa250cb1d90eee0daf6efc46c6b543991e6969eb9dab11bf6879d1fd0eed1033
+  content_hash: sha256:a36db9410ce3ad400b77da40786f88eff8ff4280845d0e341a3f5cbbdd5289dd
 - repo_url: joefwd/bannerlord-agent
   materialization_repo_url: JoeFwd/bannerlord-agent
   name: bannerlord-agent
   host: github.com
-  resolved_commit: f15a21bb64ff445c0aa91cc5c61c6d7f6c6cb35a
-  resolved_ref: v0.2.8
-  version: 0.2.8
+  resolved_commit: c9cea4844f80b3c2758b0437c0026422b1f99c1a
+  resolved_ref: v0.2.9
+  version: 0.2.9
   depth: 2
   resolved_by: JoeFwd/dadg-agent
   package_type: apm_package
@@ -353,7 +353,7 @@ dependencies:
     .codex/hooks/bannerlord-agent/.apm/hooks/context/bannerlord-agent.md: sha256:252933fded3fc9438a530ebc033ed94dee09b2fef1b7ba81594c89c781c67ddb
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/jb-pause-guard.ps1: sha256:b9b0cd0323fef3f8fad1b1a2b720583772b99f466ae251c259cd3d1358e657c3
     .codex/hooks/bannerlord-agent/.apm/hooks/scripts/session-start.ps1: sha256:25f2269cec695dc61c3683bab0bad8e3ee4933ff330fcb3f10181140b3e957ac
-  content_hash: sha256:ea89a1f1114bc8b7173e8b5b289316302938f568f1a7b7a5ceab4311ba896837
+  content_hash: sha256:85f90c6392d75bbdc9d2a2ae946efd63937d151215fcfc7d8ce91c5a848df554
 deployments:
 - kind: project-relative
   target: claude
@@ -2183,7 +2183,7 @@ mcp_configs:
     - --no-project
     - apm_modules/JoeFwd/bannerlord-agent/.apm/mcp/mcp-http-stdio-bridge.py
     - --url
-    - http://localhost:64342/stream
+    - http://127.0.0.1:65469/stream
     registry: false
     command: uv
 mcp_target_servers:
