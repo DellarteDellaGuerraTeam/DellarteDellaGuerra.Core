@@ -24,6 +24,7 @@ using DellarteDellaGuerra.Infrastructure.Configuration.Mcm;
 using DellarteDellaGuerra.Infrastructure.Configuration.Providers;
 using DellarteDellaGuerra.Infrastructure.Campaign;
 using DellarteDellaGuerra.Infrastructure.Events;
+using DellarteDellaGuerra.Domain.SiegeEngines;
 using DellarteDellaGuerra.Infrastructure.SiegeEngines;
 using DellarteDellaGuerra.Infrastructure.Scene;
 using DellarteDellaGuerra.Integration.CampaignTime;
@@ -220,6 +221,10 @@ namespace DellarteDellaGuerra.Integration
             campaignGameStarter.AddModel(ActivatorUtilities.CreateInstance<DadgSiegeEventModel>(
                 _serviceProvider,
                 campaignGameStarter.Models.OfType<SiegeEventModel>().Last()));
+            campaignGameStarter.AddModel(new DadgCombatSimulationModel(
+                campaignGameStarter.Models.OfType<CombatSimulationModel>().Last(),
+                _serviceProvider.GetRequiredService<ICannonRepository>(),
+                new CannonSiegeEquipmentRule()));
 
             // Feudal title campaign behaviour
             campaignGameStarter.AddBehavior(_serviceProvider.GetRequiredService<FeudalTitleCampaignBehavior>());
