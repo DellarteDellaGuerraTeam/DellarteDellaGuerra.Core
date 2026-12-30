@@ -10,6 +10,7 @@ public class DadgConfigXmlMergerTests
         "<DadgConfiguration>\n" +
         "  <!-- kept -->\n" +
         "  <EnableShaderCompilationNotifications>true</EnableShaderCompilationNotifications>\n" +
+        "  <ClearShaderCache>false</ClearShaderCache>\n" +
         "  <EnableFemaleFighters>false</EnableFemaleFighters>\n" +
         "  <JoustingConfig>\n" +
         "    <EnableJousting>true</EnableJousting>\n" +

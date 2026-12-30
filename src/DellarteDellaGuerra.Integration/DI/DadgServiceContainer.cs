@@ -23,6 +23,10 @@ using DellarteDellaGuerra.Domain.GraphicsQuality;
 using DellarteDellaGuerra.Domain.GraphicsQuality.Ports;
 using DellarteDellaGuerra.GraphicsQuality;
 using DellarteDellaGuerra.Infrastructure.GraphicsQuality;
+using DellarteDellaGuerra.Domain.ShaderCache;
+using DellarteDellaGuerra.Domain.ShaderCache.Ports;
+using DellarteDellaGuerra.Infrastructure.ShaderCache;
+using DellarteDellaGuerra.Integration.ShaderCache;
 using DellarteDellaGuerra.Domain.PoliticalMap;
 using DellarteDellaGuerra.Domain.PoliticalMap.Port;
 using DellarteDellaGuerra.Domain.PoliticalMap.Overlay;
@@ -205,6 +209,11 @@ public class DadgServiceContainer
         services.AddSingleton<IGraphicsQualityWriter>(sp => sp.GetRequiredService<NativeGraphicsQualitySettings>());
         services.AddSingleton<ILowGraphicsQualityWarning, LowGraphicsQualityPopup>();
         services.AddSingleton<WarnLowGraphicsQuality>();
+
+        services.AddSingleton<IShaderCacheClearRequest, ConfigShaderCacheClearRequest>();
+        services.AddSingleton<ShaderCacheFolderCleaner>();
+        services.AddSingleton<IShaderCacheCleaner, ProgramDataShaderCacheCleaner>();
+        services.AddSingleton<ClearShaderCachesOnFirstRun>();
     }
 
     private static void RegisterMissionServices(IServiceCollection services)

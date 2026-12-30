@@ -16,6 +16,7 @@ using DellarteDellaGuerra.Domain.Diplomacy;
 using DellarteDellaGuerra.MainMenu;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Domain.DisplayCompilingShaders;
+using DellarteDellaGuerra.Domain.ShaderCache;
 using DellarteDellaGuerra.Firearm;
 using DellarteDellaGuerra.Heraldry;
 using DellarteDellaGuerra.Integration.Visor.Mission;
@@ -129,6 +130,10 @@ namespace DellarteDellaGuerra.Integration
         {
             NavalXmlSelector.Apply();
             _serviceProvider = new DadgServiceContainer(_heroOutfitPreview).Build();
+
+            // First, before any scene loads and the engine reads its terrain caches.
+            _serviceProvider.GetRequiredService<ClearShaderCachesOnFirstRun>().Run();
+
             _serviceProvider.GetRequiredService<IEventPublisher<SubModuleLoadEvent>>()
                 .Publish(new SubModuleLoadEvent());
 

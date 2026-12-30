@@ -1,5 +1,6 @@
 <DadgConfiguration>
   <EnableShaderCompilationNotifications>true</EnableShaderCompilationNotifications>
+  <ClearShaderCache>true</ClearShaderCache>
   <EnableFemaleFighters>false</EnableFemaleFighters>
   <JoustingConfig>
     <EnableJousting>true</EnableJousting>

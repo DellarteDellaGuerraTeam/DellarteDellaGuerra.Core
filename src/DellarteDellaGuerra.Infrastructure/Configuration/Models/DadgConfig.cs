@@ -18,6 +18,13 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Models
         [XmlElement(ElementName = "EnableShaderCompilationNotifications")]
         public bool EnableShaderCompilationNotifications { get; set; } = true;
 
+        /// <summary>
+        /// Gets or sets whether the next start deletes the game's runtime shader caches. A release ships it on, and the
+        /// mod turns it off once the caches are cleared.
+        /// </summary>
+        [XmlElement(ElementName = "ClearShaderCache")]
+        public bool ClearShaderCache { get; set; }
+
         /**
          * <summary>
          * Gets or sets a value indicating whether women can lead parties.

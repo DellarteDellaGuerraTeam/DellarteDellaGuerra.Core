@@ -83,6 +83,11 @@ namespace DellarteDellaGuerra.Infrastructure.Configuration.Mcm
                 new ProxyRef<bool>(() => Config.EnableShaderCompilationNotifications,
                     value => Config.EnableShaderCompilationNotifications = value),
                 property => property.SetHintText("Show how many shaders are left to compile.").SetRequireRestart(false))
+            .AddBool("ClearShaderCache", "Clear shader caches on next start",
+                new ProxyRef<bool>(() => Config.ClearShaderCache,
+                    value => Config.ClearShaderCache = value),
+                property => property.SetHintText("Delete the game's compiled shaders at the next start, then turn off. "
+                    + "Fixes a red map or smeared models left by an older version.").SetRequireRestart(true))
             .AddBool("EnableFemaleFighters", "Female fighters",
                 new ProxyRef<bool>(() => Config.EnableFemaleFighters, value => Config.EnableFemaleFighters = value),
                 property => property.SetHintText("Women can lead parties and fight.").SetRequireRestart(false));
