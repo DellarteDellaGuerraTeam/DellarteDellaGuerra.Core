@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using DellarteDellaGuerra.Domain.Common.Logging.Port;
 using DellarteDellaGuerra.Infrastructure.ShaderCache;
 
@@ -10,7 +11,21 @@ namespace DellarteDellaGuerra.Infrastructure.Tests.ShaderCache
         private readonly string _root = Path.Combine(Path.GetTempPath(), "dadg-shader-cache-" + Guid.NewGuid());
 
         [Fact]
-        public void DeletesCoreShadersAndTheModulesTerrainCachesOnly()
+        public void CutsCoreShadersMappingToItsHeaderAndDeletesItsShaders()
+        {
+            byte[] header = MappingHeader("125802", "Native;DellarteDellaGuerra");
+            string mapping = Write("Shaders/CoreShaders/D3D11/shader_mapping.bin", Concat(header, new byte[] { 1, 2, 3 }));
+            string shader = Touch("Shaders/CoreShaders/D3D11/1029v.sacx");
+
+            bool cleared = Clear("TheMod");
+
+            Assert.True(cleared);
+            Assert.Equal(header, File.ReadAllBytes(mapping));
+            Assert.False(File.Exists(shader));
+        }
+
+        [Fact]
+        public void UnknownMappingFormat_DeletesCoreShadersAndTheModulesTerrainCachesOnly()
         {
             Touch("Shaders/CoreShaders/D3D11/shader_mapping.bin");
             Touch("Shaders/TerrainShaders/TheMod/Main_map/D3D11/shader_mapping.bin");
@@ -58,12 +73,34 @@ namespace DellarteDellaGuerra.Infrastructure.Tests.ShaderCache
 
         private string InRoot(string relativePath) => Path.Combine(_root, relativePath);
 
-        private string Touch(string relativePath)
+        private string Touch(string relativePath) => Write(relativePath, new byte[] { (byte)'x' });
+
+        private string Write(string relativePath, byte[] bytes)
         {
             string path = InRoot(relativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, "x");
+            File.WriteAllBytes(path, bytes);
             return path;
+        }
+
+        private static byte[] MappingHeader(string gameBuild, string modules)
+        {
+            byte[] build = Encoding.ASCII.GetBytes(gameBuild);
+            byte[] moduleList = Encoding.ASCII.GetBytes(modules);
+
+            return Concat(BitConverter.GetBytes(0x784), BitConverter.GetBytes(build.Length), build,
+                BitConverter.GetBytes(moduleList.Length), moduleList);
+        }
+
+        private static byte[] Concat(params byte[][] parts)
+        {
+            using MemoryStream stream = new MemoryStream();
+            foreach (byte[] part in parts)
+            {
+                stream.Write(part, 0, part.Length);
+            }
+
+            return stream.ToArray();
         }
 
         private sealed class FakeLoggerFactory : ILoggerFactory
